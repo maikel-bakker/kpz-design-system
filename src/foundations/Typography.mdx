@@ -15,6 +15,12 @@ Text is styled by **role**, not by picking a size. Each role is a set of tokens:
 
 Font sizes and the label line height are in `rem`, so they follow the user's text-size setting.
 
+## Typeface
+
+KPZI uses **Noto Sans**, self-hosted: `global.css` includes `fonts.css`, which loads it from the package, with no requests to Google Fonts. One variable file per script covers every weight, and the browser downloads a script's file only when the page uses it: about 36 KB for a Latin page. Text shows in the system font until Noto Sans has loaded (`font-display: swap`).
+
+If you use `tokens.css` without `global.css`, import `@kpzi/design-system/fonts.css` as well, or the system font is used. Noto Sans covers Latin, Greek, Cyrillic, Vietnamese and Devanagari; other scripts use the system font for now.
+
 ## Roles
 
 <TypeRoles />
@@ -36,5 +42,5 @@ The roles are built from these. Use the roles in components.
 
 ## Open decisions
 
-- Typeface: Roboto is first in the stack but is not loaded as a web font, so most platforms show the system UI face. [#13](https://github.com/maikel-bakker/kpz-design-system/issues/13)
+- Fonts for scripts Noto Sans does not cover (Arabic, Hebrew, CJK): [#61](https://github.com/maikel-bakker/kpz-design-system/issues/61)
 - Typography scale: display, heading, caption and code roles, and measure tokens. [#29](https://github.com/maikel-bakker/kpz-design-system/issues/29)

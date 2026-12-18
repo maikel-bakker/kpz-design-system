@@ -1,5 +1,6 @@
 // Second half of `npm run build`, after Vite (JavaScript) and tsc (declarations):
-// 1. Bundle the public stylesheets, resolving their @imports, into dist/css.
+// 1. Bundle the public stylesheets, resolving their @imports, into dist/css, and copy the font
+//    files they use (with their licence) into dist/fonts.
 //    Fail if a Storybook-only class (.sb-*) reaches the package.
 // 2. Copy the token source (src/tokens/tokens.json, DTCG format) to dist/tokens.json, for tools that
 //    read design tokens (Figma, Tokens Studio, Style Dictionary).
@@ -9,14 +10,19 @@ import { build } from 'esbuild';
 import { cpSync, globSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-const stylesheets = ['tokens', 'global', 'components'];
+const stylesheets = ['tokens', 'fonts', 'global', 'components'];
 
 await build({
   entryPoints: stylesheets.map((name) => `src/styles/${name}.css`),
   bundle: true,
   outdir: 'dist/css',
+  // Font files referenced by fonts.css are copied once to dist/fonts/<family>/ under their own
+  // names, and the url()s rewritten to match.
+  loader: { '.woff2': 'file' },
+  assetNames: '../fonts/noto-sans/[name]',
   logLevel: 'warning',
 });
+cpSync('src/fonts/noto-sans/OFL.txt', 'dist/fonts/noto-sans/OFL.txt');
 
 for (const name of stylesheets) {
   const file = `dist/css/${name}.css`;
