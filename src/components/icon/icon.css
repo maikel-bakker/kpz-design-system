@@ -1,0 +1,61 @@
+/*
+ * KPZI Icon: HTML/CSS layer.
+ *
+ * Standalone, class-based styles for an inline <svg>. No JavaScript and no shadow DOM needed; paste
+ * the icon's SVG from the package (`@kpzi/design-system/icons/<name>.svg`), which already carries
+ * the class and hides the icon from assistive technology:
+ *
+ *   <svg class="kpzi-icon" viewBox="0 -960 960 960" aria-hidden="true" focusable="false">
+ *     <path d="…"/>
+ *   </svg>
+ *
+ * The <kpzi-icon> Web Component renders the same markup in its shadow root and adopts this exact
+ * stylesheet, so both look identical.
+ *
+ * Classes (BEM):
+ *   .kpzi-icon                  block; on its own it is the default size, md (24px)
+ *   .kpzi-icon--sm | --md | --lg    size: 18px inside controls, 24px standalone, 36px emphasis
+ *   .kpzi-icon--mirror          directional icon (arrows, chevrons, send): flips right-to-left
+ *
+ * Rules:
+ * - Colour is `currentColor`: an icon takes the text colour of its context, in both themes and in
+ *   forced-colors mode, and has no colour token of its own.
+ * - Sizes come from the `--kpzi-icon-size-*` tokens only.
+ * - No shadow-only selectors (:host, ::slotted, :host-context). Those live in kpzi-icon.css.ts.
+ * - One sanctioned direction selector: `.kpzi-icon--mirror:dir(rtl)`, below.
+ */
+
+.kpzi-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--kpzi-icon-size-md);
+  height: var(--kpzi-icon-size-md);
+  vertical-align: middle;
+  fill: currentColor;
+}
+
+.kpzi-icon--sm {
+  width: var(--kpzi-icon-size-sm);
+  height: var(--kpzi-icon-size-sm);
+}
+
+.kpzi-icon--md {
+  width: var(--kpzi-icon-size-md);
+  height: var(--kpzi-icon-size-md);
+}
+
+.kpzi-icon--lg {
+  width: var(--kpzi-icon-size-lg);
+  height: var(--kpzi-icon-size-lg);
+}
+
+/*
+ * A glyph cannot flip itself with logical properties, so mirroring is the one place where KPZI
+ * component CSS reads the direction (decided in #3). Only icons marked `mirror` flip; their
+ * components and every other stylesheet stay free of direction selectors. :dir() follows the
+ * inherited direction, including into shadow roots.
+ */
+/* stylelint-disable-next-line selector-pseudo-class-disallowed-list -- the sanctioned exception above */
+.kpzi-icon--mirror:dir(rtl) {
+  transform: scaleX(-1);
+}

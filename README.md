@@ -74,6 +74,10 @@ import { KpziButton } from '@kpzi/design-system/button/react';
 | `@kpzi/design-system`                      | Every component; registers all custom elements                                                                |
 | `@kpzi/design-system/button`               | `<kpzi-button>` and its types                                                                                 |
 | `@kpzi/design-system/button/react`         | The React adapter for the button                                                                              |
+| `@kpzi/design-system/icon`                 | `<kpzi-icon>`, its types and the icon registry                                                                |
+| `@kpzi/design-system/icon/react`           | The React adapter for the icon                                                                                |
+| `@kpzi/design-system/icons/<name>`         | One icon (Material Symbols Rounded); importing it registers it for `<kpzi-icon>`                              |
+| `@kpzi/design-system/icons/<name>.svg`     | The same icon as an SVG for plain HTML                                                                        |
 | `@kpzi/design-system/tokens.css`           | Design tokens (CSS custom properties)                                                                         |
 | `@kpzi/design-system/fonts.css`            | Noto Sans and Noto Sans Mono, self-hosted                                                                     |
 | `@kpzi/design-system/components.css`       | The CSS classes for plain HTML (load tokens first)                                                            |

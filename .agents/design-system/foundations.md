@@ -153,6 +153,17 @@ Elevation is a shadow and a surface tone together ([#30](https://github.com/maik
 - Under `prefers-reduced-motion: reduce` every duration token resolves to 0ms at `:root`. Components must use the duration tokens rather than literal durations so the override applies automatically.
 - Do not animate layout (size, position) for control state changes; transition colour, background and border only. Focus rings appear immediately. No ripple effect.
 
+## Icons
+
+Full rules: Storybook Foundations/Icons (`src/foundations/Icons.mdx`); component: `src/components/icon/Icon.mdx`.
+
+- Set: Material Symbols Rounded, weight 400, fill 0, grade 0, optical size 24, curated in `src/icons/icons.json`. The SVGs are vendored in `src/icons/svg/` (Apache-2.0) and `npm run icons` generates one module per icon (`@kpzi/design-system/icons/<name>`), which registers it for `<kpzi-icon name="…">`. `npm run lint` fails when a generated module is out of date.
+- Sizes: `--kpzi-icon-size-sm` 18px inside controls, `--kpzi-icon-size-md` 24px standalone (default), `--kpzi-icon-size-lg` 36px for emphasis. rem, so icons scale with text.
+- Naming: the Material name in kebab-case (`arrow-back`), one flat namespace. Directional icons use logical names (back/forward), never left/right.
+- Colour: `fill: currentColor`, no icon colour tokens; both themes and forced-colours mode follow the context's text colour. Informative icons need 3:1 (WCAG 1.4.11), met by every text and status role.
+- Right-to-left: icons marked `mirror` (arrows, chevrons, send, log out) flip via `.kpzi-icon--mirror:dir(rtl)` in `icon.css`, the one sanctioned direction selector in component CSS.
+- Accessible names: icons are decorative (`aria-hidden`) by default. Icon-only controls carry the name on the control; a standalone meaningful icon gets `label` (`role="img"`). Icon-only targets are at least 24 × 24px including spacing, preferably 44px.
+
 ## Action hierarchy and Button tokens
 
 - Three action weights only, one primary per meaningful context:
@@ -278,7 +289,6 @@ Each item is tracked in a GitHub issue labelled `decision`, where it is discusse
 - **High contrast.** Light and dark exist; a high-contrast theme does not. Forced-colors behaviour is relied on (outline focus, real borders) but not yet tested in Windows High Contrast. [#5](https://github.com/maikel-bakker/kpz-design-system/issues/5)
 - **Fonts for other scripts.** Noto Sans does not cover Arabic, Hebrew or CJK, which fall back to the system face. [#61](https://github.com/maikel-bakker/kpz-design-system/issues/61)
 - **Tertiary affordance.** Tertiary (M3 text) relies on colour and position to read as interactive at rest. Decide whether context is sufficient or whether a non-colour cue (underline) is needed in some placements. [#9](https://github.com/maikel-bakker/kpz-design-system/issues/9)
-- **Icon system not defined.** No icon sizes, stroke, naming or icon-only button rules yet. Icon-in-button sizing (M3 uses 18px) and accessible-name rules must be decided before Button gains icon slots. [#3](https://github.com/maikel-bakker/kpz-design-system/issues/3)
 - **Motion for enter and exit.** Motion has two durations and one easing, enough for control state changes but not for menus, dialogs and toasts. [#32](https://github.com/maikel-bakker/kpz-design-system/issues/32)
 - **Visual regression testing.** Nothing catches a rendering regression in either theme; only behaviour is tested. [#34](https://github.com/maikel-bakker/kpz-design-system/issues/34)
 - **Browser support.** No written support policy, and all tests run in Chromium only. [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)
@@ -286,6 +296,7 @@ Each item is tracked in a GitHub issue labelled `decision`, where it is discusse
 
 ## Resolved decisions
 
+- **2026-12-18: Icon system.** Material Symbols Rounded (weight 400, fill 0, optical size 24) as a curated set of vendored SVGs and per-icon modules that register for a new `<kpzi-icon>` component (HTML/CSS class `.kpzi-icon`, Web Component, React adapter), chosen over an SVG sprite (ships the whole set; `<use>` does not cross shadow roots well) and a lighter stroke set (strays from M3). Size tokens `icon.size.sm|md|lg` (18, 24, 36px), Material names in kebab-case, `currentColor`, directional icons mirror right-to-left, and the accessible-name rules for icon-only controls. Button icon slots stay open in [#10](https://github.com/maikel-bakker/kpz-design-system/issues/10). [#3](https://github.com/maikel-bakker/kpz-design-system/issues/3)
 - **2026-12-18: Breakpoints, layout grid and container widths.** The five Material 3 window size classes (compact, medium 600px, expanded 840px, large 1200px, extra-large 1600px) rather than a smaller set, so large screens get their own class from the start. Breakpoints are tokens plus documented literals in media queries, guarded by a unit test, rather than `@custom-media` (no build step for consumers) or JS constants. A 4/8/12 column grid with 16px/24px margins and gutters, exposed as current-class custom properties. Container widths sm/md/lg/xl match the breakpoints. Components use container queries; media queries are for page layout only. [#31](https://github.com/maikel-bakker/kpz-design-system/issues/31)
 - **2026-12-18: State layers.** A hybrid: filled controls keep solid tonal hover and pressed steps; transparent controls use M3 state layers (`state-layer.hover` 0.08, `state-layer.pressed` 0.12) mixed with `color-mix()` in the HTML/CSS layer. Replaces `action-subtle`, `action-subtle-hover` and `action-subtle-active`, which were nearly invisible on `surface-raised` (1.01:1 light, 1.05:1 dark). [#14](https://github.com/maikel-bakker/kpz-design-system/issues/14), [#6](https://github.com/maikel-bakker/kpz-design-system/issues/6)
 - **2026-12-18: No global styles.** KPZI styles only what it owns. `global.css` (a page reset) is removed from the package, and apps import `tokens.css` and `fonts.css`; Storybook keeps its own canvas styles in `.storybook/canvas.css`. Component CSS selects only `.kpzi-*` classes and depends on `tokens.css` alone, enforced by Stylelint and `src/foundations/isolation.test.ts`. The stylesheets sit in the `kpzi.tokens` and `kpzi.components` cascade layers, so app styles win; an unlayered app reset therefore also beats the plain-HTML classes, which apps avoid with `@layer reset, kpzi;`. No opt-in base stylesheet: the page is the app's. Rules: "No global styles" in AGENTS.md. [#63](https://github.com/maikel-bakker/kpz-design-system/issues/63)

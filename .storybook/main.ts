@@ -21,6 +21,7 @@ const config: StorybookConfig = {
           'Layout',
           'Elevation and layering',
           'Motion and focus',
+          'Icons',
           'Themes',
           'Token reference',
         ],
