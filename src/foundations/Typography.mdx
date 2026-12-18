@@ -19,18 +19,49 @@ Font sizes and the label line height are in `rem`, so they follow the user's tex
 
 KPZI uses **Noto Sans**, self-hosted: `@kpzi/design-system/fonts.css` loads it from the package, with no requests to Google Fonts. One variable file per script covers every weight, and the browser downloads a script's file only when the page uses it: about 36 KB for a Latin page. Text shows in the system font until Noto Sans has loaded (`font-display: swap`).
 
-Import `fonts.css` next to `tokens.css`, or the system font is used. Noto Sans covers Latin, Greek, Cyrillic, Vietnamese and Devanagari; other scripts use the system font for now.
+The `code` role uses **Noto Sans Mono**, loaded the same way; a page downloads it only when it shows code (about 32 KB for Latin).
+
+Import `@kpzi/design-system/fonts.css` next to `tokens.css`, or the system fonts are used. Noto Sans covers Latin, Greek, Cyrillic, Vietnamese and Devanagari; other scripts use the system font for now.
 
 ## Roles
 
 <TypeRoles />
 
-More roles (display, heading, caption, code) are planned, each with size, weight, line height and a maximum measure ([#29](https://github.com/maikel-bakker/kpz-design-system/issues/29)).
+The sizes follow the Material 3 type scale, with KPZI names. Every role except `body` has a fixed line height; `body` uses a unitless 1.5 so long text keeps its spacing at any size it inherits.
+
+| Use                                                     | Role                     |
+| ------------------------------------------------------- | ------------------------ |
+| A hero or key number, at most one per view              | `display`                |
+| Page title                                              | `heading-xl`             |
+| Section, subsection and card headings                   | `heading-lg` to `heading-sm` |
+| Emphasised line at body size: list item, card or column title | `title`            |
+| Running text                                            | `body`                   |
+| Help text, table cells, dense supporting copy           | `body-sm`                |
+| Buttons and form field labels                           | `label`                  |
+| Badges, chips, counts                                   | `label-sm`               |
+| Timestamps, captions, fine print                        | `caption`                |
+| Inline code and code blocks                             | `code`                   |
+
+### Heading level and role are separate
+
+The heading level (`h1` to `h6`) follows the document outline; the role follows the visual hierarchy. Choose each on its own: a dialog title can be an `h2` styled `heading-md`, and a card heading an `h3` styled `heading-sm`. Never skip a heading level to get a smaller size.
+
+## Measure
+
+`--kpzi-measure-body` (65ch) is the longest comfortable line for running text. Set it as `max-inline-size` on text blocks (paragraphs, descriptions, help text that can wrap), not on layout containers, so tables, forms and media can use the full width.
+
+```css
+.my-article p {
+  max-inline-size: var(--kpzi-measure-body);
+}
+```
+
+<TokenTable prefix="measure" />
 
 ## Rules
 
 - Use a role token, not a raw font size.
-- Keep body text to a readable measure, around 60 to 75 characters a line.
+- Keep running text within `--kpzi-measure-body`.
 - Use weight and size for hierarchy before colour. `text-muted` is for secondary text, not for headings.
 - Don't put meaning in text styling alone, such as bold for "required".
 
@@ -43,4 +74,3 @@ The roles are built from these. Use the roles in components.
 ## Open decisions
 
 - Fonts for scripts Noto Sans does not cover (Arabic, Hebrew, CJK): [#61](https://github.com/maikel-bakker/kpz-design-system/issues/61)
-- Typography scale: display, heading, caption and code roles, and measure tokens. [#29](https://github.com/maikel-bakker/kpz-design-system/issues/29)

@@ -16,13 +16,12 @@ await build({
   entryPoints: stylesheets.map((name) => `src/styles/${name}.css`),
   bundle: true,
   outdir: 'dist/css',
-  // Font files referenced by fonts.css are copied once to dist/fonts/<family>/ under their own
-  // names, and the url()s rewritten to match.
-  loader: { '.woff2': 'file' },
-  assetNames: '../fonts/noto-sans/[name]',
+  // fonts.css points at ../fonts/<family>/<file>.woff2. Kept as-is and src/fonts is copied to
+  // dist/fonts below, so the same relative url()s work from dist/css.
+  external: ['*.woff2'],
   logLevel: 'warning',
 });
-cpSync('src/fonts/noto-sans/OFL.txt', 'dist/fonts/noto-sans/OFL.txt');
+cpSync('src/fonts', 'dist/fonts', { recursive: true });
 
 for (const name of stylesheets) {
   const file = `dist/css/${name}.css`;

@@ -169,26 +169,107 @@
     /* Typography primitives. */
     --kpzi-font-family-sans:
       'Noto Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --kpzi-font-family-mono:
+      'Noto Sans Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    --kpzi-font-size-xs: 0.75rem;
     --kpzi-font-size-sm: 0.875rem;
     --kpzi-font-size-md: 1rem;
+    --kpzi-font-size-lg: 1.375rem;
+    --kpzi-font-size-xl: 1.5rem;
+    --kpzi-font-size-2xl: 1.75rem;
+    --kpzi-font-size-3xl: 2rem;
+    --kpzi-font-size-4xl: 2.8125rem;
     --kpzi-font-weight-regular: 400;
     --kpzi-font-weight-medium: 500;
-    --kpzi-font-line-height-label: 1.25rem;
+    --kpzi-font-line-height-xs: 1rem;
+    --kpzi-font-line-height-sm: 1.25rem;
+    --kpzi-font-line-height-md: 1.5rem;
+    --kpzi-font-line-height-lg: 1.75rem;
+    --kpzi-font-line-height-xl: 2rem;
+    --kpzi-font-line-height-2xl: 2.25rem;
+    --kpzi-font-line-height-3xl: 2.5rem;
+    --kpzi-font-line-height-4xl: 3.25rem;
     --kpzi-font-line-height-normal: 1.5;
 
-    /* Typography roles, emitted as longhand parts plus a `font` shorthand. */
+    /*
+     * Typography roles, emitted as longhand parts plus a `font` shorthand. Sizes follow the
+     * Material 3 type scale. The role is visual; the heading level stays semantic HTML.
+     */
+    --kpzi-type-display-family: var(--kpzi-font-family-sans);
+    --kpzi-type-display-size: var(--kpzi-font-size-4xl);
+    --kpzi-type-display-weight: var(--kpzi-font-weight-regular);
+    --kpzi-type-display-line-height: var(--kpzi-font-line-height-4xl);
+    --kpzi-type-display: var(--kpzi-type-display-weight) var(--kpzi-type-display-size) /
+      var(--kpzi-type-display-line-height) var(--kpzi-type-display-family);
+    --kpzi-type-heading-xl-family: var(--kpzi-font-family-sans);
+    --kpzi-type-heading-xl-size: var(--kpzi-font-size-3xl);
+    --kpzi-type-heading-xl-weight: var(--kpzi-font-weight-regular);
+    --kpzi-type-heading-xl-line-height: var(--kpzi-font-line-height-3xl);
+    --kpzi-type-heading-xl: var(--kpzi-type-heading-xl-weight) var(--kpzi-type-heading-xl-size) /
+      var(--kpzi-type-heading-xl-line-height) var(--kpzi-type-heading-xl-family);
+    --kpzi-type-heading-lg-family: var(--kpzi-font-family-sans);
+    --kpzi-type-heading-lg-size: var(--kpzi-font-size-2xl);
+    --kpzi-type-heading-lg-weight: var(--kpzi-font-weight-regular);
+    --kpzi-type-heading-lg-line-height: var(--kpzi-font-line-height-2xl);
+    --kpzi-type-heading-lg: var(--kpzi-type-heading-lg-weight) var(--kpzi-type-heading-lg-size) /
+      var(--kpzi-type-heading-lg-line-height) var(--kpzi-type-heading-lg-family);
+    --kpzi-type-heading-md-family: var(--kpzi-font-family-sans);
+    --kpzi-type-heading-md-size: var(--kpzi-font-size-xl);
+    --kpzi-type-heading-md-weight: var(--kpzi-font-weight-regular);
+    --kpzi-type-heading-md-line-height: var(--kpzi-font-line-height-xl);
+    --kpzi-type-heading-md: var(--kpzi-type-heading-md-weight) var(--kpzi-type-heading-md-size) /
+      var(--kpzi-type-heading-md-line-height) var(--kpzi-type-heading-md-family);
+    --kpzi-type-heading-sm-family: var(--kpzi-font-family-sans);
+    --kpzi-type-heading-sm-size: var(--kpzi-font-size-lg);
+    --kpzi-type-heading-sm-weight: var(--kpzi-font-weight-regular);
+    --kpzi-type-heading-sm-line-height: var(--kpzi-font-line-height-lg);
+    --kpzi-type-heading-sm: var(--kpzi-type-heading-sm-weight) var(--kpzi-type-heading-sm-size) /
+      var(--kpzi-type-heading-sm-line-height) var(--kpzi-type-heading-sm-family);
+    --kpzi-type-title-family: var(--kpzi-font-family-sans);
+    --kpzi-type-title-size: var(--kpzi-font-size-md);
+    --kpzi-type-title-weight: var(--kpzi-font-weight-medium);
+    --kpzi-type-title-line-height: var(--kpzi-font-line-height-md);
+    --kpzi-type-title: var(--kpzi-type-title-weight) var(--kpzi-type-title-size) /
+      var(--kpzi-type-title-line-height) var(--kpzi-type-title-family);
     --kpzi-type-body-family: var(--kpzi-font-family-sans);
     --kpzi-type-body-size: var(--kpzi-font-size-md);
     --kpzi-type-body-weight: var(--kpzi-font-weight-regular);
     --kpzi-type-body-line-height: var(--kpzi-font-line-height-normal);
     --kpzi-type-body: var(--kpzi-type-body-weight) var(--kpzi-type-body-size) /
       var(--kpzi-type-body-line-height) var(--kpzi-type-body-family);
+    --kpzi-type-body-sm-family: var(--kpzi-font-family-sans);
+    --kpzi-type-body-sm-size: var(--kpzi-font-size-sm);
+    --kpzi-type-body-sm-weight: var(--kpzi-font-weight-regular);
+    --kpzi-type-body-sm-line-height: var(--kpzi-font-line-height-sm);
+    --kpzi-type-body-sm: var(--kpzi-type-body-sm-weight) var(--kpzi-type-body-sm-size) /
+      var(--kpzi-type-body-sm-line-height) var(--kpzi-type-body-sm-family);
     --kpzi-type-label-family: var(--kpzi-font-family-sans);
     --kpzi-type-label-size: var(--kpzi-font-size-sm);
     --kpzi-type-label-weight: var(--kpzi-font-weight-medium);
-    --kpzi-type-label-line-height: var(--kpzi-font-line-height-label);
+    --kpzi-type-label-line-height: var(--kpzi-font-line-height-sm);
     --kpzi-type-label: var(--kpzi-type-label-weight) var(--kpzi-type-label-size) /
       var(--kpzi-type-label-line-height) var(--kpzi-type-label-family);
+    --kpzi-type-label-sm-family: var(--kpzi-font-family-sans);
+    --kpzi-type-label-sm-size: var(--kpzi-font-size-xs);
+    --kpzi-type-label-sm-weight: var(--kpzi-font-weight-medium);
+    --kpzi-type-label-sm-line-height: var(--kpzi-font-line-height-xs);
+    --kpzi-type-label-sm: var(--kpzi-type-label-sm-weight) var(--kpzi-type-label-sm-size) /
+      var(--kpzi-type-label-sm-line-height) var(--kpzi-type-label-sm-family);
+    --kpzi-type-caption-family: var(--kpzi-font-family-sans);
+    --kpzi-type-caption-size: var(--kpzi-font-size-xs);
+    --kpzi-type-caption-weight: var(--kpzi-font-weight-regular);
+    --kpzi-type-caption-line-height: var(--kpzi-font-line-height-xs);
+    --kpzi-type-caption: var(--kpzi-type-caption-weight) var(--kpzi-type-caption-size) /
+      var(--kpzi-type-caption-line-height) var(--kpzi-type-caption-family);
+    --kpzi-type-code-family: var(--kpzi-font-family-mono);
+    --kpzi-type-code-size: var(--kpzi-font-size-sm);
+    --kpzi-type-code-weight: var(--kpzi-font-weight-regular);
+    --kpzi-type-code-line-height: var(--kpzi-font-line-height-sm);
+    --kpzi-type-code: var(--kpzi-type-code-weight) var(--kpzi-type-code-size) /
+      var(--kpzi-type-code-line-height) var(--kpzi-type-code-family);
+
+    /* Maximum line lengths, in characters of the text's own font. */
+    --kpzi-measure-body: 65ch;
 
     /* Durations and easing. */
     --kpzi-motion-duration-fast: 100ms;
