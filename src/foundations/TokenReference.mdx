@@ -13,7 +13,7 @@ Every token in the system, read from `tokens.json`. The CSS custom properties ar
 - `--kpzi-palette-*` are primitives. Don't use them; use the semantic tokens.
 - `--kpzi-<component>-<variant|size>-<property>[-<state>]` are component tokens, for example `--kpzi-button-secondary-text-hover`. They alias semantic tokens. Override them to adjust one component without touching others.
 - State suffixes are `-hover`, `-active` (pressed) and `-disabled`.
-- Names describe a role, not an appearance: `action-subtle`, not `purple-light`.
+- Names describe a role, not an appearance: `text-muted`, not `grey-dark`.
 
 Component tokens resolve at `:root`. To theme a section, apply `data-kpzi-theme` there; to restyle a component in a section, re-declare its component tokens in that scope.
 
@@ -30,6 +30,14 @@ Component tokens resolve at `:root`. To theme a section, apply `data-kpzi-theme`
 <TokenTable prefix="border-width" />
 
 <TokenTable prefix="control" />
+
+## Layout
+
+<TokenTable prefix="breakpoint" />
+
+<TokenTable prefix="grid" />
+
+<TokenTable prefix="container" />
 
 ## Elevation and layering
 

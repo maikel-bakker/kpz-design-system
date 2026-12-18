@@ -61,7 +61,7 @@ Every component works right-to-left (Arabic, Hebrew, Persian, Urdu) without over
 - Never write direction-specific CSS (`[dir='rtl']`, `:dir()`) in components; logical properties flip on their own, including inside shadow roots.
 - Review every story right-to-left too (Storybook toolbar: Direction).
 - Components whose behaviour depends on direction (arrow-key navigation in tabs, menus and sliders, where "next" flips) also run their interaction tests right-to-left. The test helper for that is added with the first such component.
-- Directional icons (arrows, chevrons) mirror right-to-left; other icons do not. How is part of the icon system ([#3](https://github.com/maikel-bakker/kpz-design-system/issues/3)).
+- Directional icons (arrows, chevrons, send) mirror right-to-left; other icons do not. Mark them `"mirror": true` in `src/icons/icons.json`; `.kpzi-icon--mirror:dir(rtl)` in `icon.css` is the one sanctioned direction selector (Storybook: Foundations/Icons).
 
 ## Interaction tests
 
@@ -123,12 +123,12 @@ The package is `@kpzi/design-system` on npm. Releases are automated with release
 - On every push to `main`, release-please updates a release PR that bumps the version in `package.json` and writes the `CHANGELOG.md` entry from the Conventional Commits since the last release. `feat` and `fix` bump the version; before 1.0 a breaking change bumps the minor version.
 - Merging the release PR tags a GitHub release and publishes to npm through trusted publishing (OIDC, with provenance). No npm token is stored.
 - Do not edit `CHANGELOG.md` or the version by hand in feature PRs. The changelog is only as good as the commit messages, so write titles and `BREAKING CHANGE:` footers for the people who use the package.
-- `npm run build` builds the package into `dist/`; `npm run check-package` builds it and lints it with publint. `npm run size` checks each entry point against its brotli budget in `.size-limit.json`; a new entry point gets a budget, and raising one is a deliberate change explained in the PR. A new component adds an entry in `vite.lib.config.ts` and matching subpaths in `package.json` "exports". The build also writes `dist/custom-elements.json` (`scripts/build-manifest.mjs`) from each component's prop schema, the JSDoc on its keys and the class JSDoc (`@slot`, `@csspart`, `@fires`), so document the API there.
+- `npm run build` builds the package into `dist/`; `npm run check-package` builds it and lints it with publint. `npm run size` checks each entry point against its brotli budget in `.size-limit.json`; a new entry point gets a budget, and raising one is a deliberate change explained in the PR. A new component adds an entry in `vite.lib.config.ts` and matching subpaths in `package.json` "exports". `package.json` "sideEffects" applies to this package's own `src/` files too, so a module that registers an element (a component's `index.ts`, which calls `defineElement`) must match an entry there; otherwise the production bundler drops the side-effect-only `import './index'` in its stories and the built Storybook shows unregistered elements. `src/components/*/index.ts` is listed for that reason, and `npm run check-storybook` (in CI) catches a regression. The build also writes `dist/custom-elements.json` (`scripts/build-manifest.mjs`) from each component's prop schema, the JSDoc on its keys and the class JSDoc (`@slot`, `@csspart`, `@fires`), so document the API there.
 - Merging a release PR publishes publicly, so it needs the user's explicit go-ahead.
 
 ## CI and hosting
 
-`.github/workflows/ci.yml` runs on every pull request and push to `main`: commitlint, type check, linting, unit tests, interaction tests, the package build with publint, bundle-size budgets, and the Storybook build. A push to `main` that passes deploys `storybook-static` to GitHub Pages. Storybook is served from a sub-path, so links and assets in `.storybook/` must be relative (`./brand/…`, not `/brand/…`).
+`.github/workflows/ci.yml` runs on every pull request and push to `main`: commitlint, type check, linting, unit tests, interaction tests, the package build with publint, bundle-size budgets, and the Storybook build. After the Storybook build, `npm run check-storybook` loads every component story from `storybook-static/` and fails if an element is not registered. A push to `main` that passes deploys `storybook-static` to GitHub Pages. Storybook is served from a sub-path, so links and assets in `.storybook/` must be relative (`./brand/…`, not `/brand/…`).
 
 ## Commands
 
@@ -140,6 +140,7 @@ The package is `@kpzi/design-system` on npm. Releases are automated with release
 - `npm run test-storybook` (interaction tests, once)
 - `npm test` (both projects, watch mode)
 - `npm run build-storybook`
+- `npm run check-storybook` (serve `storybook-static/` statically and check that every `kpzi-*` element in the component stories is registered, in both themes; run after `npm run build-storybook`)
 - `npm run storybook`
 - `npm run build` (the npm package, into `dist/`)
 - `npm run check-package` (build and lint the package with publint)
