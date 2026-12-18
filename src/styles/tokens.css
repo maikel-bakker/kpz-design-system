@@ -19,421 +19,438 @@
  *   - component tokens and shadow roots need no theme code: the light-dark() value travels
  *     through var() and resolves where it is used.
  * Requires light-dark() support (Chrome/Edge 123, Firefox 120, Safari 17.5).
+ *
+ * This file is the only global KPZI CSS: custom properties and `color-scheme` on :root, and
+ * nothing else. It sits in the `kpzi.tokens` cascade layer, so an app's own (unlayered)
+ * --kpzi-* declarations override it.
  */
 
-:root {
-  color-scheme: light dark;
-}
-
-[data-kpzi-theme='light'] {
-  color-scheme: light;
-}
-
-[data-kpzi-theme='dark'] {
-  color-scheme: dark;
-}
-
-:root {
-  /*
-   * Palette primitives: the Material 3 baseline tones, KPZI's brand palette, for both themes. Never
-   * consumed by components.
-   */
-  --kpzi-palette-transparent: transparent;
-  --kpzi-palette-neutral-0-alpha-15: #00000026;
-  --kpzi-palette-neutral-0-alpha-30: #0000004d;
-  --kpzi-palette-neutral-0-alpha-32: #00000052;
-  --kpzi-palette-neutral-0-alpha-50: #00000080;
-  --kpzi-palette-neutral-4: #0f0d13;
-  --kpzi-palette-neutral-6: #141218;
-  --kpzi-palette-neutral-10: #1d1b20;
-  --kpzi-palette-neutral-12: #211f26;
-  --kpzi-palette-neutral-17: #2b2930;
-  --kpzi-palette-neutral-22: #36343b;
-  --kpzi-palette-neutral-90: #e6e0e9;
-  --kpzi-palette-neutral-92: #ece6f0;
-  --kpzi-palette-neutral-94: #f3edf7;
-  --kpzi-palette-neutral-99: #fffbfe;
-  --kpzi-palette-neutral-100: #fff;
-  --kpzi-palette-neutral-variant-30: #49454f;
-  --kpzi-palette-neutral-variant-50: #79747e;
-  --kpzi-palette-neutral-variant-60: #938f99;
-  --kpzi-palette-neutral-variant-80: #cac4d0;
-  --kpzi-palette-purple-10: #21005d;
-  --kpzi-palette-purple-20: #381e72;
-  --kpzi-palette-purple-30: #4f378b;
-  --kpzi-palette-purple-40: #6750a4;
-  --kpzi-palette-purple-80: #d0bcff;
-  --kpzi-palette-purple-90: #eaddff;
-  --kpzi-palette-purple-95: #f6edff;
-  --kpzi-palette-red-10: #410e0b;
-  --kpzi-palette-red-20: #601410;
-  --kpzi-palette-red-30: #8c1d18;
-  --kpzi-palette-red-40: #b3261e;
-  --kpzi-palette-red-80: #f2b8b5;
-  --kpzi-palette-red-90: #f9dedc;
-  --kpzi-palette-green-10: #002113;
-  --kpzi-palette-green-20: #003824;
-  --kpzi-palette-green-30: #005236;
-  --kpzi-palette-green-40: #006c49;
-  --kpzi-palette-green-80: #6ddba7;
-  --kpzi-palette-green-90: #8af8c2;
-  --kpzi-palette-orange-10: #2f1500;
-  --kpzi-palette-orange-20: #4e2600;
-  --kpzi-palette-orange-30: #6e3900;
-  --kpzi-palette-orange-40: #914c00;
-  --kpzi-palette-orange-80: #ffb77f;
-  --kpzi-palette-orange-90: #ffdcc3;
-  --kpzi-palette-blue-10: #06006c;
-  --kpzi-palette-blue-20: #130ba2;
-  --kpzi-palette-blue-30: #3031b7;
-  --kpzi-palette-blue-40: #4a4dcf;
-  --kpzi-palette-blue-80: #c0c1ff;
-  --kpzi-palette-blue-90: #e1e0ff;
-
-  /*
-   * Semantic colours. Each has a light $value and a dark $extensions.kpzi.darkValue, emitted as
-   * light-dark(<light>, <dark>). M3 roles per theme: foundations.md.
-   */
-  --kpzi-color-canvas: light-dark(var(--kpzi-palette-neutral-99), var(--kpzi-palette-neutral-6));
-  --kpzi-color-surface: light-dark(var(--kpzi-palette-neutral-100), var(--kpzi-palette-neutral-4));
-  --kpzi-color-surface-raised: light-dark(
-    var(--kpzi-palette-neutral-94),
-    var(--kpzi-palette-neutral-12)
-  );
-  --kpzi-color-surface-overlay: light-dark(
-    var(--kpzi-palette-neutral-92),
-    var(--kpzi-palette-neutral-17)
-  );
-  --kpzi-color-scrim: light-dark(
-    var(--kpzi-palette-neutral-0-alpha-32),
-    var(--kpzi-palette-neutral-0-alpha-50)
-  );
-  --kpzi-color-shadow-key: light-dark(
-    var(--kpzi-palette-neutral-0-alpha-30),
-    var(--kpzi-palette-neutral-0-alpha-30)
-  );
-  --kpzi-color-shadow-ambient: light-dark(
-    var(--kpzi-palette-neutral-0-alpha-15),
-    var(--kpzi-palette-neutral-0-alpha-15)
-  );
-  --kpzi-color-surface-disabled: light-dark(
-    var(--kpzi-palette-neutral-90),
-    var(--kpzi-palette-neutral-22)
-  );
-  --kpzi-color-transparent: var(--kpzi-palette-transparent);
-  --kpzi-color-text: light-dark(var(--kpzi-palette-neutral-10), var(--kpzi-palette-neutral-90));
-  --kpzi-color-text-muted: light-dark(
-    var(--kpzi-palette-neutral-variant-30),
-    var(--kpzi-palette-neutral-variant-80)
-  );
-  --kpzi-color-text-disabled: light-dark(
-    var(--kpzi-palette-neutral-variant-60),
-    var(--kpzi-palette-neutral-variant-50)
-  );
-  --kpzi-color-border: light-dark(
-    var(--kpzi-palette-neutral-variant-80),
-    var(--kpzi-palette-neutral-variant-30)
-  );
-  --kpzi-color-border-strong: light-dark(
-    var(--kpzi-palette-neutral-variant-50),
-    var(--kpzi-palette-neutral-variant-60)
-  );
-  --kpzi-color-action: light-dark(var(--kpzi-palette-purple-40), var(--kpzi-palette-purple-80));
-  --kpzi-color-action-hover: light-dark(
-    var(--kpzi-palette-purple-30),
-    var(--kpzi-palette-purple-90)
-  );
-  --kpzi-color-action-active: light-dark(
-    var(--kpzi-palette-purple-20),
-    var(--kpzi-palette-purple-95)
-  );
-  --kpzi-color-action-subtle: light-dark(
-    var(--kpzi-palette-purple-95),
-    var(--kpzi-palette-purple-10)
-  );
-  --kpzi-color-action-subtle-hover: light-dark(
-    var(--kpzi-palette-purple-90),
-    var(--kpzi-palette-purple-20)
-  );
-  --kpzi-color-action-subtle-active: light-dark(
-    var(--kpzi-palette-purple-80),
-    var(--kpzi-palette-purple-30)
-  );
-  --kpzi-color-on-action: light-dark(
-    var(--kpzi-palette-neutral-100),
-    var(--kpzi-palette-purple-20)
-  );
-  --kpzi-color-focus: light-dark(var(--kpzi-palette-purple-40), var(--kpzi-palette-purple-80));
-  --kpzi-color-danger: light-dark(var(--kpzi-palette-red-40), var(--kpzi-palette-red-80));
-  --kpzi-color-on-danger: light-dark(var(--kpzi-palette-neutral-100), var(--kpzi-palette-red-20));
-  --kpzi-color-danger-subtle: light-dark(var(--kpzi-palette-red-90), var(--kpzi-palette-red-30));
-  --kpzi-color-on-danger-subtle: light-dark(var(--kpzi-palette-red-10), var(--kpzi-palette-red-90));
-  --kpzi-color-success: light-dark(var(--kpzi-palette-green-40), var(--kpzi-palette-green-80));
-  --kpzi-color-on-success: light-dark(
-    var(--kpzi-palette-neutral-100),
-    var(--kpzi-palette-green-20)
-  );
-  --kpzi-color-success-subtle: light-dark(
-    var(--kpzi-palette-green-90),
-    var(--kpzi-palette-green-30)
-  );
-  --kpzi-color-on-success-subtle: light-dark(
-    var(--kpzi-palette-green-10),
-    var(--kpzi-palette-green-90)
-  );
-  --kpzi-color-warning: light-dark(var(--kpzi-palette-orange-40), var(--kpzi-palette-orange-80));
-  --kpzi-color-on-warning: light-dark(
-    var(--kpzi-palette-neutral-100),
-    var(--kpzi-palette-orange-20)
-  );
-  --kpzi-color-warning-subtle: light-dark(
-    var(--kpzi-palette-orange-90),
-    var(--kpzi-palette-orange-30)
-  );
-  --kpzi-color-on-warning-subtle: light-dark(
-    var(--kpzi-palette-orange-10),
-    var(--kpzi-palette-orange-90)
-  );
-  --kpzi-color-info: light-dark(var(--kpzi-palette-blue-40), var(--kpzi-palette-blue-80));
-  --kpzi-color-on-info: light-dark(var(--kpzi-palette-neutral-100), var(--kpzi-palette-blue-20));
-  --kpzi-color-info-subtle: light-dark(var(--kpzi-palette-blue-90), var(--kpzi-palette-blue-30));
-  --kpzi-color-on-info-subtle: light-dark(var(--kpzi-palette-blue-10), var(--kpzi-palette-blue-90));
-
-  /* Spacing, on a 4px base. */
-  --kpzi-space-1: 4px;
-  --kpzi-space-2: 8px;
-  --kpzi-space-3: 12px;
-  --kpzi-space-4: 16px;
-  --kpzi-space-5: 20px;
-  --kpzi-space-6: 24px;
-  --kpzi-space-8: 32px;
-  --kpzi-space-10: 40px;
-  --kpzi-space-12: 48px;
-  --kpzi-space-16: 64px;
-
-  /* Corner radii. */
-  --kpzi-radius-sm: 4px;
-  --kpzi-radius-md: 8px;
-  --kpzi-radius-lg: 12px;
-  --kpzi-radius-pill: 999px;
-
-  /* Border widths. */
-  --kpzi-border-width-thin: 1px;
-
-  /*
-   * Elevation shadows, Material 3 levels 1 to 5 (level 0 is no shadow: box-shadow: none). A key and
-   * an ambient layer, the same in both themes. Pair them with a surface: surface-raised in flow,
-   * surface-overlay in the top layer. Forced-colors mode drops shadows, so every elevated surface
-   * also has a border (transparent outside forced colors).
-   */
-  --kpzi-elevation-1:
-    0px 1px 2px 0px var(--kpzi-color-shadow-key), 0px 1px 3px 1px var(--kpzi-color-shadow-ambient);
-  --kpzi-elevation-2:
-    0px 1px 2px 0px var(--kpzi-color-shadow-key), 0px 2px 6px 2px var(--kpzi-color-shadow-ambient);
-  --kpzi-elevation-3:
-    0px 1px 3px 0px var(--kpzi-color-shadow-key), 0px 4px 8px 3px var(--kpzi-color-shadow-ambient);
-  --kpzi-elevation-4:
-    0px 2px 3px 0px var(--kpzi-color-shadow-key), 0px 6px 10px 4px var(--kpzi-color-shadow-ambient);
-  --kpzi-elevation-5:
-    0px 4px 4px 0px var(--kpzi-color-shadow-key), 0px 8px 12px 6px var(--kpzi-color-shadow-ambient);
-
-  /*
-   * z-index for stacking inside the page only. Overlays (menus, popovers, tooltips, dialogs,
-   * toasts) go in the top layer with the popover attribute or a modal <dialog>, which sits above
-   * every z-index, so they take no z-index token.
-   */
-  --kpzi-layer-raised: 1;
-  --kpzi-layer-sticky: 2;
-
-  /* Control heights. */
-  --kpzi-control-height-sm: 32px;
-  --kpzi-control-height-md: 44px;
-
-  /* Focus ring. */
-  --kpzi-focus-ring-color: var(--kpzi-color-focus);
-  --kpzi-focus-ring-width: 3px;
-  --kpzi-focus-ring-offset: 2px;
-
-  /* Typography primitives. */
-  --kpzi-font-family-sans:
-    'Noto Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --kpzi-font-family-mono:
-    'Noto Sans Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
-  --kpzi-font-size-xs: 0.75rem;
-  --kpzi-font-size-sm: 0.875rem;
-  --kpzi-font-size-md: 1rem;
-  --kpzi-font-size-lg: 1.375rem;
-  --kpzi-font-size-xl: 1.5rem;
-  --kpzi-font-size-2xl: 1.75rem;
-  --kpzi-font-size-3xl: 2rem;
-  --kpzi-font-size-4xl: 2.8125rem;
-  --kpzi-font-weight-regular: 400;
-  --kpzi-font-weight-medium: 500;
-  --kpzi-font-line-height-xs: 1rem;
-  --kpzi-font-line-height-sm: 1.25rem;
-  --kpzi-font-line-height-md: 1.5rem;
-  --kpzi-font-line-height-lg: 1.75rem;
-  --kpzi-font-line-height-xl: 2rem;
-  --kpzi-font-line-height-2xl: 2.25rem;
-  --kpzi-font-line-height-3xl: 2.5rem;
-  --kpzi-font-line-height-4xl: 3.25rem;
-  --kpzi-font-line-height-normal: 1.5;
-
-  /*
-   * Typography roles, emitted as longhand parts plus a `font` shorthand. Sizes follow the Material
-   * 3 type scale. The role is visual; the heading level stays semantic HTML.
-   */
-  --kpzi-type-display-family: var(--kpzi-font-family-sans);
-  --kpzi-type-display-size: var(--kpzi-font-size-4xl);
-  --kpzi-type-display-weight: var(--kpzi-font-weight-regular);
-  --kpzi-type-display-line-height: var(--kpzi-font-line-height-4xl);
-  --kpzi-type-display: var(--kpzi-type-display-weight) var(--kpzi-type-display-size) /
-    var(--kpzi-type-display-line-height) var(--kpzi-type-display-family);
-  --kpzi-type-heading-xl-family: var(--kpzi-font-family-sans);
-  --kpzi-type-heading-xl-size: var(--kpzi-font-size-3xl);
-  --kpzi-type-heading-xl-weight: var(--kpzi-font-weight-regular);
-  --kpzi-type-heading-xl-line-height: var(--kpzi-font-line-height-3xl);
-  --kpzi-type-heading-xl: var(--kpzi-type-heading-xl-weight) var(--kpzi-type-heading-xl-size) /
-    var(--kpzi-type-heading-xl-line-height) var(--kpzi-type-heading-xl-family);
-  --kpzi-type-heading-lg-family: var(--kpzi-font-family-sans);
-  --kpzi-type-heading-lg-size: var(--kpzi-font-size-2xl);
-  --kpzi-type-heading-lg-weight: var(--kpzi-font-weight-regular);
-  --kpzi-type-heading-lg-line-height: var(--kpzi-font-line-height-2xl);
-  --kpzi-type-heading-lg: var(--kpzi-type-heading-lg-weight) var(--kpzi-type-heading-lg-size) /
-    var(--kpzi-type-heading-lg-line-height) var(--kpzi-type-heading-lg-family);
-  --kpzi-type-heading-md-family: var(--kpzi-font-family-sans);
-  --kpzi-type-heading-md-size: var(--kpzi-font-size-xl);
-  --kpzi-type-heading-md-weight: var(--kpzi-font-weight-regular);
-  --kpzi-type-heading-md-line-height: var(--kpzi-font-line-height-xl);
-  --kpzi-type-heading-md: var(--kpzi-type-heading-md-weight) var(--kpzi-type-heading-md-size) /
-    var(--kpzi-type-heading-md-line-height) var(--kpzi-type-heading-md-family);
-  --kpzi-type-heading-sm-family: var(--kpzi-font-family-sans);
-  --kpzi-type-heading-sm-size: var(--kpzi-font-size-lg);
-  --kpzi-type-heading-sm-weight: var(--kpzi-font-weight-regular);
-  --kpzi-type-heading-sm-line-height: var(--kpzi-font-line-height-lg);
-  --kpzi-type-heading-sm: var(--kpzi-type-heading-sm-weight) var(--kpzi-type-heading-sm-size) /
-    var(--kpzi-type-heading-sm-line-height) var(--kpzi-type-heading-sm-family);
-  --kpzi-type-title-family: var(--kpzi-font-family-sans);
-  --kpzi-type-title-size: var(--kpzi-font-size-md);
-  --kpzi-type-title-weight: var(--kpzi-font-weight-medium);
-  --kpzi-type-title-line-height: var(--kpzi-font-line-height-md);
-  --kpzi-type-title: var(--kpzi-type-title-weight) var(--kpzi-type-title-size) /
-    var(--kpzi-type-title-line-height) var(--kpzi-type-title-family);
-  --kpzi-type-body-family: var(--kpzi-font-family-sans);
-  --kpzi-type-body-size: var(--kpzi-font-size-md);
-  --kpzi-type-body-weight: var(--kpzi-font-weight-regular);
-  --kpzi-type-body-line-height: var(--kpzi-font-line-height-normal);
-  --kpzi-type-body: var(--kpzi-type-body-weight) var(--kpzi-type-body-size) /
-    var(--kpzi-type-body-line-height) var(--kpzi-type-body-family);
-  --kpzi-type-body-sm-family: var(--kpzi-font-family-sans);
-  --kpzi-type-body-sm-size: var(--kpzi-font-size-sm);
-  --kpzi-type-body-sm-weight: var(--kpzi-font-weight-regular);
-  --kpzi-type-body-sm-line-height: var(--kpzi-font-line-height-sm);
-  --kpzi-type-body-sm: var(--kpzi-type-body-sm-weight) var(--kpzi-type-body-sm-size) /
-    var(--kpzi-type-body-sm-line-height) var(--kpzi-type-body-sm-family);
-  --kpzi-type-label-family: var(--kpzi-font-family-sans);
-  --kpzi-type-label-size: var(--kpzi-font-size-sm);
-  --kpzi-type-label-weight: var(--kpzi-font-weight-medium);
-  --kpzi-type-label-line-height: var(--kpzi-font-line-height-sm);
-  --kpzi-type-label: var(--kpzi-type-label-weight) var(--kpzi-type-label-size) /
-    var(--kpzi-type-label-line-height) var(--kpzi-type-label-family);
-  --kpzi-type-label-sm-family: var(--kpzi-font-family-sans);
-  --kpzi-type-label-sm-size: var(--kpzi-font-size-xs);
-  --kpzi-type-label-sm-weight: var(--kpzi-font-weight-medium);
-  --kpzi-type-label-sm-line-height: var(--kpzi-font-line-height-xs);
-  --kpzi-type-label-sm: var(--kpzi-type-label-sm-weight) var(--kpzi-type-label-sm-size) /
-    var(--kpzi-type-label-sm-line-height) var(--kpzi-type-label-sm-family);
-  --kpzi-type-caption-family: var(--kpzi-font-family-sans);
-  --kpzi-type-caption-size: var(--kpzi-font-size-xs);
-  --kpzi-type-caption-weight: var(--kpzi-font-weight-regular);
-  --kpzi-type-caption-line-height: var(--kpzi-font-line-height-xs);
-  --kpzi-type-caption: var(--kpzi-type-caption-weight) var(--kpzi-type-caption-size) /
-    var(--kpzi-type-caption-line-height) var(--kpzi-type-caption-family);
-  --kpzi-type-code-family: var(--kpzi-font-family-mono);
-  --kpzi-type-code-size: var(--kpzi-font-size-sm);
-  --kpzi-type-code-weight: var(--kpzi-font-weight-regular);
-  --kpzi-type-code-line-height: var(--kpzi-font-line-height-sm);
-  --kpzi-type-code: var(--kpzi-type-code-weight) var(--kpzi-type-code-size) /
-    var(--kpzi-type-code-line-height) var(--kpzi-type-code-family);
-
-  /* Maximum line lengths, in characters of the text's own font. */
-  --kpzi-measure-body: 65ch;
-
-  /* Durations and easing. */
-  --kpzi-motion-duration-fast: 100ms;
-  --kpzi-motion-duration-normal: 200ms;
-  --kpzi-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
-
-  /* Button. Component tokens alias semantic tokens only. */
-  --kpzi-button-gap: var(--kpzi-space-2);
-  --kpzi-button-radius: var(--kpzi-radius-pill);
-  --kpzi-button-border-width: var(--kpzi-border-width-thin);
-  --kpzi-button-transition-duration: var(--kpzi-motion-duration-fast);
-  --kpzi-button-transition-easing: var(--kpzi-motion-easing-standard);
-  --kpzi-button-focus-ring-color: var(--kpzi-focus-ring-color);
-  --kpzi-button-focus-ring-width: var(--kpzi-focus-ring-width);
-  --kpzi-button-focus-ring-offset: var(--kpzi-focus-ring-offset);
-
-  --kpzi-button-md-min-height: var(--kpzi-control-height-md);
-  --kpzi-button-md-padding-inline: var(--kpzi-space-6);
-  --kpzi-button-md-padding-block: var(--kpzi-space-2);
-  --kpzi-button-md-label: var(--kpzi-type-label);
-
-  --kpzi-button-sm-min-height: var(--kpzi-control-height-sm);
-  --kpzi-button-sm-padding-inline: var(--kpzi-space-3);
-  --kpzi-button-sm-padding-block: var(--kpzi-space-1);
-  --kpzi-button-sm-label: var(--kpzi-type-label);
-
-  /* M3 filled button. */
-  --kpzi-button-primary-background: var(--kpzi-color-action);
-  --kpzi-button-primary-background-hover: var(--kpzi-color-action-hover);
-  --kpzi-button-primary-background-active: var(--kpzi-color-action-active);
-  --kpzi-button-primary-background-disabled: var(--kpzi-color-surface-disabled);
-  --kpzi-button-primary-text: var(--kpzi-color-on-action);
-  --kpzi-button-primary-text-hover: var(--kpzi-color-on-action);
-  --kpzi-button-primary-text-active: var(--kpzi-color-on-action);
-  --kpzi-button-primary-text-disabled: var(--kpzi-color-text-disabled);
-  --kpzi-button-primary-border: var(--kpzi-color-action);
-  --kpzi-button-primary-border-hover: var(--kpzi-color-action-hover);
-  --kpzi-button-primary-border-active: var(--kpzi-color-action-active);
-  --kpzi-button-primary-border-disabled: var(--kpzi-color-surface-disabled);
-
-  /* M3 outlined button. */
-  --kpzi-button-secondary-background: var(--kpzi-color-transparent);
-  --kpzi-button-secondary-background-hover: var(--kpzi-color-action-subtle);
-  --kpzi-button-secondary-background-active: var(--kpzi-color-action-subtle-active);
-  --kpzi-button-secondary-background-disabled: var(--kpzi-color-transparent);
-  --kpzi-button-secondary-text: var(--kpzi-color-action);
-  --kpzi-button-secondary-text-hover: var(--kpzi-color-action-hover);
-  --kpzi-button-secondary-text-active: var(--kpzi-color-action-active);
-  --kpzi-button-secondary-text-disabled: var(--kpzi-color-text-disabled);
-  --kpzi-button-secondary-border: var(--kpzi-color-border-strong);
-  --kpzi-button-secondary-border-hover: var(--kpzi-color-border-strong);
-  --kpzi-button-secondary-border-active: var(--kpzi-color-action);
-  --kpzi-button-secondary-border-disabled: var(--kpzi-color-border);
-
-  /* M3 text button. */
-  --kpzi-button-tertiary-background: var(--kpzi-color-transparent);
-  --kpzi-button-tertiary-background-hover: var(--kpzi-color-action-subtle);
-  --kpzi-button-tertiary-background-active: var(--kpzi-color-action-subtle-active);
-  --kpzi-button-tertiary-background-disabled: var(--kpzi-color-transparent);
-  --kpzi-button-tertiary-text: var(--kpzi-color-action);
-  --kpzi-button-tertiary-text-hover: var(--kpzi-color-action-hover);
-  --kpzi-button-tertiary-text-active: var(--kpzi-color-action-active);
-  --kpzi-button-tertiary-text-disabled: var(--kpzi-color-text-disabled);
-  --kpzi-button-tertiary-border: var(--kpzi-color-transparent);
-  --kpzi-button-tertiary-border-hover: var(--kpzi-color-transparent);
-  --kpzi-button-tertiary-border-active: var(--kpzi-color-transparent);
-  --kpzi-button-tertiary-border-disabled: var(--kpzi-color-transparent);
-}
-
-/*
- * Under prefers-reduced-motion: reduce, all motion.duration tokens resolve to 0ms at :root.
- * Components must use duration tokens so this applies automatically.
- */
-@media (prefers-reduced-motion: reduce) {
+@layer kpzi.tokens {
   :root {
-    --kpzi-motion-duration-fast: 0ms;
-    --kpzi-motion-duration-normal: 0ms;
+    color-scheme: light dark;
+  }
+
+  [data-kpzi-theme='light'] {
+    color-scheme: light;
+  }
+
+  [data-kpzi-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  :root {
+    /*
+     * Palette primitives: the Material 3 baseline tones, KPZI's brand palette, for both themes.
+     * Never consumed by components.
+     */
+    --kpzi-palette-transparent: transparent;
+    --kpzi-palette-neutral-0-alpha-15: #00000026;
+    --kpzi-palette-neutral-0-alpha-30: #0000004d;
+    --kpzi-palette-neutral-0-alpha-32: #00000052;
+    --kpzi-palette-neutral-0-alpha-50: #00000080;
+    --kpzi-palette-neutral-4: #0f0d13;
+    --kpzi-palette-neutral-6: #141218;
+    --kpzi-palette-neutral-10: #1d1b20;
+    --kpzi-palette-neutral-12: #211f26;
+    --kpzi-palette-neutral-17: #2b2930;
+    --kpzi-palette-neutral-22: #36343b;
+    --kpzi-palette-neutral-90: #e6e0e9;
+    --kpzi-palette-neutral-92: #ece6f0;
+    --kpzi-palette-neutral-94: #f3edf7;
+    --kpzi-palette-neutral-99: #fffbfe;
+    --kpzi-palette-neutral-100: #fff;
+    --kpzi-palette-neutral-variant-30: #49454f;
+    --kpzi-palette-neutral-variant-50: #79747e;
+    --kpzi-palette-neutral-variant-60: #938f99;
+    --kpzi-palette-neutral-variant-80: #cac4d0;
+    --kpzi-palette-purple-10: #21005d;
+    --kpzi-palette-purple-20: #381e72;
+    --kpzi-palette-purple-30: #4f378b;
+    --kpzi-palette-purple-40: #6750a4;
+    --kpzi-palette-purple-80: #d0bcff;
+    --kpzi-palette-purple-90: #eaddff;
+    --kpzi-palette-purple-95: #f6edff;
+    --kpzi-palette-red-10: #410e0b;
+    --kpzi-palette-red-20: #601410;
+    --kpzi-palette-red-30: #8c1d18;
+    --kpzi-palette-red-40: #b3261e;
+    --kpzi-palette-red-80: #f2b8b5;
+    --kpzi-palette-red-90: #f9dedc;
+    --kpzi-palette-green-10: #002113;
+    --kpzi-palette-green-20: #003824;
+    --kpzi-palette-green-30: #005236;
+    --kpzi-palette-green-40: #006c49;
+    --kpzi-palette-green-80: #6ddba7;
+    --kpzi-palette-green-90: #8af8c2;
+    --kpzi-palette-orange-10: #2f1500;
+    --kpzi-palette-orange-20: #4e2600;
+    --kpzi-palette-orange-30: #6e3900;
+    --kpzi-palette-orange-40: #914c00;
+    --kpzi-palette-orange-80: #ffb77f;
+    --kpzi-palette-orange-90: #ffdcc3;
+    --kpzi-palette-blue-10: #06006c;
+    --kpzi-palette-blue-20: #130ba2;
+    --kpzi-palette-blue-30: #3031b7;
+    --kpzi-palette-blue-40: #4a4dcf;
+    --kpzi-palette-blue-80: #c0c1ff;
+    --kpzi-palette-blue-90: #e1e0ff;
+
+    /*
+     * Semantic colours. Each has a light $value and a dark $extensions.kpzi.darkValue, emitted as
+     * light-dark(<light>, <dark>). M3 roles per theme: foundations.md.
+     */
+    --kpzi-color-canvas: light-dark(var(--kpzi-palette-neutral-99), var(--kpzi-palette-neutral-6));
+    --kpzi-color-surface: light-dark(
+      var(--kpzi-palette-neutral-100),
+      var(--kpzi-palette-neutral-4)
+    );
+    --kpzi-color-surface-raised: light-dark(
+      var(--kpzi-palette-neutral-94),
+      var(--kpzi-palette-neutral-12)
+    );
+    --kpzi-color-surface-overlay: light-dark(
+      var(--kpzi-palette-neutral-92),
+      var(--kpzi-palette-neutral-17)
+    );
+    --kpzi-color-scrim: light-dark(
+      var(--kpzi-palette-neutral-0-alpha-32),
+      var(--kpzi-palette-neutral-0-alpha-50)
+    );
+    --kpzi-color-shadow-key: light-dark(
+      var(--kpzi-palette-neutral-0-alpha-30),
+      var(--kpzi-palette-neutral-0-alpha-30)
+    );
+    --kpzi-color-shadow-ambient: light-dark(
+      var(--kpzi-palette-neutral-0-alpha-15),
+      var(--kpzi-palette-neutral-0-alpha-15)
+    );
+    --kpzi-color-surface-disabled: light-dark(
+      var(--kpzi-palette-neutral-90),
+      var(--kpzi-palette-neutral-22)
+    );
+    --kpzi-color-transparent: var(--kpzi-palette-transparent);
+    --kpzi-color-text: light-dark(var(--kpzi-palette-neutral-10), var(--kpzi-palette-neutral-90));
+    --kpzi-color-text-muted: light-dark(
+      var(--kpzi-palette-neutral-variant-30),
+      var(--kpzi-palette-neutral-variant-80)
+    );
+    --kpzi-color-text-disabled: light-dark(
+      var(--kpzi-palette-neutral-variant-60),
+      var(--kpzi-palette-neutral-variant-50)
+    );
+    --kpzi-color-border: light-dark(
+      var(--kpzi-palette-neutral-variant-80),
+      var(--kpzi-palette-neutral-variant-30)
+    );
+    --kpzi-color-border-strong: light-dark(
+      var(--kpzi-palette-neutral-variant-50),
+      var(--kpzi-palette-neutral-variant-60)
+    );
+    --kpzi-color-action: light-dark(var(--kpzi-palette-purple-40), var(--kpzi-palette-purple-80));
+    --kpzi-color-action-hover: light-dark(
+      var(--kpzi-palette-purple-30),
+      var(--kpzi-palette-purple-90)
+    );
+    --kpzi-color-action-active: light-dark(
+      var(--kpzi-palette-purple-20),
+      var(--kpzi-palette-purple-95)
+    );
+    --kpzi-color-action-subtle: light-dark(
+      var(--kpzi-palette-purple-95),
+      var(--kpzi-palette-purple-10)
+    );
+    --kpzi-color-action-subtle-hover: light-dark(
+      var(--kpzi-palette-purple-90),
+      var(--kpzi-palette-purple-20)
+    );
+    --kpzi-color-action-subtle-active: light-dark(
+      var(--kpzi-palette-purple-80),
+      var(--kpzi-palette-purple-30)
+    );
+    --kpzi-color-on-action: light-dark(
+      var(--kpzi-palette-neutral-100),
+      var(--kpzi-palette-purple-20)
+    );
+    --kpzi-color-focus: light-dark(var(--kpzi-palette-purple-40), var(--kpzi-palette-purple-80));
+    --kpzi-color-danger: light-dark(var(--kpzi-palette-red-40), var(--kpzi-palette-red-80));
+    --kpzi-color-on-danger: light-dark(var(--kpzi-palette-neutral-100), var(--kpzi-palette-red-20));
+    --kpzi-color-danger-subtle: light-dark(var(--kpzi-palette-red-90), var(--kpzi-palette-red-30));
+    --kpzi-color-on-danger-subtle: light-dark(
+      var(--kpzi-palette-red-10),
+      var(--kpzi-palette-red-90)
+    );
+    --kpzi-color-success: light-dark(var(--kpzi-palette-green-40), var(--kpzi-palette-green-80));
+    --kpzi-color-on-success: light-dark(
+      var(--kpzi-palette-neutral-100),
+      var(--kpzi-palette-green-20)
+    );
+    --kpzi-color-success-subtle: light-dark(
+      var(--kpzi-palette-green-90),
+      var(--kpzi-palette-green-30)
+    );
+    --kpzi-color-on-success-subtle: light-dark(
+      var(--kpzi-palette-green-10),
+      var(--kpzi-palette-green-90)
+    );
+    --kpzi-color-warning: light-dark(var(--kpzi-palette-orange-40), var(--kpzi-palette-orange-80));
+    --kpzi-color-on-warning: light-dark(
+      var(--kpzi-palette-neutral-100),
+      var(--kpzi-palette-orange-20)
+    );
+    --kpzi-color-warning-subtle: light-dark(
+      var(--kpzi-palette-orange-90),
+      var(--kpzi-palette-orange-30)
+    );
+    --kpzi-color-on-warning-subtle: light-dark(
+      var(--kpzi-palette-orange-10),
+      var(--kpzi-palette-orange-90)
+    );
+    --kpzi-color-info: light-dark(var(--kpzi-palette-blue-40), var(--kpzi-palette-blue-80));
+    --kpzi-color-on-info: light-dark(var(--kpzi-palette-neutral-100), var(--kpzi-palette-blue-20));
+    --kpzi-color-info-subtle: light-dark(var(--kpzi-palette-blue-90), var(--kpzi-palette-blue-30));
+    --kpzi-color-on-info-subtle: light-dark(
+      var(--kpzi-palette-blue-10),
+      var(--kpzi-palette-blue-90)
+    );
+
+    /* Spacing, on a 4px base. */
+    --kpzi-space-1: 4px;
+    --kpzi-space-2: 8px;
+    --kpzi-space-3: 12px;
+    --kpzi-space-4: 16px;
+    --kpzi-space-5: 20px;
+    --kpzi-space-6: 24px;
+    --kpzi-space-8: 32px;
+    --kpzi-space-10: 40px;
+    --kpzi-space-12: 48px;
+    --kpzi-space-16: 64px;
+
+    /* Corner radii. */
+    --kpzi-radius-sm: 4px;
+    --kpzi-radius-md: 8px;
+    --kpzi-radius-lg: 12px;
+    --kpzi-radius-pill: 999px;
+
+    /* Border widths. */
+    --kpzi-border-width-thin: 1px;
+
+    /*
+     * Elevation shadows, Material 3 levels 1 to 5 (level 0 is no shadow: box-shadow: none). A key
+     * and an ambient layer, the same in both themes. Pair them with a surface: surface-raised in
+     * flow, surface-overlay in the top layer. Forced-colors mode drops shadows, so every elevated
+     * surface also has a border (transparent outside forced colors).
+     */
+    --kpzi-elevation-1:
+      0px 1px 2px 0px var(--kpzi-color-shadow-key), 0px 1px 3px 1px var(--kpzi-color-shadow-ambient);
+    --kpzi-elevation-2:
+      0px 1px 2px 0px var(--kpzi-color-shadow-key), 0px 2px 6px 2px var(--kpzi-color-shadow-ambient);
+    --kpzi-elevation-3:
+      0px 1px 3px 0px var(--kpzi-color-shadow-key), 0px 4px 8px 3px var(--kpzi-color-shadow-ambient);
+    --kpzi-elevation-4:
+      0px 2px 3px 0px var(--kpzi-color-shadow-key),
+      0px 6px 10px 4px var(--kpzi-color-shadow-ambient);
+    --kpzi-elevation-5:
+      0px 4px 4px 0px var(--kpzi-color-shadow-key),
+      0px 8px 12px 6px var(--kpzi-color-shadow-ambient);
+
+    /*
+     * z-index for stacking inside the page only. Overlays (menus, popovers, tooltips, dialogs,
+     * toasts) go in the top layer with the popover attribute or a modal <dialog>, which sits above
+     * every z-index, so they take no z-index token.
+     */
+    --kpzi-layer-raised: 1;
+    --kpzi-layer-sticky: 2;
+
+    /* Control heights. */
+    --kpzi-control-height-sm: 32px;
+    --kpzi-control-height-md: 44px;
+
+    /* Focus ring. */
+    --kpzi-focus-ring-color: var(--kpzi-color-focus);
+    --kpzi-focus-ring-width: 3px;
+    --kpzi-focus-ring-offset: 2px;
+
+    /* Typography primitives. */
+    --kpzi-font-family-sans:
+      'Noto Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --kpzi-font-family-mono:
+      'Noto Sans Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    --kpzi-font-size-xs: 0.75rem;
+    --kpzi-font-size-sm: 0.875rem;
+    --kpzi-font-size-md: 1rem;
+    --kpzi-font-size-lg: 1.375rem;
+    --kpzi-font-size-xl: 1.5rem;
+    --kpzi-font-size-2xl: 1.75rem;
+    --kpzi-font-size-3xl: 2rem;
+    --kpzi-font-size-4xl: 2.8125rem;
+    --kpzi-font-weight-regular: 400;
+    --kpzi-font-weight-medium: 500;
+    --kpzi-font-line-height-xs: 1rem;
+    --kpzi-font-line-height-sm: 1.25rem;
+    --kpzi-font-line-height-md: 1.5rem;
+    --kpzi-font-line-height-lg: 1.75rem;
+    --kpzi-font-line-height-xl: 2rem;
+    --kpzi-font-line-height-2xl: 2.25rem;
+    --kpzi-font-line-height-3xl: 2.5rem;
+    --kpzi-font-line-height-4xl: 3.25rem;
+    --kpzi-font-line-height-normal: 1.5;
+
+    /*
+     * Typography roles, emitted as longhand parts plus a `font` shorthand. Sizes follow the
+     * Material 3 type scale. The role is visual; the heading level stays semantic HTML.
+     */
+    --kpzi-type-display-family: var(--kpzi-font-family-sans);
+    --kpzi-type-display-size: var(--kpzi-font-size-4xl);
+    --kpzi-type-display-weight: var(--kpzi-font-weight-regular);
+    --kpzi-type-display-line-height: var(--kpzi-font-line-height-4xl);
+    --kpzi-type-display: var(--kpzi-type-display-weight) var(--kpzi-type-display-size) /
+      var(--kpzi-type-display-line-height) var(--kpzi-type-display-family);
+    --kpzi-type-heading-xl-family: var(--kpzi-font-family-sans);
+    --kpzi-type-heading-xl-size: var(--kpzi-font-size-3xl);
+    --kpzi-type-heading-xl-weight: var(--kpzi-font-weight-regular);
+    --kpzi-type-heading-xl-line-height: var(--kpzi-font-line-height-3xl);
+    --kpzi-type-heading-xl: var(--kpzi-type-heading-xl-weight) var(--kpzi-type-heading-xl-size) /
+      var(--kpzi-type-heading-xl-line-height) var(--kpzi-type-heading-xl-family);
+    --kpzi-type-heading-lg-family: var(--kpzi-font-family-sans);
+    --kpzi-type-heading-lg-size: var(--kpzi-font-size-2xl);
+    --kpzi-type-heading-lg-weight: var(--kpzi-font-weight-regular);
+    --kpzi-type-heading-lg-line-height: var(--kpzi-font-line-height-2xl);
+    --kpzi-type-heading-lg: var(--kpzi-type-heading-lg-weight) var(--kpzi-type-heading-lg-size) /
+      var(--kpzi-type-heading-lg-line-height) var(--kpzi-type-heading-lg-family);
+    --kpzi-type-heading-md-family: var(--kpzi-font-family-sans);
+    --kpzi-type-heading-md-size: var(--kpzi-font-size-xl);
+    --kpzi-type-heading-md-weight: var(--kpzi-font-weight-regular);
+    --kpzi-type-heading-md-line-height: var(--kpzi-font-line-height-xl);
+    --kpzi-type-heading-md: var(--kpzi-type-heading-md-weight) var(--kpzi-type-heading-md-size) /
+      var(--kpzi-type-heading-md-line-height) var(--kpzi-type-heading-md-family);
+    --kpzi-type-heading-sm-family: var(--kpzi-font-family-sans);
+    --kpzi-type-heading-sm-size: var(--kpzi-font-size-lg);
+    --kpzi-type-heading-sm-weight: var(--kpzi-font-weight-regular);
+    --kpzi-type-heading-sm-line-height: var(--kpzi-font-line-height-lg);
+    --kpzi-type-heading-sm: var(--kpzi-type-heading-sm-weight) var(--kpzi-type-heading-sm-size) /
+      var(--kpzi-type-heading-sm-line-height) var(--kpzi-type-heading-sm-family);
+    --kpzi-type-title-family: var(--kpzi-font-family-sans);
+    --kpzi-type-title-size: var(--kpzi-font-size-md);
+    --kpzi-type-title-weight: var(--kpzi-font-weight-medium);
+    --kpzi-type-title-line-height: var(--kpzi-font-line-height-md);
+    --kpzi-type-title: var(--kpzi-type-title-weight) var(--kpzi-type-title-size) /
+      var(--kpzi-type-title-line-height) var(--kpzi-type-title-family);
+    --kpzi-type-body-family: var(--kpzi-font-family-sans);
+    --kpzi-type-body-size: var(--kpzi-font-size-md);
+    --kpzi-type-body-weight: var(--kpzi-font-weight-regular);
+    --kpzi-type-body-line-height: var(--kpzi-font-line-height-normal);
+    --kpzi-type-body: var(--kpzi-type-body-weight) var(--kpzi-type-body-size) /
+      var(--kpzi-type-body-line-height) var(--kpzi-type-body-family);
+    --kpzi-type-body-sm-family: var(--kpzi-font-family-sans);
+    --kpzi-type-body-sm-size: var(--kpzi-font-size-sm);
+    --kpzi-type-body-sm-weight: var(--kpzi-font-weight-regular);
+    --kpzi-type-body-sm-line-height: var(--kpzi-font-line-height-sm);
+    --kpzi-type-body-sm: var(--kpzi-type-body-sm-weight) var(--kpzi-type-body-sm-size) /
+      var(--kpzi-type-body-sm-line-height) var(--kpzi-type-body-sm-family);
+    --kpzi-type-label-family: var(--kpzi-font-family-sans);
+    --kpzi-type-label-size: var(--kpzi-font-size-sm);
+    --kpzi-type-label-weight: var(--kpzi-font-weight-medium);
+    --kpzi-type-label-line-height: var(--kpzi-font-line-height-sm);
+    --kpzi-type-label: var(--kpzi-type-label-weight) var(--kpzi-type-label-size) /
+      var(--kpzi-type-label-line-height) var(--kpzi-type-label-family);
+    --kpzi-type-label-sm-family: var(--kpzi-font-family-sans);
+    --kpzi-type-label-sm-size: var(--kpzi-font-size-xs);
+    --kpzi-type-label-sm-weight: var(--kpzi-font-weight-medium);
+    --kpzi-type-label-sm-line-height: var(--kpzi-font-line-height-xs);
+    --kpzi-type-label-sm: var(--kpzi-type-label-sm-weight) var(--kpzi-type-label-sm-size) /
+      var(--kpzi-type-label-sm-line-height) var(--kpzi-type-label-sm-family);
+    --kpzi-type-caption-family: var(--kpzi-font-family-sans);
+    --kpzi-type-caption-size: var(--kpzi-font-size-xs);
+    --kpzi-type-caption-weight: var(--kpzi-font-weight-regular);
+    --kpzi-type-caption-line-height: var(--kpzi-font-line-height-xs);
+    --kpzi-type-caption: var(--kpzi-type-caption-weight) var(--kpzi-type-caption-size) /
+      var(--kpzi-type-caption-line-height) var(--kpzi-type-caption-family);
+    --kpzi-type-code-family: var(--kpzi-font-family-mono);
+    --kpzi-type-code-size: var(--kpzi-font-size-sm);
+    --kpzi-type-code-weight: var(--kpzi-font-weight-regular);
+    --kpzi-type-code-line-height: var(--kpzi-font-line-height-sm);
+    --kpzi-type-code: var(--kpzi-type-code-weight) var(--kpzi-type-code-size) /
+      var(--kpzi-type-code-line-height) var(--kpzi-type-code-family);
+
+    /* Maximum line lengths, in characters of the text's own font. */
+    --kpzi-measure-body: 65ch;
+
+    /* Durations and easing. */
+    --kpzi-motion-duration-fast: 100ms;
+    --kpzi-motion-duration-normal: 200ms;
+    --kpzi-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+
+    /* Button. Component tokens alias semantic tokens only. */
+    --kpzi-button-gap: var(--kpzi-space-2);
+    --kpzi-button-radius: var(--kpzi-radius-pill);
+    --kpzi-button-border-width: var(--kpzi-border-width-thin);
+    --kpzi-button-transition-duration: var(--kpzi-motion-duration-fast);
+    --kpzi-button-transition-easing: var(--kpzi-motion-easing-standard);
+    --kpzi-button-focus-ring-color: var(--kpzi-focus-ring-color);
+    --kpzi-button-focus-ring-width: var(--kpzi-focus-ring-width);
+    --kpzi-button-focus-ring-offset: var(--kpzi-focus-ring-offset);
+
+    --kpzi-button-md-min-height: var(--kpzi-control-height-md);
+    --kpzi-button-md-padding-inline: var(--kpzi-space-6);
+    --kpzi-button-md-padding-block: var(--kpzi-space-2);
+    --kpzi-button-md-label: var(--kpzi-type-label);
+
+    --kpzi-button-sm-min-height: var(--kpzi-control-height-sm);
+    --kpzi-button-sm-padding-inline: var(--kpzi-space-3);
+    --kpzi-button-sm-padding-block: var(--kpzi-space-1);
+    --kpzi-button-sm-label: var(--kpzi-type-label);
+
+    /* M3 filled button. */
+    --kpzi-button-primary-background: var(--kpzi-color-action);
+    --kpzi-button-primary-background-hover: var(--kpzi-color-action-hover);
+    --kpzi-button-primary-background-active: var(--kpzi-color-action-active);
+    --kpzi-button-primary-background-disabled: var(--kpzi-color-surface-disabled);
+    --kpzi-button-primary-text: var(--kpzi-color-on-action);
+    --kpzi-button-primary-text-hover: var(--kpzi-color-on-action);
+    --kpzi-button-primary-text-active: var(--kpzi-color-on-action);
+    --kpzi-button-primary-text-disabled: var(--kpzi-color-text-disabled);
+    --kpzi-button-primary-border: var(--kpzi-color-action);
+    --kpzi-button-primary-border-hover: var(--kpzi-color-action-hover);
+    --kpzi-button-primary-border-active: var(--kpzi-color-action-active);
+    --kpzi-button-primary-border-disabled: var(--kpzi-color-surface-disabled);
+
+    /* M3 outlined button. */
+    --kpzi-button-secondary-background: var(--kpzi-color-transparent);
+    --kpzi-button-secondary-background-hover: var(--kpzi-color-action-subtle);
+    --kpzi-button-secondary-background-active: var(--kpzi-color-action-subtle-active);
+    --kpzi-button-secondary-background-disabled: var(--kpzi-color-transparent);
+    --kpzi-button-secondary-text: var(--kpzi-color-action);
+    --kpzi-button-secondary-text-hover: var(--kpzi-color-action-hover);
+    --kpzi-button-secondary-text-active: var(--kpzi-color-action-active);
+    --kpzi-button-secondary-text-disabled: var(--kpzi-color-text-disabled);
+    --kpzi-button-secondary-border: var(--kpzi-color-border-strong);
+    --kpzi-button-secondary-border-hover: var(--kpzi-color-border-strong);
+    --kpzi-button-secondary-border-active: var(--kpzi-color-action);
+    --kpzi-button-secondary-border-disabled: var(--kpzi-color-border);
+
+    /* M3 text button. */
+    --kpzi-button-tertiary-background: var(--kpzi-color-transparent);
+    --kpzi-button-tertiary-background-hover: var(--kpzi-color-action-subtle);
+    --kpzi-button-tertiary-background-active: var(--kpzi-color-action-subtle-active);
+    --kpzi-button-tertiary-background-disabled: var(--kpzi-color-transparent);
+    --kpzi-button-tertiary-text: var(--kpzi-color-action);
+    --kpzi-button-tertiary-text-hover: var(--kpzi-color-action-hover);
+    --kpzi-button-tertiary-text-active: var(--kpzi-color-action-active);
+    --kpzi-button-tertiary-text-disabled: var(--kpzi-color-text-disabled);
+    --kpzi-button-tertiary-border: var(--kpzi-color-transparent);
+    --kpzi-button-tertiary-border-hover: var(--kpzi-color-transparent);
+    --kpzi-button-tertiary-border-active: var(--kpzi-color-transparent);
+    --kpzi-button-tertiary-border-disabled: var(--kpzi-color-transparent);
+  }
+
+  /*
+   * Under prefers-reduced-motion: reduce, all motion.duration tokens resolve to 0ms at :root.
+   * Components must use duration tokens so this applies automatically.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --kpzi-motion-duration-fast: 0ms;
+      --kpzi-motion-duration-normal: 0ms;
+    }
   }
 }

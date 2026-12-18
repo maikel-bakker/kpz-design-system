@@ -14,13 +14,26 @@ npm install @kpzi/design-system
 
 ## Use
 
-Load the tokens once, at the root of the page. `global.css` includes the tokens, the Noto Sans typeface (`fonts.css`, self-hosted from the package) and base page styles; `tokens.css` is the tokens alone.
-
-The base page styles in `global.css` set the body font, text colour and canvas background from the tokens, `box-sizing: border-box` on every element, `margin: 0` and `min-width: 320px` on `body`, and `font: inherit` on form controls. If your app has its own reset, import `tokens.css` and `fonts.css` instead and add only what you need. Your bundler copies the font files from `dist/fonts/`; a Latin page downloads about 36 KB.
+Load the tokens and the Noto Sans typeface once, at the root of the page:
 
 ```js
-import '@kpzi/design-system/global.css';
+import '@kpzi/design-system/tokens.css';
+import '@kpzi/design-system/fonts.css';
 ```
+
+`fonts.css` self-hosts Noto Sans from the package; your bundler copies the font files from `dist/fonts/`, and a Latin page downloads about 36 KB. Without it, the system font is used.
+
+KPZI has no global styles. It styles only its own components, and the components don't depend on a page reset. `tokens.css` sets custom properties and `color-scheme` on `:root`, and `fonts.css` declares `@font-face` rules; neither styles an element. The page's font, colours, margins and reset are yours; to use the KPZI look for the page:
+
+```css
+:root {
+  font: var(--kpzi-type-body);
+  color: var(--kpzi-color-text);
+  background: var(--kpzi-color-canvas);
+}
+```
+
+**Cascade layers.** The stylesheets sit in the `kpzi.tokens` and `kpzi.components` layers, so your own styles override KPZI at any specificity. That includes an unlayered reset such as `button { font: inherit }`, which would also override the plain-HTML classes in `components.css`. To keep KPZI above your reset, put the reset in a layer declared before KPZI's: `@layer reset, kpzi;`. The Web Components are unaffected either way: their styles live in the shadow root.
 
 **Web Components.** Importing a component registers its custom element.
 
@@ -62,8 +75,7 @@ import { KpziButton } from '@kpzi/design-system/button/react';
 | `@kpzi/design-system/button`               | `<kpzi-button>` and its types                                                                                 |
 | `@kpzi/design-system/button/react`         | The React adapter for the button                                                                              |
 | `@kpzi/design-system/tokens.css`           | Design tokens (CSS custom properties)                                                                         |
-| `@kpzi/design-system/fonts.css`            | Noto Sans and Noto Sans Mono, self-hosted (included in `global.css`)                                          |
-| `@kpzi/design-system/global.css`           | Tokens, fonts and base page styles                                                                            |
+| `@kpzi/design-system/fonts.css`            | Noto Sans and Noto Sans Mono, self-hosted                                                                     |
 | `@kpzi/design-system/components.css`       | The CSS classes for plain HTML (load tokens first)                                                            |
 | `@kpzi/design-system/custom-elements.json` | [Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest) for editors and tooling |
 | `@kpzi/design-system/tokens.json`          | The token source in [DTCG format](https://www.designtokens.org/), for design-token tools                      |

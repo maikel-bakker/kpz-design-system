@@ -14,11 +14,14 @@ Karpouzi (KPZI) is a code-first design system: semantic design tokens, CSS class
 npm install @kpzi/design-system
 ```
 
-Load the tokens and base styles once, at the root of the page:
+Load the tokens and the typeface once, at the root of the page:
 
 ```js
-import '@kpzi/design-system/global.css';
+import '@kpzi/design-system/tokens.css';
+import '@kpzi/design-system/fonts.css';
 ```
+
+KPZI has no global styles: it styles only its own components, and leaves the page (font, colours, margins, reset) to you. The stylesheets sit in the `kpzi.tokens` and `kpzi.components` cascade layers, so your own styles override them. See the package README for how to keep an unlayered reset below KPZI.
 
 ## Three ways to use a component
 

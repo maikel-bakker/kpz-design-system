@@ -6,7 +6,9 @@
 // - tokens only: no palette primitives, no raw colours;
 // - no shadow-only selectors (:host, ::slotted, :host-context), because the layer must work
 //   without the Web Component;
-// - no theme-specific CSS: both themes come from the semantic tokens.
+// - no theme-specific CSS: both themes come from the semantic tokens;
+// - no global styles: selectors start from a KPZI class, never a bare element, `*` or `:root`,
+//   so loading KPZI changes nothing it doesn't own.
 //
 // All KPZI source CSS (`src/**/*.css`) uses logical properties and values, so it works
 // right-to-left without overrides: no left/right properties, values or 4-value shorthands.
@@ -144,12 +146,34 @@ export default {
           },
         ],
         'selector-pseudo-class-disallowed-list': [
-          ['host', 'host-context', 'dir'],
+          ['host', 'host-context', 'dir', 'root'],
           {
-            message: (pc) =>
-              pc.includes('dir')
-                ? `Unexpected "${pc}": no direction-specific CSS in components; logical properties flip on their own`
-                : `Unexpected "${pc}": shadow-only selectors belong in the component's host sheet`,
+            message: (pc) => {
+              if (pc.includes('dir')) {
+                return `Unexpected "${pc}": no direction-specific CSS in components; logical properties flip on their own`;
+              }
+              if (pc.includes('root')) {
+                return `Unexpected "${pc}": component styles select only their own .kpzi-* classes`;
+              }
+              return `Unexpected "${pc}": shadow-only selectors belong in the component's host sheet`;
+            },
+          },
+        ],
+        // No global styles: a type selector only inside or on a KPZI class (`.kpzi-x svg`,
+        // `button.kpzi-x`), never on its own.
+        'selector-max-type': [
+          0,
+          {
+            ignore: ['compounded', 'descendant', 'child', 'next-sibling'],
+            message: (selector) =>
+              `Unexpected "${selector}": component styles select only their own .kpzi-* classes`,
+          },
+        ],
+        'selector-max-universal': [
+          0,
+          {
+            message: (selector) =>
+              `Unexpected "${selector}": component styles select only their own .kpzi-* classes`,
           },
         ],
         'selector-pseudo-element-disallowed-list': [

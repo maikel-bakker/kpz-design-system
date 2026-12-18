@@ -17,11 +17,11 @@ Font sizes and the label line height are in `rem`, so they follow the user's tex
 
 ## Typeface
 
-KPZI uses **Noto Sans**, self-hosted: `global.css` includes `fonts.css`, which loads it from the package, with no requests to Google Fonts. One variable file per script covers every weight, and the browser downloads a script's file only when the page uses it: about 36 KB for a Latin page. Text shows in the system font until Noto Sans has loaded (`font-display: swap`).
+KPZI uses **Noto Sans**, self-hosted: `@kpzi/design-system/fonts.css` loads it from the package, with no requests to Google Fonts. One variable file per script covers every weight, and the browser downloads a script's file only when the page uses it: about 36 KB for a Latin page. Text shows in the system font until Noto Sans has loaded (`font-display: swap`).
 
 The `code` role uses **Noto Sans Mono**, loaded the same way; a page downloads it only when it shows code (about 32 KB for Latin).
 
-If you use `tokens.css` without `global.css`, import `@kpzi/design-system/fonts.css` as well, or the system fonts are used. Noto Sans covers Latin, Greek, Cyrillic, Vietnamese and Devanagari; other scripts use the system font for now.
+Import `@kpzi/design-system/fonts.css` next to `tokens.css`, or the system fonts are used. Noto Sans covers Latin, Greek, Cyrillic, Vietnamese and Devanagari; other scripts use the system font for now.
 
 ## Roles
 
