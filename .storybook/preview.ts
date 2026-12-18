@@ -1,6 +1,7 @@
 import type { Decorator, Preview } from '@storybook/react';
 import '../src/styles/global.css';
 import '../src/styles/components.css';
+import './specimens.css';
 import { kpziDarkTheme, kpziLightTheme, prefersDark } from './kpzi-storybook-themes';
 
 type KpziTheme = 'system' | 'light' | 'dark';

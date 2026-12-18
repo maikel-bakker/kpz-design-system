@@ -1,0 +1,29 @@
+/*
+ * Storybook specimen helpers (.sb-*), for laying out stories and docs blocks. Loaded by
+ * preview.ts only: they are not part of the package and never reach dist/.
+ */
+.sb-showcase {
+  display: grid;
+  gap: var(--kpzi-space-6);
+  width: min(100%, 720px);
+  padding: var(--kpzi-space-6);
+}
+
+.sb-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kpzi-space-3);
+}
+
+.sb-column {
+  display: grid;
+  gap: var(--kpzi-space-4);
+}
+
+.sb-surface {
+  padding: var(--kpzi-space-6);
+  border: var(--kpzi-border-width-thin) solid var(--kpzi-color-border);
+  border-radius: var(--kpzi-radius-lg);
+  background: var(--kpzi-color-surface-raised);
+}
