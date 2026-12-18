@@ -35,7 +35,7 @@
 
 :root {
   /*
-   * Palette primitives: M3 baseline tones (provisional brand values) for both themes. Never
+   * Palette primitives: the Material 3 baseline tones, KPZI's brand palette, for both themes. Never
    * consumed by components.
    */
   --kpzi-palette-transparent: transparent;
