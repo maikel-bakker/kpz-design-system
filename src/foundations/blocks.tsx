@@ -11,6 +11,8 @@ import {
   contrastOf,
   meetsRequirement,
   type ContrastPair,
+  parseBackground,
+  STATE_LAYER_COLOR,
 } from './contrast';
 import { colorIn, referenceOf, resolveValue, token, tokensIn, type TokenEntry } from './tokens';
 
@@ -184,7 +186,12 @@ function ContrastCell({ pair, theme }: { pair: ContrastPair; theme: Theme }) {
         ? 'Pass'
         : `Below ${minimum}:1`;
   const fg = token(`color.semantic.${pair.fg}`).cssVar;
-  const bg = token(`color.semantic.${pair.bg}`).cssVar;
+  const { surface, state } = parseBackground(pair.bg);
+  const under = `var(${token(`color.semantic.${surface}`).cssVar})`;
+  // A state layer over a surface, mixed the same way the button's HTML/CSS layer does it.
+  const background = state
+    ? `color-mix(in sRGB, var(${token(`color.semantic.${STATE_LAYER_COLOR}`).cssVar}) calc(var(${token(`state-layer.${state}`).cssVar}) * 100%), ${under})`
+    : under;
   return (
     <td>
       <span
@@ -197,7 +204,7 @@ function ContrastCell({ pair, theme }: { pair: ContrastPair; theme: Theme }) {
           blockSize: 28,
           marginInlineEnd: 8,
           borderRadius: 'var(--kpzi-radius-sm)',
-          background: `var(${bg})`,
+          background,
           color: `var(${fg})`,
           border:
             pair.requirement === 'non-text'

@@ -1,5 +1,5 @@
 import { Meta } from '@storybook/addon-docs/blocks';
-import { ContrastRecord, Palette, SemanticColors } from './blocks';
+import { ContrastRecord, Palette, SemanticColors, TokenTable } from './blocks';
 
 <Meta title="Foundations/Colour" />
 
@@ -40,6 +40,27 @@ Four statuses: `info`, `success`, `warning` and `danger`. `danger` is the M3 err
 </table>
 Every pairing meets 4.5:1 in both themes (see the contrast record). Because the colours are harmonized, `info` is close to the action colour, so an info message always has its icon and wording, and never looks like a button. A status is never shown by colour alone.
 
+## State layers
+
+Hover and pressed work differently for filled and transparent controls:
+
+- **Filled controls** (the primary button) step their fill to a solid tone: `action-hover`, then `action-active`. The fill is the control, so its states have exact colours.
+- **Transparent controls** (secondary and tertiary buttons, and later menu items, list rows and icon buttons) lay their content colour over whatever is behind them, at `--kpzi-state-layer-hover` (8%) or `--kpzi-state-layer-pressed` (12%), as in M3. The cue is equally visible on every surface.
+
+```css
+.my-row:hover {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-color-action) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+```
+
+In the contrast record, a background written `surface+hover` or `surface+pressed` is that surface under an `action` state layer.
+
+<TokenTable prefix="state-layer" />
+
 ## Contrast record
 
 Computed from the token values on this page, so it always matches the tokens. Ratios use WCAG 2.x relative luminance.
@@ -56,5 +77,3 @@ For reference only: components never use these. KPZI's brand palette is the Mate
 
 - Danger and destructive action treatment: [#4](https://github.com/maikel-bakker/kpz-design-system/issues/4)
 - High-contrast theme: [#5](https://github.com/maikel-bakker/kpz-design-system/issues/5)
-- Hover fill visibility: [#6](https://github.com/maikel-bakker/kpz-design-system/issues/6)
-- Solid tones instead of M3 state layers: [#14](https://github.com/maikel-bakker/kpz-design-system/issues/14)
