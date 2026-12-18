@@ -11,6 +11,8 @@
 // - A typography token becomes -family, -size, -weight and -line-height parts plus a `font`
 //   shorthand built from them.
 // - A cubicBezier token becomes cubic-bezier(…).
+// - A shadow token (one layer or an array of layers) becomes a box-shadow list:
+//   `<offsetX> <offsetY> <blur> <spread> <color>, …`.
 // - Every literal duration becomes 0ms under prefers-reduced-motion: reduce.
 // - A group's $description becomes the comment above its block.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -77,6 +79,8 @@ const TYPOGRAPHY_PARTS = [
   ['line-height', 'lineHeight'],
 ];
 
+const SHADOW_PARTS = ['offsetX', 'offsetY', 'blur', 'spread', 'color'];
+
 /** The declarations for one token. */
 function declarations(path, token) {
   const name = cssVarFor(path);
@@ -94,6 +98,14 @@ function declarations(path, token) {
   if (token.$type === 'cubicBezier' && Array.isArray(value)) {
     if (value.length !== 4) fail(path, 'cubicBezier needs four numbers');
     return [[name, `cubic-bezier(${value.join(', ')})`]];
+  }
+  if (token.$type === 'shadow' && typeof value === 'object' && value !== null) {
+    const layers = (Array.isArray(value) ? value : [value]).map((layer) => {
+      const missing = SHADOW_PARTS.filter((key) => !(key in layer));
+      if (missing.length) fail(path, `shadow layer is missing ${missing.join(', ')}`);
+      return SHADOW_PARTS.map((key) => literal(layer[key], path)).join(' ');
+    });
+    return [[name, layers.join(', ')]];
   }
   if (dark !== undefined) {
     if (token.$type !== 'color') fail(path, 'only colours have a dark value');
