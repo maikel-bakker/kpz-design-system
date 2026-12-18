@@ -72,7 +72,10 @@
     "./dist/icon.js",
     "./dist/icon-react.js",
     "./dist/icons/*.js",
-    "./dist/chunks/*.js"
+    "./dist/chunks/*.js",
+    "./src/index.ts",
+    "./src/components/*/index.ts",
+    "./src/icons/*.ts"
   ],
   "engines": {
     "node": ">=20"
@@ -83,6 +86,7 @@
   "scripts": {
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
+    "check-storybook": "node scripts/check-storybook.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest",
     "test-unit": "vitest run --project=unit",
