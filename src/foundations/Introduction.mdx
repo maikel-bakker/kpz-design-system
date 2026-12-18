@@ -41,6 +41,15 @@ Every component is built in three layers. Each adds to the one above it, so they
 <kpzi-button variant="primary">Save changes</kpzi-button>
 ```
 
+```jsx
+// React
+import { KpziButton } from '@kpzi/design-system/button/react';
+
+<KpziButton variant="primary" onClick={save}>
+  Save changes
+</KpziButton>;
+```
+
 ## Themes
 
 The page follows the operating system's light or dark setting. To force one, set `data-kpzi-theme="light"` or `"dark"` on `<html>` or on a section. See [Themes](?path=/docs/foundations-themes--docs).
