@@ -44,12 +44,18 @@
      * Never consumed by components.
      */
     --kpzi-palette-transparent: transparent;
+    --kpzi-palette-neutral-0-alpha-15: #00000026;
+    --kpzi-palette-neutral-0-alpha-30: #0000004d;
+    --kpzi-palette-neutral-0-alpha-32: #00000052;
+    --kpzi-palette-neutral-0-alpha-50: #00000080;
     --kpzi-palette-neutral-4: #0f0d13;
     --kpzi-palette-neutral-6: #141218;
     --kpzi-palette-neutral-10: #1d1b20;
     --kpzi-palette-neutral-12: #211f26;
+    --kpzi-palette-neutral-17: #2b2930;
     --kpzi-palette-neutral-22: #36343b;
     --kpzi-palette-neutral-90: #e6e0e9;
+    --kpzi-palette-neutral-92: #ece6f0;
     --kpzi-palette-neutral-94: #f3edf7;
     --kpzi-palette-neutral-99: #fffbfe;
     --kpzi-palette-neutral-100: #fff;
@@ -101,6 +107,22 @@
     --kpzi-color-surface-raised: light-dark(
       var(--kpzi-palette-neutral-94),
       var(--kpzi-palette-neutral-12)
+    );
+    --kpzi-color-surface-overlay: light-dark(
+      var(--kpzi-palette-neutral-92),
+      var(--kpzi-palette-neutral-17)
+    );
+    --kpzi-color-scrim: light-dark(
+      var(--kpzi-palette-neutral-0-alpha-32),
+      var(--kpzi-palette-neutral-0-alpha-50)
+    );
+    --kpzi-color-shadow-key: light-dark(
+      var(--kpzi-palette-neutral-0-alpha-30),
+      var(--kpzi-palette-neutral-0-alpha-30)
+    );
+    --kpzi-color-shadow-ambient: light-dark(
+      var(--kpzi-palette-neutral-0-alpha-15),
+      var(--kpzi-palette-neutral-0-alpha-15)
     );
     --kpzi-color-surface-disabled: light-dark(
       var(--kpzi-palette-neutral-90),
@@ -211,6 +233,33 @@
 
     /* Border widths. */
     --kpzi-border-width-thin: 1px;
+
+    /*
+     * Elevation shadows, Material 3 levels 1 to 5 (level 0 is no shadow: box-shadow: none). A key
+     * and an ambient layer, the same in both themes. Pair them with a surface: surface-raised in
+     * flow, surface-overlay in the top layer. Forced-colors mode drops shadows, so every elevated
+     * surface also has a border (transparent outside forced colors).
+     */
+    --kpzi-elevation-1:
+      0px 1px 2px 0px var(--kpzi-color-shadow-key), 0px 1px 3px 1px var(--kpzi-color-shadow-ambient);
+    --kpzi-elevation-2:
+      0px 1px 2px 0px var(--kpzi-color-shadow-key), 0px 2px 6px 2px var(--kpzi-color-shadow-ambient);
+    --kpzi-elevation-3:
+      0px 1px 3px 0px var(--kpzi-color-shadow-key), 0px 4px 8px 3px var(--kpzi-color-shadow-ambient);
+    --kpzi-elevation-4:
+      0px 2px 3px 0px var(--kpzi-color-shadow-key),
+      0px 6px 10px 4px var(--kpzi-color-shadow-ambient);
+    --kpzi-elevation-5:
+      0px 4px 4px 0px var(--kpzi-color-shadow-key),
+      0px 8px 12px 6px var(--kpzi-color-shadow-ambient);
+
+    /*
+     * z-index for stacking inside the page only. Overlays (menus, popovers, tooltips, dialogs,
+     * toasts) go in the top layer with the popover attribute or a modal <dialog>, which sits above
+     * every z-index, so they take no z-index token.
+     */
+    --kpzi-layer-raised: 1;
+    --kpzi-layer-sticky: 2;
 
     /* Control heights. */
     --kpzi-control-height-sm: 32px;

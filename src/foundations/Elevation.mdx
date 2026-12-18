@@ -1,0 +1,71 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { ElevationScale, OverlaySample, TokenTable } from './blocks';
+
+<Meta title="Foundations/Elevation and layering" />
+
+# Elevation and layering
+
+Elevation shows that something sits above the page: a card that lifts, a menu, a dialog. In KPZI it is a **shadow and a surface tone together**, following Material 3. Borders and surface contrast do most of the grouping work, so most content stays flat (level 0).
+
+## Levels
+
+Five shadow levels, the Material 3 levels 1 to 5. Each is a tight key shadow and a soft ambient shadow. Level 0 is no shadow (`box-shadow: none`).
+
+<ElevationScale />
+
+- **Level 0**, no shadow: flat content. Cards with a `border`.
+- **Level 1**, `--kpzi-elevation-1`: an elevated card; a sticky header once content scrolls under it.
+- **Level 2**, `--kpzi-elevation-2`: menus, popovers, listboxes, tooltips. Hover of level 1.
+- **Level 3**, `--kpzi-elevation-3`: dialogs and toasts. Hover of level 2.
+- **Level 4**, `--kpzi-elevation-4`: hover of level 3.
+- **Level 5**, `--kpzi-elevation-5`: content being dragged.
+
+A hover state goes one level up. Use the level for the role, not for emphasis.
+
+<TokenTable prefix="elevation" />
+
+## Light and dark
+
+The shadows are the same in both themes. In dark they barely show on the near-black canvas, so the surface tone carries the elevation:
+
+- Content in flow sits on `surface-raised`.
+- Overlays sit on `surface-overlay`, which is lighter than `surface-raised` in dark, so a menu reads above the card under it.
+
+In light the two tones are close and the shadow does the work.
+
+## Scrim
+
+`--kpzi-color-scrim` dims the page behind a modal overlay: black at 32% in light and at 50% in dark, where 32% barely separates the overlay from the canvas. Only modal overlays (a modal dialog) get a scrim; menus and popovers do not.
+
+<OverlaySample />
+
+## Layering
+
+Overlays go in the browser's **top layer**, which sits above every `z-index` on the page:
+
+- A modal dialog is a native `<dialog>` opened with `showModal()`. The browser handles the focus trap, the inert page and Escape. Its backdrop uses the scrim: `dialog::backdrop { background: var(--kpzi-color-scrim); }`.
+- Menus, popovers, listboxes, tooltips and toasts use the `popover` attribute.
+
+So overlays take no z-index token. Only stacking inside the page does:
+
+<TokenTable prefix="layer" />
+
+## Forced colors
+
+Windows High Contrast and other forced-colors modes remove shadows and replace the scrim's colour. So every elevated surface (level 1 or higher) also has a border, transparent outside forced colors:
+
+```css
+border: var(--kpzi-border-width-thin) solid var(--kpzi-color-transparent);
+box-shadow: var(--kpzi-elevation-2);
+```
+
+The system draws the border in its text colour, so the layer keeps a visible edge. Flat cards already have a visible `border`.
+
+## Do and don't
+
+- Do keep most content flat and group with spacing, borders and surface contrast.
+- Do pair a shadow with its surface: `surface-raised` in flow, `surface-overlay` in the top layer.
+- Do use `<dialog>` and `popover` for overlays.
+- Don't add a z-index to an overlay, or invent z-index values: use `layer-raised` or `layer-sticky`.
+- Don't put a scrim behind menus or popovers.
+- Don't drop the transparent border from an elevated surface.
