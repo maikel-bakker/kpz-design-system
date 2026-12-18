@@ -24,7 +24,7 @@ Owns semantic tokens, typography, spacing, colour roles, radii, elevation, motio
 Rules:
 
 - Prefer semantic tokens over raw values.
-- Record new decisions in `.agents/design-system/foundations.md` and `.agents/design-system/tokens.json` when applicable.
+- Record new decisions in `.agents/design-system/foundations.md` and `src/tokens/tokens.json` (then `npm run tokens`) when applicable.
 - Check contrast, hierarchy, responsive behavior, and theme implications. Every semantic colour has a light and a dark value (`value`, `darkValue`); record contrast for both themes and re-run both records after any token change.
 - Do not add component-specific values when an existing token or foundation rule applies.
 
