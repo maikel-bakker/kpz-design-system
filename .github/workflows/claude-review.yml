@@ -1,0 +1,84 @@
+name: Claude code review
+
+# Reviews every pull request with Claude Code against the KPZI rules in AGENTS.md.
+# Needs the repository secret ANTHROPIC_API_KEY (Settings → Secrets and variables → Actions).
+# The review is advisory: it comments on the PR and never blocks the merge on its own.
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+  id-token: write
+
+concurrency:
+  # A new push replaces a review that is still running for the same PR.
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Claude review
+    # Skip drafts, bot PRs (release-please, Dependabot) and forks, which get no secrets.
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.user.type != 'Bot' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          track_progress: true
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            You are reviewing a pull request to Karpouzi (KPZI), a code-first design system
+            of Web Components with a plain HTML/CSS layer and thin React adapters.
+
+            Before reviewing, read AGENTS.md and, for the areas the diff touches, the matching
+            skill under .agents/skills/ (for example karpouzi-design-system, interaction-testing,
+            theming-system, accessibility-audit, design-token, design-system-governance). Those files are the rules; judge the PR against them.
+            Use `gh pr view` and `gh pr diff` to see the change.
+
+            Report only real problems, most severe first:
+
+            1. Correctness bugs in the changed code: broken behavior, wrong state handling,
+               keyboard or form-association regressions, type errors the checker would miss.
+            2. Layer violations: visual styles outside the HTML/CSS layer; shadow-only selectors
+               (:host, ::slotted, :host-context) in <name>.css; state classes instead of native
+               semantics; palette tokens or hard-coded colours in component CSS; React adapters
+               that add styling or behavior; public API not declared once in the prop schema.
+            3. Theme violations: prefers-color-scheme or [data-kpzi-theme] selectors in component
+               styles; a new semantic colour without both value and darkValue; stories or tests
+               covering only one theme.
+            4. Missing completion evidence: a component change without an updated component object
+               (kpzi-<name>.object.ts) and interaction stories exported for both themes via inTheme;
+               a src/core/ change without unit tests; behavior changed without docs updated.
+            5. Accessibility: missing or wrong roles, labels, focus handling, live announcements.
+            6. Release hygiene: PR title not a Conventional Commit; a breaking change without `!`
+               and a BREAKING CHANGE footer; hand edits to CHANGELOG.md or the package version;
+               a new component without an entry in vite.lib.config.ts and package.json "exports";
+               absolute asset paths in .storybook/ (they must be relative).
+            7. An unsettled design question resolved by invented convention instead of a
+               `decision` issue.
+
+            Rules for your output:
+            - Put each finding as an inline comment on the exact line with
+              mcp__github_inline_comment__create_inline_comment. Say what is wrong, why it matters
+              and what to change. Quote the AGENTS.md rule when one applies.
+            - Do not comment on style preferences, formatting, or things CI already checks
+              (typecheck, commitlint, publint) unless the diff clearly defeats that check.
+            - Do not praise, and do not restate what the PR does.
+            - Finish with one short top-level comment via `gh pr comment`: the number of findings
+              by severity, or "No issues found." if there are none.
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Read,Glob,Grep"
