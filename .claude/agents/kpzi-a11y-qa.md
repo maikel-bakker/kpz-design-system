@@ -26,7 +26,7 @@ Follow `AGENTS.md` and your role section in `.agents/AGENT_TASKS.md` (source of 
 
 ## Handoff
 
-- You receive components after `kpzi-testing` reports a passing interaction test run. Use its a11y addon findings (mode `todo`, per theme) as a starting point, not as the review.
+- You receive components after `kpzi-testing` reports a passing interaction test run. Its run already fails on axe violations in both themes; review any per-story axe exceptions and treat the automated checks as a floor, not as the review.
 - Checks that interaction tests cannot make (real Tab order through shadow roots, hover and pressed styles, screen-reader output) stay yours.
 - When a defect can be expressed as an interaction test, ask `kpzi-testing` to add one so it cannot regress.
 

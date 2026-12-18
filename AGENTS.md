@@ -60,7 +60,8 @@ Every component has interaction tests written with the Component Object Model. T
 
 - A component object per component, `src/components/<name>/kpzi-<name>.object.ts`, extending `KpziComponentObject` from `src/testing/`. It wraps queries (state getters) and actions (click, keyboard) and holds no assertions. Testing Library role queries do not reach into shadow roots, so tests use the object instead of querying the shadow DOM.
 - Play functions in `Kpzi<Name>.interactions.stories.tsx` (title `Components/<Name>/Interaction tests`) use only the object for the component, and every behavior is exported once per theme with `inTheme('light' | 'dark', story)`.
-- Tests run in headless Chromium through the Storybook Vitest addon: `npm run test-storybook`. The a11y addon runs as `test: 'todo'` (reported, not failing).
+- Tests run in headless Chromium through the Storybook Vitest addon: `npm run test-storybook`. Every story runs twice, with the OS in light and in dark mode, and the a11y addon (axe) fails a test on any violation (`test: 'error'`), so accessibility regressions block CI in both themes.
+- A story that needs an exception turns off one axe rule in `parameters.a11y.config.rules` (`{ id: '<rule>', enabled: false }`), with the reason on the line above and a link to an issue if it can be fixed, like a lint disable comment. A story still in progress may use `parameters.a11y.test: 'todo'` (reported, not failing) and must not be merged that way.
 - When a component's internals change, update its object, not every test.
 
 ## Unit tests

@@ -32,7 +32,9 @@ const preview: Preview = {
   parameters: {
     layout: 'centered',
     controls: { expanded: true },
-    a11y: { test: 'todo' },
+    // Axe violations fail the story's test, in the light and the dark run (vitest.config.ts).
+    // Exceptions: one rule per story in parameters.a11y.config.rules, with the reason next to it.
+    a11y: { test: 'error' },
     // Docs pages follow the OS preference, like the Storybook UI. Reload to pick up an OS change.
     docs: { theme: prefersDark() ? kpziDarkTheme : kpziLightTheme },
     backgrounds: {
