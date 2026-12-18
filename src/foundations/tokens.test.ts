@@ -16,10 +16,25 @@ describe('flattenTokens', () => {
   it('skips metadata and descriptions that are not tokens', () => {
     const flat = flattenTokens({
       $schema: 'x',
-      meta: { status: 'draft' },
-      space: { 1: { value: '4px', type: 'dimension' }, note: 'not a token' },
+      $extensions: { kpzi: { meta: { status: 'draft' } } },
+      space: { $description: 'Spacing', 1: { $value: '4px', $type: 'dimension' } },
     });
     expect(flat.map((t) => t.path)).toEqual(['space.1']);
+  });
+
+  it('reads the dark value from the kpzi extension', () => {
+    const [entry] = flattenTokens({
+      color: {
+        semantic: {
+          canvas: {
+            $value: '#fff',
+            $type: 'color',
+            $extensions: { kpzi: { darkValue: '#000' } },
+          },
+        },
+      },
+    });
+    expect(entry).toMatchObject({ value: '#fff', darkValue: '#000', type: 'color' });
   });
 });
 
