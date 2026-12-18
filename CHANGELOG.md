@@ -2,6 +2,19 @@
 
 All notable changes to the Karpouzi (KPZI) design system are recorded here. The project uses semantic versioning; before 1.0, a breaking change bumps the minor version. From 0.1.0 on, [release-please](https://github.com/googleapis/release-please) writes each entry from the Conventional Commits merged to `main` (see "Releases" in `AGENTS.md`). Do not edit entries by hand; put migration steps in the commit's `BREAKING CHANGE:` footer. The 0.1.0 entry below was written by hand.
 
+## [0.1.1](https://github.com/maikel-bakker/kpz-design-system/compare/v0.1.0...v0.1.1) (2026-12-18)
+
+
+### Bug fixes
+
+* keep Storybook specimen helpers out of the published global.css ([#45](https://github.com/maikel-bakker/kpz-design-system/issues/45)) ([0dd3dcf](https://github.com/maikel-bakker/kpz-design-system/commit/0dd3dcfbd1bca720d6d973b560213dc15613beeb)), refs [#38](https://github.com/maikel-bakker/kpz-design-system/issues/38)
+
+
+### Documentation
+
+* add contributing guide, issue templates, foundations pages and component scaffold ([#23](https://github.com/maikel-bakker/kpz-design-system/issues/23)) ([e176d45](https://github.com/maikel-bakker/kpz-design-system/commit/e176d453ae799789c11faf73dd7d1a269da1f9d3))
+* list the new foundations and tooling decisions ([#44](https://github.com/maikel-bakker/kpz-design-system/issues/44)) ([d024f8e](https://github.com/maikel-bakker/kpz-design-system/commit/d024f8e4482f09c3fb01b7adbb8df3d845a765c1)), refs [#43](https://github.com/maikel-bakker/kpz-design-system/issues/43)
+
 ## 0.1.0 (2026-12-17)
 
 First release, published as `@kpzi/design-system`.
