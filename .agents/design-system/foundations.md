@@ -107,7 +107,7 @@ Use a small radius scale and restrained elevation. Borders and surface contrast 
 - Component tokens are `--kpzi-<component>-<variant|size>-<property>[-<state>]`, for example `--kpzi-button-secondary-text-hover`, `--kpzi-button-sm-min-height`. They alias semantic tokens only.
 - Names describe role, not appearance (`action-subtle`, not `purple-light`). State suffixes are `-hover`, `-active` (pressed) and `-disabled`; focus uses the shared focus ring tokens.
 - Typography roles expose longhand parts (`-family`, `-size`, `-weight`, `-line-height`) and a `font` shorthand (`--kpzi-type-label`). Font sizes and label line height use `rem` so they follow user text-size settings.
-- Themes override the semantic layer. Component tokens are declared at `:root` and resolve there, so a theme must be applied at `:root` (or re-declare the affected component tokens in the theme scope).
+- Themes override the semantic layer. Component tokens are declared at `:root`, but `light-dark()` stays unresolved through `var()` and picks its value from the `color-scheme` of the element that uses it. So `data-kpzi-theme` works on `<html>` or on any section, including the shadow roots inside it, with no re-declared component tokens (tested in `src/foundations/themes.test.ts`).
 
 ## CSS class naming (HTML/CSS layer)
 
@@ -140,6 +140,8 @@ Use a small radius scale and restrained elevation. Borders and surface contrast 
 - Secondary and tertiary have no fill, so they are only valid on `canvas`, `surface` or `surface-raised` until other surfaces are validated.
 
 ### Contrast record (WCAG 2.x relative luminance)
+
+The pairs and their requirements are data in `src/foundations/contrast.ts`, which the Colour page in Storybook renders. `npm run test-unit` (`src/foundations/contrast.test.ts`) checks every pair against its requirement in both themes, and checks that the tables below list the same pairs with the computed ratios. After a token change, update the ratios the test reports; to rely on a new pair, add it to `contrast.ts` and to both tables.
 
 Light theme:
 
@@ -222,3 +224,12 @@ Each item is tracked in a GitHub issue labelled `decision`, where it is discusse
 - **Icon system not defined.** No icon sizes, stroke, naming or icon-only button rules yet. Icon-in-button sizing (M3 uses 18px) and accessible-name rules must be decided before Button gains icon slots. [#3](https://github.com/maikel-bakker/kpz-design-system/issues/3)
 - **Token build pipeline.** `tokens.css` is hand-maintained from `tokens.json`; no generator or lint keeps them in sync. [#15](https://github.com/maikel-bakker/kpz-design-system/issues/15)
 - **Remaining semantic colours.** `info` and status `on-*` / text variants are not defined; `success` and `warning` have not been contrast-checked. [#16](https://github.com/maikel-bakker/kpz-design-system/issues/16)
+- **Typography scale.** Only `type.body` and `type.label` exist. Display, heading, caption and code roles, their size and line-height primitives, and measure tokens are not defined. [#29](https://github.com/maikel-bakker/kpz-design-system/issues/29)
+- **Elevation and layering.** No shadow, elevation, layering or scrim tokens exist, in either theme. Decide levels, how elevation reads in dark and forced-colors mode, and whether layering relies on the top layer. [#30](https://github.com/maikel-bakker/kpz-design-system/issues/30)
+- **Breakpoints and layout grid.** No breakpoint, grid, gutter or container-width tokens exist, although a 12-column grid is the stated direction. [#31](https://github.com/maikel-bakker/kpz-design-system/issues/31)
+- **Motion for enter and exit.** Motion has two durations and one easing, enough for control state changes but not for menus, dialogs and toasts. [#32](https://github.com/maikel-bakker/kpz-design-system/issues/32)
+- **Accessibility checks in tests.** The a11y addon runs as `test: 'todo'`, so axe violations are reported but never fail tests or CI. [#33](https://github.com/maikel-bakker/kpz-design-system/issues/33)
+- **Visual regression testing.** Nothing catches a rendering regression in either theme; only behaviour is tested. [#34](https://github.com/maikel-bakker/kpz-design-system/issues/34)
+- **Browser support.** No written support policy, and all tests run in Chromium only. [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)
+- **Right-to-left.** Logical properties are not enforced and Storybook has no direction toggle. [#36](https://github.com/maikel-bakker/kpz-design-system/issues/36)
+- **Server rendering.** The Web Components render in the browser only; server-rendered use is undocumented. [#37](https://github.com/maikel-bakker/kpz-design-system/issues/37)
