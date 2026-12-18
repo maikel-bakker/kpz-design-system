@@ -21,6 +21,15 @@ Tick what applies; strike through (`~~ ~~`) what doesn't and say why.
 - [ ] Title written for the changelog (release-please builds it from commits; don't edit `CHANGELOG.md`); a breaking change has `!` and a `BREAKING CHANGE:` footer with migration steps
 - [ ] New public files are in the package (`vite.lib.config.ts` entry and `package.json` "exports"; `npm run check-package` passes)
 
+## Screenshots / video
+
+<!--
+Add these whenever the change is visible: a new or changed component, variant, state, token, theme or Storybook page.
+- Screenshots: before and after, in both the light and the dark theme.
+- Video or GIF: for behaviour a still can't show (keyboard navigation, focus movement, animation, loading states).
+Drag files into this box to upload them. Delete this section if nothing visible changes (tooling, tests, docs text, deps).
+-->
+
 ## Evidence
 
-<!-- Test output, screenshots (light and dark), or the Storybook stories to look at. -->
+<!-- Test output, command results, or the Storybook stories to look at. -->
