@@ -1,8 +1,10 @@
 # Changelog
 
-All notable changes to the Karpouzi (KPZI) design system are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning (see `.agents/skills/design-system-governance/SKILL.md`). Nothing below has been released or published yet.
+All notable changes to the Karpouzi (KPZI) design system are recorded here. The project uses semantic versioning; before 1.0, a breaking change bumps the minor version. From 0.1.0 on, [release-please](https://github.com/googleapis/release-please) writes each entry from the Conventional Commits merged to `main` (see "Releases" in `AGENTS.md`). Do not edit entries by hand; put migration steps in the commit's `BREAKING CHANGE:` footer. The 0.1.0 entry below was written by hand.
 
-## [Unreleased]
+## 0.1.0 (2026-12-17)
+
+First release, published as `@kpzi/design-system`.
 
 Status: Draft. Button is "Draft, in review" until the remaining open decisions listed below are resolved.
 
@@ -23,6 +25,7 @@ The GitHub repository keeps its `kpz-design-system` name for now.
 
 ### Added
 
+- **npm package and automated releases.** `npm run build` produces the package in `dist/`: ES modules per entry (`@kpzi/design-system`, `/button`, `/button/react`), type declarations including the `<kpzi-button>` JSX typings, and bundled `tokens.css`, `global.css` and `components.css`. React is an optional peer dependency (18 or later); the Storybook packages moved to dev dependencies. CI builds the package and lints it with publint. release-please opens release PRs from Conventional Commits, and merging one publishes to npm through trusted publishing with provenance. Adds an MIT `LICENSE` and a `README`.
 - **Pull-request flow.** `main` is protected: changes land through squash-merged pull requests once CI passes. CI also lints the PR title, which becomes the commit on `main`, and a PR template carries the completion checklist (both themes, interaction and unit tests, docs, accessibility, decisions, changelog). The rules are in "Branches and pull requests" in `AGENTS.md`.
 - **Decisions tracked as GitHub issues.** Every open design-system decision is now a GitHub issue labelled `decision` ([#1](https://github.com/maikel-bakker/kpz-design-system/issues/1) to [#16](https://github.com/maikel-bakker/kpz-design-system/issues/16)). Button's "Open decisions" and the "Unresolved decisions" in `foundations.md` keep one linked line per issue, and topics both files listed now share one issue. Resolved decisions stay as a dated log in the docs. The process is in "Decisions" in `AGENTS.md`, and the coordinator role owns the issues. The Button resolved-decision dates were corrected from 2026-12-18 to 2026-12-17.
 - **Conventional commits, CI and GitHub Pages.** commitlint (`@commitlint/config-conventional`) checks every commit message through a husky `commit-msg` hook, and the `pre-commit` hook runs `npm run typecheck`. `.github/workflows/ci.yml` runs commitlint, type checking, unit tests, interaction tests and the Storybook build on pull requests and pushes to `main`, then deploys Storybook to GitHub Pages from `main`. CI uses Node 24 (`.nvmrc`). The Storybook logo link (`brandUrl`) is now relative so it works under the Pages sub-path. The rules are in "Commits" and "CI and hosting" in `AGENTS.md`.

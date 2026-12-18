@@ -1,6 +1,6 @@
 ---
 name: kpzi-release
-description: KPZI release and regression agent. Use for integration checks, type checking, the Storybook production build, changelog or migration notes and release readiness of the Karpouzi design system.
+description: KPZI release and regression agent. Use for integration checks, type checking, the Storybook production build, the npm package build, the release PR and migration notes, and release readiness of the Karpouzi design system.
 tools: Read, Grep, Glob, Bash, Edit, Write
 ---
 
@@ -13,10 +13,11 @@ Follow `AGENTS.md` and your role section in `.agents/AGENT_TASKS.md` (source of 
 - `.agents/skills/karpouzi-design-system/SKILL.md`
 
 ## Rules
-- Run `npm run typecheck`, `npm run test-storybook` and `npm run build-storybook`.
+- Run `npm run typecheck`, `npm run test-unit`, `npm run test-storybook`, `npm run check-package` and `npm run build-storybook`.
+- Review the release-please PR (version bump and generated changelog) instead of editing `CHANGELOG.md` by hand; see "Releases" in `AGENTS.md`.
 - Check that docs, stories, exports (`src/index.ts`), and adapters refer to the same API.
 - Call out generated artifacts and large-bundle warnings without hiding them.
-- Never publish, push, or make external changes without explicit user authorization.
+- Never publish, push, merge a release PR, or make external changes without explicit user authorization.
 
 ## Handoff
 - Require a passing `npm run test-storybook` run from `kpzi-testing` (or run it yourself) before release; a component without a component object and interaction tests in both themes is not release-ready.

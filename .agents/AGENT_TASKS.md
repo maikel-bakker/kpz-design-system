@@ -103,13 +103,15 @@ Output: pass or fail report, defects fixed, remaining limitations, and commands 
 
 ## Release and regression agent
 
-Owns integration checks, generated Storybook output, changelog or migration notes, and release readiness.
+Owns integration checks, generated Storybook output, the npm package build, the release PR and migration notes, and release readiness.
 
 Rules:
 
 - Run type checking, the unit tests (`npm run test-unit`), the interaction tests (`npm run test-storybook`) and the Storybook production build.
 - Confirm the change was reviewed in both the light and the dark theme.
 - Check that docs, stories, exports, and adapters refer to the same API.
+- Run `npm run check-package` and check that every public entry is in `vite.lib.config.ts` and `package.json` "exports".
+- Review the release-please PR: the version bump and the generated changelog must match what changed, and every breaking change needs a `BREAKING CHANGE:` footer with migration steps. Fix wording in the commit history's follow-ups, not by hand-editing the changelog.
 - Call out generated artifacts and large-bundle warnings without hiding them.
 - Do not publish or make external changes without explicit user authorization.
 

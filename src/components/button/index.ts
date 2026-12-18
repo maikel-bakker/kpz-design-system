@@ -9,6 +9,8 @@ export {
   KPZI_BUTTON_DEFAULT_VARIANT,
 } from './kpzi-button';
 export type { KpziButtonSize, KpziButtonType, KpziButtonVariant } from './kpzi-button';
+// Re-exported so the declaration output keeps the import that loads the `<kpzi-button>` JSX typings.
+export type { KpziButtonJsxAttributes } from './jsx';
 
 export const KPZI_BUTTON_TAG = 'kpzi-button';
 

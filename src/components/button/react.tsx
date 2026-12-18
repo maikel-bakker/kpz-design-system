@@ -3,7 +3,6 @@ import { createReactAdapter } from '../../core/react';
 import type { KpziReactProps } from '../../core/react';
 import { buttonProps } from './kpzi-button';
 import type { KpziButton as KpziButtonElement } from './kpzi-button';
-import type {} from './jsx';
 
 /**
  * Props of the React adapter: derived from `buttonProps`, plus standard HTML attributes and events.
@@ -20,3 +19,6 @@ export const KpziButton = createReactAdapter<KpziButtonElement, typeof buttonPro
   buttonProps,
   'KpziButton',
 );
+
+// Re-exported so the declaration output keeps the import that loads the `<kpzi-button>` JSX typings.
+export type { KpziButtonJsxAttributes } from './jsx';
