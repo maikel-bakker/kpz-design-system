@@ -77,6 +77,15 @@ The token layer should be split into global primitives, semantic aliases, and co
 
 Use a 4px base unit. Start with: `space-1` 4px, `space-2` 8px, `space-3` 12px, `space-4` 16px, `space-5` 20px, `space-6` 24px, `space-8` 32px, `space-10` 40px, `space-12` 48px, `space-16` 64px.
 
+### Layout
+
+- Breakpoints are the five Material 3 window size classes: compact (below 600px), medium (`breakpoint.medium` 600px), expanded (840px), large (1200px) and extra-large (1600px). They are mobile first: the compact layout has no query, and each larger class adds a `width >=` query.
+- Custom properties can't be used in media queries, so the breakpoint tokens are emitted for documentation, `calc()` and scripts, and page layout repeats the literal in range syntax (`@media (width >= 840px)`) with the token name in a comment. A unit test (`src/foundations/tokens.test.ts`) fails when a media query width in `src/` is not a breakpoint value. There is no `@custom-media` build step.
+- Page grid: 4 columns with 16px margins and gutters in compact, 8 columns with 24px in medium, 12 columns with 24px from expanded. `--kpzi-grid-columns`, `--kpzi-grid-margin` and `--kpzi-grid-gutter` hold the current class's values (switched by media queries that `scripts/build-tokens.mjs` generates from the `grid` group's `$extensions.kpzi.responsive`), so a page grid needs no media queries of its own. The per-class tokens are `--kpzi-grid-<class>-<columns|margin|gutter>`.
+- Container widths: `container.sm` 600px, `md` 840px, `lg` 1200px, `xl` 1600px, used as `max-inline-size` with `margin-inline: auto`. Running text is capped by `measure.body`, not by containers.
+- Components use container queries, never window media queries, so they adapt to the space they are placed in. Their thresholds come from their content, not from the breakpoints.
+- Grids, margins and centring use logical properties, so the layout mirrors right-to-left.
+
 ### Typography
 
 Define roles rather than styling arbitrary text: display, heading, body, label, caption, and code. Every role needs size, weight, line-height, and maximum measure guidance.
@@ -262,7 +271,6 @@ Each item is tracked in a GitHub issue labelled `decision`, where it is discusse
 - **Tertiary affordance.** Tertiary (M3 text) relies on colour and position to read as interactive at rest. Decide whether context is sufficient or whether a non-colour cue (underline) is needed in some placements. [#9](https://github.com/maikel-bakker/kpz-design-system/issues/9)
 - **Icon system not defined.** No icon sizes, stroke, naming or icon-only button rules yet. Icon-in-button sizing (M3 uses 18px) and accessible-name rules must be decided before Button gains icon slots. [#3](https://github.com/maikel-bakker/kpz-design-system/issues/3)
 - **Elevation and layering.** No shadow, elevation, layering or scrim tokens exist, in either theme. Decide levels, how elevation reads in dark and forced-colors mode, and whether layering relies on the top layer. [#30](https://github.com/maikel-bakker/kpz-design-system/issues/30)
-- **Breakpoints and layout grid.** No breakpoint, grid, gutter or container-width tokens exist, although a 12-column grid is the stated direction. [#31](https://github.com/maikel-bakker/kpz-design-system/issues/31)
 - **Motion for enter and exit.** Motion has two durations and one easing, enough for control state changes but not for menus, dialogs and toasts. [#32](https://github.com/maikel-bakker/kpz-design-system/issues/32)
 - **Visual regression testing.** Nothing catches a rendering regression in either theme; only behaviour is tested. [#34](https://github.com/maikel-bakker/kpz-design-system/issues/34)
 - **Browser support.** No written support policy, and all tests run in Chromium only. [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)
@@ -270,6 +278,7 @@ Each item is tracked in a GitHub issue labelled `decision`, where it is discusse
 
 ## Resolved decisions
 
+- **2026-12-18: Breakpoints, layout grid and container widths.** The five Material 3 window size classes (compact, medium 600px, expanded 840px, large 1200px, extra-large 1600px) rather than a smaller set, so large screens get their own class from the start. Breakpoints are tokens plus documented literals in media queries, guarded by a unit test, rather than `@custom-media` (no build step for consumers) or JS constants. A 4/8/12 column grid with 16px/24px margins and gutters, exposed as current-class custom properties. Container widths sm/md/lg/xl match the breakpoints. Components use container queries; media queries are for page layout only. [#31](https://github.com/maikel-bakker/kpz-design-system/issues/31)
 - **2026-12-18: Status colours.** Four statuses (`info`, `success`, `warning`, `danger`), each with `<status>`, `on-<status>`, `<status>-subtle` and `on-<status>-subtle` in both themes. `danger` is the M3 baseline error palette; the others are M3 custom colours harmonized towards the primary, chosen over unharmonized hues for a more unified look, with the known trade-off that `info` sits close to `action`. All pairs meet 4.5:1 and are in the contrast record. The provisional `green-*`, `amber-*` and `red-*` primitives are replaced by tonal `red-`, `green-`, `orange-` and `blue-` primitives. [#16](https://github.com/maikel-bakker/kpz-design-system/issues/16), [#11](https://github.com/maikel-bakker/kpz-design-system/issues/11)
 - **2026-12-18: Typography scale.** Twelve roles with the Material 3 sizes and KPZI names (display, heading-xl to heading-sm, title, body, body-sm, label, label-sm, caption, code) rather than M3's fifteen names; Noto Sans Mono, self-hosted, for code; `measure.body` 65ch. The `font.line-height.label` primitive became `font.line-height.sm`. [#29](https://github.com/maikel-bakker/kpz-design-system/issues/29)
 - **2026-12-18: Typeface.** Noto Sans, self-hosted in the package (`fonts.css`, `dist/fonts/`) with no requests to Google Fonts, chosen over Roboto, Roboto Flex and the system stack for its script coverage. Fonts for scripts it does not cover are open in [#61](https://github.com/maikel-bakker/kpz-design-system/issues/61). [#13](https://github.com/maikel-bakker/kpz-design-system/issues/13)

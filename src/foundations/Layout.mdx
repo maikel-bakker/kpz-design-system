@@ -1,0 +1,132 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { GridClasses, LiveGrid, TokenTable } from './blocks';
+
+<Meta title="Foundations/Layout" />
+
+# Layout
+
+KPZI lays out pages with the five Material 3 window size classes, a 4, 8 or 12 column page grid, and a few maximum container widths. Components don't use breakpoints: they respond to the space they are given, with container queries.
+
+## Window size classes
+
+<table>
+  <thead>
+    <tr>
+      <th>Class</th>
+      <th>Window width</th>
+      <th>Columns</th>
+      <th>Margin and gutter</th>
+      <th>Typical devices</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>compact</td>
+      <td>below 600px</td>
+      <td>4</td>
+      <td>16px</td>
+      <td>Phones</td>
+    </tr>
+    <tr>
+      <td>medium</td>
+      <td>600 to 839px</td>
+      <td>8</td>
+      <td>24px</td>
+      <td>Tablets in portrait, open foldables</td>
+    </tr>
+    <tr>
+      <td>expanded</td>
+      <td>840 to 1199px</td>
+      <td>12</td>
+      <td>24px</td>
+      <td>Tablets in landscape, small desktops</td>
+    </tr>
+    <tr>
+      <td>large</td>
+      <td>1200 to 1599px</td>
+      <td>12</td>
+      <td>24px</td>
+      <td>Desktop windows</td>
+    </tr>
+    <tr>
+      <td>extra-large</td>
+      <td>1600px and up</td>
+      <td>12</td>
+      <td>24px</td>
+      <td>Large desktop displays</td>
+    </tr>
+  </tbody>
+</table>
+
+<TokenTable prefix="breakpoint" />
+
+Custom properties can't be used in media queries, so page layout writes the breakpoint as a literal, in range syntax and with the token name next to it. A unit test fails when a media query width in `src/` isn't one of these values.
+
+```css
+/* --kpzi-breakpoint-expanded */
+@media (width >= 840px) {
+  .app-shell {
+    grid-template-columns: 22rem 1fr;
+  }
+}
+```
+
+The classes are mobile first: write the compact layout without a query and add a `width >=` query for each larger class that changes it. A layout doesn't need a rule for every class.
+
+## Page grid
+
+`--kpzi-grid-columns`, `--kpzi-grid-margin` and `--kpzi-grid-gutter` always hold the values of the current window size class, so a page grid needs no media queries of its own:
+
+```css
+.page {
+  display: grid;
+  grid-template-columns: repeat(var(--kpzi-grid-columns), minmax(0, 1fr));
+  column-gap: var(--kpzi-grid-gutter);
+  padding-inline: var(--kpzi-grid-margin);
+  max-inline-size: var(--kpzi-container-lg);
+  margin-inline: auto;
+}
+
+.page__main {
+  grid-column: 1 / -1;
+}
+```
+
+The current grid, at this window's width (resize the window to see it change):
+
+<LiveGrid />
+
+Every class, side by side:
+
+<GridClasses />
+
+<TokenTable prefix="grid" />
+
+- Spans are written per class. Use `grid-column: 1 / -1` for full width and `span` counts that divide the class's columns (2 or 4 in compact, 4 or 8 in medium, 3, 4, 6 or 12 from expanded).
+- Margins and gutters are spacing tokens. Use the grid tokens rather than `space-4` and `space-6` directly, so a page follows a future change to the grid.
+- Margins and padding use logical properties (`padding-inline`, `margin-inline`), so the grid mirrors right-to-left without overrides. Column 1 is at the inline start.
+
+## Container widths
+
+<TokenTable prefix="container" />
+
+Cap a page or section with `max-inline-size` and centre it with `margin-inline: auto`. The widths match the breakpoints, so a container never stops growing in the middle of a class. Running text is capped by `measure.body` (65ch) on the text block, not by the container.
+
+## Components: container queries
+
+Components respond to their own container, not the window: the same card can sit in a narrow sidebar or a wide main column. Use container queries for component layout and keep media queries for page layout. Pick component thresholds from the content, not from the breakpoints.
+
+```css
+.kpzi-example {
+  container-type: inline-size;
+}
+
+@container (inline-size >= 30rem) {
+  .kpzi-example__body {
+    display: flex;
+    gap: var(--kpzi-space-4);
+  }
+}
+```
+
+Container queries are supported in Chrome and Edge 105, Firefox 110 and Safari 16, older than the `light-dark()` baseline the tokens already need.

@@ -312,6 +312,47 @@
   /* Maximum line lengths, in characters of the text's own font. */
   --kpzi-measure-body: 65ch;
 
+  /*
+   * Window size classes (Material 3): where each class starts. compact is 0 to 599px and has no
+   * token. Media queries cannot read custom properties, so page layout writes the literal in range
+   * syntax, for example @media (width >= 840px); a unit test checks every media query width in src/
+   * against these values. Components use container queries instead.
+   */
+  --kpzi-breakpoint-medium: 600px;
+  --kpzi-breakpoint-expanded: 840px;
+  --kpzi-breakpoint-large: 1200px;
+  --kpzi-breakpoint-extra-large: 1600px;
+
+  /*
+   * Page grid per window size class. --kpzi-grid-columns, --kpzi-grid-margin and --kpzi-grid-gutter
+   * hold the values of the current class (generated with media queries at the breakpoint tokens);
+   * the per-class tokens are for documentation and exceptions.
+   */
+  --kpzi-grid-compact-columns: 4;
+  --kpzi-grid-compact-margin: var(--kpzi-space-4);
+  --kpzi-grid-compact-gutter: var(--kpzi-space-4);
+  --kpzi-grid-medium-columns: 8;
+  --kpzi-grid-medium-margin: var(--kpzi-space-6);
+  --kpzi-grid-medium-gutter: var(--kpzi-space-6);
+  --kpzi-grid-expanded-columns: 12;
+  --kpzi-grid-expanded-margin: var(--kpzi-space-6);
+  --kpzi-grid-expanded-gutter: var(--kpzi-space-6);
+  --kpzi-grid-large-columns: 12;
+  --kpzi-grid-large-margin: var(--kpzi-space-6);
+  --kpzi-grid-large-gutter: var(--kpzi-space-6);
+  --kpzi-grid-extra-large-columns: 12;
+  --kpzi-grid-extra-large-margin: var(--kpzi-space-6);
+  --kpzi-grid-extra-large-gutter: var(--kpzi-space-6);
+
+  /*
+   * Maximum inline sizes for page and section containers, one per breakpoint. Use as
+   * max-inline-size with margin-inline: auto. Running text is capped by measure, not by these.
+   */
+  --kpzi-container-sm: 600px;
+  --kpzi-container-md: 840px;
+  --kpzi-container-lg: 1200px;
+  --kpzi-container-xl: 1600px;
+
   /* Durations and easing. */
   --kpzi-motion-duration-fast: 100ms;
   --kpzi-motion-duration-normal: 200ms;
@@ -378,6 +419,43 @@
   --kpzi-button-tertiary-border-hover: var(--kpzi-color-transparent);
   --kpzi-button-tertiary-border-active: var(--kpzi-color-transparent);
   --kpzi-button-tertiary-border-disabled: var(--kpzi-color-transparent);
+
+  /* grid: the current window size class's values. */
+  --kpzi-grid-columns: var(--kpzi-grid-compact-columns);
+  --kpzi-grid-margin: var(--kpzi-grid-compact-margin);
+  --kpzi-grid-gutter: var(--kpzi-grid-compact-gutter);
+}
+
+@media (width >= 600px) {
+  :root {
+    --kpzi-grid-columns: var(--kpzi-grid-medium-columns);
+    --kpzi-grid-margin: var(--kpzi-grid-medium-margin);
+    --kpzi-grid-gutter: var(--kpzi-grid-medium-gutter);
+  }
+}
+
+@media (width >= 840px) {
+  :root {
+    --kpzi-grid-columns: var(--kpzi-grid-expanded-columns);
+    --kpzi-grid-margin: var(--kpzi-grid-expanded-margin);
+    --kpzi-grid-gutter: var(--kpzi-grid-expanded-gutter);
+  }
+}
+
+@media (width >= 1200px) {
+  :root {
+    --kpzi-grid-columns: var(--kpzi-grid-large-columns);
+    --kpzi-grid-margin: var(--kpzi-grid-large-margin);
+    --kpzi-grid-gutter: var(--kpzi-grid-large-gutter);
+  }
+}
+
+@media (width >= 1600px) {
+  :root {
+    --kpzi-grid-columns: var(--kpzi-grid-extra-large-columns);
+    --kpzi-grid-margin: var(--kpzi-grid-extra-large-margin);
+    --kpzi-grid-gutter: var(--kpzi-grid-extra-large-gutter);
+  }
 }
 
 /*

@@ -427,3 +427,81 @@ export function FocusRingSample() {
     </ThemePanels>
   );
 }
+
+/**
+ * The page grid of every window size class, drawn to scale relative to each other's columns, in
+ * both themes. Margins and gutters are drawn at their real size.
+ */
+export function GridClasses() {
+  const classes = ['compact', 'medium', 'expanded', 'large', 'extra-large'];
+  return (
+    <ThemePanels>
+      {() => (
+        <div style={{ display: 'grid', gap: 'var(--kpzi-space-4)' }}>
+          {classes.map((name) => {
+            const columns = Number(token(`grid.${name}.columns`).value);
+            const starts = name === 'compact' ? '0' : show(token(`breakpoint.${name}`).value);
+            return (
+              <div key={name}>
+                <p style={{ margin: '0 0 var(--kpzi-space-1)', font: 'var(--kpzi-type-label-sm)' }}>
+                  {name} · from {starts} · {columns} columns
+                </p>
+                <div
+                  aria-hidden="true"
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+                    columnGap: `var(--kpzi-grid-${name}-gutter)`,
+                    paddingInline: `var(--kpzi-grid-${name}-margin)`,
+                    blockSize: 'var(--kpzi-space-8)',
+                    background: 'var(--kpzi-color-surface-raised)',
+                    border: '1px solid var(--kpzi-color-border)',
+                    borderRadius: 'var(--kpzi-radius-sm)',
+                  }}
+                >
+                  {Array.from({ length: columns }, (_, i) => (
+                    <span
+                      key={i}
+                      style={{ background: 'var(--kpzi-color-action-subtle-active)' }}
+                    />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </ThemePanels>
+  );
+}
+
+/** The live page grid: reads the current class's custom properties, so it follows the window. */
+export function LiveGrid() {
+  return (
+    <ThemePanels>
+      {() => (
+        <div
+          aria-hidden="true"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(var(--kpzi-grid-columns), minmax(0, 1fr))',
+            // Twelve columns are drawn; the ones beyond the current count wrap into hidden rows.
+            gridTemplateRows: '100%',
+            gridAutoRows: 0,
+            overflow: 'hidden',
+            columnGap: 'var(--kpzi-grid-gutter)',
+            paddingInline: 'var(--kpzi-grid-margin)',
+            blockSize: 'var(--kpzi-space-12)',
+            background: 'var(--kpzi-color-surface-raised)',
+            border: '1px solid var(--kpzi-color-border)',
+            borderRadius: 'var(--kpzi-radius-sm)',
+          }}
+        >
+          {Array.from({ length: 12 }, (_, i) => (
+            <span key={i} style={{ background: 'var(--kpzi-color-action-subtle-active)' }} />
+          ))}
+        </div>
+      )}
+    </ThemePanels>
+  );
+}
