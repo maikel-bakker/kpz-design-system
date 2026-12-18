@@ -23,5 +23,5 @@ Description, location, WCAG criterion, severity, impact, remediation steps, code
 - Include users with disabilities when possible
 - Audit across devices and browsers
 - Check static and interactive states
-- In KPZ, audit every state in both the light and the dark theme (Storybook toolbar: Theme), including contrast, focus ring visibility and disabled legibility
+- In KPZI, audit every state in both the light and the dark theme (Storybook toolbar: Theme), including contrast, focus ring visibility and disabled legibility
 - Prioritize by severity and user impact

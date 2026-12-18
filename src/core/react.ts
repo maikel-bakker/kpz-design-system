@@ -4,18 +4,18 @@ import { toAttributeName } from './props';
 import type { AttributeName, PropKey, PropSchema, PropValues } from './props';
 
 /**
- * React helpers derived from a KPZ prop schema. They live outside the core entry so that the
+ * React helpers derived from a KPZI prop schema. They live outside the core entry so that the
  * Web Components never depend on React.
  */
 
 /** Adapter props: camelCase schema props plus the standard HTML attributes and events. */
-export type KpzReactProps<El extends HTMLElement, S extends PropSchema> = Partial<PropValues<S>> &
+export type KpziReactProps<El extends HTMLElement, S extends PropSchema> = Partial<PropValues<S>> &
   Omit<HTMLAttributes<El>, keyof S | 'children'> & {
     children?: ReactNode;
   };
 
 /** Attribute-level JSX typing for using the tag directly in TSX: kebab-case attribute names. */
-export type KpzJsxAttributes<El extends HTMLElement, S extends PropSchema> = Omit<
+export type KpziJsxAttributes<El extends HTMLElement, S extends PropSchema> = Omit<
   DetailedHTMLProps<HTMLAttributes<El>, El>,
   AttributeName<PropKey<S>>
 > & {
@@ -23,7 +23,7 @@ export type KpzJsxAttributes<El extends HTMLElement, S extends PropSchema> = Omi
 };
 
 /**
- * Creates a thin React adapter for a KPZ element. All behaviour stays in the Web Component:
+ * Creates a thin React adapter for a KPZI element. All behaviour stays in the Web Component:
  * the adapter maps camelCase schema props to their attributes and forwards `ref` to the host.
  *
  * Falsy prop values remove the attribute (`disabled={false}`, `label=""`), so the element falls
@@ -36,7 +36,7 @@ export function createReactAdapter<El extends HTMLElement, S extends PropSchema,
   displayName: string,
 ) {
   const keys = Object.keys(props);
-  const Adapter = forwardRef<El, Omit<KpzReactProps<El, S>, Omitted>>(function KpzAdapter(adapterProps, ref) {
+  const Adapter = forwardRef<El, Omit<KpziReactProps<El, S>, Omitted>>(function KpziAdapter(adapterProps, ref) {
     const hostProps: Record<string, unknown> = { ...adapterProps, ref };
     for (const key of keys) {
       if (!(key in hostProps)) continue;

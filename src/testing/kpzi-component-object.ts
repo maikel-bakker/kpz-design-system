@@ -1,9 +1,9 @@
 import { userEvent, waitFor } from 'storybook/test';
 
 /**
- * Component Object Model for KPZ components.
+ * Component Object Model for KPZI components.
  *
- * A component object wraps one rendered instance of a KPZ Web Component (its host element) and
+ * A component object wraps one rendered instance of a KPZI Web Component (its host element) and
  * exposes what a user can see and do with it: state getters (disabled, loading, focused, theme)
  * and actions (click, keyboard). Tests talk to the object, never to the shadow DOM directly, so a
  * change to a component's internals is fixed in one place instead of in every test.
@@ -14,7 +14,7 @@ import { userEvent, waitFor } from 'storybook/test';
  * in the Interactions panel. Pass the play function's `userEvent` to the constructor or finder.
  *
  * Rules:
- * - One object per component, next to it: `src/components/<name>/kpz-<name>.object.ts`.
+ * - One object per component, next to it: `src/components/<name>/kpzi-<name>.object.ts`.
  * - Find hosts the way a user would: by accessible name, never by internal class names.
  * - Interact with what a user actually hits (the inner native control), not with the host.
  * - Getters read live state; nothing is cached, so one object stays valid across re-renders of
@@ -22,23 +22,23 @@ import { userEvent, waitFor } from 'storybook/test';
  */
 
 /** A user-event instance: the play function's `userEvent`, or `userEvent.setup()` elsewhere. */
-export type KpzUser = ReturnType<typeof userEvent.setup>;
+export type KpziUser = ReturnType<typeof userEvent.setup>;
 
-/** The two KPZ colour themes. */
-export type KpzTheme = 'light' | 'dark';
+/** The two KPZI colour themes. */
+export type KpziTheme = 'light' | 'dark';
 
-export interface KpzFindOptions {
+export interface KpziFindOptions {
   /** User-event instance for actions. Defaults to a fresh `userEvent.setup()`. */
-  user?: KpzUser;
+  user?: KpziUser;
   /** How long `find*` waits for the element to appear. Default 1000 ms. */
   timeout?: number;
 }
 
-export abstract class KpzComponentObject<Host extends HTMLElement> {
+export abstract class KpziComponentObject<Host extends HTMLElement> {
   readonly host: Host;
-  protected readonly user: KpzUser;
+  protected readonly user: KpziUser;
 
-  constructor(host: Host, user: KpzUser = userEvent.setup()) {
+  constructor(host: Host, user: KpziUser = userEvent.setup()) {
     this.host = host;
     this.user = user;
   }
@@ -61,16 +61,16 @@ export abstract class KpzComponentObject<Host extends HTMLElement> {
   }
 
   /** The theme this instance renders in (see `resolvedTheme`). */
-  get theme(): KpzTheme {
+  get theme(): KpziTheme {
     return resolvedTheme(this.host);
   }
 }
 
 /**
- * The theme an element renders in, from its computed `color-scheme`: forced by `data-kpz-theme`
+ * The theme an element renders in, from its computed `color-scheme`: forced by `data-kpzi-theme`
  * on an ancestor, otherwise (`light dark`) the operating-system preference.
  */
-export function resolvedTheme(element: Element): KpzTheme {
+export function resolvedTheme(element: Element): KpziTheme {
   const scheme = getComputedStyle(element).colorScheme;
   const hasDark = scheme.includes('dark');
   const hasLight = scheme.includes('light');

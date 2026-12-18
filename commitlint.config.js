@@ -1,5 +1,5 @@
 /**
- * Conventional Commits for KPZ. See "Commits" in AGENTS.md.
+ * Conventional Commits for KPZI. See "Commits" in AGENTS.md.
  * Format: <type>(<scope>): <subject>, e.g. feat(button): add destructive variant
  */
 export default {

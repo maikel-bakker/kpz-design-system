@@ -1,16 +1,16 @@
 import { defineElement } from '../../core';
-import { KpzButton } from './kpz-button';
+import { KpziButton } from './kpzi-button';
 
 export {
-  KpzButton,
-  KPZ_BUTTON_DEFAULT_LOADING_LABEL,
-  KPZ_BUTTON_DEFAULT_SIZE,
-  KPZ_BUTTON_DEFAULT_TYPE,
-  KPZ_BUTTON_DEFAULT_VARIANT,
-} from './kpz-button';
-export type { KpzButtonSize, KpzButtonType, KpzButtonVariant } from './kpz-button';
+  KpziButton,
+  KPZI_BUTTON_DEFAULT_LOADING_LABEL,
+  KPZI_BUTTON_DEFAULT_SIZE,
+  KPZI_BUTTON_DEFAULT_TYPE,
+  KPZI_BUTTON_DEFAULT_VARIANT,
+} from './kpzi-button';
+export type { KpziButtonSize, KpziButtonType, KpziButtonVariant } from './kpzi-button';
 
-export const KPZ_BUTTON_TAG = 'kpz-button';
+export const KPZI_BUTTON_TAG = 'kpzi-button';
 
 // Idempotent registration: safe when the module is evaluated more than once (HMR, duplicate bundles).
-defineElement(KPZ_BUTTON_TAG, KpzButton);
+defineElement(KPZI_BUTTON_TAG, KpziButton);

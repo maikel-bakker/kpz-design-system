@@ -1,5 +1,5 @@
 /**
- * Shadow styles for <kpz-button>.
+ * Shadow styles for <kpzi-button>.
  *
  * The visual styles are the HTML/CSS layer in `button.css`, shared unchanged with plain-HTML
  * users. This file adds only what needs shadow DOM or belongs to the component's behaviour:
@@ -32,7 +32,7 @@ export const buttonHostStyles = `
   display: none;
 }
 
-.kpz-button {
+.kpzi-button {
   width: 100%;
 }
 

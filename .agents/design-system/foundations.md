@@ -1,18 +1,18 @@
 # Karpouzi foundations
 
-This is the initial KPZ foundation contract. It uses the Practical UI approach as a reference point while keeping the system's rules, naming, and implementation decisions owned by Karpouzi.
+This is the initial KPZI foundation contract. It uses the Practical UI approach as a reference point while keeping the system's rules, naming, and implementation decisions owned by Karpouzi.
 
 The chapter-by-chapter digest is maintained in [the Practical UI foundations reference](../skills/practical-ui-foundations/references/practical-ui-digest.md). This document is the shorter system-level contract; the reference is the working guidance for implementation and review.
 
 ## Visual reference
 
-Visual reference: Material 3 (look and feel, purple primary). KPZ keeps its own semantic names, rules and accessibility requirements; M3 is a reference, not a dependency.
+Visual reference: Material 3 (look and feel, purple primary). KPZI keeps its own semantic names, rules and accessibility requirements; M3 is a reference, not a dependency.
 
 - Palette primitives use the M3 baseline tonal values (`purple-40` #6750A4 primary, M3 baseline neutrals and neutral variants). Primitive names carry the M3 tone number.
-- Components follow the M3 shape and type feel (fully rounded buttons, label-large type), but KPZ rules win where they differ: 44px default target, three action weights, solid contrast-checked state colours, Practical UI hierarchy rules.
+- Components follow the M3 shape and type feel (fully rounded buttons, label-large type), but KPZI rules win where they differ: 44px default target, three action weights, solid contrast-checked state colours, Practical UI hierarchy rules.
 - No M3 library, package or role names are consumed. The mapping below is documentation only.
 
-| KPZ semantic token | M3 baseline role | Value |
+| KPZI semantic token | M3 baseline role | Value |
 | --- | --- | --- |
 | `canvas` | surface | #FFFBFE |
 | `surface` | surface-container-lowest | #FFFFFF |
@@ -31,7 +31,7 @@ Visual reference: Material 3 (look and feel, purple primary). KPZ keeps its own 
 
 Dark theme (M3 baseline dark scheme, same purple primary):
 
-| KPZ semantic token | M3 baseline dark role | Value |
+| KPZI semantic token | M3 baseline dark role | Value |
 | --- | --- | --- |
 | `canvas` | surface | #141218 |
 | `surface` | surface-container-lowest | #0F0D13 |
@@ -49,7 +49,7 @@ Dark theme (M3 baseline dark scheme, same purple primary):
 | `focus` | primary | #D0BCFF |
 | `success` / `warning` / `danger` | provisional, not M3 | #4ADE80 / #FBBF24 / #F87171 |
 
-KPZ keeps semantic names rather than M3 role names because the semantic names describe purpose in KPZ terms (canvas, action, text-muted) and stay valid if the visual reference changes. KPZ uses solid tonal steps for hover and pressed instead of M3's translucent state layers so every state has a fixed, testable contrast ratio and themes can re-map them directly.
+KPZI keeps semantic names rather than M3 role names because the semantic names describe purpose in KPZI terms (canvas, action, text-muted) and stay valid if the visual reference changes. KPZI uses solid tonal steps for hover and pressed instead of M3's translucent state layers so every state has a fixed, testable contrast ratio and themes can re-map them directly.
 
 ## Product principle
 
@@ -82,10 +82,10 @@ Define palette primitives separately from semantic aliases. At minimum, aliases 
 
 ### Light and dark themes
 
-KPZ ships a light and a dark theme, and both are first-class: every colour decision, component and pattern must work in both.
+KPZI ships a light and a dark theme, and both are first-class: every colour decision, component and pattern must work in both.
 
 - Themes re-map only the semantic colour layer. Primitives and component tokens are theme-independent. Each semantic colour has a light and a dark value (`value` and `darkValue` in `tokens.json`), emitted as `light-dark(<light>, <dark>)` in `tokens.css`.
-- The page follows the operating system by default (`color-scheme: light dark` on `:root`). `data-kpz-theme="light"` or `"dark"` forces a theme on `<html>` or on any element for a scoped section. Components need no theme code: values resolve where they are used, including inside shadow roots.
+- The page follows the operating system by default (`color-scheme: light dark` on `:root`). `data-kpzi-theme="light"` or `"dark"` forces a theme on `<html>` or on any element for a scoped section. Components need no theme code: values resolve where they are used, including inside shadow roots.
 - Dark is not inverted light. It uses the M3 dark tones: dark neutral surfaces, lighter (tone 80) action colour with dark (tone 20) text on filled actions.
 - Hover and pressed move away from the canvas in both themes: darker in light (tones 30, 20), lighter in dark (tones 90, 95). Subtle fills move from near the canvas toward the action colour (light 95, 90, 80; dark 10, 20, 30).
 - Raised surfaces are lighter than the canvas in dark, as elevation. `surface` (container-lowest) is darker than the canvas, following the M3 roles.
@@ -99,25 +99,25 @@ Use a small radius scale and restrained elevation. Borders and surface contrast 
 ## Token naming and layers
 
 - Source of truth: [tokens.json](tokens.json). CSS mirror: `src/styles/tokens.css`, imported by `src/styles/global.css`. Keep both in sync by hand until a token build step exists.
-- CSS custom properties follow `--kpz-<group>-<name>`, where the group is the top-level token group and the name is the path below it joined with hyphens: `--kpz-color-action`, `--kpz-space-4`, `--kpz-radius-md`, `--kpz-focus-ring-width`, `--kpz-control-height-md`, `--kpz-type-label`, `--kpz-motion-duration-fast`.
-- The `color.semantic.*` layer drops the `semantic` segment in CSS (`color.semantic.action` becomes `--kpz-color-action`).
-- Palette primitives are emitted as `--kpz-palette-*` so they cannot be confused with semantic colour. Components never reference `--kpz-palette-*`.
-- Component tokens are `--kpz-<component>-<variant|size>-<property>[-<state>]`, for example `--kpz-button-secondary-text-hover`, `--kpz-button-sm-min-height`. They alias semantic tokens only.
+- CSS custom properties follow `--kpzi-<group>-<name>`, where the group is the top-level token group and the name is the path below it joined with hyphens: `--kpzi-color-action`, `--kpzi-space-4`, `--kpzi-radius-md`, `--kpzi-focus-ring-width`, `--kpzi-control-height-md`, `--kpzi-type-label`, `--kpzi-motion-duration-fast`.
+- The `color.semantic.*` layer drops the `semantic` segment in CSS (`color.semantic.action` becomes `--kpzi-color-action`).
+- Palette primitives are emitted as `--kpzi-palette-*` so they cannot be confused with semantic colour. Components never reference `--kpzi-palette-*`.
+- Component tokens are `--kpzi-<component>-<variant|size>-<property>[-<state>]`, for example `--kpzi-button-secondary-text-hover`, `--kpzi-button-sm-min-height`. They alias semantic tokens only.
 - Names describe role, not appearance (`action-subtle`, not `purple-light`). State suffixes are `-hover`, `-active` (pressed) and `-disabled`; focus uses the shared focus ring tokens.
-- Typography roles expose longhand parts (`-family`, `-size`, `-weight`, `-line-height`) and a `font` shorthand (`--kpz-type-label`). Font sizes and label line height use `rem` so they follow user text-size settings.
+- Typography roles expose longhand parts (`-family`, `-size`, `-weight`, `-line-height`) and a `font` shorthand (`--kpzi-type-label`). Font sizes and label line height use `rem` so they follow user text-size settings.
 - Themes override the semantic layer. Component tokens are declared at `:root` and resolve there, so a theme must be applied at `:root` (or re-declare the affected component tokens in the theme scope).
 
 ## CSS class naming (HTML/CSS layer)
 
-- Each component's visual styles are a standalone HTML/CSS layer (see "Component layers" in `AGENTS.md`). Its classes use BEM with the `kpz-` prefix: block `.kpz-<component>`, modifier `.kpz-<component>--<modifier>`, element `.kpz-<component>__<element>`. Example: `.kpz-button`, `.kpz-button--primary`, `.kpz-button--sm`, `.kpz-button__spinner`.
-- The bare block is the default variant and size, so `.kpz-button` alone is a secondary, md button. Explicit default modifiers (`--secondary`, `--md`) are also accepted.
+- Each component's visual styles are a standalone HTML/CSS layer (see "Component layers" in `AGENTS.md`). Its classes use BEM with the `kpzi-` prefix: block `.kpzi-<component>`, modifier `.kpzi-<component>--<modifier>`, element `.kpzi-<component>__<element>`. Example: `.kpzi-button`, `.kpzi-button--primary`, `.kpzi-button--sm`, `.kpzi-button__spinner`.
+- The bare block is the default variant and size, so `.kpzi-button` alone is a secondary, md button. Explicit default modifiers (`--secondary`, `--md`) are also accepted.
 - Modifier names match the Web Component's attribute values (`variant="primary"` becomes `--primary`, `full-width` becomes `--full-width`).
 - No state classes: states come from native semantics and ARIA (`:disabled`, `[aria-busy='true']`, `[aria-invalid='true']`, `[aria-pressed='true']`).
 - Class names never encode appearance (`--primary`, not `--purple`).
 
 ## Motion
 
-- Durations: `--kpz-motion-duration-fast` 100ms for control state changes (hover, pressed, colour), `--kpz-motion-duration-normal` 200ms for small reveals. Easing: `--kpz-motion-easing-standard` `cubic-bezier(0.2, 0, 0, 1)` (M3 standard).
+- Durations: `--kpzi-motion-duration-fast` 100ms for control state changes (hover, pressed, colour), `--kpzi-motion-duration-normal` 200ms for small reveals. Easing: `--kpzi-motion-easing-standard` `cubic-bezier(0.2, 0, 0, 1)` (M3 standard).
 - Under `prefers-reduced-motion: reduce` every duration token resolves to 0ms at `:root`. Components must use the duration tokens rather than literal durations so the override applies automatically.
 - Do not animate layout (size, position) for control state changes; transition colour, background and border only. Focus rings appear immediately. No ripple effect.
 
@@ -197,7 +197,7 @@ A component is ready for adoption when it has:
 
 Establish tokens first, then primitives (Text, Stack, Inline, Surface), then controls (Button, Input, Select), then patterns (Form, Notice, Data table, Navigation). Each component is built HTML/CSS layer first, then the Web Component on top of it. Add Figma assets and React adapters after the Web Component contracts are stable.
 
-## Book-derived KPZ decisions
+## Book-derived KPZI decisions
 
 - Use semantic colour roles and test contrast; never rely on colour alone for status or affordance.
 - Use a 12-column page grid where appropriate, a 4px spacing base, and named type roles with readable measures.
@@ -213,9 +213,9 @@ Each item is tracked in a GitHub issue labelled `decision`, where it is discusse
 - **High contrast.** Light and dark exist; a high-contrast theme does not. Forced-colors behaviour is relied on (outline focus, real borders) but not yet tested in Windows High Contrast. [#5](https://github.com/maikel-bakker/kpz-design-system/issues/5)
 - **Dark status colours.** `green-400`, `amber-400` and `red-400` are provisional, not M3 tones, and not yet contrast-checked as text or fills. [#11](https://github.com/maikel-bakker/kpz-design-system/issues/11)
 - **Hover fill visibility.** The subtle hover fill is faint against the canvas in both themes (dark `action-subtle` on `surface-raised` is 1.05:1). Text colour change and the outline carry the hover cue. [#6](https://github.com/maikel-bakker/kpz-design-system/issues/6)
-- **Brand primitives are provisional.** The purple and neutral scales are M3 baseline values, not a KPZ brand palette. Status hues (`green-600`, `amber-600`, `red-600`) are not yet re-derived from M3. Changing any value requires re-running the contrast record. [#12](https://github.com/maikel-bakker/kpz-design-system/issues/12)
+- **Brand primitives are provisional.** The purple and neutral scales are M3 baseline values, not a KPZI brand palette. Status hues (`green-600`, `amber-600`, `red-600`) are not yet re-derived from M3. Changing any value requires re-running the contrast record. [#12](https://github.com/maikel-bakker/kpz-design-system/issues/12)
 - **Typeface.** Roboto is first in the stack but is not loaded as a web font, so most platforms render the system UI face. Decide whether to self-host Roboto (or Roboto Flex) or keep the system stack. [#13](https://github.com/maikel-bakker/kpz-design-system/issues/13)
-- **M3 state layers.** KPZ uses solid tonal hover and pressed colours rather than translucent state layers. Revisit only if a theme needs state layers over arbitrary surfaces. [#14](https://github.com/maikel-bakker/kpz-design-system/issues/14)
+- **M3 state layers.** KPZI uses solid tonal hover and pressed colours rather than translucent state layers. Revisit only if a theme needs state layers over arbitrary surfaces. [#14](https://github.com/maikel-bakker/kpz-design-system/issues/14)
 - **Tertiary affordance.** Tertiary (M3 text) relies on colour and position to read as interactive at rest. Decide whether context is sufficient or whether a non-colour cue (underline) is needed in some placements. [#9](https://github.com/maikel-bakker/kpz-design-system/issues/9)
 - **Icon system not defined.** No icon sizes, stroke, naming or icon-only button rules yet. Icon-in-button sizing (M3 uses 18px) and accessible-name rules must be decided before Button gains icon slots. [#3](https://github.com/maikel-bakker/kpz-design-system/issues/3)
 - **Token build pipeline.** `tokens.css` is hand-maintained from `tokens.json`; no generator or lint keeps them in sync. [#15](https://github.com/maikel-bakker/kpz-design-system/issues/15)

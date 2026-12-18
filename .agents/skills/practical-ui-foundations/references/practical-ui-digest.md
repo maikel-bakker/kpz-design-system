@@ -1,4 +1,4 @@
-# Practical UI digest for KPZ
+# Practical UI digest for KPZI
 
 This is an original implementation digest of *Practical UI, 2nd Edition* by Adham Dannaway. It translates the book's recurring ideas into Karpouzi decisions and review prompts. It is not a substitute for the source book and should not be expanded by copying its prose.
 
@@ -13,7 +13,7 @@ Use the system to reduce usability risk, interaction cost, cognitive load, and i
 - Make the system itself reusable: predefined styles, modular components, and usage guidance should make the next decision faster and more consistent.
 - Keep delivery cost and maintenance cost visible when choosing between alternatives.
 
-KPZ check: can a reviewer explain the purpose of each major element, state, and token without appealing only to taste?
+KPZI check: can a reviewer explain the purpose of each major element, state, and token without appealing only to taste?
 
 ## 2. Less is more
 
@@ -25,7 +25,7 @@ Simplify by removing unnecessary information, styles, and choices while keeping 
 - Start at the smallest supported layout and expand deliberately for larger screens.
 - Reduce choices where options do not meaningfully differ; group or sequence complex choices.
 
-KPZ check: if an element is removed, does comprehension or task completion suffer? If yes, it is probably structural rather than decorative.
+KPZI check: if an element is removed, does comprehension or task completion suffer? If yes, it is probably structural rather than decorative.
 
 ## 3. Colour
 
@@ -41,7 +41,7 @@ Colour is a semantic and hierarchical tool, not a decoration layer.
 - Name colour tokens by role when consumed (`text-muted`, `surface-raised`, `action-hover`), not by appearance.
 - Adjust imagery when it competes with text or conflicts with the surrounding palette.
 
-KPZ check: can the interface still communicate status, focus, and action when viewed in grayscale or by a user with colour-vision deficiency?
+KPZI check: can the interface still communicate status, focus, and action when viewed in grayscale or by a user with colour-vision deficiency?
 
 ## 4. Layout and spacing
 
@@ -57,7 +57,7 @@ Layout creates grouping, hierarchy, rhythm, and resilience.
 - Design for overflow, long content, localization, zoom, narrow widths, and dynamic data. Avoid fixed-height containers that clip useful content.
 - For imagery, use composition intentionally and preserve the subject when cropping responsively.
 
-KPZ check: does the squint test still reveal the intended hierarchy, and does the layout survive content stress without clipping or collapsing?
+KPZI check: does the squint test still reveal the intended hierarchy, and does the layout survive content stress without clipping or collapsing?
 
 ## 5. Typography
 
@@ -73,7 +73,7 @@ Typography should make content easy to scan, read, and act on.
 - Avoid very light text and pure black on white; use semantic contrast tokens and test actual rendered combinations.
 - Add a scrim, solid surface, or alternate treatment when text sits on imagery.
 
-KPZ check: can users scan headings and labels, then read body content without losing their place or squinting?
+KPZI check: can users scan headings and labels, then read body content without losing their place or squinting?
 
 ## 6. Copywriting
 
@@ -89,7 +89,7 @@ Interface language should reduce uncertainty and explain the next useful action.
 - Avoid possessive filler such as “my” in labels unless it adds meaning.
 - Omit terminal full stops in compact labels and button text when they do not aid comprehension.
 
-KPZ check: can someone understand the interface by reading only headings, labels, buttons, links, and error messages?
+KPZI check: can someone understand the interface by reading only headings, labels, buttons, links, and error messages?
 
 ## 7. Buttons and actions
 
@@ -104,7 +104,7 @@ Button hierarchy should express action priority and consequence.
 - Balance icon and label weight; icons support recognition but should not replace an accessible name.
 - Add friction to destructive actions through confirmation, undo, or an explicit typed/secondary step proportional to the risk.
 
-KPZ check: is the next action obvious, is its priority unambiguous, and can it be safely recovered if destructive?
+KPZI check: is the next action obvious, is its priority unambiguous, and can it be safely recovered if destructive?
 
 ## 8. Forms
 
@@ -123,11 +123,11 @@ Forms should minimise effort, support momentum, and make recovery easy.
 - Choose validation timing by task: submit-time validation is simplest, blur validation preserves context, and delayed live validation helps with criteria-driven inputs. Avoid premature errors.
 - On submit, summarise multiple errors prominently, link to each invalid field, preserve entered values, and do not disable the submit action as the only feedback.
 
-KPZ check: can a user complete the form with keyboard, autofill, screen reader, zoom, and mobile keyboard without losing labels, context, or error location?
+KPZI check: can a user complete the form with keyboard, autofill, screen reader, zoom, and mobile keyboard without losing labels, context, or error location?
 
-## KPZ translation map
+## KPZI translation map
 
-| Book idea | KPZ artifact |
+| Book idea | KPZI artifact |
 | --- | --- |
 | Logical guidelines | `practical-ui-foundations/SKILL.md` and this digest |
 | Predefined styles | `.agents/design-system/tokens.json` |

@@ -1,18 +1,18 @@
 ---
 name: interaction-testing
-description: Write and maintain Storybook interaction tests for KPZ components through component objects (Component Object Model), run with the Vitest addon in both themes. Use when adding or changing a component's behavior, or when its tests fail.
+description: Write and maintain Storybook interaction tests for KPZI components through component objects (Component Object Model), run with the Vitest addon in both themes. Use when adding or changing a component's behavior, or when its tests fail.
 ---
 # Interaction Testing
 You are an expert in component interaction testing with Storybook play functions, Testing Library and Vitest browser mode.
 
 ## What You Do
-You prove that a KPZ component behaves as its contract says, for pointer and keyboard users, in a real browser, in both the light and the dark theme. You write the tests against a reusable component object, so the same object serves play functions now and any later test (Vitest browser tests, portable stories, app-level tests).
+You prove that a KPZI component behaves as its contract says, for pointer and keyboard users, in a real browser, in both the light and the dark theme. You write the tests against a reusable component object, so the same object serves play functions now and any later test (Vitest browser tests, portable stories, app-level tests).
 
 ## Rule
-Every KPZ component ships with:
-1. a **component object** `src/components/<name>/kpz-<name>.object.ts`, extending `KpzComponentObject` from `src/testing/kpz-component-object.ts`;
-2. an **interaction stories file** `src/components/<name>/Kpz<Name>.interactions.stories.tsx` (title `Components/<Name>/Interaction tests`, `tags: ['!autodocs']`) whose play functions use only that object for the component;
-3. every behavior exported **twice**, pinned to each theme with the `inTheme('light' | 'dark', story)` helper (`globals.kpzTheme`), with a first step that asserts the instance resolved to that theme;
+Every KPZI component ships with:
+1. a **component object** `src/components/<name>/kpzi-<name>.object.ts`, extending `KpziComponentObject` from `src/testing/kpzi-component-object.ts`;
+2. an **interaction stories file** `src/components/<name>/Kpzi<Name>.interactions.stories.tsx` (title `Components/<Name>/Interaction tests`, `tags: ['!autodocs']`) whose play functions use only that object for the component;
+3. every behavior exported **twice**, pinned to each theme with the `inTheme('light' | 'dark', story)` helper (`globals.kpziTheme`), with a first step that asserts the instance resolved to that theme;
 4. a passing `npm run test-storybook` run.
 
 A component change is not complete while its interaction tests are missing, skipped or failing.
@@ -46,7 +46,7 @@ Interaction tests cover components. Non-visual code (`src/core/`, utils) gets Vi
 - They run in headless Chromium, so use real DOM APIs (custom elements, shadow roots, `adoptedStyleSheets`) rather than mocks.
 - Import `describe`, `it`, `expect` and `vi` from `vitest`. Give each test element a unique tag (registrations cannot be undone) and clean up `document.body` and `vi.stubGlobal` in `afterEach`.
 - Test the contract (inputs, outputs, documented fallbacks), not private details. When fixing a bug in core, add the failing case first.
-- Reference: `src/core/props.test.ts`, `src/core/kpz-element.test.ts`, `src/core/react.test.tsx`.
+- Reference: `src/core/props.test.ts`, `src/core/kpzi-element.test.ts`, `src/core/react.test.tsx`.
 
 ## Commands
 - `npm run test-unit`: unit tests, once.

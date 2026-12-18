@@ -1,4 +1,4 @@
-# KPZ agent team
+# KPZI agent team
 
 These are role playbooks for coordinated Codex work. A coordinator may assign one role to a task or split independent work across several roles. Agents must not edit the same component or token source concurrently without an explicit handoff.
 
@@ -37,7 +37,7 @@ Owns the HTML/CSS layer, Web Component APIs, behavior, states, and tests. React 
 Rules:
 
 - Follow the three component layers in `AGENTS.md` (HTML/CSS, Web Component, React). Visual styles go only in the standalone HTML/CSS layer; the Web Component adopts that stylesheet and adds behavior and host-only rules.
-- Build Web Components on `KpzElement` (`src/core/`) and declare the public API once as a prop schema.
+- Build Web Components on `KpziElement` (`src/core/`) and declare the public API once as a prop schema.
 - Define the public contract before styling details.
 - Cover realistic content, loading, disabled, focus-visible, error, empty, and responsive states where relevant.
 - Use semantic tokens and accessible native semantics.
@@ -78,7 +78,7 @@ Owns the component objects, the interaction stories, the unit tests for non-visu
 Rules:
 
 - Follow `.agents/skills/interaction-testing/SKILL.md`.
-- Every component has a component object (`src/components/<name>/kpz-<name>.object.ts`, extending `KpzComponentObject` from `src/testing/`) and an interaction stories file (`Kpz<Name>.interactions.stories.tsx`). Play functions reach the component only through its object.
+- Every component has a component object (`src/components/<name>/kpzi-<name>.object.ts`, extending `KpziComponentObject` from `src/testing/`) and an interaction stories file (`Kpzi<Name>.interactions.stories.tsx`). Play functions reach the component only through its object.
 - Test the behavior contract as users meet it: pointer, Enter and Space activation, disabled and loading blocking, focus and focus visibility, form submit and reset, announcements and accessible names.
 - Run every behavior in both the light and the dark theme (`inTheme`).
 - Cover `src/core/` and utils with Vitest unit tests next to the code (`<file>.test.ts`), see "Unit tests" in `AGENTS.md`.

@@ -1,5 +1,5 @@
 import { Meta, Canvas, Controls, ArgTypes } from '@storybook/addon-docs/blocks';
-import * as ButtonStories from './KpzButton.stories';
+import * as ButtonStories from './KpziButton.stories';
 
 <Meta of={ButtonStories} />
 
@@ -7,7 +7,7 @@ import * as ButtonStories from './KpzButton.stories';
 
 **Status:** Draft, in review. The Web Component contract is implemented; the open decisions at the end of this page must be resolved before the status changes to Stable.
 
-`<kpz-button>` triggers an action in the current view: saving, submitting, confirming, opening a dialog or resetting a form. It comes in three layers: an HTML/CSS layer (`.kpz-button` classes on a native `<button>`, no JavaScript), the form-associated `<kpz-button>` Web Component built on those same styles, and a thin React adapter. It has three action weights, two sizes, and disabled and loading states. The visual reference is Material 3: primary is M3 filled, secondary is M3 outlined and tertiary is M3 text. KPZ rules win where they differ.
+`<kpzi-button>` triggers an action in the current view: saving, submitting, confirming, opening a dialog or resetting a form. It comes in three layers: an HTML/CSS layer (`.kpzi-button` classes on a native `<button>`, no JavaScript), the form-associated `<kpzi-button>` Web Component built on those same styles, and a thin React adapter. It has three action weights, two sizes, and disabled and loading states. The visual reference is Material 3: primary is M3 filled, secondary is M3 outlined and tertiary is M3 text. KPZI rules win where they differ.
 
 <Canvas of={ButtonStories.Playground} />
 
@@ -26,7 +26,7 @@ In the Playground, the **slot (text)** control sets the visible label text in th
 ## When not to use
 
 - **Navigation.** If the result is a new URL or a jump to another place, use a link (`<a href>`). Buttons do not support `href` yet. Do not put `location.assign()` in a click handler to make a button act like a link: users lose open-in-new-tab, the link context menu and the link role.
-- **Toggling a setting.** Use a switch, checkbox or radio. `<kpz-button>` has no pressed or selected state.
+- **Toggling a setting.** Use a switch, checkbox or radio. `<kpzi-button>` has no pressed or selected state.
 - **Icon-only actions.** There is no icon system or icon-only rule yet. See Open decisions.
 
 ### Anti-patterns
@@ -45,10 +45,10 @@ In the Playground, the **slot (text)** control sets the visible label text in th
     <tr><th>Part</th><th>Element</th><th>Required</th><th>Notes</th></tr>
   </thead>
   <tbody>
-    <tr><td>Host</td><td><code>{'<kpz-button>'}</code></td><td>Yes</td><td>Form-associated custom element. Inline-block by default; block when <code>full-width</code> is set. Focus is delegated to the inner button.</td></tr>
-    <tr><td>Container</td><td>Inner native <code>{'<button class="kpz-button">'}</code> with variant and size modifier classes, CSS part <code>button</code></td><td>Yes</td><td>Carries the role, focus, the focus ring, the variant fill and border, and the min height and padding. Always <code>type="button"</code> internally; form behaviour is handled by the host.</td></tr>
-    <tr><td>Label</td><td>Default slot inside <code>{'<span class="kpz-button__label">'}</code>, CSS part <code>label</code></td><td>Yes</td><td>Text only. Provides the accessible name unless <code>label</code> is set. Wraps on long content.</td></tr>
-    <tr><td>Spinner</td><td><code>{'<span class="kpz-button__spinner">'}</code>, CSS part <code>spinner</code>, <code>aria-hidden="true"</code></td><td>Only while loading</td><td>A three-quarter ring overlaid in the centre. Decorative; it is never announced.</td></tr>
+    <tr><td>Host</td><td><code>{'<kpzi-button>'}</code></td><td>Yes</td><td>Form-associated custom element. Inline-block by default; block when <code>full-width</code> is set. Focus is delegated to the inner button.</td></tr>
+    <tr><td>Container</td><td>Inner native <code>{'<button class="kpzi-button">'}</code> with variant and size modifier classes, CSS part <code>button</code></td><td>Yes</td><td>Carries the role, focus, the focus ring, the variant fill and border, and the min height and padding. Always <code>type="button"</code> internally; form behaviour is handled by the host.</td></tr>
+    <tr><td>Label</td><td>Default slot inside <code>{'<span class="kpzi-button__label">'}</code>, CSS part <code>label</code></td><td>Yes</td><td>Text only. Provides the accessible name unless <code>label</code> is set. Wraps on long content.</td></tr>
+    <tr><td>Spinner</td><td><code>{'<span class="kpzi-button__spinner">'}</code>, CSS part <code>spinner</code>, <code>aria-hidden="true"</code></td><td>Only while loading</td><td>A three-quarter ring overlaid in the centre. Decorative; it is never announced.</td></tr>
     <tr><td>Live region</td><td>Visually hidden <code>span</code> with <code>role="status"</code>, <code>aria-live="polite"</code> and <code>aria-atomic="true"</code>. Not a CSS part.</td><td>Always present, empty unless loading</td><td>A sibling of the inner button, not inside it, so it never becomes part of the button's name. It holds the <code>loading-label</code> text while loading and is cleared when loading ends.</td></tr>
   </tbody>
 </table>
@@ -120,17 +120,17 @@ Hover and pressed use solid tonal steps instead of M3's translucent state layers
 ### Activation and click events
 
 - The button activates on click, tap, <kbd>Enter</kbd> and <kbd>Space</kbd>, because the inner element is a native `<button>`.
-- `click` events bubble from the host, so you can listen on `<kpz-button>` or any ancestor.
+- `click` events bubble from the host, so you can listen on `<kpzi-button>` or any ancestor.
 - While `disabled` or `loading`, the host stops the click in its own capture phase and calls `preventDefault()`. Your bubble-phase listeners and the form never receive it.
 
 ### Form association
 
-`<kpz-button>` takes part in the nearest ancestor `<form>`, like a native button.
+`<kpzi-button>` takes part in the nearest ancestor `<form>`, like a native button.
 
 <Canvas of={ButtonStories.InForm} />
 
 - **`type` defaults to `button`, not `submit`.** This is unlike the native `<button>`, and it prevents accidental submissions. Set `type="submit"` or `type="reset"` explicitly.
-- **`type="submit"`** calls `form.requestSubmit()`, so native constraint validation and the `submit` event run as usual. `SubmitEvent.submitter` is the `<kpz-button>` host.
+- **`type="submit"`** calls `form.requestSubmit()`, so native constraint validation and the `submit` event run as usual. `SubmitEvent.submitter` is the `<kpzi-button>` host.
 - **`name` and `value`** are added to the form data only when this button submits the form, and removed straight after. Other submit buttons and plain `new FormData(form)` calls do not include them.
 - **`type="reset"`** calls `form.reset()`.
 - **Cancelling.** Calling `event.preventDefault()` in any `click` listener cancels the submit or reset. The form action runs in a later task, after every listener has run, so a submit or reset happens asynchronously from the click.
@@ -173,7 +173,7 @@ Hover and pressed use solid tonal steps instead of M3's translucent state layers
 
 <Canvas of={ButtonStories.ActionGroup} />
 
-The order and alignment in this example (primary first, left-aligned) are provisional. KPZ has no action-group rule yet. See Open decisions.
+The order and alignment in this example (primary first, left-aligned) are provisional. KPZI has no action-group rule yet. See Open decisions.
 
 ## Accessibility
 
@@ -192,7 +192,7 @@ The order and alignment in this example (primary first, left-aligned) are provis
 
 ### Contrast record
 
-From the foundations contrast record (WCAG 2.x relative luminance). Light theme first, dark theme below. The button has no theme code: it follows the page or the nearest `data-kpz-theme` (see the Light and dark story).
+From the foundations contrast record (WCAG 2.x relative luminance). Light theme first, dark theme below. The button has no theme code: it follows the page or the nearest `data-kpzi-theme` (see the Light and dark story).
 
 <Canvas of={ButtonStories.Themes} />
 
@@ -240,17 +240,17 @@ Dark theme:
 
 ## HTML/CSS usage
 
-The HTML/CSS layer is the button's visual styles as plain classes, for pages that render native elements: server-rendered HTML, other frameworks or prototypes. It lives in `src/components/button/button.css` (all components: `src/styles/components.css`) and needs the KPZ tokens loaded at `:root`, like the Web Component. `<kpz-button>` adopts this exact stylesheet in its shadow root, so the two look the same pixel for pixel.
+The HTML/CSS layer is the button's visual styles as plain classes, for pages that render native elements: server-rendered HTML, other frameworks or prototypes. It lives in `src/components/button/button.css` (all components: `src/styles/components.css`) and needs the KPZI tokens loaded at `:root`, like the Web Component. `<kpzi-button>` adopts this exact stylesheet in its shadow root, so the two look the same pixel for pixel.
 
 ```html
-<button type="button" class="kpz-button kpz-button--primary">Save changes</button>
-<button type="button" class="kpz-button">Cancel</button>
-<button type="button" class="kpz-button kpz-button--tertiary kpz-button--sm">Learn more</button>
+<button type="button" class="kpzi-button kpzi-button--primary">Save changes</button>
+<button type="button" class="kpzi-button">Cancel</button>
+<button type="button" class="kpzi-button kpzi-button--tertiary kpzi-button--sm">Learn more</button>
 
 <!-- Loading: the label wrapper and spinner are needed for the visual state -->
-<button type="submit" class="kpz-button kpz-button--primary" aria-busy="true" aria-disabled="true">
-  <span class="kpz-button__label">Save changes</span>
-  <span class="kpz-button__spinner" aria-hidden="true"></span>
+<button type="submit" class="kpzi-button kpzi-button--primary" aria-busy="true" aria-disabled="true">
+  <span class="kpzi-button__label">Save changes</span>
+  <span class="kpzi-button__spinner" aria-hidden="true"></span>
 </button>
 ```
 
@@ -262,42 +262,42 @@ The HTML/CSS layer is the button's visual styles as plain classes, for pages tha
     <tr><th>Class or state</th><th>Effect</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>.kpz-button</code></td><td>Block class. On its own it is secondary, md.</td></tr>
-    <tr><td><code>.kpz-button--primary</code>, <code>--secondary</code>, <code>--tertiary</code></td><td>Action weight.</td></tr>
-    <tr><td><code>.kpz-button--md</code>, <code>--sm</code></td><td>Size.</td></tr>
-    <tr><td><code>.kpz-button--full-width</code></td><td>Stretch to the container width.</td></tr>
-    <tr><td><code>.kpz-button__label</code>, <code>.kpz-button__spinner</code></td><td>Label wrapper and loading indicator. Only needed when you show the loading state.</td></tr>
+    <tr><td><code>.kpzi-button</code></td><td>Block class. On its own it is secondary, md.</td></tr>
+    <tr><td><code>.kpzi-button--primary</code>, <code>--secondary</code>, <code>--tertiary</code></td><td>Action weight.</td></tr>
+    <tr><td><code>.kpzi-button--md</code>, <code>--sm</code></td><td>Size.</td></tr>
+    <tr><td><code>.kpzi-button--full-width</code></td><td>Stretch to the container width.</td></tr>
+    <tr><td><code>.kpzi-button__label</code>, <code>.kpzi-button__spinner</code></td><td>Label wrapper and loading indicator. Only needed when you show the loading state.</td></tr>
     <tr><td><code>:disabled</code></td><td>Disabled styling, from the native attribute.</td></tr>
     <tr><td><code>[aria-busy="true"]</code></td><td>Loading styling: label hidden, spinner shown, hover and active suppressed.</td></tr>
   </tbody>
 </table>
 </div>
 
-The HTML/CSS layer is styling only. With plain HTML you own the behaviour that `<kpz-button>` otherwise provides: blocking activation while loading (`aria-busy` does not stop clicks), announcing the loading state, and an accessible name override. Prefer the Web Component when you can run JavaScript.
+The HTML/CSS layer is styling only. With plain HTML you own the behaviour that `<kpzi-button>` otherwise provides: blocking activation while loading (`aria-busy` does not stop clicks), announcing the loading state, and an accessible name override. Prefer the Web Component when you can run JavaScript.
 
 ## Web Component usage
 
-Importing the button module registers `<kpz-button>`. Registration is idempotent, so importing it more than once is safe. The styles need the KPZ tokens: load `src/styles/tokens.css` (or `src/styles/global.css`, which imports it) at `:root`. Without them the button has no colours or sizing.
+Importing the button module registers `<kpzi-button>`. Registration is idempotent, so importing it more than once is safe. The styles need the KPZI tokens: load `src/styles/tokens.css` (or `src/styles/global.css`, which imports it) at `:root`. Without them the button has no colours or sizing.
 
 ```ts
-// Registers <kpz-button> (also re-exported from src/index.ts)
+// Registers <kpzi-button> (also re-exported from src/index.ts)
 import './components/button';
 // or, for the class, defaults and types
-import { KpzButton, KPZ_BUTTON_TAG, KPZ_BUTTON_DEFAULT_VARIANT } from './components/button';
+import { KpziButton, KPZI_BUTTON_TAG, KPZI_BUTTON_DEFAULT_VARIANT } from './components/button';
 ```
 
 ```html
 <form id="profile">
   <label>Display name <input name="displayName" /></label>
 
-  <kpz-button variant="primary" type="submit" name="intent" value="save">
+  <kpzi-button variant="primary" type="submit" name="intent" value="save">
     Save profile
-  </kpz-button>
-  <kpz-button type="reset">Reset</kpz-button>
+  </kpzi-button>
+  <kpzi-button type="reset">Reset</kpzi-button>
 </form>
 
 <script type="module">
-  const save = document.querySelector('kpz-button[type="submit"]');
+  const save = document.querySelector('kpzi-button[type="submit"]');
   document.getElementById('profile').addEventListener('submit', async (event) => {
     event.preventDefault();
     save.loading = true;
@@ -312,16 +312,16 @@ import { KpzButton, KPZ_BUTTON_TAG, KPZ_BUTTON_DEFAULT_VARIANT } from './compone
 
 ## React usage
 
-The React adapter is a thin wrapper. All behaviour lives in the Web Component; the adapter maps camelCase props to attributes and forwards `ref` to the `<kpz-button>` host element. Importing it also registers the element. Its props are derived from the same schema as the element's attributes (`buttonProps` in `kpz-button.ts`), so the two cannot drift apart.
+The React adapter is a thin wrapper. All behaviour lives in the Web Component; the adapter maps camelCase props to attributes and forwards `ref` to the `<kpzi-button>` host element. Importing it also registers the element. Its props are derived from the same schema as the element's attributes (`buttonProps` in `kpzi-button.ts`), so the two cannot drift apart.
 
 ```tsx
-import { KpzButton } from './components/button/react';
+import { KpziButton } from './components/button/react';
 
 export function SaveBar({ saving }: { saving: boolean }) {
   return (
-    <KpzButton variant="primary" type="submit" loading={saving} fullWidth>
+    <KpziButton variant="primary" type="submit" loading={saving} fullWidth>
       Save changes
-    </KpzButton>
+    </KpziButton>
   );
 }
 ```
@@ -343,12 +343,12 @@ export function SaveBar({ saving }: { saving: boolean }) {
     <tr><td><code>name</code></td><td><code>string</code></td><td>none</td><td><code>name</code> (omitted when empty)</td></tr>
     <tr><td><code>value</code></td><td><code>string</code></td><td>none</td><td><code>value</code> (omitted when empty)</td></tr>
     <tr><td><code>children</code></td><td><code>ReactNode</code></td><td>none</td><td>Default slot (use plain text)</td></tr>
-    <tr><td><code>onClick</code></td><td><code>{'MouseEventHandler<KpzButton>'}</code></td><td>none</td><td>Click on the host</td></tr>
+    <tr><td><code>onClick</code></td><td><code>{'MouseEventHandler<KpziButton>'}</code></td><td>none</td><td>Click on the host</td></tr>
     <tr><td><code>className</code>, <code>id</code>, <code>style</code>, <code>data-*</code>, other HTML attributes</td><td>as in React</td><td>none</td><td>Host attributes</td></tr>
     <tr><td><code>onFocus</code>, <code>onKeyDown</code> and other event handlers</td><td>as in React</td><td>none</td><td>Events on the host</td></tr>
     <tr><td><code>label</code></td><td><code>string</code></td><td>none</td><td><code>label</code> (omitted when empty): accessible-name override, must start with the visible text</td></tr>
     <tr><td><code>loadingLabel</code></td><td><code>string</code></td><td><code>'Loading'</code> (from the element)</td><td><code>loading-label</code> (omitted when empty): localised text announced when loading starts</td></tr>
-    <tr><td><code>ref</code></td><td><code>{'Ref<KpzButton>'}</code></td><td>none</td><td>The <code>{'<kpz-button>'}</code> element</td></tr>
+    <tr><td><code>ref</code></td><td><code>{'Ref<KpziButton>'}</code></td><td>none</td><td>The <code>{'<kpzi-button>'}</code> element</td></tr>
   </tbody>
 </table>
 </div>
@@ -404,7 +404,7 @@ All writable properties reflect to their attributes. Setting a string property t
 
 HTML/CSS layer: `src/components/button/button.css` (also imported by `src/styles/components.css`).
 
-From `src/components/button` (and `src/index.ts`): `KpzButton` (class), `KPZ_BUTTON_TAG` (`'kpz-button'`), `KPZ_BUTTON_DEFAULT_VARIANT`, `KPZ_BUTTON_DEFAULT_SIZE`, `KPZ_BUTTON_DEFAULT_TYPE`, `KPZ_BUTTON_DEFAULT_LOADING_LABEL` (`'Loading'`), and the types `KpzButtonVariant`, `KpzButtonSize` and `KpzButtonType`. From `src/components/button/react`: `KpzButton` (React component) and `KpzButtonProps`.
+From `src/components/button` (and `src/index.ts`): `KpziButton` (class), `KPZI_BUTTON_TAG` (`'kpzi-button'`), `KPZI_BUTTON_DEFAULT_VARIANT`, `KPZI_BUTTON_DEFAULT_SIZE`, `KPZI_BUTTON_DEFAULT_TYPE`, `KPZI_BUTTON_DEFAULT_LOADING_LABEL` (`'Loading'`), and the types `KpziButtonVariant`, `KpziButtonSize` and `KpziButtonType`. From `src/components/button/react`: `KpziButton` (React component) and `KpziButtonProps`.
 
 <ArgTypes of={ButtonStories} />
 
@@ -418,19 +418,19 @@ Style the button by overriding component tokens, not by targeting the internals.
     <tr><th>Group</th><th>Tokens</th></tr>
   </thead>
   <tbody>
-    <tr><td>Shared</td><td><code>--kpz-button-gap</code>, <code>--kpz-button-radius</code>, <code>--kpz-button-border-width</code>, <code>--kpz-button-transition-duration</code>, <code>--kpz-button-transition-easing</code>, <code>--kpz-button-focus-ring-color</code>, <code>--kpz-button-focus-ring-width</code>, <code>--kpz-button-focus-ring-offset</code></td></tr>
-    <tr><td>Size (<code>md</code>, <code>sm</code>)</td><td><code>--kpz-button-SIZE-min-height</code>, <code>-padding-inline</code>, <code>-padding-block</code>, <code>-label</code></td></tr>
-    <tr><td>Variant (<code>primary</code>, <code>secondary</code>, <code>tertiary</code>)</td><td><code>--kpz-button-VARIANT-background</code>, <code>-text</code> and <code>-border</code>, each with <code>-hover</code>, <code>-active</code> and <code>-disabled</code> suffixes</td></tr>
+    <tr><td>Shared</td><td><code>--kpzi-button-gap</code>, <code>--kpzi-button-radius</code>, <code>--kpzi-button-border-width</code>, <code>--kpzi-button-transition-duration</code>, <code>--kpzi-button-transition-easing</code>, <code>--kpzi-button-focus-ring-color</code>, <code>--kpzi-button-focus-ring-width</code>, <code>--kpzi-button-focus-ring-offset</code></td></tr>
+    <tr><td>Size (<code>md</code>, <code>sm</code>)</td><td><code>--kpzi-button-SIZE-min-height</code>, <code>-padding-inline</code>, <code>-padding-block</code>, <code>-label</code></td></tr>
+    <tr><td>Variant (<code>primary</code>, <code>secondary</code>, <code>tertiary</code>)</td><td><code>--kpzi-button-VARIANT-background</code>, <code>-text</code> and <code>-border</code>, each with <code>-hover</code>, <code>-active</code> and <code>-disabled</code> suffixes</td></tr>
   </tbody>
 </table>
 </div>
 
-The same component tokens style the HTML/CSS layer, so a token override changes plain-HTML buttons and `<kpz-button>` together. The CSS parts `button`, `label` and `spinner` are available for exceptional cases. Treat any `::part()` override as a local fork: it bypasses the contrast record and the forced-colours rules.
+The same component tokens style the HTML/CSS layer, so a token override changes plain-HTML buttons and `<kpzi-button>` together. The CSS parts `button`, `label` and `spinner` are available for exceptional cases. Treat any `::part()` override as a local fork: it bypasses the contrast record and the forced-colours rules.
 
 ## Known limitations
 
-- **Implicit submission.** Pressing <kbd>Enter</kbd> in a text field uses the browser's implicit submission, which does not go through `<kpz-button>`. Its `name` and `value` are not submitted, it is not the `submitter`, and `loading` does not block it. A form whose only submit control is a `<kpz-button>` may not submit on <kbd>Enter</kbd> at all when it has more than one text field.
-- **`new FormData(form, submitter)`** throws if you pass a `<kpz-button>` as `submitter`, because it is not a native submit button. Read the form data in the `submit` handler with `new FormData(form)` instead; the button's `name` and `value` are present during that submission.
+- **Implicit submission.** Pressing <kbd>Enter</kbd> in a text field uses the browser's implicit submission, which does not go through `<kpzi-button>`. Its `name` and `value` are not submitted, it is not the `submitter`, and `loading` does not block it. A form whose only submit control is a `<kpzi-button>` may not submit on <kbd>Enter</kbd> at all when it has more than one text field.
+- **`new FormData(form, submitter)`** throws if you pass a `<kpzi-button>` as `submitter`, because it is not a native submit button. Read the form data in the `submit` handler with `new FormData(form)` instead; the button's `name` and `value` are present during that submission.
 - **Native submit overrides** (`formaction`, `formmethod`, `formenctype`, `formtarget`, `formnovalidate`) are not supported.
 - **Server-side rendering.** The shadow root is built in the constructor. There is no declarative shadow DOM output, so before upgrade the element renders as unstyled slotted text.
 - **Forced colours** has only been checked in browser emulation, not in Windows High Contrast.
@@ -438,7 +438,7 @@ The same component tokens style the HTML/CSS layer, so a token override changes 
 
 ## Related
 
-- **Link:** for navigation. Not yet a KPZ component.
+- **Link:** for navigation. Not yet a KPZI component.
 - **Form pattern:** single-column forms, visible labels and validation timing (planned).
 - **Notice and status messages:** to announce the result of a loading action (planned).
 - Foundations: Action hierarchy and Button tokens, Contrast record, Motion.
@@ -457,7 +457,7 @@ These are recorded, not settled. Do not build on them as conventions until they 
 8. **Tertiary inline padding.** 24px like the other variants, where M3 text buttons use 12px. [#8](https://github.com/maikel-bakker/kpz-design-system/issues/8)
 9. **Tertiary affordance at rest.** Tertiary relies on colour and position to read as interactive. [#9](https://github.com/maikel-bakker/kpz-design-system/issues/9)
 
-All open KPZ decisions: [GitHub issues labelled `decision`](https://github.com/maikel-bakker/kpz-design-system/issues?q=is%3Aissue+is%3Aopen+label%3Adecision).
+All open KPZI decisions: [GitHub issues labelled `decision`](https://github.com/maikel-bakker/kpz-design-system/issues?q=is%3Aissue+is%3Aopen+label%3Adecision).
 
 ## Resolved decisions
 

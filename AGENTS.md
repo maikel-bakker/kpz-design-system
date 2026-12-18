@@ -1,6 +1,6 @@
 # Karpouzi Design System agent instructions
 
-Karpouzi (KPZ) is a code-first design system. The implementation, semantic tokens, Storybook specimens, accessibility behavior, and documentation are the primary working source of truth. Figma is a later synchronization, review, and rapid-prototyping layer after the code contract is mature.
+Karpouzi (KPZI) is a code-first design system. The implementation, semantic tokens, Storybook specimens, accessibility behavior, and documentation are the primary working source of truth. Figma is a later synchronization, review, and rapid-prototyping layer after the code contract is mature.
 
 ## Before working
 
@@ -9,7 +9,7 @@ Karpouzi (KPZ) is a code-first design system. The implementation, semantic token
 - Inspect the current implementation and preserve unrelated user changes.
 - Treat existing generated output as evidence, not as the source of truth.
 
-## KPZ workflow
+## KPZI workflow
 
 1. Establish or update semantic tokens and written rules.
 2. Build the HTML/CSS layer: the component's visual styles as standalone classes on native elements.
@@ -25,19 +25,19 @@ Karpouzi (KPZ) is a code-first design system. The implementation, semantic token
 
 Every component is built in three layers, top down. Each layer adds to the one above it and never re-implements it.
 
-1. **HTML/CSS** (`src/components/<name>/<name>.css`, collected in `src/styles/components.css`). The visual styles as BEM classes on native elements: `.kpz-<name>`, modifiers `.kpz-<name>--<modifier>`, inner elements `.kpz-<name>__<element>`. The bare block class is the default variant and size. States come from native semantics (`:disabled`, `[aria-busy='true']`, `[aria-invalid='true']`), not state classes. Tokens only (component and semantic, never palette). No shadow-only selectors (`:host`, `::slotted`, `:host-context`) and no dependence on JavaScript. It must be usable on its own, without the Web Component.
-2. **Web Component** (`kpz-<name>.ts`, built on `KpzElement` from `src/core/`). Renders the same classes in its shadow root and adopts the layer's stylesheet unchanged (`styles: [layer, host]`), so both render identically. It adds only behavior (state, keyboard, form association, announcements) and host-only rules (`:host` display, live regions) in a separate sheet. Declare the public API once as a prop schema; observed attributes, accessors, React props and JSX types derive from it.
+1. **HTML/CSS** (`src/components/<name>/<name>.css`, collected in `src/styles/components.css`). The visual styles as BEM classes on native elements: `.kpzi-<name>`, modifiers `.kpzi-<name>--<modifier>`, inner elements `.kpzi-<name>__<element>`. The bare block class is the default variant and size. States come from native semantics (`:disabled`, `[aria-busy='true']`, `[aria-invalid='true']`), not state classes. Tokens only (component and semantic, never palette). No shadow-only selectors (`:host`, `::slotted`, `:host-context`) and no dependence on JavaScript. It must be usable on its own, without the Web Component.
+2. **Web Component** (`kpzi-<name>.ts`, built on `KpziElement` from `src/core/`). Renders the same classes in its shadow root and adopts the layer's stylesheet unchanged (`styles: [layer, host]`), so both render identically. It adds only behavior (state, keyboard, form association, announcements) and host-only rules (`:host` display, live regions) in a separate sheet. Declare the public API once as a prop schema; observed attributes, accessors, React props and JSX types derive from it.
 3. **React** (`react.tsx`, from `createReactAdapter`). A thin adapter over the Web Component. No styling and no behavior of its own.
 
 A visual change goes in the HTML/CSS layer, so plain-HTML users and the Web Component get it together. If a style can only be expressed with shadow DOM, it belongs in the component's host sheet and the reason is written next to it.
 
 ## Light and dark themes
 
-KPZ has a light and a dark theme, and both are first-class. Everything going forward considers both: no change is done when it was only looked at in one theme.
+KPZI has a light and a dark theme, and both are first-class. Everything going forward considers both: no change is done when it was only looked at in one theme.
 
 - Colours come only from semantic tokens. Each semantic colour has a light and a dark value (`value` and `darkValue` in `.agents/design-system/tokens.json`, emitted as `light-dark(<light>, <dark>)` in `src/styles/tokens.css`). A new semantic colour needs both values.
-- Never hard-code a colour, and never write theme-specific CSS in components (no `prefers-color-scheme` or `[data-kpz-theme]` selectors in component styles). Components get both themes for free from the tokens.
-- The page follows the OS by default; `data-kpz-theme="light" | "dark"` forces a theme on `<html>` or on a section.
+- Never hard-code a colour, and never write theme-specific CSS in components (no `prefers-color-scheme` or `[data-kpzi-theme]` selectors in component styles). Components get both themes for free from the tokens.
+- The page follows the OS by default; `data-kpzi-theme="light" | "dark"` forces a theme on `<html>` or on a section.
 - Record contrast for both themes in `.agents/design-system/foundations.md` and the component docs, and re-run both records after any token change.
 - Review every story in both themes (Storybook toolbar: Theme) and run accessibility checks in both.
 - Images, icons and illustrations must work on both canvases or ship a variant per theme.
@@ -46,8 +46,8 @@ KPZ has a light and a dark theme, and both are first-class. Everything going for
 
 Every component has interaction tests written with the Component Object Model. The rules are in `.agents/skills/interaction-testing/SKILL.md`. In short:
 
-- A component object per component, `src/components/<name>/kpz-<name>.object.ts`, extending `KpzComponentObject` from `src/testing/`. It wraps queries (state getters) and actions (click, keyboard) and holds no assertions. Testing Library role queries do not reach into shadow roots, so tests use the object instead of querying the shadow DOM.
-- Play functions in `Kpz<Name>.interactions.stories.tsx` (title `Components/<Name>/Interaction tests`) use only the object for the component, and every behavior is exported once per theme with `inTheme('light' | 'dark', story)`.
+- A component object per component, `src/components/<name>/kpzi-<name>.object.ts`, extending `KpziComponentObject` from `src/testing/`. It wraps queries (state getters) and actions (click, keyboard) and holds no assertions. Testing Library role queries do not reach into shadow roots, so tests use the object instead of querying the shadow DOM.
+- Play functions in `Kpzi<Name>.interactions.stories.tsx` (title `Components/<Name>/Interaction tests`) use only the object for the component, and every behavior is exported once per theme with `inTheme('light' | 'dark', story)`.
 - Tests run in headless Chromium through the Storybook Vitest addon: `npm run test-storybook`. The a11y addon runs as `test: 'todo'` (reported, not failing).
 - When a component's internals change, update its object, not every test.
 
