@@ -131,6 +131,17 @@ Use a small radius scale and restrained elevation. Borders and surface contrast 
 - Under `prefers-reduced-motion: reduce` every duration token resolves to 0ms at `:root`. Components must use the duration tokens rather than literal durations so the override applies automatically.
 - Do not animate layout (size, position) for control state changes; transition colour, background and border only. Focus rings appear immediately. No ripple effect.
 
+## Icons
+
+Full rules: Storybook Foundations/Icons (`src/foundations/Icons.mdx`); component: `src/components/icon/Icon.mdx`.
+
+- Set: Material Symbols Rounded, weight 400, fill 0, grade 0, optical size 24, curated in `src/icons/icons.json`. The SVGs are vendored in `src/icons/svg/` (Apache-2.0) and `npm run icons` generates one module per icon (`@kpzi/design-system/icons/<name>`), which registers it for `<kpzi-icon name="…">`. `npm run lint` fails when a generated module is out of date.
+- Sizes: `--kpzi-icon-size-sm` 18px inside controls, `--kpzi-icon-size-md` 24px standalone (default), `--kpzi-icon-size-lg` 36px for emphasis. rem, so icons scale with text.
+- Naming: the Material name in kebab-case (`arrow-back`), one flat namespace. Directional icons use logical names (back/forward), never left/right.
+- Colour: `fill: currentColor`, no icon colour tokens; both themes and forced-colours mode follow the context's text colour. Informative icons need 3:1 (WCAG 1.4.11), met by every text and status role.
+- Right-to-left: icons marked `mirror` (arrows, chevrons, send, log out) flip via `.kpzi-icon--mirror:dir(rtl)` in `icon.css`, the one sanctioned direction selector in component CSS.
+- Accessible names: icons are decorative (`aria-hidden`) by default. Icon-only controls carry the name on the control; a standalone meaningful icon gets `label` (`role="img"`). Icon-only targets are at least 24 × 24px including spacing, preferably 44px.
+
 ## Action hierarchy and Button tokens
 
 - Three action weights only, one primary per meaningful context:
@@ -260,7 +271,6 @@ Each item is tracked in a GitHub issue labelled `decision`, where it is discusse
 - **Fonts for other scripts.** Noto Sans does not cover Arabic, Hebrew or CJK, which fall back to the system face. [#61](https://github.com/maikel-bakker/kpz-design-system/issues/61)
 - **M3 state layers.** KPZI uses solid tonal hover and pressed colours rather than translucent state layers. Revisit only if a theme needs state layers over arbitrary surfaces. [#14](https://github.com/maikel-bakker/kpz-design-system/issues/14)
 - **Tertiary affordance.** Tertiary (M3 text) relies on colour and position to read as interactive at rest. Decide whether context is sufficient or whether a non-colour cue (underline) is needed in some placements. [#9](https://github.com/maikel-bakker/kpz-design-system/issues/9)
-- **Icon system not defined.** No icon sizes, stroke, naming or icon-only button rules yet. Icon-in-button sizing (M3 uses 18px) and accessible-name rules must be decided before Button gains icon slots. [#3](https://github.com/maikel-bakker/kpz-design-system/issues/3)
 - **Elevation and layering.** No shadow, elevation, layering or scrim tokens exist, in either theme. Decide levels, how elevation reads in dark and forced-colors mode, and whether layering relies on the top layer. [#30](https://github.com/maikel-bakker/kpz-design-system/issues/30)
 - **Breakpoints and layout grid.** No breakpoint, grid, gutter or container-width tokens exist, although a 12-column grid is the stated direction. [#31](https://github.com/maikel-bakker/kpz-design-system/issues/31)
 - **Motion for enter and exit.** Motion has two durations and one easing, enough for control state changes but not for menus, dialogs and toasts. [#32](https://github.com/maikel-bakker/kpz-design-system/issues/32)
@@ -270,6 +280,7 @@ Each item is tracked in a GitHub issue labelled `decision`, where it is discusse
 
 ## Resolved decisions
 
+- **2026-12-18: Icon system.** Material Symbols Rounded (weight 400, fill 0, optical size 24) as a curated set of vendored SVGs and per-icon modules that register for a new `<kpzi-icon>` component (HTML/CSS class `.kpzi-icon`, Web Component, React adapter), chosen over an SVG sprite (ships the whole set; `<use>` does not cross shadow roots well) and a lighter stroke set (strays from M3). Size tokens `icon.size.sm|md|lg` (18, 24, 36px), Material names in kebab-case, `currentColor`, directional icons mirror right-to-left, and the accessible-name rules for icon-only controls. Button icon slots stay open in [#10](https://github.com/maikel-bakker/kpz-design-system/issues/10). [#3](https://github.com/maikel-bakker/kpz-design-system/issues/3)
 - **2026-12-18: Status colours.** Four statuses (`info`, `success`, `warning`, `danger`), each with `<status>`, `on-<status>`, `<status>-subtle` and `on-<status>-subtle` in both themes. `danger` is the M3 baseline error palette; the others are M3 custom colours harmonized towards the primary, chosen over unharmonized hues for a more unified look, with the known trade-off that `info` sits close to `action`. All pairs meet 4.5:1 and are in the contrast record. The provisional `green-*`, `amber-*` and `red-*` primitives are replaced by tonal `red-`, `green-`, `orange-` and `blue-` primitives. [#16](https://github.com/maikel-bakker/kpz-design-system/issues/16), [#11](https://github.com/maikel-bakker/kpz-design-system/issues/11)
 - **2026-12-18: Typography scale.** Twelve roles with the Material 3 sizes and KPZI names (display, heading-xl to heading-sm, title, body, body-sm, label, label-sm, caption, code) rather than M3's fifteen names; Noto Sans Mono, self-hosted, for code; `measure.body` 65ch. The `font.line-height.label` primitive became `font.line-height.sm`. [#29](https://github.com/maikel-bakker/kpz-design-system/issues/29)
 - **2026-12-18: Typeface.** Noto Sans, self-hosted in the package (`fonts.css`, `dist/fonts/`) with no requests to Google Fonts, chosen over Roboto, Roboto Flex and the system stack for its script coverage. Fonts for scripts it does not cover are open in [#61](https://github.com/maikel-bakker/kpz-design-system/issues/61). [#13](https://github.com/maikel-bakker/kpz-design-system/issues/13)

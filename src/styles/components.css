@@ -4,3 +4,4 @@
  * their shadow roots, so they do not need this entry.
  */
 @import '../components/button/button.css';
+@import '../components/icon/icon.css';

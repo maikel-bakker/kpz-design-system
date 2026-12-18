@@ -35,6 +35,19 @@
       "types": "./dist/types/components/button/react.d.ts",
       "default": "./dist/button-react.js"
     },
+    "./icon": {
+      "types": "./dist/types/components/icon/index.d.ts",
+      "default": "./dist/icon.js"
+    },
+    "./icon/react": {
+      "types": "./dist/types/components/icon/react.d.ts",
+      "default": "./dist/icon-react.js"
+    },
+    "./icons/*.svg": "./dist/icons/*.svg",
+    "./icons/*": {
+      "types": "./dist/types/icons/*.d.ts",
+      "default": "./dist/icons/*.js"
+    },
     "./tokens.css": "./dist/css/tokens.css",
     "./fonts.css": "./dist/css/fonts.css",
     "./global.css": "./dist/css/global.css",
@@ -57,6 +70,9 @@
     "./dist/index.js",
     "./dist/button.js",
     "./dist/button-react.js",
+    "./dist/icon.js",
+    "./dist/icon-react.js",
+    "./dist/icons/*.js",
     "./dist/chunks/*.js"
   ],
   "engines": {
@@ -78,11 +94,13 @@
     "check-package": "npm run build && publint --strict",
     "size": "size-limit",
     "tokens": "node scripts/build-tokens.mjs",
-    "lint": "npm run lint-tokens && npm run lint-js && npm run lint-css && npm run format-check",
+    "icons": "node scripts/build-icons.mjs",
+    "lint": "npm run lint-tokens && npm run lint-icons && npm run lint-js && npm run lint-css && npm run format-check",
     "lint-tokens": "node scripts/build-tokens.mjs --check",
+    "lint-icons": "node scripts/build-icons.mjs --check",
     "lint-js": "eslint .",
     "lint-css": "stylelint \"**/*.css\"",
-    "lint-fix": "npm run tokens && eslint . --fix && stylelint \"**/*.css\" --fix && prettier --write .",
+    "lint-fix": "npm run tokens && npm run icons && eslint . --fix && stylelint \"**/*.css\" --fix && prettier --write .",
     "format": "prettier --write .",
     "format-check": "prettier --check .",
     "new-component": "node scripts/new-component.mjs"

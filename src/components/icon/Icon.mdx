@@ -1,0 +1,185 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as IconStories from './KpziIcon.stories';
+
+<Meta of={IconStories} />
+
+# Icon
+
+**Status:** Ready for review. `<kpzi-icon>` draws one icon from the KPZI set ([Material Symbols Rounded](?path=/docs/foundations-icons--docs)) at a token size, filled with the text colour around it. It comes in three layers: the `.kpzi-icon` HTML/CSS classes on a pasted `<svg>`, the `<kpzi-icon>` Web Component, and the React adapter.
+
+The rules for the icon set (sizes, naming, colour, right-to-left and accessible names) are in [Foundations/Icons](?path=/docs/foundations-icons--docs).
+
+<Canvas of={IconStories.Playground} />
+
+<Controls of={IconStories.Playground} />
+
+## When to use
+
+- To help people recognise an action or item faster, next to its text label.
+- In an icon-only control, when space is tight and the icon is widely understood (close, search, menu). The control carries the name.
+- For a status that also has text or a distinct shape (`error`, `warning`, `check-circle`, `info`).
+
+## When not to use
+
+- As decoration that adds no meaning. Leave it out.
+- For brand marks, illustrations or multicolour artwork: icons are one colour.
+- For a loading indicator: components own their spinners.
+
+### Anti-patterns
+
+- An icon-only control whose name describes the glyph ("Trash can") instead of the action ("Delete draft").
+- A `label` on an icon inside a button or link that already has a name: the name is read twice.
+- Colouring an icon with a hard-coded colour, or sizing it in pixels instead of a size token.
+- Flipping icons in component CSS. Directional icons mirror on their own.
+
+## Anatomy
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Part</th><th>Element</th><th>Required</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Host</td><td><code>{'<kpzi-icon>'}</code></td><td>Yes</td><td><code>display: inline-flex</code>, sized by the icon. No role of its own.</td></tr>
+    <tr><td>Icon</td><td><code>{'<svg class="kpzi-icon">'}</code></td><td>Yes</td><td>CSS part <code>icon</code>. One <code>{'<path>'}</code>, <code>fill: currentColor</code>, <code>focusable="false"</code>.</td></tr>
+  </tbody>
+</table>
+</div>
+
+## Sizes
+
+<Canvas of={IconStories.Sizes} />
+
+`sm` (18px) inside controls, `md` (24px, the default) standalone, `lg` (36px) for emphasis. Invalid values fall back to `md`.
+
+## States
+
+An icon has no interactive states: it takes the colour, and so the hover, disabled and forced-colours appearance, of the control around it. An unregistered `name` draws nothing (the element keeps its size), and the icon draws as soon as its module is imported.
+
+## Behaviour
+
+- Looks `name` up in the icon registry. Every icon module (`@kpzi/design-system/icons/<name>`) registers itself when imported, and elements already on the page redraw when their icon registers later (lazy chunks).
+- Applies `.kpzi-icon--mirror` to icons the registry marks as directional, so they flip right-to-left.
+- No keyboard behaviour, focus or events: an icon is never focusable on its own.
+
+## Content
+
+- Use the icons in the set, by their kebab-case Material name. To add one, see "Adding an icon" in Foundations/Icons.
+- Keep text next to an icon wherever there is room.
+
+## Responsive
+
+Icon sizes are rem tokens, so icons scale with the user's font size. They do not change with the viewport.
+
+## Accessibility
+
+- Decorative by default: the inner `<svg>` has `aria-hidden="true"`.
+- With `label`, the inner `<svg>` gets `role="img"` and `aria-label`, for an icon that carries meaning on its own. Don't label an icon inside a named control.
+- Icon-only controls put their name on the control. See "Accessible names" in Foundations/Icons.
+- Forced colours: `currentColor` becomes the forced text colour of the context, so the icon matches its label.
+- Right-to-left: directional icons flip; others don't (tested in `KpziIcon.interactions.stories.tsx`).
+- No motion.
+
+### Contrast record
+
+Icons introduce no colour pairs. They use the text colour of their context, and an icon that conveys information needs 3:1 against its background (WCAG 1.4.11), which every KPZI text and status role meets in both themes (see the contrast record in Foundations/Colour).
+
+## HTML/CSS usage
+
+<Canvas of={IconStories.HtmlCss} />
+
+Copy the icon's SVG from the package (`@kpzi/design-system/icons/<name>.svg`). It already has the class, `aria-hidden` and `focusable`:
+
+```html
+<svg class="kpzi-icon" viewBox="0 -960 960 960" aria-hidden="true" focusable="false">
+  <path d="…" />
+</svg>
+
+<!-- 18px, inside a control -->
+<svg class="kpzi-icon kpzi-icon--sm" …>…</svg>
+
+<!-- Directional: flips right-to-left -->
+<svg class="kpzi-icon kpzi-icon--mirror" …>…</svg>
+```
+
+Load `components.css` (or `global.css` and `components.css`) for the classes.
+
+## Web Component usage
+
+```js
+import '@kpzi/design-system/icon';
+import '@kpzi/design-system/icons/search';
+import '@kpzi/design-system/icons/check-circle';
+```
+
+```html
+<kpzi-icon name="search"></kpzi-icon>
+<kpzi-icon name="search" size="sm"></kpzi-icon>
+<kpzi-icon name="check-circle" label="Verified"></kpzi-icon>
+```
+
+## React usage
+
+```jsx
+import { KpziIcon } from '@kpzi/design-system/icon/react';
+import '@kpzi/design-system/icons/search';
+
+<KpziIcon name="search" size="sm" />;
+```
+
+## API
+
+### Attributes and properties
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Attribute / property</th><th>Type</th><th>Default</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>name</code></td><td><code>string</code></td><td><code>''</code></td><td>Registered icon name, kebab-case. Import the icon's module first.</td></tr>
+    <tr><td><code>size</code></td><td><code>{"'sm' | 'md' | 'lg'"}</code></td><td><code>'md'</code></td><td>18, 24 or 36px, from the <code>--kpzi-icon-size-*</code> tokens.</td></tr>
+    <tr><td><code>label</code></td><td><code>string</code></td><td><code>''</code></td><td>Accessible name for a meaningful standalone icon. Empty means decorative.</td></tr>
+  </tbody>
+</table>
+</div>
+
+### Slots, CSS parts and events
+
+- No slots and no events.
+- CSS part `icon`: the inner `<svg>`.
+
+### Exports
+
+- `@kpzi/design-system/icon`: `KpziIcon`, `KPZI_ICON_TAG`, `KPZI_ICON_DEFAULT_SIZE`, `KpziIconSize`, and the registry: `registerIcon(name, { path, mirror })`, `getIcon(name)`, `onIconRegistered(listener)`, `KPZI_ICON_VIEW_BOX`, `KpziIconDefinition`.
+- `@kpzi/design-system/icon/react`: `KpziIcon`, `KpziIconProps`.
+- `@kpzi/design-system/icons/<name>`: registers the icon and exports its definition as `<camelName>Icon` (`arrowBackIcon`).
+- `@kpzi/design-system/icons/<name>.svg`: the plain-HTML SVG.
+
+## Styling hooks
+
+- `--kpzi-icon-size-sm`, `--kpzi-icon-size-md`, `--kpzi-icon-size-lg`: the size tokens.
+- Colour: set `color` on the icon or its context. There is no icon colour token.
+
+## Light and dark
+
+<Canvas of={IconStories.Themes} />
+
+## Known limitations
+
+- The glyphs are drawn at optical size 24 for every size, so `sm` strokes are slightly lighter than M3's 20px optical size.
+- No filled variant (fill 1) for selected states yet; it is added with the first component that needs it.
+- A misspelt or never-imported `name` draws nothing, without a warning, because the module may still be loading.
+
+## Related
+
+- [Foundations/Icons](?path=/docs/foundations-icons--docs): the icon set and its rules.
+- [Button](?path=/docs/components-button--button): icon slots are [#10](https://github.com/maikel-bakker/kpz-design-system/issues/10).
+
+## Open decisions
+
+- None.
+
+## Resolved decisions
+
+- **2026-12-18: Icon system.** Material Symbols Rounded (weight 400, fill 0, optical size 24) as a curated set of per-icon modules registered for `<kpzi-icon>`, chosen over an SVG sprite (ships the whole set, and `<use>` does not cross shadow roots well) and a lighter stroke set (strays from the M3 direction). Sizes `sm` 18, `md` 24 and `lg` 36px as tokens; `currentColor`; directional icons mirror right-to-left. [#3](https://github.com/maikel-bakker/kpz-design-system/issues/3)

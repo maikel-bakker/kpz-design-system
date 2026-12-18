@@ -16,6 +16,22 @@
     "limit": "5 kB"
   },
   {
+    "name": "@kpzi/design-system/icon",
+    "path": "dist/icon.js",
+    "limit": "2.5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/icon/react",
+    "path": "dist/icon-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "2.5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/icons/<name> (largest icon, settings)",
+    "path": "dist/icons/settings.js",
+    "limit": "1 kB"
+  },
+  {
     "name": "tokens.css",
     "path": "dist/css/tokens.css",
     "rolldown": false,

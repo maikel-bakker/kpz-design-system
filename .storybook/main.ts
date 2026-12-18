@@ -18,6 +18,7 @@ const config: StorybookConfig = {
           'Typography',
           'Spacing and shape',
           'Motion and focus',
+          'Icons',
           'Themes',
           'Token reference',
         ],

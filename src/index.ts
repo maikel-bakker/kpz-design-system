@@ -2,3 +2,4 @@
 // Importing this module registers the custom elements. React adapters are exported from their
 // component folders (for example `./components/button/react`) so the core entry has no React dependency.
 export * from './components/button';
+export * from './components/icon';
