@@ -53,12 +53,12 @@ export default {
       rules: { 'no-duplicate-selectors': null },
     },
     {
-      // Storybook specimen helpers (.sb-*) live next to the global styles.
-      files: ['src/styles/global.css'],
+      // Storybook specimen helpers (.sb-*), loaded by .storybook/preview.ts only.
+      files: ['.storybook/specimens.css'],
       rules: {
         'selector-class-pattern': [
-          /^(?:kpzi|sb)-[a-z0-9]+(?:-[a-z0-9]+)*$/,
-          { message: (selector) => `Expected "${selector}" to use the kpzi- or sb- prefix` },
+          /^sb-[a-z0-9]+(?:-[a-z0-9]+)*$/,
+          { message: (selector) => `Expected "${selector}" to use the sb- prefix` },
         ],
       },
     },

@@ -32,6 +32,7 @@ export const buttonProps = {
   size: oneOf(BUTTON_SIZES, KPZI_BUTTON_DEFAULT_SIZE),
   /** Form behaviour. Default `button`. */
   type: oneOf(BUTTON_TYPES, KPZI_BUTTON_DEFAULT_TYPE),
+  /** Disables the button. Prefer an enabled action that explains what is missing. */
   disabled: bool(),
   /** Busy: stays focusable, activation suppressed, spinner shown, `loading-label` announced. */
   loading: bool(),
@@ -46,6 +47,7 @@ export const buttonProps = {
   loadingLabel: str(KPZI_BUTTON_DEFAULT_LOADING_LABEL),
   /** Submitted with `value` only when this button submits the form. */
   name: str(),
+  /** Submitted with `name` only when this button submits the form. */
   value: str(),
 };
 
@@ -59,16 +61,16 @@ let warnedHostAriaLabel = false;
  * `.kpzi-button` classes as a plain-HTML button and the shadow root adopts that stylesheet. This
  * class adds behaviour only.
  *
+ * The shadow root also holds a visually hidden `role="status"` live region, outside the inner
+ * button so it never contributes to the button's accessible name. It exists from construction
+ * so its later text changes are announced. Not a part: it is not meant to be styled.
+ *
  * @slot - Button label (text). Provides the accessible name unless `label` is set.
  * @attr label - Accessible-name override, applied as the inner button's `aria-label`.
  * @attr loading-label - Text announced politely when `loading` becomes true. Default "Loading".
  * @csspart button - The inner native `<button>`.
  * @csspart label - Wrapper around the default slot.
  * @csspart spinner - Loading indicator (decorative, `aria-hidden`).
- *
- * The shadow root also holds a visually hidden `role="status"` live region, outside the inner
- * button so it never contributes to the button's accessible name. It exists from construction
- * so its later text changes are announced. Not a part: it is not meant to be styled.
  * @fires click - Native click, bubbles from the host. Suppressed while disabled or loading.
  */
 export class KpziButton extends KpziElement({

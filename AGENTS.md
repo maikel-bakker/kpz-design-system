@@ -103,7 +103,7 @@ The package is `@kpzi/design-system` on npm. Releases are automated with release
 - On every push to `main`, release-please updates a release PR that bumps the version in `package.json` and writes the `CHANGELOG.md` entry from the Conventional Commits since the last release. `feat` and `fix` bump the version; before 1.0 a breaking change bumps the minor version.
 - Merging the release PR tags a GitHub release and publishes to npm through trusted publishing (OIDC, with provenance). No npm token is stored.
 - Do not edit `CHANGELOG.md` or the version by hand in feature PRs. The changelog is only as good as the commit messages, so write titles and `BREAKING CHANGE:` footers for the people who use the package.
-- `npm run build` builds the package into `dist/`; `npm run check-package` builds it and lints it with publint. A new component adds an entry in `vite.lib.config.ts` and matching subpaths in `package.json` "exports".
+- `npm run build` builds the package into `dist/`; `npm run check-package` builds it and lints it with publint. A new component adds an entry in `vite.lib.config.ts` and matching subpaths in `package.json` "exports". The build also writes `dist/custom-elements.json` (`scripts/build-manifest.mjs`) from each component's prop schema, the JSDoc on its keys and the class JSDoc (`@slot`, `@csspart`, `@fires`), so document the API there.
 - Merging a release PR publishes publicly, so it needs the user's explicit go-ahead.
 
 ## CI and hosting

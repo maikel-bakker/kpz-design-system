@@ -6,14 +6,13 @@
  */
 import type { CSSProperties, ReactNode } from 'react';
 import {
-  colorIn,
-  contrastRatio,
-  referenceOf,
-  resolveValue,
-  token,
-  tokensIn,
-  type TokenEntry,
-} from './tokens';
+  CONTRAST_PAIRS,
+  MINIMUM,
+  contrastOf,
+  meetsRequirement,
+  type ContrastPair,
+} from './contrast';
+import { colorIn, referenceOf, resolveValue, token, tokensIn, type TokenEntry } from './tokens';
 
 type Theme = 'light' | 'dark';
 const THEMES: Theme[] = ['light', 'dark'];
@@ -175,67 +174,15 @@ export function Palette() {
   );
 }
 
-type Requirement = 'text' | 'non-text' | 'exempt';
-
-interface ContrastPair {
-  fg: string;
-  bg: string;
-  requirement: Requirement;
-  note?: string;
-}
-
-const MINIMUM: Record<Requirement, number> = { text: 4.5, 'non-text': 3, exempt: 0 };
-
-/** The pairs the system relies on. Ratios are computed from the token values on every render. */
-export const CONTRAST_PAIRS: ContrastPair[] = [
-  { fg: 'text', bg: 'canvas', requirement: 'text' },
-  { fg: 'text', bg: 'surface-raised', requirement: 'text' },
-  { fg: 'text-muted', bg: 'canvas', requirement: 'text' },
-  { fg: 'text-muted', bg: 'surface-raised', requirement: 'text' },
-  { fg: 'on-action', bg: 'action', requirement: 'text', note: 'Primary button at rest' },
-  { fg: 'on-action', bg: 'action-hover', requirement: 'text' },
-  { fg: 'on-action', bg: 'action-active', requirement: 'text' },
-  { fg: 'action', bg: 'canvas', requirement: 'text', note: 'Secondary and tertiary labels' },
-  { fg: 'action', bg: 'surface', requirement: 'text' },
-  { fg: 'action', bg: 'surface-raised', requirement: 'text' },
-  {
-    fg: 'action-hover',
-    bg: 'action-subtle',
-    requirement: 'text',
-    note: 'Secondary and tertiary hover',
-  },
-  {
-    fg: 'action-active',
-    bg: 'action-subtle-active',
-    requirement: 'text',
-    note: 'Secondary and tertiary pressed',
-  },
-  { fg: 'border-strong', bg: 'canvas', requirement: 'non-text', note: 'Control boundaries' },
-  { fg: 'border-strong', bg: 'surface-raised', requirement: 'non-text' },
-  {
-    fg: 'border-strong',
-    bg: 'action-subtle-active',
-    requirement: 'non-text',
-    note: 'Fails, so the pressed secondary border uses action',
-  },
-  { fg: 'focus', bg: 'canvas', requirement: 'non-text', note: 'Focus ring' },
-  { fg: 'focus', bg: 'surface-raised', requirement: 'non-text' },
-  {
-    fg: 'text-disabled',
-    bg: 'surface-disabled',
-    requirement: 'exempt',
-    note: 'Disabled controls are exempt (WCAG 1.4.3)',
-  },
-];
-
 function ContrastCell({ pair, theme }: { pair: ContrastPair; theme: Theme }) {
-  const ratio = contrastRatio(
-    colorIn(`color.semantic.${pair.fg}`, theme),
-    colorIn(`color.semantic.${pair.bg}`, theme),
-  );
+  const ratio = contrastOf(pair, theme);
   const minimum = MINIMUM[pair.requirement];
   const verdict =
-    pair.requirement === 'exempt' ? 'Exempt' : ratio >= minimum ? 'Pass' : `Below ${minimum}:1`;
+    pair.requirement === 'exempt'
+      ? 'Exempt'
+      : meetsRequirement(pair, theme)
+        ? 'Pass'
+        : `Below ${minimum}:1`;
   const fg = token(`color.semantic.${pair.fg}`).cssVar;
   const bg = token(`color.semantic.${pair.bg}`).cssVar;
   return (
@@ -282,7 +229,7 @@ export function ContrastRecord() {
         </thead>
         <tbody>
           {CONTRAST_PAIRS.map((pair) => (
-            <tr key={`${pair.fg}/${pair.bg}`}>
+            <tr key={`${pair.fg}/${pair.bg}/${pair.requirement}`}>
               <td>
                 <code>{pair.fg}</code> on <code>{pair.bg}</code>
               </td>
