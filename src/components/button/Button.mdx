@@ -56,7 +56,7 @@ In the Playground, the **slot (text)** control sets the visible label text in th
 
 ## Variants
 
-Three action weights only. The default is `secondary`, so an unconfigured button never becomes an accidental primary (confirmed 2026-12-18).
+Three action weights only. The default is `secondary`, so an unconfigured button never becomes an accidental primary (confirmed 2026-12-17).
 
 <Canvas of={ButtonStories.Variants} />
 
@@ -445,19 +445,22 @@ The same component tokens style the HTML/CSS layer, so a token override changes 
 
 ## Open decisions
 
-These are recorded, not settled. Do not build on them as conventions until they are resolved.
+These are recorded, not settled. Do not build on them as conventions until they are resolved. Each one is discussed and tracked in a GitHub issue; when it is decided, the closing PR updates this page and adds an entry under Resolved decisions.
 
-1. **Spinner tokens.** The spinner size borrows `--kpz-type-label-line-height`, its stroke is twice `--kpz-button-border-width`, and its speed is four times `--kpz-motion-duration-normal`. There are no `--kpz-button-spinner-*` or shared progress tokens yet.
-2. **Action-group order and alignment.** There is no KPZ rule for primary position (first or last), alignment (start or end), or stacking order on mobile. The Action group example is provisional.
-3. **`href` and icons.** Link-styled buttons (`href`) and leading or trailing icons wait on the icon system: icon size (M3 uses 18px), naming, and the accessible-name rules for icon-only buttons.
-4. **Destructive (danger) variant.** There is none. `danger` has not been contrast-checked as a fill or text colour, and there are no `on-danger`, `danger-hover` or `danger-active` tokens. Decide between a danger variant and existing weights plus confirmation and undo.
-5. **High-contrast theme.** Light and dark exist; there is no high-contrast theme yet beyond the forced-colours rules.
-6. **Hover fill on raised surfaces.** The secondary and tertiary hover fill (`action-subtle`) is very faint on `surface-raised`. Decide whether to use a stronger step there or add a non-fill hover cue.
-7. **Hyphenation for long words.** Long single words, such as German compounds, currently break at any character (`overflow-wrap: anywhere`). Decide whether to use `hyphens: auto`, which depends on a correct `lang` attribute.
-8. **Tertiary inline padding.** Tertiary uses the same 24px inline padding as the other variants, while M3 text buttons use 12px. Decide whether to keep identical dimensions across variants or follow M3.
+1. **Spinner tokens.** The spinner borrows its size, stroke and speed from other tokens; there are no spinner or progress tokens. [#1](https://github.com/maikel-bakker/kpz-design-system/issues/1)
+2. **Action-group order and alignment.** No rule yet for primary position, alignment or mobile stacking; the Action group example is provisional. [#2](https://github.com/maikel-bakker/kpz-design-system/issues/2)
+3. **`href` and icons.** Link-styled buttons and icon slots wait on the icon system ([#3](https://github.com/maikel-bakker/kpz-design-system/issues/3)). [#10](https://github.com/maikel-bakker/kpz-design-system/issues/10)
+4. **Destructive (danger) variant.** None yet; `danger` is not contrast-checked as a fill or text colour and has no state tokens. [#4](https://github.com/maikel-bakker/kpz-design-system/issues/4)
+5. **High-contrast theme.** Light and dark exist; forced colours is only checked in emulation. [#5](https://github.com/maikel-bakker/kpz-design-system/issues/5)
+6. **Hover fill on raised surfaces.** The secondary and tertiary hover fill is very faint on `surface-raised`. [#6](https://github.com/maikel-bakker/kpz-design-system/issues/6)
+7. **Hyphenation for long words.** Long words break at any character; `hyphens: auto` needs a correct `lang`. [#7](https://github.com/maikel-bakker/kpz-design-system/issues/7)
+8. **Tertiary inline padding.** 24px like the other variants, where M3 text buttons use 12px. [#8](https://github.com/maikel-bakker/kpz-design-system/issues/8)
+9. **Tertiary affordance at rest.** Tertiary relies on colour and position to read as interactive. [#9](https://github.com/maikel-bakker/kpz-design-system/issues/9)
+
+All open KPZ decisions: [GitHub issues labelled `decision`](https://github.com/maikel-bakker/kpz-design-system/issues?q=is%3Aissue+is%3Aopen+label%3Adecision).
 
 ## Resolved decisions
 
-- **2026-12-18, Default variant:** `secondary` is confirmed as the default, so an unconfigured button never becomes a primary.
-- **2026-12-18, Loading announcement (WCAG 4.1.3 risk):** the button announces the start of loading through a polite `role="status"` live region. The text comes from `loading-label` (default "Loading", localised by consumers) and is cleared when loading ends. Result messages stay the page's job.
-- **2026-12-18, Accessible-name override:** `aria-label` forwarding is replaced by a dedicated `label` attribute and property, which becomes the inner button's `aria-label`. Host `aria-label` is ignored with a one-time console warning, so the supported way to set a name no longer puts a name on the generic host.
+- **2026-12-17, Default variant:** `secondary` is confirmed as the default, so an unconfigured button never becomes a primary.
+- **2026-12-17, Loading announcement (WCAG 4.1.3 risk):** the button announces the start of loading through a polite `role="status"` live region. The text comes from `loading-label` (default "Loading", localised by consumers) and is cleared when loading ends. Result messages stay the page's job.
+- **2026-12-17, Accessible-name override:** `aria-label` forwarding is replaced by a dedicated `label` attribute and property, which becomes the inner button's `aria-label`. Host `aria-label` is ignored with a one-time console warning, so the supported way to set a name no longer puts a name on the generic host.

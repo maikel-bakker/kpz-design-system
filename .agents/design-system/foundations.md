@@ -207,14 +207,16 @@ Establish tokens first, then primitives (Text, Stack, Inline, Surface), then con
 
 ## Unresolved decisions
 
-- **Danger / destructive action treatment.** No danger Button variant yet. `danger` (`red-600`) is not an M3 tone, has not been validated for text or fills, and has no `on-danger`, `danger-hover` or `danger-active` tokens. Decide whether destructive actions get their own variant (for example M3 error tones) or use existing weights plus confirmation and undo.
-- **High contrast.** Light and dark exist; a high-contrast theme does not. Forced-colors behaviour is relied on (outline focus, real borders) but not yet tested in Windows High Contrast.
-- **Dark status colours.** `green-400`, `amber-400` and `red-400` are provisional, not M3 tones, and not yet contrast-checked as text or fills.
-- **Hover fill visibility.** The subtle hover fill is faint against the canvas in both themes (dark `action-subtle` on `surface-raised` is 1.05:1). Text colour change and the outline carry the hover cue.
-- **Brand primitives are provisional.** The purple and neutral scales are M3 baseline values, not a KPZ brand palette. Status hues (`green-600`, `amber-600`, `red-600`) are not yet re-derived from M3. Changing any value requires re-running the contrast record.
-- **Typeface.** Roboto is first in the stack but is not loaded as a web font, so most platforms render the system UI face. Decide whether to self-host Roboto (or Roboto Flex) or keep the system stack.
-- **M3 state layers.** KPZ uses solid tonal hover and pressed colours rather than translucent state layers. Revisit only if a theme needs state layers over arbitrary surfaces.
-- **Tertiary affordance.** Tertiary (M3 text) relies on colour and position to read as interactive at rest. Decide whether context is sufficient or whether a non-colour cue (underline) is needed in some placements.
-- **Icon system not defined.** No icon sizes, stroke, naming or icon-only button rules yet. Icon-in-button sizing (M3 uses 18px) and accessible-name rules must be decided before Button gains icon slots.
-- **Token build pipeline.** `tokens.css` is hand-maintained from `tokens.json`; no generator or lint keeps them in sync.
-- **Remaining semantic colours.** `info` and status `on-*` / text variants are not defined; `success` and `warning` have not been contrast-checked.
+Each item is tracked in a GitHub issue labelled `decision`, where it is discussed and closed. When one is decided, the closing PR updates this file and the affected component docs.
+
+- **Danger / destructive action treatment.** No danger Button variant yet. `danger` (`red-600`) is not an M3 tone, has not been validated for text or fills, and has no `on-danger`, `danger-hover` or `danger-active` tokens. Decide whether destructive actions get their own variant (for example M3 error tones) or use existing weights plus confirmation and undo. [#4](https://github.com/maikel-bakker/kpz-design-system/issues/4)
+- **High contrast.** Light and dark exist; a high-contrast theme does not. Forced-colors behaviour is relied on (outline focus, real borders) but not yet tested in Windows High Contrast. [#5](https://github.com/maikel-bakker/kpz-design-system/issues/5)
+- **Dark status colours.** `green-400`, `amber-400` and `red-400` are provisional, not M3 tones, and not yet contrast-checked as text or fills. [#11](https://github.com/maikel-bakker/kpz-design-system/issues/11)
+- **Hover fill visibility.** The subtle hover fill is faint against the canvas in both themes (dark `action-subtle` on `surface-raised` is 1.05:1). Text colour change and the outline carry the hover cue. [#6](https://github.com/maikel-bakker/kpz-design-system/issues/6)
+- **Brand primitives are provisional.** The purple and neutral scales are M3 baseline values, not a KPZ brand palette. Status hues (`green-600`, `amber-600`, `red-600`) are not yet re-derived from M3. Changing any value requires re-running the contrast record. [#12](https://github.com/maikel-bakker/kpz-design-system/issues/12)
+- **Typeface.** Roboto is first in the stack but is not loaded as a web font, so most platforms render the system UI face. Decide whether to self-host Roboto (or Roboto Flex) or keep the system stack. [#13](https://github.com/maikel-bakker/kpz-design-system/issues/13)
+- **M3 state layers.** KPZ uses solid tonal hover and pressed colours rather than translucent state layers. Revisit only if a theme needs state layers over arbitrary surfaces. [#14](https://github.com/maikel-bakker/kpz-design-system/issues/14)
+- **Tertiary affordance.** Tertiary (M3 text) relies on colour and position to read as interactive at rest. Decide whether context is sufficient or whether a non-colour cue (underline) is needed in some placements. [#9](https://github.com/maikel-bakker/kpz-design-system/issues/9)
+- **Icon system not defined.** No icon sizes, stroke, naming or icon-only button rules yet. Icon-in-button sizing (M3 uses 18px) and accessible-name rules must be decided before Button gains icon slots. [#3](https://github.com/maikel-bakker/kpz-design-system/issues/3)
+- **Token build pipeline.** `tokens.css` is hand-maintained from `tokens.json`; no generator or lint keeps them in sync. [#15](https://github.com/maikel-bakker/kpz-design-system/issues/15)
+- **Remaining semantic colours.** `info` and status `on-*` / text variants are not defined; `success` and `warning` have not been contrast-checked. [#16](https://github.com/maikel-bakker/kpz-design-system/issues/16)

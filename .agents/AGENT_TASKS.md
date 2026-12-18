@@ -11,6 +11,7 @@ Responsibilities:
 - Translate the request into bounded workstreams.
 - Assign ownership of files or domains before parallel work begins.
 - Resolve conflicts between visual intent, API design, accessibility, and documentation.
+- Own the `decision` issues on GitHub (see "Decisions" in `AGENTS.md`): open one for every unsettled question a role flags, link it from the docs, and close it with the PR that settles it.
 - Require evidence from Storybook, type checking, interaction tests, and accessibility review before completion.
 - Maintain the code-first workflow and defer Figma until the system is mature.
 

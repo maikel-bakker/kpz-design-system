@@ -59,6 +59,15 @@ Non-visual code (`src/core/`, and any future utils) has Vitest unit tests next t
 
 A component or foundation change is not complete until implementation, Storybook coverage, interaction tests, documentation, and accessibility behavior agree, in both the light and the dark theme. A component without a component object and passing interaction tests in both themes is not complete, and a change to `src/core/` or utils is not complete without passing unit tests that cover it. Record unresolved decisions rather than silently inventing conventions.
 
+## Decisions
+
+Open design-system decisions are GitHub issues labelled `decision` (plus `component:<name>`, `foundations` or `tooling`). The issue is where the decision is discussed and settled; the docs keep only a short pointer.
+
+- **Open:** a component page's "Open decisions" list and the "Unresolved decisions" list in `.agents/design-system/foundations.md` hold one line per decision with a link to its issue. A topic that affects several components or foundations has one issue, linked from every page it affects.
+- **New:** when work surfaces an unsettled question, open an issue (`gh issue create --label decision,…`) and add the linked line to the docs. Do not invent a convention to fill the gap.
+- **Resolved:** the PR that settles a decision closes its issue (`Closes #N`), updates the code, tokens and docs, removes the open line, and adds a dated entry to the page's "Resolved decisions" log with a link to the issue.
+- **Known limitations** stay in the docs as facts about current behaviour; a fixable one may link to an issue.
+
 ## Commits
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<scope>): <subject>`, for example `feat(button): add destructive variant`. A husky `commit-msg` hook runs commitlint (`commitlint.config.js`), and the `pre-commit` hook runs the type check. CI lints the commits again.
