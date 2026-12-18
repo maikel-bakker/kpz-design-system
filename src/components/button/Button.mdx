@@ -104,8 +104,8 @@ Both sizes use the label type role (14px, weight 500, 20px line height; M3 label
   </thead>
   <tbody>
     <tr><td>Rest</td><td><code>action</code> fill</td><td>Outline, <code>action</code> text</td><td><code>action</code> text</td></tr>
-    <tr><td>Hover</td><td>Fill steps to <code>action-hover</code></td><td><code>action-subtle</code> fill, <code>action-hover</code> text</td><td><code>action-subtle</code> fill, <code>action-hover</code> text</td></tr>
-    <tr><td>Pressed</td><td>Fill steps to <code>action-active</code></td><td><code>action-subtle-active</code> fill, <code>action-active</code> text, border becomes <code>action</code></td><td><code>action-subtle-active</code> fill, <code>action-active</code> text</td></tr>
+    <tr><td>Hover</td><td>Fill steps to <code>action-hover</code></td><td>8% <code>action</code> state layer, <code>action-hover</code> text</td><td>8% <code>action</code> state layer, <code>action-hover</code> text</td></tr>
+    <tr><td>Pressed</td><td>Fill steps to <code>action-active</code></td><td>12% <code>action</code> state layer, <code>action-active</code> text, border becomes <code>action</code></td><td>12% <code>action</code> state layer, <code>action-active</code> text</td></tr>
     <tr><td>Focus visible</td><td colSpan="3">3px <code>focus-ring-color</code> outline with a 2px offset, drawn on <code>:focus-visible</code> only. It appears immediately and sits on the parent surface.</td></tr>
     <tr><td>Disabled</td><td><code>surface-disabled</code> fill, <code>text-disabled</code></td><td><code>border</code> outline, <code>text-disabled</code></td><td><code>text-disabled</code> only</td></tr>
     <tr><td>Loading</td><td colSpan="3">The label goes invisible but keeps its space, and a spinner in the current text colour appears. Hover and pressed styles are switched off and the cursor shows progress.</td></tr>
@@ -113,7 +113,7 @@ Both sizes use the label type role (14px, weight 500, 20px line height; M3 label
 </table>
 </div>
 
-Hover and pressed use solid tonal steps instead of M3's translucent state layers, so every state has a fixed, testable contrast ratio. Only colour, background and border transition, using `motion-duration-fast` (100ms). There is no ripple.
+Primary is a filled control, so its hover and pressed fills are solid tonal steps with exact, tested colours. Secondary and tertiary are transparent, so they use M3 state layers: `action` at 8% (hover) or 12% (pressed), mixed over whatever is behind the button. The cue is then equally visible on canvas, surfaces and cards, and the contrast record checks the text and outline on the layer over every surface. Only colour, background and border transition, using `motion-duration-fast` (100ms). There is no ripple.
 
 ## Behaviour
 
@@ -204,12 +204,12 @@ From the foundations contrast record (WCAG 2.x relative luminance). Light theme 
   <tbody>
     <tr><td>Primary text: <code>on-action</code> on <code>action</code> / <code>action-hover</code> / <code>action-active</code></td><td>6.44 / 9.33 / 13.15:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Secondary and tertiary text: <code>action</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.28 / 6.44 / 5.60:1</td><td>4.5:1 pass</td></tr>
-    <tr><td>Hover text: <code>action-hover</code> on <code>action-subtle</code></td><td>8.21:1</td><td>4.5:1 pass</td></tr>
-    <tr><td>Pressed text: <code>action-active</code> on <code>action-subtle-active</code></td><td>7.71:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Hover text: <code>action-hover</code> on the 8% hover layer over <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>8.11 / 8.33 / 7.26:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Pressed text: <code>action-active</code> on the 12% pressed layer over <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.78 / 11.07 / 9.70:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Primary fill boundary vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.28 / 6.44 / 5.60:1</td><td>3:1 pass</td></tr>
     <tr><td>Secondary outline: <code>border-strong</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>4.44 / 4.55 / 3.96:1</td><td>3:1 pass</td></tr>
-    <tr><td>Secondary hover outline: <code>border-strong</code> vs <code>action-subtle</code></td><td>4.01:1</td><td>3:1 pass</td></tr>
-    <tr><td>Secondary pressed outline: <code>border-strong</code> vs <code>action-subtle-active</code></td><td>2.67:1</td><td>Fails 3:1, so the pressed border uses <code>action</code></td></tr>
+    <tr><td>Secondary hover outline: <code>border-strong</code> vs the hover layer over <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>3.96 / 4.06 / 3.55:1</td><td>3:1 pass</td></tr>
+    <tr><td>Secondary pressed outline: <code>action</code> vs the pressed layer over <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>5.28 / 5.42 / 4.75:1</td><td>3:1 pass</td></tr>
     <tr><td>Focus ring vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.28 / 6.44 / 5.60:1</td><td>3:1 pass</td></tr>
     <tr><td>Disabled: <code>text-disabled</code> on <code>surface-disabled</code> / <code>canvas</code></td><td>2.44 / 3.09:1</td><td>Exempt (disabled)</td></tr>
   </tbody>
@@ -226,12 +226,12 @@ Dark theme:
   <tbody>
     <tr><td>Primary text: <code>on-action</code> on <code>action</code> / <code>action-hover</code> / <code>action-active</code></td><td>7.71 / 10.20 / 11.57:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Secondary and tertiary text: <code>action</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.91 / 11.33 / 9.56:1</td><td>4.5:1 pass</td></tr>
-    <tr><td>Hover text: <code>action-hover</code> on <code>action-subtle</code></td><td>13.32:1</td><td>4.5:1 pass</td></tr>
-    <tr><td>Pressed text: <code>action-active</code> on <code>action-subtle-active</code></td><td>8.21:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Hover text: <code>action-hover</code> on the 8% hover layer over <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>12.42 / 13.13 / 10.60:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Pressed text: <code>action-active</code> on the 12% pressed layer over <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>12.92 / 13.66 / 10.95:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Primary fill boundary vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.91 / 11.33 / 9.56:1</td><td>3:1 pass</td></tr>
     <tr><td>Secondary outline: <code>border-strong</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>5.87 / 6.10 / 5.14:1</td><td>3:1 pass</td></tr>
-    <tr><td>Secondary hover outline: <code>border-strong</code> vs <code>action-subtle</code></td><td>5.42:1</td><td>3:1 pass</td></tr>
-    <tr><td>Secondary pressed outline: <code>border-strong</code> vs <code>action-subtle-active</code></td><td>2.94:1</td><td>Fails 3:1, so the pressed border uses <code>action</code></td></tr>
+    <tr><td>Secondary hover outline: <code>border-strong</code> vs the hover layer over <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>5.05 / 5.35 / 4.32:1</td><td>3:1 pass</td></tr>
+    <tr><td>Secondary pressed outline: <code>action</code> vs the pressed layer over <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>8.62 / 9.11 / 7.30:1</td><td>3:1 pass</td></tr>
     <tr><td>Focus ring vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.91 / 11.33 / 9.56:1</td><td>3:1 pass</td></tr>
     <tr><td>Disabled: <code>text-disabled</code> on <code>surface-disabled</code> / <code>canvas</code></td><td>2.70 / 4.08:1</td><td>Exempt (disabled)</td></tr>
   </tbody>
@@ -277,7 +277,7 @@ The HTML/CSS layer is styling only. With plain HTML you own the behaviour that `
 
 ## Web Component usage
 
-Importing the button module registers `<kpzi-button>`. Registration is idempotent, so importing it more than once is safe. The styles need the KPZI tokens: load `src/styles/tokens.css` (or `src/styles/global.css`, which imports it) at `:root`. Without them the button has no colours or sizing.
+Importing the button module registers `<kpzi-button>`. Registration is idempotent, so importing it more than once is safe. The styles need the KPZI tokens: load `@kpzi/design-system/tokens.css` once per page. Without them the button has no colours or sizing. The button needs no page reset: it sets its own box sizing, margin and font.
 
 ```ts
 // Registers <kpzi-button> (also re-exported from src/index.ts)
@@ -450,17 +450,17 @@ These are recorded, not settled. Do not build on them as conventions until they 
 1. **Spinner tokens.** The spinner borrows its size, stroke and speed from other tokens; there are no spinner or progress tokens. [#1](https://github.com/maikel-bakker/kpz-design-system/issues/1)
 2. **Action-group order and alignment.** No rule yet for primary position, alignment or mobile stacking; the Action group example is provisional. [#2](https://github.com/maikel-bakker/kpz-design-system/issues/2)
 3. **`href` and icons.** Link-styled buttons and icon slots wait on the icon system ([#3](https://github.com/maikel-bakker/kpz-design-system/issues/3)). [#10](https://github.com/maikel-bakker/kpz-design-system/issues/10)
-4. **Destructive (danger) variant.** None yet; `danger` is not contrast-checked as a fill or text colour and has no state tokens. [#4](https://github.com/maikel-bakker/kpz-design-system/issues/4)
+4. **Destructive (danger) variant.** None yet. The `danger` colour roles exist and are contrast-checked, but there are no danger hover or pressed tokens. [#4](https://github.com/maikel-bakker/kpz-design-system/issues/4)
 5. **High-contrast theme.** Light and dark exist; forced colours is only checked in emulation. [#5](https://github.com/maikel-bakker/kpz-design-system/issues/5)
-6. **Hover fill on raised surfaces.** The secondary and tertiary hover fill is very faint on `surface-raised`. [#6](https://github.com/maikel-bakker/kpz-design-system/issues/6)
-7. **Hyphenation for long words.** Long words break at any character; `hyphens: auto` needs a correct `lang`. [#7](https://github.com/maikel-bakker/kpz-design-system/issues/7)
-8. **Tertiary inline padding.** 24px like the other variants, where M3 text buttons use 12px. [#8](https://github.com/maikel-bakker/kpz-design-system/issues/8)
-9. **Tertiary affordance at rest.** Tertiary relies on colour and position to read as interactive. [#9](https://github.com/maikel-bakker/kpz-design-system/issues/9)
+6. **Hyphenation for long words.** Long words break at any character; `hyphens: auto` needs a correct `lang`. [#7](https://github.com/maikel-bakker/kpz-design-system/issues/7)
+7. **Tertiary inline padding.** 24px like the other variants, where M3 text buttons use 12px. [#8](https://github.com/maikel-bakker/kpz-design-system/issues/8)
+8. **Tertiary affordance at rest.** Tertiary relies on colour and position to read as interactive. [#9](https://github.com/maikel-bakker/kpz-design-system/issues/9)
 
 All open KPZI decisions: [GitHub issues labelled `decision`](https://github.com/maikel-bakker/kpz-design-system/issues?q=is%3Aissue+is%3Aopen+label%3Adecision).
 
 ## Resolved decisions
 
+- **2026-12-18, Hover and pressed on secondary and tertiary:** they use an M3 state layer (`action` at 8% hover, 12% pressed) instead of the solid `action-subtle` fills, which were nearly invisible on raised surfaces (1.01:1 light, 1.05:1 dark). Primary keeps solid tonal steps. [#14](https://github.com/maikel-bakker/kpz-design-system/issues/14), [#6](https://github.com/maikel-bakker/kpz-design-system/issues/6)
 - **2026-12-17, Default variant:** `secondary` is confirmed as the default, so an unconfigured button never becomes a primary.
 - **2026-12-17, Loading announcement (WCAG 4.1.3 risk):** the button announces the start of loading through a polite `role="status"` live region. The text comes from `loading-label` (default "Loading", localised by consumers) and is cleared when loading ends. Result messages stay the page's job.
 - **2026-12-17, Accessible-name override:** `aria-label` forwarding is replaced by a dedicated `label` attribute and property, which becomes the inner button's `aria-label`. Host `aria-label` is ignored with a one-time console warning, so the supported way to set a name no longer puts a name on the generic host.

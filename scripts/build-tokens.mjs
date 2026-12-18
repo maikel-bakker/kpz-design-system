@@ -11,6 +11,8 @@
 // - A typography token becomes -family, -size, -weight and -line-height parts plus a `font`
 //   shorthand built from them.
 // - A cubicBezier token becomes cubic-bezier(…).
+// - A shadow token (one layer or an array of layers) becomes a box-shadow list:
+//   `<offsetX> <offsetY> <blur> <spread> <color>, …`.
 // - Every literal duration becomes 0ms under prefers-reduced-motion: reduce.
 // - A group with `$extensions.kpzi.responsive: "<breakpoint group>"` holds one subgroup per window
 //   size class (the first applies from 0, every other one names a token in the breakpoint group).
@@ -81,6 +83,8 @@ const TYPOGRAPHY_PARTS = [
   ['line-height', 'lineHeight'],
 ];
 
+const SHADOW_PARTS = ['offsetX', 'offsetY', 'blur', 'spread', 'color'];
+
 /** The declarations for one token. */
 function declarations(path, token) {
   const name = cssVarFor(path);
@@ -98,6 +102,14 @@ function declarations(path, token) {
   if (token.$type === 'cubicBezier' && Array.isArray(value)) {
     if (value.length !== 4) fail(path, 'cubicBezier needs four numbers');
     return [[name, `cubic-bezier(${value.join(', ')})`]];
+  }
+  if (token.$type === 'shadow' && typeof value === 'object' && value !== null) {
+    const layers = (Array.isArray(value) ? value : [value]).map((layer) => {
+      const missing = SHADOW_PARTS.filter((key) => !(key in layer));
+      if (missing.length) fail(path, `shadow layer is missing ${missing.join(', ')}`);
+      return SHADOW_PARTS.map((key) => literal(layer[key], path)).join(' ');
+    });
+    return [[name, layers.join(', ')]];
   }
   if (dark !== undefined) {
     if (token.$type !== 'color') fail(path, 'only colours have a dark value');
@@ -144,7 +156,7 @@ function blocks() {
 
 function block(prefix, group) {
   const title = group.$description ?? prefix.join('.');
-  const lines = [...comment(title)];
+  const lines = [...comment(title, 4)];
   (function walk(node, path, nested) {
     for (const [key, child] of Object.entries(node)) {
       if (key.startsWith('$')) continue;
@@ -158,7 +170,7 @@ function block(prefix, group) {
         if (!hasTokens) continue;
         if (nested || prefix[0] === 'component') {
           lines.push('');
-          if (child.$description) lines.push(...comment(child.$description));
+          if (child.$description) lines.push(...comment(child.$description, 4));
         }
         walk(child, childPath, true);
       }
@@ -239,9 +251,14 @@ const header = `/*
  *   - component tokens and shadow roots need no theme code: the light-dark() value travels
  *     through var() and resolves where it is used.
  * Requires light-dark() support (Chrome/Edge 123, Firefox 120, Safari 17.5).
+ *
+ * This file is the only global KPZI CSS: custom properties and \`color-scheme\` on :root, and
+ * nothing else. It sits in the \`kpzi.tokens\` cascade layer, so an app's own (unlayered)
+ * --kpzi-* declarations override it.
  */
+`;
 
-:root {
+const themes = `:root {
   color-scheme: light dark;
 }
 
@@ -251,8 +268,7 @@ const header = `/*
 
 [data-kpzi-theme='dark'] {
   color-scheme: dark;
-}
-`;
+}`;
 
 const body = blocks()
   .map((lines) => lines.map((line) => (line ? `  ${line}` : '')).join('\n'))
@@ -260,16 +276,25 @@ const body = blocks()
 
 const motionNote = source.motion?.['reduced-motion']?.$description;
 const responsiveBody = responsiveBase.map((line) => `  ${line}`).join('\n');
-const css = `${header}
+const layered = `${themes}
+
 :root {
 ${body}${responsiveBody ? `\n\n${responsiveBody}` : ''}
 }
 ${responsiveCss ? `\n${responsiveCss}` : ''}
-${comment(motionNote ?? 'Reduced motion: every duration token is 0ms.', 0).join('\n')}
+${comment(motionNote ?? 'Reduced motion: every duration token is 0ms.').join('\n')}
 @media (prefers-reduced-motion: reduce) {
   :root {
 ${reducedMotion.map((line) => `    ${line}`).join('\n')}
   }
+}`;
+
+/** Indents every non-empty line by two spaces, for the contents of the layer block. */
+const indent = (text) => text.replace(/^(?=.)/gm, '  ');
+
+const css = `${header}
+@layer kpzi.tokens {
+${indent(layered)}
 }
 `;
 

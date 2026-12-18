@@ -1,6 +1,6 @@
 {
   "name": "@kpzi/design-system",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Karpouzi (KPZI): a code-first design system of Web Components, semantic tokens and CSS, with React adapters.",
   "license": "MIT",
   "author": "Maikel Bakker",
@@ -37,7 +37,6 @@
     },
     "./tokens.css": "./dist/css/tokens.css",
     "./fonts.css": "./dist/css/fonts.css",
-    "./global.css": "./dist/css/global.css",
     "./components.css": "./dist/css/components.css",
     "./custom-elements.json": "./dist/custom-elements.json",
     "./tokens.json": "./dist/tokens.json",
@@ -57,7 +56,9 @@
     "./dist/index.js",
     "./dist/button.js",
     "./dist/button-react.js",
-    "./dist/chunks/*.js"
+    "./dist/chunks/*.js",
+    "./src/index.ts",
+    "./src/components/*/index.ts"
   ],
   "engines": {
     "node": ">=20"
@@ -68,6 +69,7 @@
   "scripts": {
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
+    "check-storybook": "node scripts/check-storybook.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest",
     "test-unit": "vitest run --project=unit",
