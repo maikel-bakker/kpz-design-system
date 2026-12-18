@@ -103,12 +103,12 @@ The package is `@kpzi/design-system` on npm. Releases are automated with release
 - On every push to `main`, release-please updates a release PR that bumps the version in `package.json` and writes the `CHANGELOG.md` entry from the Conventional Commits since the last release. `feat` and `fix` bump the version; before 1.0 a breaking change bumps the minor version.
 - Merging the release PR tags a GitHub release and publishes to npm through trusted publishing (OIDC, with provenance). No npm token is stored.
 - Do not edit `CHANGELOG.md` or the version by hand in feature PRs. The changelog is only as good as the commit messages, so write titles and `BREAKING CHANGE:` footers for the people who use the package.
-- `npm run build` builds the package into `dist/`; `npm run check-package` builds it and lints it with publint. A new component adds an entry in `vite.lib.config.ts` and matching subpaths in `package.json` "exports". The build also writes `dist/custom-elements.json` (`scripts/build-manifest.mjs`) from each component's prop schema, the JSDoc on its keys and the class JSDoc (`@slot`, `@csspart`, `@fires`), so document the API there.
+- `npm run build` builds the package into `dist/`; `npm run check-package` builds it and lints it with publint. `npm run size` checks each entry point against its brotli budget in `.size-limit.json`; a new entry point gets a budget, and raising one is a deliberate change explained in the PR. A new component adds an entry in `vite.lib.config.ts` and matching subpaths in `package.json` "exports". The build also writes `dist/custom-elements.json` (`scripts/build-manifest.mjs`) from each component's prop schema, the JSDoc on its keys and the class JSDoc (`@slot`, `@csspart`, `@fires`), so document the API there.
 - Merging a release PR publishes publicly, so it needs the user's explicit go-ahead.
 
 ## CI and hosting
 
-`.github/workflows/ci.yml` runs on every pull request and push to `main`: commitlint, type check, linting, unit tests, interaction tests, the package build with publint, and the Storybook build. A push to `main` that passes deploys `storybook-static` to GitHub Pages. Storybook is served from a sub-path, so links and assets in `.storybook/` must be relative (`./brand/…`, not `/brand/…`).
+`.github/workflows/ci.yml` runs on every pull request and push to `main`: commitlint, type check, linting, unit tests, interaction tests, the package build with publint, bundle-size budgets, and the Storybook build. A push to `main` that passes deploys `storybook-static` to GitHub Pages. Storybook is served from a sub-path, so links and assets in `.storybook/` must be relative (`./brand/…`, not `/brand/…`).
 
 ## Commands
 
@@ -122,4 +122,5 @@ The package is `@kpzi/design-system` on npm. Releases are automated with release
 - `npm run storybook`
 - `npm run build` (the npm package, into `dist/`)
 - `npm run check-package` (build and lint the package with publint)
+- `npm run size` (bundle sizes against the budgets in `.size-limit.json`; run after `npm run build`)
 - `npm run new-component -- <name>` (scaffold a new component)

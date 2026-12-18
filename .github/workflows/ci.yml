@@ -59,6 +59,8 @@ jobs:
       - run: npm run test-storybook
       - name: Build and lint the npm package
         run: npm run check-package
+      - name: Check bundle sizes against the budgets in .size-limit.json
+        run: npm run size
       - run: npm run build-storybook
       - name: Upload Storybook for GitHub Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
