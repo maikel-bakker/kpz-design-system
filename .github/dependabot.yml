@@ -1,0 +1,40 @@
+# Dependency updates. Grouped so related packages (Storybook, Vitest, linters) move together in one
+# PR and the test suite runs once per group. Commit messages are Conventional Commits
+# (`build(deps): ...`, `ci(deps): ...`) so commitlint and release-please accept them.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: build
+      prefix-development: build
+      include: scope
+    groups:
+      storybook:
+        patterns: ['storybook', '@storybook/*', 'eslint-plugin-storybook']
+      vitest:
+        patterns: ['vitest', '@vitest/*', 'playwright']
+      react:
+        patterns: ['react', 'react-dom', '@types/react', '@types/react-dom']
+      lint:
+        patterns: ['eslint', '@eslint/*', 'typescript-eslint', 'eslint-plugin-*', 'stylelint', 'stylelint-*', '@commitlint/*', 'globals']
+      build:
+        patterns: ['vite', 'esbuild', 'typescript', 'publint', '@types/node']
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        patterns: ['*']
