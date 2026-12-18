@@ -1,0 +1,14 @@
+/*
+ * Page styles for the Storybook canvas and docs: the KPZI body face, text colour and canvas
+ * background. Loaded by preview.ts only. KPZI doesn't ship page styles: the components don't
+ * need them, and the page belongs to the app (see "No global styles" in AGENTS.md).
+ */
+:root {
+  font: var(--kpzi-type-body);
+  color: var(--kpzi-color-text);
+  background: var(--kpzi-color-canvas);
+}
+
+body {
+  margin: 0;
+}

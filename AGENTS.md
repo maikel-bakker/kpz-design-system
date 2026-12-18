@@ -33,6 +33,15 @@ Start a new component with `npm run new-component -- <name> [--element <tag>]`. 
 
 A visual change goes in the HTML/CSS layer, so plain-HTML users and the Web Component get it together. If a style can only be expressed with shadow DOM, it belongs in the component's host sheet and the reason is written next to it.
 
+## No global styles
+
+KPZI styles only what it owns. Loading it changes nothing else on the page, and its components look right without any page reset.
+
+- `src/styles/tokens.css` (custom properties and `color-scheme` on `:root`) and `src/styles/fonts.css` (`@font-face` only) are the only global CSS. KPZI ships no page styles, reset or base stylesheet; Storybook's canvas styles live in `.storybook/canvas.css`.
+- Component CSS selects only its own `.kpzi-*` classes: no bare type selectors, `*` or `:root` (Stylelint enforces this). A type selector is fine inside or on a KPZI class (`.kpzi-x svg`).
+- Each component sets what a reset would otherwise give it (`box-sizing`, `margin`, `font`, `color`) and depends on `tokens.css` alone. `src/foundations/isolation.test.ts` checks both directions.
+- The stylesheets sit in cascade layers, `kpzi.tokens` and `kpzi.components` (`src/styles/components.css` imports each component with `layer(kpzi.components)`), so app styles override KPZI without specificity fights.
+
 ## Light and dark themes
 
 KPZI has a light and a dark theme, and both are first-class. Everything going forward considers both: no change is done when it was only looked at in one theme.

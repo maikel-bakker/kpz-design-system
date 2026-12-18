@@ -152,7 +152,7 @@ function blocks() {
 
 function block(prefix, group) {
   const title = group.$description ?? prefix.join('.');
-  const lines = [...comment(title)];
+  const lines = [...comment(title, 4)];
   (function walk(node, path, nested) {
     for (const [key, child] of Object.entries(node)) {
       if (key.startsWith('$')) continue;
@@ -166,7 +166,7 @@ function block(prefix, group) {
         if (!hasTokens) continue;
         if (nested || prefix[0] === 'component') {
           lines.push('');
-          if (child.$description) lines.push(...comment(child.$description));
+          if (child.$description) lines.push(...comment(child.$description, 4));
         }
         walk(child, childPath, true);
       }
@@ -200,9 +200,14 @@ const header = `/*
  *   - component tokens and shadow roots need no theme code: the light-dark() value travels
  *     through var() and resolves where it is used.
  * Requires light-dark() support (Chrome/Edge 123, Firefox 120, Safari 17.5).
+ *
+ * This file is the only global KPZI CSS: custom properties and \`color-scheme\` on :root, and
+ * nothing else. It sits in the \`kpzi.tokens\` cascade layer, so an app's own (unlayered)
+ * --kpzi-* declarations override it.
  */
+`;
 
-:root {
+const themes = `:root {
   color-scheme: light dark;
 }
 
@@ -212,24 +217,32 @@ const header = `/*
 
 [data-kpzi-theme='dark'] {
   color-scheme: dark;
-}
-`;
+}`;
 
 const body = blocks()
   .map((lines) => lines.map((line) => (line ? `  ${line}` : '')).join('\n'))
   .join('\n\n');
 
 const motionNote = source.motion?.['reduced-motion']?.$description;
-const css = `${header}
+const layered = `${themes}
+
 :root {
 ${body}
 }
 
-${comment(motionNote ?? 'Reduced motion: every duration token is 0ms.', 0).join('\n')}
+${comment(motionNote ?? 'Reduced motion: every duration token is 0ms.').join('\n')}
 @media (prefers-reduced-motion: reduce) {
   :root {
 ${reducedMotion.map((line) => `    ${line}`).join('\n')}
   }
+}`;
+
+/** Indents every non-empty line by two spaces, for the contents of the layer block. */
+const indent = (text) => text.replace(/^(?=.)/gm, '  ');
+
+const css = `${header}
+@layer kpzi.tokens {
+${indent(layered)}
 }
 `;
 

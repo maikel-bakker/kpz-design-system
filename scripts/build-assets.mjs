@@ -10,7 +10,7 @@ import { build } from 'esbuild';
 import { cpSync, globSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-const stylesheets = ['tokens', 'fonts', 'global', 'components'];
+const stylesheets = ['tokens', 'fonts', 'components'];
 
 await build({
   entryPoints: stylesheets.map((name) => `src/styles/${name}.css`),
