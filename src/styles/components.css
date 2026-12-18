@@ -1,7 +1,11 @@
 /*
  * KPZI HTML/CSS layer: class-based component styles for plain HTML, no JavaScript needed.
- * Load after tokens.css (global.css imports it). The Web Components adopt the same files in
- * their shadow roots, so they do not need this entry.
+ * Load after tokens.css. The Web Components adopt the same files in their shadow roots, so they
+ * do not need this entry.
+ *
+ * Everything here sits in the `kpzi.components` cascade layer, so an app's own (unlayered)
+ * styles override it at any specificity. An unlayered app reset (`button { font: inherit }`)
+ * wins over these classes too: put the reset in a layer below KPZI, `@layer reset, kpzi;`.
  */
-@import '../components/button/button.css';
-@import '../components/icon/icon.css';
+@import '../components/button/button.css' layer(kpzi.components);
+@import '../components/icon/icon.css' layer(kpzi.components);

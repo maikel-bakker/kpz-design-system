@@ -277,7 +277,7 @@ The HTML/CSS layer is styling only. With plain HTML you own the behaviour that `
 
 ## Web Component usage
 
-Importing the button module registers `<kpzi-button>`. Registration is idempotent, so importing it more than once is safe. The styles need the KPZI tokens: load `src/styles/tokens.css` (or `src/styles/global.css`, which imports it) at `:root`. Without them the button has no colours or sizing.
+Importing the button module registers `<kpzi-button>`. Registration is idempotent, so importing it more than once is safe. The styles need the KPZI tokens: load `@kpzi/design-system/tokens.css` once per page. Without them the button has no colours or sizing. The button needs no page reset: it sets its own box sizing, margin and font.
 
 ```ts
 // Registers <kpzi-button> (also re-exported from src/index.ts)

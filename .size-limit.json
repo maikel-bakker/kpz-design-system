@@ -44,12 +44,6 @@
     "rolldown": false
   },
   {
-    "name": "global.css",
-    "path": "dist/css/global.css",
-    "rolldown": false,
-    "limit": "3 kB"
-  },
-  {
     "name": "components.css",
     "path": "dist/css/components.css",
     "rolldown": false,

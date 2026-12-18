@@ -1,6 +1,6 @@
 {
   "name": "@kpzi/design-system",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Karpouzi (KPZI): a code-first design system of Web Components, semantic tokens and CSS, with React adapters.",
   "license": "MIT",
   "author": "Maikel Bakker",
@@ -50,7 +50,6 @@
     },
     "./tokens.css": "./dist/css/tokens.css",
     "./fonts.css": "./dist/css/fonts.css",
-    "./global.css": "./dist/css/global.css",
     "./components.css": "./dist/css/components.css",
     "./custom-elements.json": "./dist/custom-elements.json",
     "./tokens.json": "./dist/tokens.json",
