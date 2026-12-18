@@ -46,7 +46,7 @@ A component change is not complete while its interaction tests are missing, skip
 
 - user-event's Tab does not walk into shadow roots; objects focus the host (`delegatesFocus`). Real Tab order stays a manual check for the accessibility and visual QA role.
 - Synthetic events are untrusted; visual hover and pressed styles are reviewed by eye in Storybook, in both themes.
-- The a11y addon runs in `test: 'todo'` mode: violations are reported, not failed. Report them to the accessibility role.
+- The a11y addon runs in `test: 'error'` mode: an axe violation fails the story, in the light and in the dark run. A story that needs an exception turns off one axe rule in `parameters.a11y.config.rules` (`{ id: '<rule>', enabled: false }`), with the reason on the line above and a link to an issue if it can be fixed, like a lint disable comment. A story still in progress may use `parameters.a11y.test: 'todo'` (reported, not failing) and must not be merged that way. Axe covers what it can detect automatically; the accessibility role still reviews keyboard, focus, names and announcements.
 
 ## Unit tests
 

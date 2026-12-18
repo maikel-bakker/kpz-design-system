@@ -6,8 +6,9 @@ import { defineConfig } from 'vitest/config';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// Storybook interaction tests: every story becomes a test (render, play function, a11y checks),
-// run in a real headless Chromium through Vitest browser mode.
+// Storybook interaction tests: every story becomes a test (render, play function, a11y checks that
+// fail on a violation), run in a real headless Chromium through Vitest browser mode, once with
+// the OS in light mode and once in dark.
 // More on the addon: https://storybook.js.org/docs/writing-tests/integrations/vitest-addon
 export default defineConfig({
   // Pre-bundle React up front. Without this, the first run discovers React while tests are
@@ -54,7 +55,22 @@ export default defineConfig({
             enabled: true,
             provider: playwright({}),
             headless: true,
-            instances: [{ browser: 'chromium' }],
+            // Every story runs twice: with the OS set to light and to dark. Stories use the
+            // `system` theme, so the tokens follow the browser and the a11y checks (which fail
+            // the test on a violation) see both themes. Stories wrapped in inTheme() force their
+            // own theme and run the same in both.
+            instances: [
+              {
+                browser: 'chromium',
+                name: 'light',
+                provider: playwright({ contextOptions: { colorScheme: 'light' } }),
+              },
+              {
+                browser: 'chromium',
+                name: 'dark',
+                provider: playwright({ contextOptions: { colorScheme: 'dark' } }),
+              },
+            ],
           },
         },
       },

@@ -84,7 +84,7 @@ Rules:
 - Cover `src/core/` and utils with Vitest unit tests next to the code (`<file>.test.ts`), see "Unit tests" in `AGENTS.md`.
 - Test the implemented contract. When the code and the documented contract disagree, report the gap to the coordinator instead of changing the component or weakening the test.
 - Never skip, delete or loosen a failing test to get a green run.
-- Report a11y addon findings (mode `todo`) per theme to the accessibility and visual QA agent.
+- Hand a passing run to the accessibility and visual QA agent. The a11y addon fails on axe violations in both themes; list any per-story axe exceptions and their reasons.
 
 Output: component objects and tests added or changed, the test run result, behavior gaps found, and limitations (for example Tab order through shadow roots, which stays a manual check).
 

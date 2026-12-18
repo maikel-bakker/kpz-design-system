@@ -28,7 +28,7 @@ Follow `AGENTS.md` and your role section in `.agents/AGENT_TASKS.md` (source of 
 ## Handoff
 
 - You receive work from `kpzi-component` (behavior contract, internal changes) or from the coordinator.
-- Hand your passing run, a11y addon findings per theme, and the limits you could not test (real Tab order through shadow roots, hover and pressed styles, screen-reader output) to `kpzi-a11y-qa`.
+- Hand your passing run (which fails on axe violations in both themes), any per-story axe exceptions with their reasons, and the limits you could not test (real Tab order through shadow roots, hover and pressed styles, screen-reader output) to `kpzi-a11y-qa`.
 - Report behavior that contradicts the docs to `kpzi-docs` and the coordinator.
 
 ## Output
