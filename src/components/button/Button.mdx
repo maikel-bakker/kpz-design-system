@@ -1,0 +1,463 @@
+import { Meta, Canvas, Controls, ArgTypes } from '@storybook/addon-docs/blocks';
+import * as ButtonStories from './KpzButton.stories';
+
+<Meta of={ButtonStories} />
+
+# Button
+
+**Status:** Draft, in review. The Web Component contract is implemented; the open decisions at the end of this page must be resolved before the status changes to Stable.
+
+`<kpz-button>` triggers an action in the current view: saving, submitting, confirming, opening a dialog or resetting a form. It comes in three layers: an HTML/CSS layer (`.kpz-button` classes on a native `<button>`, no JavaScript), the form-associated `<kpz-button>` Web Component built on those same styles, and a thin React adapter. It has three action weights, two sizes, and disabled and loading states. The visual reference is Material 3: primary is M3 filled, secondary is M3 outlined and tertiary is M3 text. KPZ rules win where they differ.
+
+<Canvas of={ButtonStories.Playground} />
+
+<Controls of={ButtonStories.Playground} />
+
+In the Playground, the **slot (text)** control sets the visible label text in the default slot. The **label** control is the accessible-name override described under Accessibility, not the visible text.
+
+**On this page:** When to use · When not to use · Anatomy · Variants · Sizes · States · Behaviour · Content · Responsive · Accessibility · HTML/CSS usage · Web Component usage · React usage · API · Styling hooks · Known limitations · Related · Open decisions · Resolved decisions
+
+## When to use
+
+- You need the user to perform an action on the current page or form, such as **Save changes**, **Send invoice** or **Delete draft**.
+- You need to submit or reset a form (`type="submit"` or `type="reset"`).
+- You need to show which of several actions is the main one. Use one `primary` per meaningful context, `secondary` for alternatives and `tertiary` for low-emphasis actions.
+
+## When not to use
+
+- **Navigation.** If the result is a new URL or a jump to another place, use a link (`<a href>`). Buttons do not support `href` yet. Do not put `location.assign()` in a click handler to make a button act like a link: users lose open-in-new-tab, the link context menu and the link role.
+- **Toggling a setting.** Use a switch, checkbox or radio. `<kpz-button>` has no pressed or selected state.
+- **Icon-only actions.** There is no icon system or icon-only rule yet. See Open decisions.
+
+### Anti-patterns
+
+- **More than one primary in a context.** Two filled buttons compete for attention, and the user has to work out which one matters. Keep one `primary` and demote the rest to `secondary` or `tertiary`.
+- **Disabled as a dead end.** A disabled button explains nothing. It cannot receive focus, screen readers may skip it, and its contrast is exempt from WCAG 1.4.3. Prefer keeping the action enabled and showing what is missing when the user activates it. If you must disable it, put the reason in visible text next to the button.
+- **Vague labels.** **Submit**, **OK**, **Yes** and **Click here** do not say what will happen. Name the outcome: **Create account**, **Send invoice**, **Delete 3 files**.
+- **Disabling to block double submission.** Use `loading`. It keeps focus on the button and suppresses repeat activation; `disabled` drops focus to the document body.
+- **Secondary or tertiary on unvalidated surfaces.** These variants have no fill and are only contrast-checked on `canvas`, `surface` and `surface-raised`.
+
+## Anatomy
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Part</th><th>Element</th><th>Required</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Host</td><td><code>{'<kpz-button>'}</code></td><td>Yes</td><td>Form-associated custom element. Inline-block by default; block when <code>full-width</code> is set. Focus is delegated to the inner button.</td></tr>
+    <tr><td>Container</td><td>Inner native <code>{'<button class="kpz-button">'}</code> with variant and size modifier classes, CSS part <code>button</code></td><td>Yes</td><td>Carries the role, focus, the focus ring, the variant fill and border, and the min height and padding. Always <code>type="button"</code> internally; form behaviour is handled by the host.</td></tr>
+    <tr><td>Label</td><td>Default slot inside <code>{'<span class="kpz-button__label">'}</code>, CSS part <code>label</code></td><td>Yes</td><td>Text only. Provides the accessible name unless <code>label</code> is set. Wraps on long content.</td></tr>
+    <tr><td>Spinner</td><td><code>{'<span class="kpz-button__spinner">'}</code>, CSS part <code>spinner</code>, <code>aria-hidden="true"</code></td><td>Only while loading</td><td>A three-quarter ring overlaid in the centre. Decorative; it is never announced.</td></tr>
+    <tr><td>Live region</td><td>Visually hidden <code>span</code> with <code>role="status"</code>, <code>aria-live="polite"</code> and <code>aria-atomic="true"</code>. Not a CSS part.</td><td>Always present, empty unless loading</td><td>A sibling of the inner button, not inside it, so it never becomes part of the button's name. It holds the <code>loading-label</code> text while loading and is cleared when loading ends.</td></tr>
+  </tbody>
+</table>
+</div>
+
+## Variants
+
+Three action weights only. The default is `secondary`, so an unconfigured button never becomes an accidental primary (confirmed 2026-12-18).
+
+<Canvas of={ButtonStories.Variants} />
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Variant</th><th>M3 reference</th><th>Treatment</th><th>Use for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>primary</code></td><td>Filled</td><td><code>action</code> fill, <code>on-action</code> text</td><td>The single most important action in the context.</td></tr>
+    <tr><td><code>secondary</code> (default)</td><td>Outlined</td><td>No fill, <code>action</code> text, 1px <code>border-strong</code> outline</td><td>Alternatives to the primary action, or several actions of equal weight.</td></tr>
+    <tr><td><code>tertiary</code></td><td>Text</td><td>No fill or border, <code>action</code> text</td><td>Low-emphasis actions such as <strong>Learn more</strong> or <strong>Skip</strong>.</td></tr>
+  </tbody>
+</table>
+</div>
+
+All variants are fully rounded and share a 1px border (fill-coloured for primary, transparent for tertiary), so they have identical dimensions and forced-colours mode can draw a boundary. An unknown `variant` value falls back to `secondary` without a warning.
+
+## Sizes
+
+<Canvas of={ButtonStories.Sizes} />
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Size</th><th>Min height</th><th>Inline padding</th><th>Block padding</th><th>Use for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>md</code> (default)</td><td>44px (<code>control-height-md</code>)</td><td>24px (<code>space-6</code>)</td><td>8px (<code>space-2</code>)</td><td>Everything, including all touch layouts.</td></tr>
+    <tr><td><code>sm</code></td><td>32px (<code>control-height-sm</code>)</td><td>12px (<code>space-3</code>)</td><td>4px (<code>space-1</code>)</td><td>Only dense, pointer-first layouts such as table toolbars, with at least 8px (<code>space-2</code>) between adjacent targets.</td></tr>
+  </tbody>
+</table>
+</div>
+
+Both sizes use the label type role (14px, weight 500, 20px line height; M3 label-large). `sm` is below the 44px recommendation. It still meets WCAG 2.2 SC 2.5.8 (24px minimum), but prefer `md` whenever the layout may be used by touch.
+
+## States
+
+<Canvas of={ButtonStories.States} />
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>State</th><th>Primary</th><th>Secondary</th><th>Tertiary</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Rest</td><td><code>action</code> fill</td><td>Outline, <code>action</code> text</td><td><code>action</code> text</td></tr>
+    <tr><td>Hover</td><td>Fill steps to <code>action-hover</code></td><td><code>action-subtle</code> fill, <code>action-hover</code> text</td><td><code>action-subtle</code> fill, <code>action-hover</code> text</td></tr>
+    <tr><td>Pressed</td><td>Fill steps to <code>action-active</code></td><td><code>action-subtle-active</code> fill, <code>action-active</code> text, border becomes <code>action</code></td><td><code>action-subtle-active</code> fill, <code>action-active</code> text</td></tr>
+    <tr><td>Focus visible</td><td colSpan="3">3px <code>focus-ring-color</code> outline with a 2px offset, drawn on <code>:focus-visible</code> only. It appears immediately and sits on the parent surface.</td></tr>
+    <tr><td>Disabled</td><td><code>surface-disabled</code> fill, <code>text-disabled</code></td><td><code>border</code> outline, <code>text-disabled</code></td><td><code>text-disabled</code> only</td></tr>
+    <tr><td>Loading</td><td colSpan="3">The label goes invisible but keeps its space, and a spinner in the current text colour appears. Hover and pressed styles are switched off and the cursor shows progress.</td></tr>
+  </tbody>
+</table>
+</div>
+
+Hover and pressed use solid tonal steps instead of M3's translucent state layers, so every state has a fixed, testable contrast ratio. Only colour, background and border transition, using `motion-duration-fast` (100ms). There is no ripple.
+
+## Behaviour
+
+### Activation and click events
+
+- The button activates on click, tap, <kbd>Enter</kbd> and <kbd>Space</kbd>, because the inner element is a native `<button>`.
+- `click` events bubble from the host, so you can listen on `<kpz-button>` or any ancestor.
+- While `disabled` or `loading`, the host stops the click in its own capture phase and calls `preventDefault()`. Your bubble-phase listeners and the form never receive it.
+
+### Form association
+
+`<kpz-button>` takes part in the nearest ancestor `<form>`, like a native button.
+
+<Canvas of={ButtonStories.InForm} />
+
+- **`type` defaults to `button`, not `submit`.** This is unlike the native `<button>`, and it prevents accidental submissions. Set `type="submit"` or `type="reset"` explicitly.
+- **`type="submit"`** calls `form.requestSubmit()`, so native constraint validation and the `submit` event run as usual. `SubmitEvent.submitter` is the `<kpz-button>` host.
+- **`name` and `value`** are added to the form data only when this button submits the form, and removed straight after. Other submit buttons and plain `new FormData(form)` calls do not include them.
+- **`type="reset"`** calls `form.reset()`.
+- **Cancelling.** Calling `event.preventDefault()` in any `click` listener cancels the submit or reset. The form action runs in a later task, after every listener has run, so a submit or reset happens asynchronously from the click.
+- **`<fieldset disabled>`** disables the button exactly like the `disabled` attribute, without changing the attribute.
+- Outside a form, `type="submit"` and `type="reset"` do nothing.
+
+### Loading
+
+- Set `loading` while the action is in progress, for example after a submit, and remove it when it finishes.
+- The button **keeps its width**, because the label stays in place with zero opacity. Nothing around it shifts.
+- The button **keeps focus** and stays in the tab order, unlike `disabled`. Activation is suppressed until `loading` is removed.
+- The label stays in the accessibility tree, so the accessible name does not change.
+- When `loading` turns on, the button announces its `loading-label` once, politely (default English "Loading"). When loading ends, the announcement is cleared, so the next loading cycle announces again. Changing `loading-label` while loading announces the new text. Other attribute changes do not repeat the announcement.
+- **Localise `loading-label`** and make it specific, for example "Saving invoice". The default "Loading" is an English fallback only.
+- **The result is the page's job.** The button does not announce success or failure. Announce messages like "Invoice saved." in the page's own status region.
+- If both `disabled` and `loading` are set, the button is disabled (not focusable) and the spinner is still shown. Avoid this combination.
+
+<Canvas of={ButtonStories.LoadingAnnouncement} />
+
+## Content
+
+- **Start with a verb and name the outcome:** **Save changes**, **Send invoice**, **Download report**. Avoid **Submit**, **OK** and **Yes**.
+- **Use sentence case:** **Save draft**, not **Save Draft** or **SAVE DRAFT**.
+- **No full stop at the end.**
+- **Keep it short, ideally one to three words.** Long labels wrap onto several lines and the button grows in height; it never truncates or clips the label. Long single words, such as German compounds, break anywhere to fit.
+- Use the same verb in the button that you used in the heading or message: if the dialog asks "Delete this invoice?", the button says **Delete invoice**.
+- Label text is plain text in the default slot. Do not put interactive elements, icons or rich formatting in it.
+
+<Canvas of={ButtonStories.LongLabel} />
+
+## Responsive
+
+- By default the button sizes to its label and never grows wider than its container (`max-width: 100%`).
+- Set `full-width` to stretch the button to its container. Use it for primary and secondary actions in narrow and mobile layouts, and in stacked action areas.
+- On touch layouts, use `md` only.
+
+<Canvas of={ButtonStories.FullWidth} />
+
+### Action groups
+
+<Canvas of={ButtonStories.ActionGroup} />
+
+The order and alignment in this example (primary first, left-aligned) are provisional. KPZ has no action-group rule yet. See Open decisions.
+
+## Accessibility
+
+- **Native semantics.** The inner element is a real `<button>`, so it has the button role, keyboard activation, and the disabled behaviour of the platform. Do not add `role` or `tabindex` to the host.
+- **Accessible name.** The slotted label text is the name. Prefer that wherever you can.
+- **`label` override.** When the visible text is not enough on its own, for example several **Edit** buttons in a list, set the `label` attribute (`label` property, `label` prop in React). It becomes the inner button's `aria-label`. **Start it with the visible text** (WCAG 2.5.3 Label in Name) so speech-input users can say what they see: a visible **Edit** can become `label="Edit invoice INV-1042"`, not `label="Change invoice"`.
+- **Do not set `aria-label` on the host.** It is not forwarded to the inner button, and the element logs a console warning, once per page, pointing you to `label`. Other ARIA attributes on the host are not forwarded either.
+<Canvas of={ButtonStories.AccessibleNameOverride} />
+
+- **Focus.** Focus is delegated through the shadow root, so `element.focus()` on the host focuses the inner button. The focus ring is a 3px outline with a 2px offset on `:focus-visible`, with at least 3:1 contrast on every validated surface.
+- **Loading.** The inner button gets `aria-busy="true"` and `aria-disabled="true"`. It stays focusable and the label stays in the accessibility tree. The spinner is `aria-hidden`. Screen readers announce the start of loading through a polite `role="status"` live region in the shadow root. It contains the `loading-label` text (default "Loading", which you must localise) and is cleared when loading ends. The button does not announce the result: announce success or error through your page's own status message (WCAG 4.1.3 Status Messages).
+- **Disabled.** A disabled button is removed from the tab order and its colours are exempt from contrast requirements. Never rely on disabled alone to explain why an action is unavailable.
+- **Forced colours.** In Windows High Contrast and other forced-colours modes, all variants use `ButtonFace` with `ButtonText` and a visible border. Hover and pressed show a `Highlight` border, disabled uses `GrayText`, and the focus ring uses `Highlight`.
+- **Reduced motion.** With `prefers-reduced-motion: reduce`, colour transitions drop to 0ms and the spinner stops rotating. It stays visible as a static ring.
+- **Target size.** `md` is 44px tall. `sm` is 32px and is allowed only with at least 8px between targets.
+
+### Contrast record
+
+From the foundations contrast record (WCAG 2.x relative luminance). Light theme first, dark theme below. The button has no theme code: it follows the page or the nearest `data-kpz-theme` (see the Light and dark story).
+
+<Canvas of={ButtonStories.Themes} />
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Pair</th><th>Ratio</th><th>Requirement</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Primary text: <code>on-action</code> on <code>action</code> / <code>action-hover</code> / <code>action-active</code></td><td>6.44 / 9.33 / 13.15:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Secondary and tertiary text: <code>action</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.28 / 6.44 / 5.60:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Hover text: <code>action-hover</code> on <code>action-subtle</code></td><td>8.21:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Pressed text: <code>action-active</code> on <code>action-subtle-active</code></td><td>7.71:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Primary fill boundary vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.28 / 6.44 / 5.60:1</td><td>3:1 pass</td></tr>
+    <tr><td>Secondary outline: <code>border-strong</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>4.44 / 4.55 / 3.96:1</td><td>3:1 pass</td></tr>
+    <tr><td>Secondary hover outline: <code>border-strong</code> vs <code>action-subtle</code></td><td>4.01:1</td><td>3:1 pass</td></tr>
+    <tr><td>Secondary pressed outline: <code>border-strong</code> vs <code>action-subtle-active</code></td><td>2.67:1</td><td>Fails 3:1, so the pressed border uses <code>action</code></td></tr>
+    <tr><td>Focus ring vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.28 / 6.44 / 5.60:1</td><td>3:1 pass</td></tr>
+    <tr><td>Disabled: <code>text-disabled</code> on <code>surface-disabled</code> / <code>canvas</code></td><td>2.44 / 3.09:1</td><td>Exempt (disabled)</td></tr>
+  </tbody>
+</table>
+</div>
+
+Dark theme:
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Pair</th><th>Ratio</th><th>Requirement</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Primary text: <code>on-action</code> on <code>action</code> / <code>action-hover</code> / <code>action-active</code></td><td>7.71 / 10.20 / 11.57:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Secondary and tertiary text: <code>action</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.91 / 11.33 / 9.56:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Hover text: <code>action-hover</code> on <code>action-subtle</code></td><td>13.32:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Pressed text: <code>action-active</code> on <code>action-subtle-active</code></td><td>8.21:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Primary fill boundary vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.91 / 11.33 / 9.56:1</td><td>3:1 pass</td></tr>
+    <tr><td>Secondary outline: <code>border-strong</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>5.87 / 6.10 / 5.14:1</td><td>3:1 pass</td></tr>
+    <tr><td>Secondary hover outline: <code>border-strong</code> vs <code>action-subtle</code></td><td>5.42:1</td><td>3:1 pass</td></tr>
+    <tr><td>Secondary pressed outline: <code>border-strong</code> vs <code>action-subtle-active</code></td><td>2.94:1</td><td>Fails 3:1, so the pressed border uses <code>action</code></td></tr>
+    <tr><td>Focus ring vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.91 / 11.33 / 9.56:1</td><td>3:1 pass</td></tr>
+    <tr><td>Disabled: <code>text-disabled</code> on <code>surface-disabled</code> / <code>canvas</code></td><td>2.70 / 4.08:1</td><td>Exempt (disabled)</td></tr>
+  </tbody>
+</table>
+</div>
+
+## HTML/CSS usage
+
+The HTML/CSS layer is the button's visual styles as plain classes, for pages that render native elements: server-rendered HTML, other frameworks or prototypes. It lives in `src/components/button/button.css` (all components: `src/styles/components.css`) and needs the KPZ tokens loaded at `:root`, like the Web Component. `<kpz-button>` adopts this exact stylesheet in its shadow root, so the two look the same pixel for pixel.
+
+```html
+<button type="button" class="kpz-button kpz-button--primary">Save changes</button>
+<button type="button" class="kpz-button">Cancel</button>
+<button type="button" class="kpz-button kpz-button--tertiary kpz-button--sm">Learn more</button>
+
+<!-- Loading: the label wrapper and spinner are needed for the visual state -->
+<button type="submit" class="kpz-button kpz-button--primary" aria-busy="true" aria-disabled="true">
+  <span class="kpz-button__label">Save changes</span>
+  <span class="kpz-button__spinner" aria-hidden="true"></span>
+</button>
+```
+
+<Canvas of={ButtonStories.HtmlCss} />
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Class or state</th><th>Effect</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>.kpz-button</code></td><td>Block class. On its own it is secondary, md.</td></tr>
+    <tr><td><code>.kpz-button--primary</code>, <code>--secondary</code>, <code>--tertiary</code></td><td>Action weight.</td></tr>
+    <tr><td><code>.kpz-button--md</code>, <code>--sm</code></td><td>Size.</td></tr>
+    <tr><td><code>.kpz-button--full-width</code></td><td>Stretch to the container width.</td></tr>
+    <tr><td><code>.kpz-button__label</code>, <code>.kpz-button__spinner</code></td><td>Label wrapper and loading indicator. Only needed when you show the loading state.</td></tr>
+    <tr><td><code>:disabled</code></td><td>Disabled styling, from the native attribute.</td></tr>
+    <tr><td><code>[aria-busy="true"]</code></td><td>Loading styling: label hidden, spinner shown, hover and active suppressed.</td></tr>
+  </tbody>
+</table>
+</div>
+
+The HTML/CSS layer is styling only. With plain HTML you own the behaviour that `<kpz-button>` otherwise provides: blocking activation while loading (`aria-busy` does not stop clicks), announcing the loading state, and an accessible name override. Prefer the Web Component when you can run JavaScript.
+
+## Web Component usage
+
+Importing the button module registers `<kpz-button>`. Registration is idempotent, so importing it more than once is safe. The styles need the KPZ tokens: load `src/styles/tokens.css` (or `src/styles/global.css`, which imports it) at `:root`. Without them the button has no colours or sizing.
+
+```ts
+// Registers <kpz-button> (also re-exported from src/index.ts)
+import './components/button';
+// or, for the class, defaults and types
+import { KpzButton, KPZ_BUTTON_TAG, KPZ_BUTTON_DEFAULT_VARIANT } from './components/button';
+```
+
+```html
+<form id="profile">
+  <label>Display name <input name="displayName" /></label>
+
+  <kpz-button variant="primary" type="submit" name="intent" value="save">
+    Save profile
+  </kpz-button>
+  <kpz-button type="reset">Reset</kpz-button>
+</form>
+
+<script type="module">
+  const save = document.querySelector('kpz-button[type="submit"]');
+  document.getElementById('profile').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    save.loading = true;
+    try {
+      await saveProfile(new FormData(event.currentTarget));
+    } finally {
+      save.loading = false;
+    }
+  });
+</script>
+```
+
+## React usage
+
+The React adapter is a thin wrapper. All behaviour lives in the Web Component; the adapter maps camelCase props to attributes and forwards `ref` to the `<kpz-button>` host element. Importing it also registers the element. Its props are derived from the same schema as the element's attributes (`buttonProps` in `kpz-button.ts`), so the two cannot drift apart.
+
+```tsx
+import { KpzButton } from './components/button/react';
+
+export function SaveBar({ saving }: { saving: boolean }) {
+  return (
+    <KpzButton variant="primary" type="submit" loading={saving} fullWidth>
+      Save changes
+    </KpzButton>
+  );
+}
+```
+
+<Canvas of={ButtonStories.ReactAdapter} />
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Prop</th><th>Type</th><th>Default</th><th>Maps to</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>variant</code></td><td><code>'primary' | 'secondary' | 'tertiary'</code></td><td><code>'secondary'</code></td><td><code>variant</code></td></tr>
+    <tr><td><code>size</code></td><td><code>'md' | 'sm'</code></td><td><code>'md'</code></td><td><code>size</code></td></tr>
+    <tr><td><code>type</code></td><td><code>'button' | 'submit' | 'reset'</code></td><td><code>'button'</code></td><td><code>type</code></td></tr>
+    <tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td><code>disabled</code> (omitted when false)</td></tr>
+    <tr><td><code>loading</code></td><td><code>boolean</code></td><td><code>false</code></td><td><code>loading</code> (omitted when false)</td></tr>
+    <tr><td><code>fullWidth</code></td><td><code>boolean</code></td><td><code>false</code></td><td><code>full-width</code> (omitted when false)</td></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td>none</td><td><code>name</code> (omitted when empty)</td></tr>
+    <tr><td><code>value</code></td><td><code>string</code></td><td>none</td><td><code>value</code> (omitted when empty)</td></tr>
+    <tr><td><code>children</code></td><td><code>ReactNode</code></td><td>none</td><td>Default slot (use plain text)</td></tr>
+    <tr><td><code>onClick</code></td><td><code>{'MouseEventHandler<KpzButton>'}</code></td><td>none</td><td>Click on the host</td></tr>
+    <tr><td><code>className</code>, <code>id</code>, <code>style</code>, <code>data-*</code>, other HTML attributes</td><td>as in React</td><td>none</td><td>Host attributes</td></tr>
+    <tr><td><code>onFocus</code>, <code>onKeyDown</code> and other event handlers</td><td>as in React</td><td>none</td><td>Events on the host</td></tr>
+    <tr><td><code>label</code></td><td><code>string</code></td><td>none</td><td><code>label</code> (omitted when empty): accessible-name override, must start with the visible text</td></tr>
+    <tr><td><code>loadingLabel</code></td><td><code>string</code></td><td><code>'Loading'</code> (from the element)</td><td><code>loading-label</code> (omitted when empty): localised text announced when loading starts</td></tr>
+    <tr><td><code>ref</code></td><td><code>{'Ref<KpzButton>'}</code></td><td>none</td><td>The <code>{'<kpz-button>'}</code> element</td></tr>
+  </tbody>
+</table>
+</div>
+
+`aria-label` is not a prop; use `label`. `form` is not part of its type yet.
+
+## API
+
+### Attributes and properties
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Attribute</th><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>variant</code></td><td><code>variant</code></td><td><code>'primary' | 'secondary' | 'tertiary'</code></td><td><code>'secondary'</code></td><td>Action weight. Unknown values fall back to the default.</td></tr>
+    <tr><td><code>size</code></td><td><code>size</code></td><td><code>'md' | 'sm'</code></td><td><code>'md'</code></td><td>Control size. Unknown values fall back to the default.</td></tr>
+    <tr><td><code>type</code></td><td><code>type</code></td><td><code>'button' | 'submit' | 'reset'</code></td><td><code>'button'</code></td><td>Form behaviour. Unknown values fall back to the default.</td></tr>
+    <tr><td><code>disabled</code></td><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Disables the button. An ancestor <code>{'<fieldset disabled>'}</code> has the same effect without setting the attribute.</td></tr>
+    <tr><td><code>loading</code></td><td><code>loading</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Busy state: spinner shown, activation suppressed, focus and width kept.</td></tr>
+    <tr><td><code>full-width</code></td><td><code>fullWidth</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Stretch to the container width.</td></tr>
+    <tr><td><code>name</code></td><td><code>name</code></td><td><code>string</code></td><td><code>''</code></td><td>Form entry name, submitted with <code>value</code> only when this button submits the form.</td></tr>
+    <tr><td><code>value</code></td><td><code>value</code></td><td><code>string</code></td><td><code>''</code></td><td>Form entry value.</td></tr>
+    <tr><td><code>label</code></td><td><code>label</code></td><td><code>string</code></td><td><code>''</code></td><td>Accessible-name override, applied as the inner button's <code>aria-label</code>. Must start with the visible label text (WCAG 2.5.3).</td></tr>
+    <tr><td><code>loading-label</code></td><td><code>loadingLabel</code></td><td><code>string</code></td><td><code>'Loading'</code></td><td>Text announced through the polite live region when <code>loading</code> turns on. English fallback: localise it. An empty value falls back to the default.</td></tr>
+    <tr><td><code>aria-label</code> (host)</td><td>none</td><td><code>string</code></td><td>none</td><td>Not supported. Ignored, with a one-time console warning. Use <code>label</code>.</td></tr>
+    <tr><td>none</td><td><code>form</code> (read-only)</td><td><code>{'HTMLFormElement | null'}</code></td><td>none</td><td>The form owner, as for native buttons.</td></tr>
+  </tbody>
+</table>
+</div>
+
+All writable properties reflect to their attributes. Setting a string property to `null` or `undefined` removes its attribute, so the property reads its default again.
+
+### Slots, CSS parts and events
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Kind</th><th>Name</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Slot</td><td>default</td><td>Visible label text. Provides the accessible name unless <code>label</code> is set.</td></tr>
+    <tr><td>CSS part</td><td><code>button</code></td><td>The inner native <code>{'<button>'}</code>.</td></tr>
+    <tr><td>CSS part</td><td><code>label</code></td><td>Wrapper around the default slot.</td></tr>
+    <tr><td>CSS part</td><td><code>spinner</code></td><td>Loading indicator (decorative, <code>aria-hidden</code>).</td></tr>
+    <tr><td>Event</td><td><code>click</code></td><td>Native click, bubbles from the host. Suppressed while disabled or loading. No custom events are dispatched.</td></tr>
+  </tbody>
+</table>
+</div>
+
+### Exports
+
+HTML/CSS layer: `src/components/button/button.css` (also imported by `src/styles/components.css`).
+
+From `src/components/button` (and `src/index.ts`): `KpzButton` (class), `KPZ_BUTTON_TAG` (`'kpz-button'`), `KPZ_BUTTON_DEFAULT_VARIANT`, `KPZ_BUTTON_DEFAULT_SIZE`, `KPZ_BUTTON_DEFAULT_TYPE`, `KPZ_BUTTON_DEFAULT_LOADING_LABEL` (`'Loading'`), and the types `KpzButtonVariant`, `KpzButtonSize` and `KpzButtonType`. From `src/components/button/react`: `KpzButton` (React component) and `KpzButtonProps`.
+
+<ArgTypes of={ButtonStories} />
+
+## Styling hooks
+
+Style the button by overriding component tokens, not by targeting the internals. Component tokens are declared at `:root` and alias semantic tokens only. Themes should override the semantic layer at `:root`.
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Group</th><th>Tokens</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Shared</td><td><code>--kpz-button-gap</code>, <code>--kpz-button-radius</code>, <code>--kpz-button-border-width</code>, <code>--kpz-button-transition-duration</code>, <code>--kpz-button-transition-easing</code>, <code>--kpz-button-focus-ring-color</code>, <code>--kpz-button-focus-ring-width</code>, <code>--kpz-button-focus-ring-offset</code></td></tr>
+    <tr><td>Size (<code>md</code>, <code>sm</code>)</td><td><code>--kpz-button-SIZE-min-height</code>, <code>-padding-inline</code>, <code>-padding-block</code>, <code>-label</code></td></tr>
+    <tr><td>Variant (<code>primary</code>, <code>secondary</code>, <code>tertiary</code>)</td><td><code>--kpz-button-VARIANT-background</code>, <code>-text</code> and <code>-border</code>, each with <code>-hover</code>, <code>-active</code> and <code>-disabled</code> suffixes</td></tr>
+  </tbody>
+</table>
+</div>
+
+The same component tokens style the HTML/CSS layer, so a token override changes plain-HTML buttons and `<kpz-button>` together. The CSS parts `button`, `label` and `spinner` are available for exceptional cases. Treat any `::part()` override as a local fork: it bypasses the contrast record and the forced-colours rules.
+
+## Known limitations
+
+- **Implicit submission.** Pressing <kbd>Enter</kbd> in a text field uses the browser's implicit submission, which does not go through `<kpz-button>`. Its `name` and `value` are not submitted, it is not the `submitter`, and `loading` does not block it. A form whose only submit control is a `<kpz-button>` may not submit on <kbd>Enter</kbd> at all when it has more than one text field.
+- **`new FormData(form, submitter)`** throws if you pass a `<kpz-button>` as `submitter`, because it is not a native submit button. Read the form data in the `submit` handler with `new FormData(form)` instead; the button's `name` and `value` are present during that submission.
+- **Native submit overrides** (`formaction`, `formmethod`, `formenctype`, `formtarget`, `formnovalidate`) are not supported.
+- **Server-side rendering.** The shadow root is built in the constructor. There is no declarative shadow DOM output, so before upgrade the element renders as unstyled slotted text.
+- **Forced colours** has only been checked in browser emulation, not in Windows High Contrast.
+- **Capture-phase listeners during loading.** While `loading` is set, capture-phase listeners on ancestors (for example React `onClickCapture` or delegated analytics) still receive clicks, as with any `aria-disabled` button. The host suppresses the click only from its own capture phase onwards, so bubble-phase listeners and the form never see it.
+
+## Related
+
+- **Link:** for navigation. Not yet a KPZ component.
+- **Form pattern:** single-column forms, visible labels and validation timing (planned).
+- **Notice and status messages:** to announce the result of a loading action (planned).
+- Foundations: Action hierarchy and Button tokens, Contrast record, Motion.
+
+## Open decisions
+
+These are recorded, not settled. Do not build on them as conventions until they are resolved.
+
+1. **Spinner tokens.** The spinner size borrows `--kpz-type-label-line-height`, its stroke is twice `--kpz-button-border-width`, and its speed is four times `--kpz-motion-duration-normal`. There are no `--kpz-button-spinner-*` or shared progress tokens yet.
+2. **Action-group order and alignment.** There is no KPZ rule for primary position (first or last), alignment (start or end), or stacking order on mobile. The Action group example is provisional.
+3. **`href` and icons.** Link-styled buttons (`href`) and leading or trailing icons wait on the icon system: icon size (M3 uses 18px), naming, and the accessible-name rules for icon-only buttons.
+4. **Destructive (danger) variant.** There is none. `danger` has not been contrast-checked as a fill or text colour, and there are no `on-danger`, `danger-hover` or `danger-active` tokens. Decide between a danger variant and existing weights plus confirmation and undo.
+5. **High-contrast theme.** Light and dark exist; there is no high-contrast theme yet beyond the forced-colours rules.
+6. **Hover fill on raised surfaces.** The secondary and tertiary hover fill (`action-subtle`) is very faint on `surface-raised`. Decide whether to use a stronger step there or add a non-fill hover cue.
+7. **Hyphenation for long words.** Long single words, such as German compounds, currently break at any character (`overflow-wrap: anywhere`). Decide whether to use `hyphens: auto`, which depends on a correct `lang` attribute.
+8. **Tertiary inline padding.** Tertiary uses the same 24px inline padding as the other variants, while M3 text buttons use 12px. Decide whether to keep identical dimensions across variants or follow M3.
+
+## Resolved decisions
+
+- **2026-12-18, Default variant:** `secondary` is confirmed as the default, so an unconfigured button never becomes a primary.
+- **2026-12-18, Loading announcement (WCAG 4.1.3 risk):** the button announces the start of loading through a polite `role="status"` live region. The text comes from `loading-label` (default "Loading", localised by consumers) and is cleared when loading ends. Result messages stay the page's job.
+- **2026-12-18, Accessible-name override:** `aria-label` forwarding is replaced by a dedicated `label` attribute and property, which becomes the inner button's `aria-label`. Host `aria-label` is ignored with a one-time console warning, so the supported way to set a name no longer puts a name on the generic host.

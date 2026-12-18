@@ -1,0 +1,220 @@
+# Karpouzi foundations
+
+This is the initial KPZ foundation contract. It uses the Practical UI approach as a reference point while keeping the system's rules, naming, and implementation decisions owned by Karpouzi.
+
+The chapter-by-chapter digest is maintained in [the Practical UI foundations reference](../skills/practical-ui-foundations/references/practical-ui-digest.md). This document is the shorter system-level contract; the reference is the working guidance for implementation and review.
+
+## Visual reference
+
+Visual reference: Material 3 (look and feel, purple primary). KPZ keeps its own semantic names, rules and accessibility requirements; M3 is a reference, not a dependency.
+
+- Palette primitives use the M3 baseline tonal values (`purple-40` #6750A4 primary, M3 baseline neutrals and neutral variants). Primitive names carry the M3 tone number.
+- Components follow the M3 shape and type feel (fully rounded buttons, label-large type), but KPZ rules win where they differ: 44px default target, three action weights, solid contrast-checked state colours, Practical UI hierarchy rules.
+- No M3 library, package or role names are consumed. The mapping below is documentation only.
+
+| KPZ semantic token | M3 baseline role | Value |
+| --- | --- | --- |
+| `canvas` | surface | #FFFBFE |
+| `surface` | surface-container-lowest | #FFFFFF |
+| `surface-raised` | surface-container | #F3EDF7 |
+| `surface-disabled` | on-surface at 12% (solid approximation) | #E6E0E9 |
+| `text` | on-surface | #1D1B20 |
+| `text-muted` | on-surface-variant | #49454F |
+| `text-disabled` | on-surface at 38% (solid approximation) | #938F99 |
+| `border` | outline-variant | #CAC4D0 |
+| `border-strong` | outline | #79747E |
+| `action` | primary | #6750A4 |
+| `on-action` | on-primary | #FFFFFF |
+| `action-hover` / `action-active` | primary tones 30 / 20 (replaces hover/pressed state layers) | #4F378B / #381E72 |
+| `action-subtle` / `action-subtle-hover` / `action-subtle-active` | primary tones 95 / 90 (primary-container) / 80 | #F6EDFF / #EADDFF / #D0BCFF |
+| `focus` | primary | #6750A4 |
+
+Dark theme (M3 baseline dark scheme, same purple primary):
+
+| KPZ semantic token | M3 baseline dark role | Value |
+| --- | --- | --- |
+| `canvas` | surface | #141218 |
+| `surface` | surface-container-lowest | #0F0D13 |
+| `surface-raised` | surface-container | #211F26 |
+| `surface-disabled` | on-surface at 12% (solid approximation, neutral 22) | #36343B |
+| `text` | on-surface | #E6E0E9 |
+| `text-muted` | on-surface-variant | #CAC4D0 |
+| `text-disabled` | on-surface at 38% (solid approximation, neutral variant 50) | #79747E |
+| `border` | outline-variant | #49454F |
+| `border-strong` | outline | #938F99 |
+| `action` | primary | #D0BCFF |
+| `on-action` | on-primary | #381E72 |
+| `action-hover` / `action-active` | primary tones 90 / 95 | #EADDFF / #F6EDFF |
+| `action-subtle` / `action-subtle-hover` / `action-subtle-active` | primary tones 10 / 20 / 30 (primary-container) | #21005D / #381E72 / #4F378B |
+| `focus` | primary | #D0BCFF |
+| `success` / `warning` / `danger` | provisional, not M3 | #4ADE80 / #FBBF24 / #F87171 |
+
+KPZ keeps semantic names rather than M3 role names because the semantic names describe purpose in KPZ terms (canvas, action, text-muted) and stay valid if the visual reference changes. KPZ uses solid tonal steps for hover and pressed instead of M3's translucent state layers so every state has a fixed, testable contrast ratio and themes can re-map them directly.
+
+## Product principle
+
+Make the intended action and information hierarchy obvious with the fewest visual decisions necessary.
+
+## Foundation priorities
+
+1. Structure before styling: semantic HTML, layout, grouping, and content order.
+2. Hierarchy before decoration: type, spacing, and contrast establish importance.
+3. Semantics before colour: colour reinforces meaning and never carries meaning alone.
+4. Reuse before invention: use existing components and patterns when they fit.
+5. Real content before polish: test long, short, empty, error, and loading states.
+6. Accessibility throughout: keyboard, focus, contrast, motion, and assistive technology behavior are part of the design.
+
+## Baseline token direction
+
+The token layer should be split into global primitives, semantic aliases, and component tokens. Components consume aliases or component tokens only. The initial draft is in [tokens.json](tokens.json); brand primitives remain intentionally provisional.
+
+### Spacing
+
+Use a 4px base unit. Start with: `space-1` 4px, `space-2` 8px, `space-3` 12px, `space-4` 16px, `space-5` 20px, `space-6` 24px, `space-8` 32px, `space-10` 40px, `space-12` 48px, `space-16` 64px.
+
+### Typography
+
+Define roles rather than styling arbitrary text: display, heading, body, label, caption, and code. Every role needs size, weight, line-height, and maximum measure guidance.
+
+### Colour
+
+Define palette primitives separately from semantic aliases. At minimum, aliases should cover canvas, surface, raised surface, text, muted text, border, focus, action, success, warning, danger, and info. Each status needs a non-colour cue when used in a meaningful state.
+
+### Light and dark themes
+
+KPZ ships a light and a dark theme, and both are first-class: every colour decision, component and pattern must work in both.
+
+- Themes re-map only the semantic colour layer. Primitives and component tokens are theme-independent. Each semantic colour has a light and a dark value (`value` and `darkValue` in `tokens.json`), emitted as `light-dark(<light>, <dark>)` in `tokens.css`.
+- The page follows the operating system by default (`color-scheme: light dark` on `:root`). `data-kpz-theme="light"` or `"dark"` forces a theme on `<html>` or on any element for a scoped section. Components need no theme code: values resolve where they are used, including inside shadow roots.
+- Dark is not inverted light. It uses the M3 dark tones: dark neutral surfaces, lighter (tone 80) action colour with dark (tone 20) text on filled actions.
+- Hover and pressed move away from the canvas in both themes: darker in light (tones 30, 20), lighter in dark (tones 90, 95). Subtle fills move from near the canvas toward the action colour (light 95, 90, 80; dark 10, 20, 30).
+- Raised surfaces are lighter than the canvas in dark, as elevation. `surface` (container-lowest) is darker than the canvas, following the M3 roles.
+- Every contrast pair is recorded for both themes, and a token change re-runs both records.
+- Requires `light-dark()` (Chrome/Edge 123, Firefox 120, Safari 17.5). Older browsers get no semantic colours.
+
+### Shape and elevation
+
+Use a small radius scale and restrained elevation. Borders and surface contrast should do most of the grouping work; shadows should communicate layering, not decorate every card.
+
+## Token naming and layers
+
+- Source of truth: [tokens.json](tokens.json). CSS mirror: `src/styles/tokens.css`, imported by `src/styles/global.css`. Keep both in sync by hand until a token build step exists.
+- CSS custom properties follow `--kpz-<group>-<name>`, where the group is the top-level token group and the name is the path below it joined with hyphens: `--kpz-color-action`, `--kpz-space-4`, `--kpz-radius-md`, `--kpz-focus-ring-width`, `--kpz-control-height-md`, `--kpz-type-label`, `--kpz-motion-duration-fast`.
+- The `color.semantic.*` layer drops the `semantic` segment in CSS (`color.semantic.action` becomes `--kpz-color-action`).
+- Palette primitives are emitted as `--kpz-palette-*` so they cannot be confused with semantic colour. Components never reference `--kpz-palette-*`.
+- Component tokens are `--kpz-<component>-<variant|size>-<property>[-<state>]`, for example `--kpz-button-secondary-text-hover`, `--kpz-button-sm-min-height`. They alias semantic tokens only.
+- Names describe role, not appearance (`action-subtle`, not `purple-light`). State suffixes are `-hover`, `-active` (pressed) and `-disabled`; focus uses the shared focus ring tokens.
+- Typography roles expose longhand parts (`-family`, `-size`, `-weight`, `-line-height`) and a `font` shorthand (`--kpz-type-label`). Font sizes and label line height use `rem` so they follow user text-size settings.
+- Themes override the semantic layer. Component tokens are declared at `:root` and resolve there, so a theme must be applied at `:root` (or re-declare the affected component tokens in the theme scope).
+
+## CSS class naming (HTML/CSS layer)
+
+- Each component's visual styles are a standalone HTML/CSS layer (see "Component layers" in `AGENTS.md`). Its classes use BEM with the `kpz-` prefix: block `.kpz-<component>`, modifier `.kpz-<component>--<modifier>`, element `.kpz-<component>__<element>`. Example: `.kpz-button`, `.kpz-button--primary`, `.kpz-button--sm`, `.kpz-button__spinner`.
+- The bare block is the default variant and size, so `.kpz-button` alone is a secondary, md button. Explicit default modifiers (`--secondary`, `--md`) are also accepted.
+- Modifier names match the Web Component's attribute values (`variant="primary"` becomes `--primary`, `full-width` becomes `--full-width`).
+- No state classes: states come from native semantics and ARIA (`:disabled`, `[aria-busy='true']`, `[aria-invalid='true']`, `[aria-pressed='true']`).
+- Class names never encode appearance (`--primary`, not `--purple`).
+
+## Motion
+
+- Durations: `--kpz-motion-duration-fast` 100ms for control state changes (hover, pressed, colour), `--kpz-motion-duration-normal` 200ms for small reveals. Easing: `--kpz-motion-easing-standard` `cubic-bezier(0.2, 0, 0, 1)` (M3 standard).
+- Under `prefers-reduced-motion: reduce` every duration token resolves to 0ms at `:root`. Components must use the duration tokens rather than literal durations so the override applies automatically.
+- Do not animate layout (size, position) for control state changes; transition colour, background and border only. Focus rings appear immediately. No ripple effect.
+
+## Action hierarchy and Button tokens
+
+- Three action weights only, one primary per meaningful context:
+  - **primary** = M3 filled: `action` fill, `on-action` text.
+  - **secondary** = M3 outlined: no fill, `action` text, 1px `border-strong` (M3 outline) border.
+  - **tertiary** = M3 text: no fill or border, `action` text.
+- Secondary is outlined rather than tonal because the outline gives a non-colour boundary (3:1 against every validated surface), keeps a clear visual step between the three weights, and needs no additional secondary-container palette. A tonal fill (`primary-container`) reads close to a hovered filled button and weakens the hierarchy.
+- States: primary hover and pressed step the fill darker (`action-hover`, `action-active`). Secondary and tertiary hover add an `action-subtle` fill with `action-hover` text; pressed uses `action-subtle-active` with `action-active` text. The secondary border becomes `action` when pressed because `border-strong` falls to 2.67:1 against the pressed fill.
+- Shape and type: fully rounded (`radius-pill`), label `type.label` 14px / 500 / 20px (M3 label-large) for both sizes.
+- Sizes: **md** (default) uses `control-height-md` 44px min height and `space-6` (24px) inline padding. **sm** uses `control-height-sm` 32px and `space-3` (12px) inline padding. Both define `padding-block` so wrapped labels do not touch the edge.
+- Target size: md meets the 44px recommendation. sm is below 44px; it meets WCAG 2.2 SC 2.5.8 (24px minimum) on its own because it is 32px tall and the inline padding alone gives at least 24px width, but use it only in dense, pointer-first contexts with at least `space-2` between adjacent targets. Prefer md on touch layouts.
+- Shared tokens: `gap` `space-2`, `border-width` `border-width-thin`, transition `motion-duration-fast` with `motion-easing-standard`. All variants keep a 1px border (same colour as the fill for primary, transparent for tertiary) so variants share identical dimensions and forced-colors mode can draw a boundary.
+- Focus: 3px `focus-ring-color` outline with a 2px `focus-ring-offset`, drawn with `outline` on `:focus-visible` so it follows the pill shape and survives forced-colors mode. The ring sits on the parent surface, not on the fill.
+- Disabled: primary uses `surface-disabled` fill; secondary keeps a `border` outline; tertiary has neither; all use `text-disabled`. Disabled controls are exempt from WCAG 1.4.3, so disabled must never be the only explanation. Prefer keeping the action enabled and explaining unmet requirements.
+- Secondary and tertiary have no fill, so they are only valid on `canvas`, `surface` or `surface-raised` until other surfaces are validated.
+
+### Contrast record (WCAG 2.x relative luminance)
+
+Light theme:
+
+| Pair | Ratio | Requirement |
+| --- | --- | --- |
+| `on-action` on `action` (primary rest) | 6.44:1 | 4.5:1 pass |
+| `on-action` on `action-hover` | 9.33:1 | 4.5:1 pass |
+| `on-action` on `action-active` | 13.15:1 | 4.5:1 pass |
+| `action` text on `canvas` / `surface` / `surface-raised` | 6.28 / 6.44 / 5.60:1 | 4.5:1 pass |
+| `action` fill boundary vs `canvas` / `surface` / `surface-raised` | 6.28 / 6.44 / 5.60:1 | 3:1 pass |
+| `action-hover` on `action-subtle` (secondary/tertiary hover) | 8.21:1 | 4.5:1 pass |
+| `action-active` on `action-subtle-active` (pressed) | 7.71:1 | 4.5:1 pass |
+| `action` on `action-subtle` | 5.67:1 | 4.5:1 pass |
+| `border-strong` vs `canvas` / `surface` / `surface-raised` | 4.44 / 4.55 / 3.96:1 | 3:1 pass |
+| `border-strong` vs `action-subtle` (hover) | 4.01:1 | 3:1 pass |
+| `border-strong` vs `action-subtle-active` | 2.67:1 | fails 3:1, so pressed border uses `action` |
+| `focus` ring vs `canvas` / `surface` / `surface-raised` | 6.28 / 6.44 / 5.60:1 | 3:1 pass |
+| `text` on `canvas` / `surface-raised` | 16.65 / 14.85:1 | 4.5:1 pass |
+| `text-muted` on `canvas` / `surface-raised` | 9.11 / 8.13:1 | 4.5:1 pass |
+| `text-disabled` on `surface-disabled` / `canvas` | 2.44 / 3.09:1 | exempt (disabled) |
+
+Dark theme:
+
+| Pair | Ratio | Requirement |
+| --- | --- | --- |
+| `on-action` on `action` (primary rest) | 7.71:1 | 4.5:1 pass |
+| `on-action` on `action-hover` | 10.20:1 | 4.5:1 pass |
+| `on-action` on `action-active` | 11.57:1 | 4.5:1 pass |
+| `action` text on `canvas` / `surface` / `surface-raised` | 10.91 / 11.33 / 9.56:1 | 4.5:1 pass |
+| `action` fill boundary vs `canvas` / `surface` / `surface-raised` | 10.91 / 11.33 / 9.56:1 | 3:1 pass |
+| `action-hover` on `action-subtle` (secondary/tertiary hover) | 13.32:1 | 4.5:1 pass |
+| `action-active` on `action-subtle-active` (pressed) | 8.21:1 | 4.5:1 pass |
+| `action` on `action-subtle` | 10.08:1 | 4.5:1 pass |
+| `border-strong` vs `canvas` / `surface` / `surface-raised` | 5.87 / 6.10 / 5.14:1 | 3:1 pass |
+| `border-strong` vs `action-subtle` (hover) | 5.42:1 | 3:1 pass |
+| `border-strong` vs `action-subtle-active` | 2.94:1 | fails 3:1, so pressed border uses `action` (as in light) |
+| `focus` ring vs `canvas` / `surface` / `surface-raised` | 10.91 / 11.33 / 9.56:1 | 3:1 pass |
+| `text` on `canvas` / `surface-raised` | 14.35 / 12.57:1 | 4.5:1 pass |
+| `text-muted` on `canvas` / `surface-raised` | 10.91 / 9.56:1 | 4.5:1 pass |
+| `text-disabled` on `surface-disabled` / `canvas` | 2.70 / 4.08:1 | exempt (disabled) |
+
+## Component acceptance criteria
+
+A component is ready for adoption when it has:
+
+- a clear purpose and semantic markup;
+- documented anatomy and content rules;
+- responsive behavior and realistic-content examples;
+- relevant interaction and validation states;
+- visible keyboard focus and accessible names;
+- semantic token bindings;
+- verified rendering and contrast in both the light and the dark theme;
+- Storybook or equivalent usage examples;
+- a review against the `practical-ui-foundations` skill.
+
+## Next build sequence
+
+Establish tokens first, then primitives (Text, Stack, Inline, Surface), then controls (Button, Input, Select), then patterns (Form, Notice, Data table, Navigation). Each component is built HTML/CSS layer first, then the Web Component on top of it. Add Figma assets and React adapters after the Web Component contracts are stable.
+
+## Book-derived KPZ decisions
+
+- Use semantic colour roles and test contrast; never rely on colour alone for status or affordance.
+- Use a 12-column page grid where appropriate, a 4px spacing base, and named type roles with readable measures.
+- Keep action hierarchy to primary, secondary, and tertiary weights, with one primary action per meaningful context.
+- Prefer single-column forms, visible labels, explicit required/optional status, conventional controls, and deliberate validation timing.
+- Treat copy, empty/loading/error states, responsive behavior, and real-content stress as part of component quality.
+
+## Unresolved decisions
+
+- **Danger / destructive action treatment.** No danger Button variant yet. `danger` (`red-600`) is not an M3 tone, has not been validated for text or fills, and has no `on-danger`, `danger-hover` or `danger-active` tokens. Decide whether destructive actions get their own variant (for example M3 error tones) or use existing weights plus confirmation and undo.
+- **High contrast.** Light and dark exist; a high-contrast theme does not. Forced-colors behaviour is relied on (outline focus, real borders) but not yet tested in Windows High Contrast.
+- **Dark status colours.** `green-400`, `amber-400` and `red-400` are provisional, not M3 tones, and not yet contrast-checked as text or fills.
+- **Hover fill visibility.** The subtle hover fill is faint against the canvas in both themes (dark `action-subtle` on `surface-raised` is 1.05:1). Text colour change and the outline carry the hover cue.
+- **Brand primitives are provisional.** The purple and neutral scales are M3 baseline values, not a KPZ brand palette. Status hues (`green-600`, `amber-600`, `red-600`) are not yet re-derived from M3. Changing any value requires re-running the contrast record.
+- **Typeface.** Roboto is first in the stack but is not loaded as a web font, so most platforms render the system UI face. Decide whether to self-host Roboto (or Roboto Flex) or keep the system stack.
+- **M3 state layers.** KPZ uses solid tonal hover and pressed colours rather than translucent state layers. Revisit only if a theme needs state layers over arbitrary surfaces.
+- **Tertiary affordance.** Tertiary (M3 text) relies on colour and position to read as interactive at rest. Decide whether context is sufficient or whether a non-colour cue (underline) is needed in some placements.
+- **Icon system not defined.** No icon sizes, stroke, naming or icon-only button rules yet. Icon-in-button sizing (M3 uses 18px) and accessible-name rules must be decided before Button gains icon slots.
+- **Token build pipeline.** `tokens.css` is hand-maintained from `tokens.json`; no generator or lint keeps them in sync.
+- **Remaining semantic colours.** `info` and status `on-*` / text variants are not defined; `success` and `warning` have not been contrast-checked.

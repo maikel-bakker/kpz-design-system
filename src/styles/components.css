@@ -1,0 +1,6 @@
+/*
+ * KPZ HTML/CSS layer: class-based component styles for plain HTML, no JavaScript needed.
+ * Load after tokens.css (global.css imports it). The Web Components adopt the same files in
+ * their shadow roots, so they do not need this entry.
+ */
+@import '../components/button/button.css';

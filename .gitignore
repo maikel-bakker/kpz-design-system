@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build output
+storybook-static/
+dist/
+*.tsbuildinfo
+
+# Test output
+coverage/
+__screenshots__/
+.vitest-attachments/
+test-results/
+
+# Storybook runtime
+.storybook/storybook.lock
+
+# Scratch and local tooling
+tmp/
+.claude/worktrees/
+.claude/settings.local.json
+
+# OS and editor
+.DS_Store
+*.log
+.env
+.env.*

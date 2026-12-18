@@ -1,0 +1,213 @@
+/*
+ * Karpouzi design tokens as CSS custom properties.
+ * Source of truth: .agents/design-system/tokens.json. Keep this file in sync by hand
+ * until a token build step exists.
+ *
+ * Naming: --kpz-<group>-<name>.
+ * Layers:
+ *   --kpz-palette-*   primitives. Never consume these in components.
+ *   --kpz-color-*, --kpz-space-*, --kpz-radius-*, --kpz-type-*, ...   semantic tokens.
+ *   --kpz-<component>-*   component tokens; alias semantic tokens only.
+ * Themes override the semantic layer, not primitives or components.
+ *
+ * Light and dark: every semantic colour is `light-dark(<light>, <dark>)`. The browser picks the
+ * value from the `color-scheme` of the element that uses it, so:
+ *   - by default the page follows the operating system (`color-scheme: light dark`);
+ *   - `data-kpz-theme="light"` or `"dark"` on <html> (or on any element, for a scoped section)
+ *     forces a theme;
+ *   - component tokens and shadow roots need no theme code: the light-dark() value travels
+ *     through var() and resolves where it is used.
+ * Requires light-dark() support (Chrome/Edge 123, Firefox 120, Safari 17.5).
+ */
+
+:root {
+  color-scheme: light dark;
+}
+
+[data-kpz-theme='light'] {
+  color-scheme: light;
+}
+
+[data-kpz-theme='dark'] {
+  color-scheme: dark;
+}
+
+:root {
+  /* Palette primitives: M3 baseline tones (provisional brand values), light and dark */
+  --kpz-palette-transparent: transparent;
+  --kpz-palette-neutral-4: #0f0d13;
+  --kpz-palette-neutral-6: #141218;
+  --kpz-palette-neutral-10: #1d1b20;
+  --kpz-palette-neutral-12: #211f26;
+  --kpz-palette-neutral-22: #36343b;
+  --kpz-palette-neutral-90: #e6e0e9;
+  --kpz-palette-neutral-94: #f3edf7;
+  --kpz-palette-neutral-99: #fffbfe;
+  --kpz-palette-neutral-100: #ffffff;
+  --kpz-palette-neutral-variant-30: #49454f;
+  --kpz-palette-neutral-variant-50: #79747e;
+  --kpz-palette-neutral-variant-60: #938f99;
+  --kpz-palette-neutral-variant-80: #cac4d0;
+  --kpz-palette-purple-10: #21005d;
+  --kpz-palette-purple-20: #381e72;
+  --kpz-palette-purple-30: #4f378b;
+  --kpz-palette-purple-40: #6750a4;
+  --kpz-palette-purple-80: #d0bcff;
+  --kpz-palette-purple-90: #eaddff;
+  --kpz-palette-purple-95: #f6edff;
+  --kpz-palette-green-600: #16a34a;
+  --kpz-palette-amber-600: #d97706;
+  --kpz-palette-red-600: #dc2626;
+  --kpz-palette-green-400: #4ade80;
+  --kpz-palette-amber-400: #fbbf24;
+  --kpz-palette-red-400: #f87171;
+
+  /* Semantic colour: light-dark(<light>, <dark>). M3 roles per theme: foundations.md. */
+  --kpz-color-canvas: light-dark(var(--kpz-palette-neutral-99), var(--kpz-palette-neutral-6));
+  --kpz-color-surface: light-dark(var(--kpz-palette-neutral-100), var(--kpz-palette-neutral-4));
+  --kpz-color-surface-raised: light-dark(var(--kpz-palette-neutral-94), var(--kpz-palette-neutral-12));
+  --kpz-color-surface-disabled: light-dark(var(--kpz-palette-neutral-90), var(--kpz-palette-neutral-22));
+  --kpz-color-transparent: var(--kpz-palette-transparent);
+  --kpz-color-text: light-dark(var(--kpz-palette-neutral-10), var(--kpz-palette-neutral-90));
+  --kpz-color-text-muted: light-dark(var(--kpz-palette-neutral-variant-30), var(--kpz-palette-neutral-variant-80));
+  --kpz-color-text-disabled: light-dark(var(--kpz-palette-neutral-variant-60), var(--kpz-palette-neutral-variant-50));
+  --kpz-color-border: light-dark(var(--kpz-palette-neutral-variant-80), var(--kpz-palette-neutral-variant-30));
+  --kpz-color-border-strong: light-dark(var(--kpz-palette-neutral-variant-50), var(--kpz-palette-neutral-variant-60));
+  --kpz-color-action: light-dark(var(--kpz-palette-purple-40), var(--kpz-palette-purple-80));
+  --kpz-color-action-hover: light-dark(var(--kpz-palette-purple-30), var(--kpz-palette-purple-90));
+  --kpz-color-action-active: light-dark(var(--kpz-palette-purple-20), var(--kpz-palette-purple-95));
+  --kpz-color-action-subtle: light-dark(var(--kpz-palette-purple-95), var(--kpz-palette-purple-10));
+  --kpz-color-action-subtle-hover: light-dark(var(--kpz-palette-purple-90), var(--kpz-palette-purple-20));
+  --kpz-color-action-subtle-active: light-dark(var(--kpz-palette-purple-80), var(--kpz-palette-purple-30));
+  --kpz-color-on-action: light-dark(var(--kpz-palette-neutral-100), var(--kpz-palette-purple-20));
+  --kpz-color-focus: light-dark(var(--kpz-palette-purple-40), var(--kpz-palette-purple-80));
+  --kpz-color-success: light-dark(var(--kpz-palette-green-600), var(--kpz-palette-green-400));
+  --kpz-color-warning: light-dark(var(--kpz-palette-amber-600), var(--kpz-palette-amber-400));
+  --kpz-color-danger: light-dark(var(--kpz-palette-red-600), var(--kpz-palette-red-400));
+
+  /* Spacing (4px base) */
+  --kpz-space-1: 4px;
+  --kpz-space-2: 8px;
+  --kpz-space-3: 12px;
+  --kpz-space-4: 16px;
+  --kpz-space-5: 20px;
+  --kpz-space-6: 24px;
+  --kpz-space-8: 32px;
+  --kpz-space-10: 40px;
+  --kpz-space-12: 48px;
+  --kpz-space-16: 64px;
+
+  /* Shape */
+  --kpz-radius-sm: 4px;
+  --kpz-radius-md: 8px;
+  --kpz-radius-lg: 12px;
+  --kpz-radius-pill: 999px;
+  --kpz-border-width-thin: 1px;
+
+  /* Controls */
+  --kpz-control-height-sm: 32px;
+  --kpz-control-height-md: 44px;
+
+  /* Focus */
+  --kpz-focus-ring-color: var(--kpz-color-focus);
+  --kpz-focus-ring-width: 3px;
+  --kpz-focus-ring-offset: 2px;
+
+  /* Typography primitives */
+  --kpz-font-family-sans: Roboto, system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --kpz-font-size-sm: 0.875rem;
+  --kpz-font-size-md: 1rem;
+  --kpz-font-weight-regular: 400;
+  --kpz-font-weight-medium: 500;
+  --kpz-font-line-height-label: 1.25rem;
+  --kpz-font-line-height-normal: 1.5;
+
+  /* Typography roles (longhand parts plus a `font` shorthand) */
+  --kpz-type-body-family: var(--kpz-font-family-sans);
+  --kpz-type-body-size: var(--kpz-font-size-md);
+  --kpz-type-body-weight: var(--kpz-font-weight-regular);
+  --kpz-type-body-line-height: var(--kpz-font-line-height-normal);
+  --kpz-type-body: var(--kpz-type-body-weight) var(--kpz-type-body-size) / var(--kpz-type-body-line-height) var(--kpz-type-body-family);
+
+  /* label: M3 label-large, 14px / 500 / 20px */
+  --kpz-type-label-family: var(--kpz-font-family-sans);
+  --kpz-type-label-size: var(--kpz-font-size-sm);
+  --kpz-type-label-weight: var(--kpz-font-weight-medium);
+  --kpz-type-label-line-height: var(--kpz-font-line-height-label);
+  --kpz-type-label: var(--kpz-type-label-weight) var(--kpz-type-label-size) / var(--kpz-type-label-line-height) var(--kpz-type-label-family);
+
+  /* Motion */
+  --kpz-motion-duration-fast: 100ms;
+  --kpz-motion-duration-normal: 200ms;
+  --kpz-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Component: button (aliases semantic tokens only) */
+  --kpz-button-gap: var(--kpz-space-2);
+  --kpz-button-radius: var(--kpz-radius-pill);
+  --kpz-button-border-width: var(--kpz-border-width-thin);
+  --kpz-button-transition-duration: var(--kpz-motion-duration-fast);
+  --kpz-button-transition-easing: var(--kpz-motion-easing-standard);
+  --kpz-button-focus-ring-color: var(--kpz-focus-ring-color);
+  --kpz-button-focus-ring-width: var(--kpz-focus-ring-width);
+  --kpz-button-focus-ring-offset: var(--kpz-focus-ring-offset);
+
+  --kpz-button-md-min-height: var(--kpz-control-height-md);
+  --kpz-button-md-padding-inline: var(--kpz-space-6);
+  --kpz-button-md-padding-block: var(--kpz-space-2);
+  --kpz-button-md-label: var(--kpz-type-label);
+
+  --kpz-button-sm-min-height: var(--kpz-control-height-sm);
+  --kpz-button-sm-padding-inline: var(--kpz-space-3);
+  --kpz-button-sm-padding-block: var(--kpz-space-1);
+  --kpz-button-sm-label: var(--kpz-type-label);
+
+  /* primary: M3 filled */
+  --kpz-button-primary-background: var(--kpz-color-action);
+  --kpz-button-primary-background-hover: var(--kpz-color-action-hover);
+  --kpz-button-primary-background-active: var(--kpz-color-action-active);
+  --kpz-button-primary-background-disabled: var(--kpz-color-surface-disabled);
+  --kpz-button-primary-text: var(--kpz-color-on-action);
+  --kpz-button-primary-text-hover: var(--kpz-color-on-action);
+  --kpz-button-primary-text-active: var(--kpz-color-on-action);
+  --kpz-button-primary-text-disabled: var(--kpz-color-text-disabled);
+  --kpz-button-primary-border: var(--kpz-color-action);
+  --kpz-button-primary-border-hover: var(--kpz-color-action-hover);
+  --kpz-button-primary-border-active: var(--kpz-color-action-active);
+  --kpz-button-primary-border-disabled: var(--kpz-color-surface-disabled);
+
+  /* secondary: M3 outlined */
+  --kpz-button-secondary-background: var(--kpz-color-transparent);
+  --kpz-button-secondary-background-hover: var(--kpz-color-action-subtle);
+  --kpz-button-secondary-background-active: var(--kpz-color-action-subtle-active);
+  --kpz-button-secondary-background-disabled: var(--kpz-color-transparent);
+  --kpz-button-secondary-text: var(--kpz-color-action);
+  --kpz-button-secondary-text-hover: var(--kpz-color-action-hover);
+  --kpz-button-secondary-text-active: var(--kpz-color-action-active);
+  --kpz-button-secondary-text-disabled: var(--kpz-color-text-disabled);
+  --kpz-button-secondary-border: var(--kpz-color-border-strong);
+  --kpz-button-secondary-border-hover: var(--kpz-color-border-strong);
+  --kpz-button-secondary-border-active: var(--kpz-color-action);
+  --kpz-button-secondary-border-disabled: var(--kpz-color-border);
+
+  /* tertiary: M3 text */
+  --kpz-button-tertiary-background: var(--kpz-color-transparent);
+  --kpz-button-tertiary-background-hover: var(--kpz-color-action-subtle);
+  --kpz-button-tertiary-background-active: var(--kpz-color-action-subtle-active);
+  --kpz-button-tertiary-background-disabled: var(--kpz-color-transparent);
+  --kpz-button-tertiary-text: var(--kpz-color-action);
+  --kpz-button-tertiary-text-hover: var(--kpz-color-action-hover);
+  --kpz-button-tertiary-text-active: var(--kpz-color-action-active);
+  --kpz-button-tertiary-text-disabled: var(--kpz-color-text-disabled);
+  --kpz-button-tertiary-border: var(--kpz-color-transparent);
+  --kpz-button-tertiary-border-hover: var(--kpz-color-transparent);
+  --kpz-button-tertiary-border-active: var(--kpz-color-transparent);
+  --kpz-button-tertiary-border-disabled: var(--kpz-color-transparent);
+}
+
+/* Reduced motion: collapse all duration tokens system-wide. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --kpz-motion-duration-fast: 0ms;
+    --kpz-motion-duration-normal: 0ms;
+  }
+}

@@ -1,0 +1,32 @@
+@import './tokens.css';
+
+:root {
+  font: var(--kpz-type-body);
+  color: var(--kpz-color-text);
+  background: var(--kpz-color-canvas);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; min-width: 320px; background: var(--kpz-color-canvas); }
+
+button, input, textarea, select { font: inherit; }
+
+/* Storybook specimen helpers. Not part of the public component API. */
+.sb-showcase {
+  display: grid;
+  gap: var(--kpz-space-6);
+  width: min(100%, 720px);
+  padding: var(--kpz-space-6);
+}
+
+.sb-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--kpz-space-3); }
+.sb-column { display: grid; gap: var(--kpz-space-4); }
+.sb-surface {
+  padding: var(--kpz-space-6);
+  border: var(--kpz-border-width-thin) solid var(--kpz-color-border);
+  border-radius: var(--kpz-radius-lg);
+  background: var(--kpz-color-surface-raised);
+}

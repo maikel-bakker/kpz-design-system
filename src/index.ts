@@ -1,0 +1,4 @@
+// Public exports for Karpouzi components. Add components here once their contract is stable.
+// Importing this module registers the custom elements. React adapters are exported from their
+// component folders (for example `./components/button/react`) so the core entry has no React dependency.
+export * from './components/button';

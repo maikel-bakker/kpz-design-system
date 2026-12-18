@@ -1,0 +1,82 @@
+# Karpouzi Design System agent instructions
+
+Karpouzi (KPZ) is a code-first design system. The implementation, semantic tokens, Storybook specimens, accessibility behavior, and documentation are the primary working source of truth. Figma is a later synchronization, review, and rapid-prototyping layer after the code contract is mature.
+
+## Before working
+
+- Read `.agents/AGENT_TASKS.md` and select the smallest role or set of roles that fits the request.
+- Read the relevant skill under `.agents/skills/` before changing foundations, tokens, components, documentation, accessibility, or governance.
+- Inspect the current implementation and preserve unrelated user changes.
+- Treat existing generated output as evidence, not as the source of truth.
+
+## KPZ workflow
+
+1. Establish or update semantic tokens and written rules.
+2. Build the HTML/CSS layer: the component's visual styles as standalone classes on native elements.
+3. Define and implement the Web Component API and behavior on top of that layer.
+4. Validate the component in Storybook with realistic content and states, in both plain HTML and the Web Component, and in both the light and the dark theme.
+5. Write interaction tests through the component's component object (see "Interaction tests" below) and run them in both themes.
+6. Document purpose, anatomy, usage, anti-patterns, accessibility, and APIs, including HTML/CSS usage.
+7. Add or update React adapters only after the core contract is stable.
+8. Run type checking, interaction tests, Storybook build, and relevant accessibility or visual checks.
+9. Use Figma only after the preceding layers agree.
+
+## Component layers
+
+Every component is built in three layers, top down. Each layer adds to the one above it and never re-implements it.
+
+1. **HTML/CSS** (`src/components/<name>/<name>.css`, collected in `src/styles/components.css`). The visual styles as BEM classes on native elements: `.kpz-<name>`, modifiers `.kpz-<name>--<modifier>`, inner elements `.kpz-<name>__<element>`. The bare block class is the default variant and size. States come from native semantics (`:disabled`, `[aria-busy='true']`, `[aria-invalid='true']`), not state classes. Tokens only (component and semantic, never palette). No shadow-only selectors (`:host`, `::slotted`, `:host-context`) and no dependence on JavaScript. It must be usable on its own, without the Web Component.
+2. **Web Component** (`kpz-<name>.ts`, built on `KpzElement` from `src/core/`). Renders the same classes in its shadow root and adopts the layer's stylesheet unchanged (`styles: [layer, host]`), so both render identically. It adds only behavior (state, keyboard, form association, announcements) and host-only rules (`:host` display, live regions) in a separate sheet. Declare the public API once as a prop schema; observed attributes, accessors, React props and JSX types derive from it.
+3. **React** (`react.tsx`, from `createReactAdapter`). A thin adapter over the Web Component. No styling and no behavior of its own.
+
+A visual change goes in the HTML/CSS layer, so plain-HTML users and the Web Component get it together. If a style can only be expressed with shadow DOM, it belongs in the component's host sheet and the reason is written next to it.
+
+## Light and dark themes
+
+KPZ has a light and a dark theme, and both are first-class. Everything going forward considers both: no change is done when it was only looked at in one theme.
+
+- Colours come only from semantic tokens. Each semantic colour has a light and a dark value (`value` and `darkValue` in `.agents/design-system/tokens.json`, emitted as `light-dark(<light>, <dark>)` in `src/styles/tokens.css`). A new semantic colour needs both values.
+- Never hard-code a colour, and never write theme-specific CSS in components (no `prefers-color-scheme` or `[data-kpz-theme]` selectors in component styles). Components get both themes for free from the tokens.
+- The page follows the OS by default; `data-kpz-theme="light" | "dark"` forces a theme on `<html>` or on a section.
+- Record contrast for both themes in `.agents/design-system/foundations.md` and the component docs, and re-run both records after any token change.
+- Review every story in both themes (Storybook toolbar: Theme) and run accessibility checks in both.
+- Images, icons and illustrations must work on both canvases or ship a variant per theme.
+
+## Interaction tests
+
+Every component has interaction tests written with the Component Object Model. The rules are in `.agents/skills/interaction-testing/SKILL.md`. In short:
+
+- A component object per component, `src/components/<name>/kpz-<name>.object.ts`, extending `KpzComponentObject` from `src/testing/`. It wraps queries (state getters) and actions (click, keyboard) and holds no assertions. Testing Library role queries do not reach into shadow roots, so tests use the object instead of querying the shadow DOM.
+- Play functions in `Kpz<Name>.interactions.stories.tsx` (title `Components/<Name>/Interaction tests`) use only the object for the component, and every behavior is exported once per theme with `inTheme('light' | 'dark', story)`.
+- Tests run in headless Chromium through the Storybook Vitest addon: `npm run test-storybook`. The a11y addon runs as `test: 'todo'` (reported, not failing).
+- When a component's internals change, update its object, not every test.
+
+## Unit tests
+
+Non-visual code (`src/core/`, and any future utils) has Vitest unit tests next to it: `<file>.test.ts` or `<file>.test.tsx`. They run in the same headless Chromium as the Storybook tests (Vitest project `unit`), so custom elements, shadow DOM and constructable stylesheets behave as in a real browser. Import `describe`, `it` and `expect` from `vitest` explicitly. Give every test element a unique tag, because custom element registrations cannot be undone. Component behavior is tested through component objects and interaction stories, not unit tests.
+
+## Completion rule
+
+A component or foundation change is not complete until implementation, Storybook coverage, interaction tests, documentation, and accessibility behavior agree, in both the light and the dark theme. A component without a component object and passing interaction tests in both themes is not complete, and a change to `src/core/` or utils is not complete without passing unit tests that cover it. Record unresolved decisions rather than silently inventing conventions.
+
+## Commits
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<scope>): <subject>`, for example `feat(button): add destructive variant`. A husky `commit-msg` hook runs commitlint (`commitlint.config.js`), and the `pre-commit` hook runs the type check. CI lints the commits again.
+
+- Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+- Scope: the component name (`button`) or the area (`core`, `tokens`, `testing`, `storybook`, `docs`, `ci`, `deps`), in kebab-case.
+- A breaking change uses `!` after the type or scope (`feat(button)!: …`) and a `BREAKING CHANGE:` footer, and gets a migration note in `CHANGELOG.md`.
+
+## CI and hosting
+
+`.github/workflows/ci.yml` runs on every pull request and push to `main`: commitlint, type check, unit tests, interaction tests and the Storybook build. A push to `main` that passes deploys `storybook-static` to GitHub Pages. Storybook is served from a sub-path, so links and assets in `.storybook/` must be relative (`./brand/…`, not `/brand/…`).
+
+## Commands
+
+- `npm run typecheck`
+- `npm run test-unit` (unit tests, once)
+- `npm run test-storybook` (interaction tests, once)
+- `npm test` (both projects, watch mode)
+- `npm run build-storybook`
+- `npm run storybook`
+

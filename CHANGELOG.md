@@ -1,0 +1,76 @@
+# Changelog
+
+All notable changes to the Karpouzi (KPZ) design system are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning (see `.agents/skills/design-system-governance/SKILL.md`). Nothing below has been released or published yet.
+
+## [Unreleased]
+
+Status: Draft. Button is "Draft, in review" until the remaining open decisions listed below are resolved.
+
+### Added
+
+- **Conventional commits, CI and GitHub Pages.** commitlint (`@commitlint/config-conventional`) checks every commit message through a husky `commit-msg` hook, and the `pre-commit` hook runs `npm run typecheck`. `.github/workflows/ci.yml` runs commitlint, type checking, unit tests, interaction tests and the Storybook build on pull requests and pushes to `main`, then deploys Storybook to GitHub Pages from `main`. CI uses Node 24 (`.nvmrc`). The Storybook logo link (`brandUrl`) is now relative so it works under the Pages sub-path. The rules are in "Commits" and "CI and hosting" in `AGENTS.md`.
+- **Vitest unit tests for core.** A second Vitest project, `unit`, runs `src/**/*.test.{ts,tsx}` in the same headless Chromium as the Storybook tests. New script `npm run test-unit`; `npm test` now watches both projects. First tests: `src/core/props.test.ts` (prop definitions and attribute naming), `src/core/kpz-element.test.ts` (generated accessors, reflection, `update` calls, shadow options, shared and fallback stylesheets, `defineElement`) and `src/core/react.test.tsx` (the React adapter's attribute mapping, falsy removal, pass-through, ref and events): 32 tests. `AGENTS.md`, the testing role, the `interaction-testing` skill and the `kpz-testing` agent now require unit tests for changes to core and utils.
+- **Interaction tests with the Component Object Model.** Storybook's Vitest addon (`@storybook/addon-vitest`, Vitest 4 browser mode, headless Chromium through Playwright) runs every story as a test: render, play function and a11y checks (still `test: 'todo'`). New scripts: `npm run test-storybook` (run once), `npm test` (watch), and a `postinstall` that runs `playwright install chromium`, so `npm install` also fetches the test browser. A failed download (offline, blocked network) only prints a warning and does not fail the install; `npm install --ignore-scripts` skips it. `vitest.config.ts` pre-bundles React to avoid a duplicate-React error on the first run. `src/testing/` holds the `KpzComponentObject` base class and the `inTheme()` story helper (not exported from `src/index.ts`). `KpzButtonObject` (`src/components/button/kpz-button.object.ts`) finds buttons by accessible name and wraps state (`isDisabled`, `isLoading`, `isFocused`, `isFocusVisible`, `announcement`, `theme`) and actions (`click`, `focus`, `pressEnter`, `pressSpace`). `KpzButton.interactions.stories.tsx` covers click, loading blocking activation, disabled, form submit and reset, and keyboard, each in light and dark (10 stories). A new **kpz-testing** role (`.agents/AGENT_TASKS.md`, `.claude/agents/kpz-testing.md`) and the `interaction-testing` skill make component objects and passing interaction tests in both themes part of the completion rule in `AGENTS.md`. Known limit: user-event's Tab does not walk into shadow roots, so Tab order stays a manual accessibility check.
+- **Light and dark themes.** Every semantic colour now has a light and a dark value: `value` and `darkValue` in `tokens.json`, emitted as `light-dark(<light>, <dark>)` in `tokens.css`. Dark uses the Material 3 baseline dark scheme with the same purple primary (canvas #141218, action #D0BCFF, on-action #381E72). New primitives: `neutral-4`, `neutral-6`, `neutral-12`, `neutral-22`, and provisional `green-400`, `amber-400`, `red-400`. The page follows the OS (`color-scheme: light dark`); `data-kpz-theme="light" | "dark"` forces a theme on `<html>` or on a section. Components need no theme code, including inside shadow roots. The light theme renders pixel-identical to before. Storybook has a **Theme** toolbar (System, Light, Dark) and a **Light and dark** story. The dark contrast record is in `foundations.md` and `Button.mdx`. The rule that every change works in both themes is recorded in `AGENTS.md`, `.agents/AGENT_TASKS.md`, the `karpouzi-design-system`, `theming-system` and `accessibility-audit` skills, and the agent role files. Requires `light-dark()` support (Chrome/Edge 123, Firefox 120, Safari 17.5).
+- **Tokens: Material 3 visual reference with a purple primary.** `.agents/design-system/tokens.json` (source of truth), mirrored by hand in `src/styles/tokens.css`.
+  - Palette primitives (`--kpz-palette-*`): M3 baseline purple tones 10 to 95 (`purple-40` #6750A4 is the primary), M3 neutrals and neutral variants, plus provisional status hues. Components must not consume primitives.
+  - Semantic colour (`--kpz-color-*`): `canvas`, `surface`, `surface-raised`, `surface-disabled`, `transparent`, `text`, `text-muted`, `text-disabled`, `border`, `border-strong`, `action`, `action-hover`, `action-active`, `action-subtle`, `action-subtle-hover`, `action-subtle-active`, `on-action`, `focus`, `success`, `warning`, `danger`.
+  - Spacing (`--kpz-space-1` to `--kpz-space-16`, 4px base), shape (`--kpz-radius-*`, `--kpz-border-width-thin`), control heights (`--kpz-control-height-sm|md`), focus ring (`--kpz-focus-ring-color|width|offset`), font primitives (`--kpz-font-*`), type roles `--kpz-type-body` and `--kpz-type-label` with longhand parts, and motion (`--kpz-motion-duration-fast|normal`, `--kpz-motion-easing-standard`). All duration tokens collapse to 0ms under `prefers-reduced-motion: reduce`.
+  - Button component tokens (`--kpz-button-*`): shared (`gap`, `radius`, `border-width`, `transition-duration`, `transition-easing`, `focus-ring-*`), per size (`md`, `sm`: `min-height`, `padding-inline`, `padding-block`, `label`) and per variant (`primary`, `secondary`, `tertiary`: `background`, `text` and `border`, each with `-hover`, `-active` and `-disabled`). They alias semantic tokens only.
+  - Foundations: visual-reference mapping (KPZ semantic token to M3 role), token naming rules, motion rules, action hierarchy and a contrast record in `.agents/design-system/foundations.md`.
+- **`<kpz-button>` Web Component** (`src/components/button/`). Form-associated and wraps a native `<button>`. Attributes and properties: `variant` (`primary | secondary | tertiary`, default `secondary`), `size` (`md | sm`, default `md`), `type` (`button | submit | reset`, default `button`), `disabled`, `loading`, `full-width` / `fullWidth`, `name`, `value`, `label` (accessible-name override, applied as the inner button's `aria-label`), `loading-label` / `loadingLabel` (default `"Loading"`, must be localised), and a read-only `form`. When `loading` becomes true, a visually hidden polite live region (`role="status"`) in the shadow root announces the `loading-label`. It is cleared when loading ends, and result messages remain the page's job. CSS parts: `button`, `label`, `spinner`. Registration is idempotent. Exports: `KpzButton`, `KPZ_BUTTON_TAG`, `KPZ_BUTTON_DEFAULT_VARIANT`, `KPZ_BUTTON_DEFAULT_SIZE`, `KPZ_BUTTON_DEFAULT_TYPE`, `KPZ_BUTTON_DEFAULT_LOADING_LABEL`, and the types `KpzButtonVariant`, `KpzButtonSize` and `KpzButtonType`. All are re-exported from `src/index.ts`.
+- **React adapter** `KpzButton` and `KpzButtonProps` in `src/components/button/react.tsx`. It is a thin wrapper that maps `fullWidth` to `full-width`, `label` to `label` and `loadingLabel` to `loading-label`, and forwards `ref` to the host. It is not exported from `src/index.ts`, so the core entry has no React dependency. JSX typings for direct `<kpz-button>` use are in `src/components/button/jsx.d.ts`.
+- **Button documentation and specimens.** `src/components/button/Button.mdx` covers usage, anti-patterns, anatomy, variants, sizes, states, behaviour, content, responsive behaviour, accessibility, the contrast record, the API, styling hooks, known limitations and open decisions. `KpzButton.stories.tsx` has these stories: Playground, Variants, Sizes, States, Long label, Full width, In form, Action group, Loading announcement, Accessible name override and React adapter.
+
+### Changed
+
+- **Storybook UI follows the OS light or dark preference.** The sidebar, toolbar and docs pages use KPZ-coloured light and dark Storybook themes (`.storybook/kpz-storybook-themes.ts`). The UI switches live when the OS setting changes; docs pages pick it up on reload. A dark-sidebar logo variant (`brand/karpouzi-logo-dark.svg`, light wordmark) is used in dark.
+- **Three-layer architecture: HTML/CSS, Web Component, React.** Button's visual styles moved out of the component into a standalone HTML/CSS layer, `src/components/button/button.css`: BEM classes on a native `<button>` (`.kpz-button`, `--primary | --secondary | --tertiary`, `--md | --sm`, `--full-width`, `__label`, `__spinner`), states from `:disabled` and `[aria-busy='true']`, tokens only and no shadow-only selectors. `src/styles/components.css` collects the layer for plain-HTML pages, and Storybook loads it. `<kpz-button>` renders the same classes in its shadow root and adopts that stylesheet, plus a small host-only sheet (`:host` display rules, the live region). Rendering is pixel-identical in every existing story. A new **HTML/CSS** story and docs section show the plain-HTML usage. The rule is recorded in `AGENTS.md`, `.agents/AGENT_TASKS.md`, the `karpouzi-design-system` skill, `foundations.md` (class naming) and the `kpz-component`, `kpz-docs` and `kpz-foundations` agents.
+  - The inner button's internal `data-variant` / `data-size` attributes and the `button`, `label` and `spinner` class names are replaced by the `.kpz-button` classes. CSS parts are unchanged.
+  - `KpzElement` accepts a list of stylesheets (`styles: [layer, host]`).
+- **`KpzElement` base class** (`src/core/`). Components now declare their attribute/property API once, as a prop schema (`bool()`, `str()`, `oneOf()`). The base generates `observedAttributes` and reflecting accessors, adopts one shared stylesheet per component (with a `<style>` fallback) and calls `update(changed)` when a prop changes. `defineElement()` replaces hand-written idempotent registration. `src/core/react.ts` derives React adapter props (`KpzReactProps`, `createReactAdapter`) and JSX attribute types (`KpzJsxAttributes`) from the same schema. The core is not exported from `src/index.ts` yet.
+- **`<kpz-button>` moved onto `KpzElement`.** Its schema is `buttonProps` in `kpz-button.ts`; `react.tsx` and `jsx.d.ts` are now derived from it. Behaviour is unchanged except:
+  - `full-width`, `name` and `value` are now observed attributes (no visible effect).
+  - Setting a string or enum property to `null` or `undefined` removes the attribute. Before, it wrote the text `"undefined"`. This fixes a bug where clearing `label` on the React adapter set the inner button's accessible name to "undefined".
+  - The React adapter now also accepts standard HTML attributes (`style`, `data-*`) and event handlers, and omits empty `name` and `value`. `aria-label` stays excluded.
+- **`src/styles/global.css`** now imports `tokens.css` and uses the new semantic tokens. The previous `--kpz-primary*` custom properties are gone (see Migration).
+- **Storybook loads MDX.** `.storybook/main.ts` picks up `src/**/*.mdx` as well as stories, and registers `@storybook/addon-docs` and `@storybook/addon-a11y`.
+- **Storybook background uses a token.** `.storybook/preview.ts` refers to `var(--kpz-color-canvas)`, and `global.css` paints `:root` and `body` with `--kpz-color-canvas`.
+
+### Migration
+
+**BREAKING (pre-1.0):** the old Material-style custom properties in `global.css` were removed without a compatibility alias. Replace them with the semantic tokens below.
+
+| Old | New token |
+| --- | --- |
+| `--kpz-primary` | `--kpz-color-action` |
+| `--kpz-primary-hover` | `--kpz-color-action-hover` |
+| `--kpz-on-primary` | `--kpz-color-on-action` |
+| `--kpz-primary-container` | `--kpz-color-action-subtle` |
+| `--kpz-on-primary-container` | no direct equivalent; use `--kpz-color-text` or `--kpz-color-action-active` by context |
+| `--kpz-surface` | `--kpz-color-surface` (page: `--kpz-color-canvas`) |
+| `--kpz-surface-container`, `--kpz-surface-container-high` | `--kpz-color-surface-raised` |
+| `--kpz-on-surface` | `--kpz-color-text` |
+| `--kpz-on-surface-variant` | `--kpz-color-text-muted` |
+| `--kpz-outline` | `--kpz-color-border-strong` |
+| `--kpz-outline-variant` | `--kpz-color-border` |
+| `--kpz-error` | `--kpz-color-danger` |
+| `--kpz-focus` | `--kpz-focus-ring-color` |
+
+- Do not map old variables to `--kpz-palette-purple-*`. Primitives are not part of the consumable API.
+- For buttons, override `--kpz-button-*` component tokens instead of colour variables.
+- The primary is M3 purple (#6750A4); neutrals and hover shades changed. Re-check any custom colour pairings against the contrast record in `foundations.md`.
+- **BREAKING (pre-1.0): `aria-label` on `<kpz-button>` is no longer forwarded.** Host `aria-label` is ignored and logs a one-time `console.warn`. Replace `<kpz-button aria-label="…">` with `<kpz-button label="…">`. In React, replace the adapter's `aria-label` prop with `label`. The override should start with the visible label text (WCAG 2.5.3 Label in Name).
+- Set `loading-label` (React: `loadingLabel`) to localised text wherever `loading` is used. The English default `"Loading"` is only a fallback.
+- `<kpz-button>` needs `tokens.css` (or `global.css`) loaded at `:root`. Without it the button has no colours or sizing.
+
+### Known limitations and open decisions
+
+The full lists are in `src/components/button/Button.mdx` ("Known limitations" and "Open decisions") and `.agents/design-system/foundations.md` ("Unresolved decisions"). In summary:
+
+- **Decided:** the default variant is `secondary`. The button announces its `loading-label` through a polite live region when loading starts, and the page announces the outcome (success or error). The accessible-name override is a dedicated `label` attribute; host `aria-label` is not forwarded.
+- **Still open:** spinner tokens, action-group order and alignment, hover fill on `surface-raised`, hyphenation, and tertiary inline padding.
+- **Not built yet:** `href` and icons (waiting on an icon system), a destructive variant, dark and high-contrast themes, loading Roboto as a web font, and a token build step (`tokens.css` is kept in sync with `tokens.json` by hand).
+- **Form limitations:** implicit (Enter-key) submission bypasses `<kpz-button>`, `new FormData(form, submitter)` does not accept it, and `form*` submit overrides are not supported.
+- **Not yet tested:** forced-colours mode has only been checked in emulation, and there is no SSR or declarative shadow DOM output.
+- **Storybook:** the a11y addon runs with `test: 'todo'`, so violations are reported but do not fail.
