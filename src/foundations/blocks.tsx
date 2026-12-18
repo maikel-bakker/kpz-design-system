@@ -11,6 +11,8 @@ import {
   contrastOf,
   meetsRequirement,
   type ContrastPair,
+  parseBackground,
+  STATE_LAYER_COLOR,
 } from './contrast';
 import { colorIn, referenceOf, resolveValue, token, tokensIn, type TokenEntry } from './tokens';
 
@@ -23,10 +25,30 @@ const mono: CSSProperties = {
 };
 const scroll: CSSProperties = { overflowX: 'auto' };
 
-/** A token value as text: strings and numbers as they are, composite values as JSON. */
+type ShadowLayer = Record<'offsetX' | 'offsetY' | 'blur' | 'spread' | 'color', string>;
+const isShadow = (value: unknown): value is ShadowLayer[] =>
+  Array.isArray(value) && value.every((layer) => typeof layer === 'object' && 'offsetY' in layer);
+
+/**
+ * A token value as text: strings and numbers as they are, shadows as a box-shadow list, other
+ * composite values as JSON.
+ */
 function show(value: unknown): string {
   if (typeof value === 'string') return value;
   if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  if (isShadow(value)) {
+    return value
+      .map((l) =>
+        [
+          l.offsetX,
+          l.offsetY,
+          l.blur,
+          l.spread,
+          l.color.replace(/^\{color\.semantic\.(.+)\}$/, '$1'),
+        ].join(' '),
+      )
+      .join(', ');
+  }
   return JSON.stringify(value);
 }
 
@@ -184,7 +206,12 @@ function ContrastCell({ pair, theme }: { pair: ContrastPair; theme: Theme }) {
         ? 'Pass'
         : `Below ${minimum}:1`;
   const fg = token(`color.semantic.${pair.fg}`).cssVar;
-  const bg = token(`color.semantic.${pair.bg}`).cssVar;
+  const { surface, state } = parseBackground(pair.bg);
+  const under = `var(${token(`color.semantic.${surface}`).cssVar})`;
+  // A state layer over a surface, mixed the same way the button's HTML/CSS layer does it.
+  const background = state
+    ? `color-mix(in sRGB, var(${token(`color.semantic.${STATE_LAYER_COLOR}`).cssVar}) calc(var(${token(`state-layer.${state}`).cssVar}) * 100%), ${under})`
+    : under;
   return (
     <td>
       <span
@@ -197,7 +224,7 @@ function ContrastCell({ pair, theme }: { pair: ContrastPair; theme: Theme }) {
           blockSize: 28,
           marginInlineEnd: 8,
           borderRadius: 'var(--kpzi-radius-sm)',
-          background: `var(${bg})`,
+          background,
           color: `var(${fg})`,
           border:
             pair.requirement === 'non-text'
@@ -423,6 +450,140 @@ export function FocusRingSample() {
         >
           Focused control
         </span>
+      )}
+    </ThemePanels>
+  );
+}
+
+/** Elevation levels 0 to 5 on the canvas, in both themes, each on the surface it is used with. */
+export function ElevationScale() {
+  const levels = [
+    { level: 0, surface: 'surface', note: 'flat' },
+    ...tokensIn('elevation').map((t) => {
+      const level = Number(t.path.replace('elevation.', ''));
+      return { level, surface: level >= 2 ? 'surface-overlay' : 'surface-raised', note: '' };
+    }),
+  ];
+  return (
+    <ThemePanels>
+      {() => (
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(5.5rem, 1fr))',
+            gap: 'var(--kpzi-space-6)',
+          }}
+        >
+          {levels.map(({ level, surface, note }) => (
+            <figure key={level} style={{ margin: 0, textAlign: 'center' }}>
+              <span
+                aria-hidden="true"
+                style={{
+                  display: 'block',
+                  blockSize: 56,
+                  borderRadius: 'var(--kpzi-radius-lg)',
+                  background: `var(--kpzi-color-${surface})`,
+                  boxShadow: level ? `var(--kpzi-elevation-${level})` : 'none',
+                  border: level
+                    ? 'var(--kpzi-border-width-thin) solid var(--kpzi-color-transparent)'
+                    : 'var(--kpzi-border-width-thin) solid var(--kpzi-color-border)',
+                }}
+              />
+              <figcaption
+                style={{
+                  ...mono,
+                  marginBlockStart: 'var(--kpzi-space-2)',
+                  color: 'var(--kpzi-color-text-muted)',
+                }}
+              >
+                {level === 0 ? 'level 0 · ' + note : `elevation-${level}`}
+                <br />
+                {surface}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
+    </ThemePanels>
+  );
+}
+
+const MENU_ITEMS = ['Rename', 'Duplicate', 'Move to folder'];
+
+/**
+ * A card in flow and a menu over a scrim, in both themes: the scrim, surface-overlay with
+ * elevation-2 and its transparent border. A faux viewport, so the specimen stays in the page.
+ */
+export function OverlaySample() {
+  return (
+    <ThemePanels>
+      {() => (
+        <div
+          style={{
+            position: 'relative',
+            blockSize: 220,
+            borderRadius: 'var(--kpzi-radius-lg)',
+            overflow: 'hidden',
+            background: 'var(--kpzi-color-canvas)',
+          }}
+        >
+          <div
+            style={{
+              position: 'absolute',
+              insetBlockStart: 'var(--kpzi-space-4)',
+              insetInlineStart: 'var(--kpzi-space-4)',
+              inlineSize: '11rem',
+              padding: 'var(--kpzi-space-4)',
+              borderRadius: 'var(--kpzi-radius-lg)',
+              background: 'var(--kpzi-color-surface-raised)',
+              boxShadow: 'var(--kpzi-elevation-1)',
+              border: 'var(--kpzi-border-width-thin) solid var(--kpzi-color-transparent)',
+            }}
+          >
+            <div style={{ font: 'var(--kpzi-type-title)' }}>Invoice 1042</div>
+            <div
+              style={{ font: 'var(--kpzi-type-body-sm)', color: 'var(--kpzi-color-text-muted)' }}
+            >
+              Card · surface-raised · elevation-1
+            </div>
+          </div>
+          <div
+            aria-hidden="true"
+            style={{ position: 'absolute', inset: 0, background: 'var(--kpzi-color-scrim)' }}
+          />
+          <ul
+            aria-label="Menu specimen"
+            style={{
+              position: 'absolute',
+              insetBlockStart: 'var(--kpzi-space-12)',
+              insetInlineStart: '10rem',
+              inlineSize: '12rem',
+              margin: 0,
+              padding: 'var(--kpzi-space-2) 0',
+              listStyle: 'none',
+              borderRadius: 'var(--kpzi-radius-md)',
+              background: 'var(--kpzi-color-surface-overlay)',
+              color: 'var(--kpzi-color-text)',
+              boxShadow: 'var(--kpzi-elevation-2)',
+              border: 'var(--kpzi-border-width-thin) solid var(--kpzi-color-transparent)',
+              font: 'var(--kpzi-type-body-sm)',
+            }}
+          >
+            {MENU_ITEMS.map((item) => (
+              <li key={item} style={{ padding: 'var(--kpzi-space-2) var(--kpzi-space-4)' }}>
+                {item}
+              </li>
+            ))}
+            <li
+              style={{
+                padding: 'var(--kpzi-space-2) var(--kpzi-space-4)',
+                color: 'var(--kpzi-color-danger)',
+              }}
+            >
+              Delete
+            </li>
+          </ul>
+        </div>
       )}
     </ThemePanels>
   );

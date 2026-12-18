@@ -24,6 +24,9 @@
  * - No shadow-only selectors (:host, ::slotted, :host-context). Those live in the component.
  * - Modifiers come after the block in this file and rely on source order at equal specificity.
  * - Only color, background-color and border-color transition; focus appears immediately.
+ * - Hover and pressed: primary (a filled control) steps to solid tones. Secondary and tertiary
+ *   (transparent controls) mix a state layer of their content colour over whatever is behind them
+ *   (`--kpzi-state-layer-hover` / `-pressed`), so the cue is equally visible on every surface.
  */
 
 .kpzi-button {
@@ -100,14 +103,22 @@
 
 .kpzi-button:not(:disabled):not([aria-busy='true']):hover,
 .kpzi-button--secondary:not(:disabled):not([aria-busy='true']):hover {
-  background-color: var(--kpzi-button-secondary-background-hover);
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-button-secondary-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
   color: var(--kpzi-button-secondary-text-hover);
   border-color: var(--kpzi-button-secondary-border-hover);
 }
 
 .kpzi-button:not(:disabled):not([aria-busy='true']):active,
 .kpzi-button--secondary:not(:disabled):not([aria-busy='true']):active {
-  background-color: var(--kpzi-button-secondary-background-active);
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-button-secondary-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
+    transparent
+  );
   color: var(--kpzi-button-secondary-text-active);
   border-color: var(--kpzi-button-secondary-border-active);
 }
@@ -150,13 +161,21 @@
 }
 
 .kpzi-button--tertiary:not(:disabled):not([aria-busy='true']):hover {
-  background-color: var(--kpzi-button-tertiary-background-hover);
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-button-tertiary-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
   color: var(--kpzi-button-tertiary-text-hover);
   border-color: var(--kpzi-button-tertiary-border-hover);
 }
 
 .kpzi-button--tertiary:not(:disabled):not([aria-busy='true']):active {
-  background-color: var(--kpzi-button-tertiary-background-active);
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-button-tertiary-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
+    transparent
+  );
   color: var(--kpzi-button-tertiary-text-active);
   border-color: var(--kpzi-button-tertiary-border-active);
 }

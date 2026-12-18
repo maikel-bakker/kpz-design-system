@@ -17,11 +17,11 @@ Font sizes and the label line height are in `rem`, so they follow the user's tex
 
 ## Typeface
 
-KPZI uses **Noto Sans**, self-hosted: `global.css` includes `fonts.css`, which loads it from the package, with no requests to Google Fonts. One variable file per script covers every weight, and the browser downloads a script's file only when the page uses it: about 36 KB for a Latin page. Text shows in the system font until Noto Sans has loaded (`font-display: swap`).
+KPZI uses **Noto Sans**, self-hosted: `@kpzi/design-system/fonts.css` loads it from the package, with no requests to Google Fonts. One variable file per script covers every weight, and the browser downloads a script's file only when the page uses it: about 36 KB for a Latin page. Text shows in the system font until Noto Sans has loaded (`font-display: swap`).
 
 The `code` role uses **Noto Sans Mono**, loaded the same way; a page downloads it only when it shows code (about 32 KB for Latin).
 
-If you use `tokens.css` without `global.css`, import `@kpzi/design-system/fonts.css` as well, or the system fonts are used. Noto Sans covers Latin, Greek, Cyrillic, Vietnamese and Devanagari; other scripts use the system font for now.
+Import `@kpzi/design-system/fonts.css` next to `tokens.css`, or the system fonts are used. Noto Sans covers Latin, Greek, Cyrillic, Vietnamese and Devanagari; other scripts use the system font for now.
 
 ## Roles
 
@@ -29,19 +29,23 @@ If you use `tokens.css` without `global.css`, import `@kpzi/design-system/fonts.
 
 The sizes follow the Material 3 type scale, with KPZI names. Every role except `body` has a fixed line height; `body` uses a unitless 1.5 so long text keeps its spacing at any size it inherits.
 
-| Use                                                     | Role                     |
-| ------------------------------------------------------- | ------------------------ |
-| A hero or key number, at most one per view              | `display`                |
-| Page title                                              | `heading-xl`             |
-| Section, subsection and card headings                   | `heading-lg` to `heading-sm` |
-| Emphasised line at body size: list item, card or column title | `title`            |
-| Running text                                            | `body`                   |
-| Help text, table cells, dense supporting copy           | `body-sm`                |
-| Buttons and form field labels                           | `label`                  |
-| Badges, chips, counts                                   | `label-sm`               |
-| Timestamps, captions, fine print                        | `caption`                |
-| Inline code and code blocks                             | `code`                   |
-
+<table>
+  <thead>
+    <tr><th>Use</th><th>Role</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>A hero or key number, at most one per view</td><td><code>display</code></td></tr>
+    <tr><td>Page title</td><td><code>heading-xl</code></td></tr>
+    <tr><td>Section, subsection and card headings</td><td><code>heading-lg</code> to <code>heading-sm</code></td></tr>
+    <tr><td>Emphasised line at body size: list item, card or column title</td><td><code>title</code></td></tr>
+    <tr><td>Running text</td><td><code>body</code></td></tr>
+    <tr><td>Help text, table cells, dense supporting copy</td><td><code>body-sm</code></td></tr>
+    <tr><td>Buttons and form field labels</td><td><code>label</code></td></tr>
+    <tr><td>Badges, chips, counts</td><td><code>label-sm</code></td></tr>
+    <tr><td>Timestamps, captions, fine print</td><td><code>caption</code></td></tr>
+    <tr><td>Inline code and code blocks</td><td><code>code</code></td></tr>
+  </tbody>
+</table>
 ### Heading level and role are separate
 
 The heading level (`h1` to `h6`) follows the document outline; the role follows the visual hierarchy. Choose each on its own: a dialog title can be an `h2` styled `heading-md`, and a card heading an `h3` styled `heading-sm`. Never skip a heading level to get a smaller size.
