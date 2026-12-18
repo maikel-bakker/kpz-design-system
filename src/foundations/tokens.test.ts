@@ -31,7 +31,9 @@ describe('tokens.json', () => {
 
   it('gives every semantic colour except transparent a dark value', () => {
     const noDark = tokens
-      .filter((t) => t.path.startsWith('color.semantic.') && t.path !== 'color.semantic.transparent')
+      .filter(
+        (t) => t.path.startsWith('color.semantic.') && t.path !== 'color.semantic.transparent',
+      )
       .filter((t) => t.darkValue === undefined);
     expect(noDark).toEqual([]);
   });

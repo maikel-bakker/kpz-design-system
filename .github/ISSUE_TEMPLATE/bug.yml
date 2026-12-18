@@ -61,6 +61,6 @@ body:
     id: env
     attributes:
       label: Version and browser
-      placeholder: "@kpzi/design-system 0.2.0, Firefox 133, macOS"
+      placeholder: '@kpzi/design-system 0.2.0, Firefox 133, macOS'
     validations:
       required: true

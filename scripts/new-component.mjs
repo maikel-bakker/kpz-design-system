@@ -8,12 +8,13 @@
  * <name> is kebab-case (`text-field`); it becomes `kpzi-text-field`, `.kpzi-text-field` and
  * `KpziTextField`. --element is the native element the HTML/CSS layer styles (default `div`).
  *
- * The output typechecks and its interaction tests pass as generated. Everything marked TODO is
+ * The output typechecks, passes the linters and its interaction tests pass as generated. Everything marked TODO is
  * yours to fill in: the real props, anatomy, styles, behaviour, tests and docs.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { format, resolveConfig } from 'prettier';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -27,13 +28,17 @@ const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
 const elementIndex = args.indexOf('--element');
 const element = elementIndex >= 0 ? args[elementIndex + 1] : 'div';
-const positional = args.filter((arg, i) => !arg.startsWith('--') && !(elementIndex >= 0 && i === elementIndex + 1));
+const positional = args.filter(
+  (arg, i) => !arg.startsWith('--') && !(elementIndex >= 0 && i === elementIndex + 1),
+);
 const name = positional[0];
 if (positional.length > 1) fail(`unexpected arguments: ${positional.slice(1).join(' ')}`);
 
 if (!name) fail('give the component name.');
-if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name)) fail(`"${name}" is not kebab-case (for example text-field).`);
-if (!element || !/^[a-z][a-z0-9]*$/.test(element)) fail('--element needs a native tag name, for example input.');
+if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name))
+  fail(`"${name}" is not kebab-case (for example text-field).`);
+if (!element || !/^[a-z][a-z0-9]*$/.test(element))
+  fail('--element needs a native tag name, for example input.');
 
 const dir = path.join(root, 'src', 'components', name);
 if (existsSync(dir)) fail(`src/components/${name} already exists.`);
@@ -528,7 +533,12 @@ if (dryRun) {
 }
 
 mkdirSync(dir, { recursive: true });
-for (const [file, content] of Object.entries(files)) writeFileSync(path.join(dir, file), content);
+// Formatted with the project's Prettier config, so the output passes `npm run format-check`.
+for (const [file, content] of Object.entries(files)) {
+  const filepath = path.join(dir, file);
+  const options = (await resolveConfig(filepath)) ?? {};
+  writeFileSync(filepath, await format(content, { ...options, filepath }));
+}
 
 const css = readFileSync(componentsCss, 'utf8');
 if (!css.includes(importLine)) writeFileSync(componentsCss, `${css.trimEnd()}\n${importLine}\n`);

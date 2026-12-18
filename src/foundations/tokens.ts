@@ -83,7 +83,11 @@ export function referenceOf(value: unknown): string | undefined {
  * Follows `{references}` to a literal value. Semantic colours resolve per theme; a reference to a
  * theme-independent token resolves to its only value.
  */
-export function resolveValue(value: unknown, theme: 'light' | 'dark' = 'light', lookup = byPath): unknown {
+export function resolveValue(
+  value: unknown,
+  theme: 'light' | 'dark' = 'light',
+  lookup = byPath,
+): unknown {
   const ref = referenceOf(value);
   if (!ref) return value;
   const target = lookup.get(ref);

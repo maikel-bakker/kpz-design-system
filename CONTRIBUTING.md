@@ -67,18 +67,18 @@ Interaction tests go through the component's component object (`kpzi-<name>.obje
 
 `npm run new-component -- <name>` creates `src/components/<name>/` with:
 
-| File | Layer |
-| --- | --- |
-| `<name>.css` | HTML/CSS layer |
-| `kpzi-<name>.css.ts` | Host-only shadow styles |
-| `kpzi-<name>.ts` | Web Component and prop schema |
-| `index.ts` | Registration and public exports |
-| `jsx.d.ts` | JSX attribute types |
-| `react.tsx` | React adapter |
-| `kpzi-<name>.object.ts` | Component object for tests |
-| `Kpzi<Name>.stories.tsx` | Specimens, in plain HTML and the Web Component |
-| `Kpzi<Name>.interactions.stories.tsx` | Interaction tests, once per theme |
-| `<Name>.mdx` | Docs page |
+| File                                  | Layer                                          |
+| ------------------------------------- | ---------------------------------------------- |
+| `<name>.css`                          | HTML/CSS layer                                 |
+| `kpzi-<name>.css.ts`                  | Host-only shadow styles                        |
+| `kpzi-<name>.ts`                      | Web Component and prop schema                  |
+| `index.ts`                            | Registration and public exports                |
+| `jsx.d.ts`                            | JSX attribute types                            |
+| `react.tsx`                           | React adapter                                  |
+| `kpzi-<name>.object.ts`               | Component object for tests                     |
+| `Kpzi<Name>.stories.tsx`              | Specimens, in plain HTML and the Web Component |
+| `Kpzi<Name>.interactions.stories.tsx` | Interaction tests, once per theme              |
+| `<Name>.mdx`                          | Docs page                                      |
 
 It also adds the stylesheet to `src/styles/components.css`. It prints the remaining manual steps: component tokens in `tokens.json` and `tokens.css`, the package entry in `vite.lib.config.ts` and `package.json`, and the export in `src/index.ts` once the contract is stable.
 

@@ -5,12 +5,23 @@
  * forces the theme of its subtree, whatever the toolbar or the OS says. Docs-only.
  */
 import type { CSSProperties, ReactNode } from 'react';
-import { colorIn, contrastRatio, referenceOf, resolveValue, token, tokensIn, type TokenEntry } from './tokens';
+import {
+  colorIn,
+  contrastRatio,
+  referenceOf,
+  resolveValue,
+  token,
+  tokensIn,
+  type TokenEntry,
+} from './tokens';
 
 type Theme = 'light' | 'dark';
 const THEMES: Theme[] = ['light', 'dark'];
 
-const mono: CSSProperties = { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: '0.8125rem' };
+const mono: CSSProperties = {
+  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+  fontSize: '0.8125rem',
+};
 const scroll: CSSProperties = { overflowX: 'auto' };
 
 /** A token value as text: strings and numbers as they are, composite values as JSON. */
@@ -50,7 +61,15 @@ function Swatch({ cssVar, theme, size = 40 }: { cssVar: string; theme: Theme; si
  */
 export function ThemePanels({ children }: { children: (theme: Theme) => ReactNode }) {
   return (
-    <div className="sb-unstyled" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(16rem, 1fr))', gap: 16, margin: '16px 0' }}>
+    <div
+      className="sb-unstyled"
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(16rem, 1fr))',
+        gap: 16,
+        margin: '16px 0',
+      }}
+    >
       {THEMES.map((theme) => (
         <section
           key={theme}
@@ -65,7 +84,13 @@ export function ThemePanels({ children }: { children: (theme: Theme) => ReactNod
             padding: 'var(--kpzi-space-6)',
           }}
         >
-          <p style={{ margin: '0 0 var(--kpzi-space-4)', font: 'var(--kpzi-type-label)', color: 'var(--kpzi-color-text-muted)' }}>
+          <p
+            style={{
+              margin: '0 0 var(--kpzi-space-4)',
+              font: 'var(--kpzi-type-label)',
+              color: 'var(--kpzi-color-text-muted)',
+            }}
+          >
             {theme === 'light' ? 'Light' : 'Dark'}
           </p>
           {children(theme)}
@@ -93,9 +118,15 @@ export function SemanticColors() {
         <tbody>
           {colors.map((t) => (
             <tr key={t.path}>
-              <td><Swatch cssVar={t.cssVar} theme="light" /></td>
-              <td><Swatch cssVar={t.cssVar} theme="dark" /></td>
-              <td><code>{t.cssVar}</code></td>
+              <td>
+                <Swatch cssVar={t.cssVar} theme="light" />
+              </td>
+              <td>
+                <Swatch cssVar={t.cssVar} theme="dark" />
+              </td>
+              <td>
+                <code>{t.cssVar}</code>
+              </td>
               <td style={mono}>
                 {colorIn(t.path, 'light')} / {colorIn(t.path, 'dark')}
               </td>
@@ -114,13 +145,24 @@ export function Palette() {
   return (
     <div
       className="sb-unstyled"
-      style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(9rem, 1fr))', gap: 12, margin: '16px 0' }}
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(9rem, 1fr))',
+        gap: 12,
+        margin: '16px 0',
+      }}
     >
       {primitives.map((t) => (
         <figure key={t.path} style={{ margin: 0 }}>
           <span
             aria-hidden="true"
-            style={{ display: 'block', blockSize: 48, borderRadius: 8, background: `var(${t.cssVar})`, border: '1px solid var(--kpzi-color-border)' }}
+            style={{
+              display: 'block',
+              blockSize: 48,
+              borderRadius: 8,
+              background: `var(${t.cssVar})`,
+              border: '1px solid var(--kpzi-color-border)',
+            }}
           />
           <figcaption style={{ ...mono, marginBlockStart: 4 }}>
             {t.path.replace('color.primitive.', '')}
@@ -156,20 +198,44 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   { fg: 'action', bg: 'canvas', requirement: 'text', note: 'Secondary and tertiary labels' },
   { fg: 'action', bg: 'surface', requirement: 'text' },
   { fg: 'action', bg: 'surface-raised', requirement: 'text' },
-  { fg: 'action-hover', bg: 'action-subtle', requirement: 'text', note: 'Secondary and tertiary hover' },
-  { fg: 'action-active', bg: 'action-subtle-active', requirement: 'text', note: 'Secondary and tertiary pressed' },
+  {
+    fg: 'action-hover',
+    bg: 'action-subtle',
+    requirement: 'text',
+    note: 'Secondary and tertiary hover',
+  },
+  {
+    fg: 'action-active',
+    bg: 'action-subtle-active',
+    requirement: 'text',
+    note: 'Secondary and tertiary pressed',
+  },
   { fg: 'border-strong', bg: 'canvas', requirement: 'non-text', note: 'Control boundaries' },
   { fg: 'border-strong', bg: 'surface-raised', requirement: 'non-text' },
-  { fg: 'border-strong', bg: 'action-subtle-active', requirement: 'non-text', note: 'Fails, so the pressed secondary border uses action' },
+  {
+    fg: 'border-strong',
+    bg: 'action-subtle-active',
+    requirement: 'non-text',
+    note: 'Fails, so the pressed secondary border uses action',
+  },
   { fg: 'focus', bg: 'canvas', requirement: 'non-text', note: 'Focus ring' },
   { fg: 'focus', bg: 'surface-raised', requirement: 'non-text' },
-  { fg: 'text-disabled', bg: 'surface-disabled', requirement: 'exempt', note: 'Disabled controls are exempt (WCAG 1.4.3)' },
+  {
+    fg: 'text-disabled',
+    bg: 'surface-disabled',
+    requirement: 'exempt',
+    note: 'Disabled controls are exempt (WCAG 1.4.3)',
+  },
 ];
 
 function ContrastCell({ pair, theme }: { pair: ContrastPair; theme: Theme }) {
-  const ratio = contrastRatio(colorIn(`color.semantic.${pair.fg}`, theme), colorIn(`color.semantic.${pair.bg}`, theme));
+  const ratio = contrastRatio(
+    colorIn(`color.semantic.${pair.fg}`, theme),
+    colorIn(`color.semantic.${pair.bg}`, theme),
+  );
   const minimum = MINIMUM[pair.requirement];
-  const verdict = pair.requirement === 'exempt' ? 'Exempt' : ratio >= minimum ? 'Pass' : `Below ${minimum}:1`;
+  const verdict =
+    pair.requirement === 'exempt' ? 'Exempt' : ratio >= minimum ? 'Pass' : `Below ${minimum}:1`;
   const fg = token(`color.semantic.${pair.fg}`).cssVar;
   const bg = token(`color.semantic.${pair.bg}`).cssVar;
   return (
@@ -186,7 +252,10 @@ function ContrastCell({ pair, theme }: { pair: ContrastPair; theme: Theme }) {
           borderRadius: 'var(--kpzi-radius-sm)',
           background: `var(${bg})`,
           color: `var(${fg})`,
-          border: pair.requirement === 'non-text' ? `3px solid var(${fg})` : '1px solid var(--kpzi-color-border)',
+          border:
+            pair.requirement === 'non-text'
+              ? `3px solid var(${fg})`
+              : '1px solid var(--kpzi-color-border)',
           font: 'var(--kpzi-type-label)',
         }}
       >
@@ -217,7 +286,11 @@ export function ContrastRecord() {
               <td>
                 <code>{pair.fg}</code> on <code>{pair.bg}</code>
               </td>
-              <td>{pair.requirement === 'exempt' ? 'Exempt' : `${MINIMUM[pair.requirement]}:1 (${pair.requirement})`}</td>
+              <td>
+                {pair.requirement === 'exempt'
+                  ? 'Exempt'
+                  : `${MINIMUM[pair.requirement]}:1 (${pair.requirement})`}
+              </td>
               <ContrastCell pair={pair} theme="light" />
               <ContrastCell pair={pair} theme="dark" />
               <td>{pair.note}</td>
@@ -231,7 +304,9 @@ export function ContrastRecord() {
 
 /** A generic token table: custom property, value as written (and resolved), description. */
 export function TokenTable({ prefix, exclude = [] }: { prefix: string; exclude?: string[] }) {
-  const rows: TokenEntry[] = tokensIn(prefix).filter((t) => !exclude.some((e) => t.path.startsWith(e)));
+  const rows: TokenEntry[] = tokensIn(prefix).filter(
+    (t) => !exclude.some((e) => t.path.startsWith(e)),
+  );
   return (
     <div style={scroll}>
       <table>
@@ -245,7 +320,9 @@ export function TokenTable({ prefix, exclude = [] }: { prefix: string; exclude?:
         <tbody>
           {rows.map((t) => (
             <tr key={t.path}>
-              <td><code>{t.cssVar}</code></td>
+              <td>
+                <code>{t.cssVar}</code>
+              </td>
               <td style={mono}>{valueLabel(t.value)}</td>
               <td>{t.description}</td>
             </tr>
@@ -261,12 +338,26 @@ export function SpacingScale() {
   return (
     <div className="sb-unstyled" style={{ display: 'grid', gap: 8, margin: '16px 0' }}>
       {tokensIn('space').map((t) => (
-        <div key={t.path} style={{ display: 'grid', gridTemplateColumns: '11rem 4rem 1fr', alignItems: 'center', gap: 12 }}>
+        <div
+          key={t.path}
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '11rem 4rem 1fr',
+            alignItems: 'center',
+            gap: 12,
+          }}
+        >
           <code style={mono}>{t.cssVar}</code>
           <span style={mono}>{show(t.value)}</span>
           <span
             aria-hidden="true"
-            style={{ display: 'block', inlineSize: `var(${t.cssVar})`, blockSize: 16, background: 'var(--kpzi-color-action)', borderRadius: 2 }}
+            style={{
+              display: 'block',
+              inlineSize: `var(${t.cssVar})`,
+              blockSize: 16,
+              background: 'var(--kpzi-color-action)',
+              borderRadius: 2,
+            }}
           />
         </div>
       ))}
@@ -293,7 +384,13 @@ export function RadiusScale() {
                   border: '1px solid var(--kpzi-color-border-strong)',
                 }}
               />
-              <figcaption style={{ ...mono, marginBlockStart: 'var(--kpzi-space-2)', color: 'var(--kpzi-color-text-muted)' }}>
+              <figcaption
+                style={{
+                  ...mono,
+                  marginBlockStart: 'var(--kpzi-space-2)',
+                  color: 'var(--kpzi-color-text-muted)',
+                }}
+              >
                 {t.path.replace('radius.', '')} · {show(t.value)}
               </figcaption>
             </figure>
@@ -332,10 +429,15 @@ export function TypeRoles() {
                   {t.description ? <div>{t.description}</div> : null}
                 </td>
                 <td>
-                  <span style={{ font: `var(${t.cssVar})`, display: 'block', maxInlineSize: '40ch' }}>{SAMPLE[role] ?? 'The quick brown fox'}</span>
+                  <span
+                    style={{ font: `var(${t.cssVar})`, display: 'block', maxInlineSize: '40ch' }}
+                  >
+                    {SAMPLE[role] ?? 'The quick brown fox'}
+                  </span>
                 </td>
                 <td style={mono}>
-                  {show(resolveValue(parts.fontSize))} / {show(resolveValue(parts.fontWeight))} / {show(resolveValue(parts.lineHeight))}
+                  {show(resolveValue(parts.fontSize))} / {show(resolveValue(parts.fontWeight))} /{' '}
+                  {show(resolveValue(parts.lineHeight))}
                 </td>
               </tr>
             );

@@ -21,7 +21,17 @@ updates:
       react:
         patterns: ['react', 'react-dom', '@types/react', '@types/react-dom']
       lint:
-        patterns: ['eslint', '@eslint/*', 'typescript-eslint', 'eslint-plugin-*', 'stylelint', 'stylelint-*', '@commitlint/*', 'globals']
+        patterns:
+          [
+            'eslint',
+            '@eslint/*',
+            'typescript-eslint',
+            'eslint-plugin-*',
+            'stylelint',
+            'stylelint-*',
+            '@commitlint/*',
+            'globals',
+          ]
       build:
         patterns: ['vite', 'esbuild', 'typescript', 'publint', '@types/node']
       minor-and-patch:
