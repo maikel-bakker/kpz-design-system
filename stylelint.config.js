@@ -7,10 +7,36 @@
 // - no shadow-only selectors (:host, ::slotted, :host-context), because the layer must work
 //   without the Web Component;
 // - no theme-specific CSS: both themes come from the semantic tokens.
+//
+// All KPZI source CSS (`src/**/*.css`) uses logical properties and values, so it works
+// right-to-left without overrides: no left/right properties, values or 4-value shorthands.
+// Width, height, top and bottom stay allowed: they do not change in right-to-left, only in
+// vertical writing modes, which KPZI does not support yet.
 
 /** `.kpzi-<block>`, `.kpzi-<block>__<element>`, `.kpzi-<block>--<modifier>`, kebab-case. */
 const KPZI_BEM_CLASS =
   /^kpzi-[a-z0-9]+(?:-[a-z0-9]+)*(?:__[a-z0-9]+(?:-[a-z0-9]+)*)?(?:--[a-z0-9]+(?:-[a-z0-9]+)*)?$/;
+
+const LOGICAL =
+  'Use logical properties and values so the CSS works right-to-left (AGENTS.md, "Right-to-left")';
+
+/**
+ * A 4-value shorthand sets left and right separately (use the -block and -inline properties); a
+ * border-radius with more than one value on either side of the `/` sets corners separately.
+ */
+const PER_SIDE_SHORTHAND = /^\S+(\s+\S+){3}$/;
+const PER_CORNER_RADIUS = /(^|\/)\s*[^\s/]+\s+[^\s/]+/;
+
+/** Values that pin a side: left/right keywords and per-side or per-corner shorthands. */
+const PHYSICAL_VALUES = {
+  '/^(text-align|float|clear)$/': [/^(left|right)$/],
+  '/^(margin|padding|inset|scroll-margin|scroll-padding|border-width|border-style|border-color)$/':
+    [PER_SIDE_SHORTHAND],
+  'border-radius': [PER_CORNER_RADIUS],
+};
+
+const physicalValueMessage = (property, value) =>
+  `Unexpected "${property}: ${value}". ${LOGICAL}: start/end, or the -block and -inline properties.`;
 
 /** @type {import('stylelint').Config} */
 export default {
@@ -63,6 +89,28 @@ export default {
       },
     },
     {
+      // Logical properties and values in all source CSS (right-to-left). See the header.
+      files: ['src/**/*.css'],
+      rules: {
+        'property-disallowed-list': [
+          [
+            /^(margin|padding|scroll-margin|scroll-padding)-(left|right)$/,
+            /^border-(left|right)(-.+)?$/,
+            /^border-(top|bottom)-(left|right)-radius$/,
+            /^(left|right)$/,
+          ],
+          {
+            message: (property) =>
+              `Unexpected "${property}". ${LOGICAL}: -inline-start/-inline-end, inset-inline-*, border-start-start-radius.`,
+          },
+        ],
+        'declaration-property-value-disallowed-list': [
+          PHYSICAL_VALUES,
+          { message: (property, value) => physicalValueMessage(property, value) },
+        ],
+      },
+    },
+    {
       files: ['src/components/**/*.css'],
       rules: {
         'color-no-hex': true,
@@ -85,18 +133,23 @@ export default {
             message: (fn) => `Unexpected "${fn}()": use a semantic or component token for colours`,
           },
         ],
+        // Repeats PHYSICAL_VALUES: an override replaces the rule's options rather than merging them.
         'declaration-property-value-disallowed-list': [
-          { '/.*/': [/--kpzi-palette-/] },
+          { ...PHYSICAL_VALUES, '/.*/': [/--kpzi-palette-/] },
           {
-            message:
-              'Palette primitives are not consumed in components: use a semantic or component token',
+            message: (property, value) =>
+              /--kpzi-palette-/.test(value)
+                ? 'Palette primitives are not consumed in components: use a semantic or component token'
+                : physicalValueMessage(property, value),
           },
         ],
         'selector-pseudo-class-disallowed-list': [
-          ['host', 'host-context'],
+          ['host', 'host-context', 'dir'],
           {
             message: (pc) =>
-              `Unexpected "${pc}": shadow-only selectors belong in the component's host sheet`,
+              pc.includes('dir')
+                ? `Unexpected "${pc}": no direction-specific CSS in components; logical properties flip on their own`
+                : `Unexpected "${pc}": shadow-only selectors belong in the component's host sheet`,
           },
         ],
         'selector-pseudo-element-disallowed-list': [
@@ -114,10 +167,12 @@ export default {
           },
         ],
         'selector-attribute-name-disallowed-list': [
-          ['data-kpzi-theme'],
+          ['data-kpzi-theme', 'dir'],
           {
-            message:
-              'No theme-specific CSS in components: both themes come from the semantic tokens',
+            message: (name) =>
+              name === 'dir'
+                ? 'No direction-specific CSS in components: logical properties flip on their own'
+                : 'No theme-specific CSS in components: both themes come from the semantic tokens',
           },
         ],
       },

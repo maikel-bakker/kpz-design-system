@@ -12,7 +12,7 @@ It becomes the squashed commit on main. See "Commits" in AGENTS.md.
 Tick what applies; strike through (`~~ ~~`) what doesn't and say why.
 
 - [ ] Visual changes are in the HTML/CSS layer, using component or semantic tokens only
-- [ ] Reviewed in Storybook in **both** the light and the dark theme
+- [ ] Reviewed in Storybook in **both** the light and the dark theme, and right-to-left (toolbar: Direction)
 - [ ] Component object and interaction tests updated; they pass in both themes (`npm run test-storybook`)
 - [ ] Unit tests for changes to `src/core/` or utils (`npm run test-unit`)
 - [ ] Docs updated from the implementation (purpose, usage, API, accessibility, contrast in both themes)

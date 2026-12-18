@@ -195,6 +195,7 @@ A component is ready for adoption when it has:
 - visible keyboard focus and accessible names;
 - semantic token bindings;
 - verified rendering and contrast in both the light and the dark theme;
+- verified rendering right-to-left, using logical properties only;
 - Storybook or equivalent usage examples;
 - a review against the `practical-ui-foundations` skill.
 
@@ -231,9 +232,9 @@ Each item is tracked in a GitHub issue labelled `decision`, where it is discusse
 - **Accessibility checks in tests.** The a11y addon runs as `test: 'todo'`, so axe violations are reported but never fail tests or CI. [#33](https://github.com/maikel-bakker/kpz-design-system/issues/33)
 - **Visual regression testing.** Nothing catches a rendering regression in either theme; only behaviour is tested. [#34](https://github.com/maikel-bakker/kpz-design-system/issues/34)
 - **Browser support.** No written support policy, and all tests run in Chromium only. [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)
-- **Right-to-left.** Logical properties are not enforced and Storybook has no direction toggle. [#36](https://github.com/maikel-bakker/kpz-design-system/issues/36)
 - **Server rendering.** The Web Components render in the browser only; server-rendered use is undocumented. [#37](https://github.com/maikel-bakker/kpz-design-system/issues/37)
 
 ## Resolved decisions
 
+- **2026-12-18: Right-to-left.** All source CSS uses logical properties and values, enforced by Stylelint (left/right properties and values and 4-value shorthands are rejected; width, height, top and bottom stay allowed). Storybook has a Direction toolbar, and every story is reviewed right-to-left. Interaction tests run right-to-left only for components whose behaviour depends on direction; icon mirroring is part of the icon system ([#3](https://github.com/maikel-bakker/kpz-design-system/issues/3)). Rules: "Right-to-left" in AGENTS.md. [#36](https://github.com/maikel-bakker/kpz-design-system/issues/36)
 - **2026-12-18: Token build pipeline.** `src/tokens/tokens.json` (moved from `.agents/design-system/`, converted to the DTCG `$`-keys) is the only source; `scripts/build-tokens.mjs` generates `src/styles/tokens.css`, and `npm run lint` fails on drift. A small script rather than Style Dictionary, because CSS is the only output and its `light-dark()` and typography rules need custom code either way; revisit if more outputs are needed. [#15](https://github.com/maikel-bakker/kpz-design-system/issues/15)

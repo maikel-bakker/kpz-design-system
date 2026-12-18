@@ -50,6 +50,10 @@ Arabic, Hebrew, Persian, and Urdu read right-to-left. The entire layout mirrors:
 - Images and illustrations (usually — context-dependent)
 - Video player controls (debated; mirror directional but not play/pause)
 
+### In KPZI
+
+The rules are "Right-to-left" in AGENTS.md: logical properties only (Stylelint enforces it in `src/**/*.css`), every story reviewed with the Storybook Direction toolbar, and right-to-left interaction tests for direction-sensitive behaviour.
+
 ## Typography for Non-Latin Scripts
 
 - Arabic and Hebrew: cursive scripts with letter-joining rules; larger minimum font sizes (16px+) for readability

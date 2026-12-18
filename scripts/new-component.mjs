@@ -75,6 +75,8 @@ const files = {
  * - Only \`--kpzi-${name}-*\` component tokens and semantic \`--kpzi-*\` tokens. No palette primitives.
  * - No shadow-only selectors (:host, ::slotted, :host-context). Those live in kpzi-${name}.css.ts.
  * - No theme-specific CSS: both themes come from the tokens.
+ * - Logical properties and values only (padding-inline, inset-inline-start, text-align: start),
+ *   so it works right-to-left.
  *
  * TODO: add component tokens to src/tokens/tokens.json (then npm run tokens), and style the anatomy.
  */

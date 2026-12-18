@@ -5,6 +5,7 @@ import './specimens.css';
 import { kpziDarkTheme, kpziLightTheme, prefersDark } from './kpzi-storybook-themes';
 
 type KpziTheme = 'system' | 'light' | 'dark';
+type KpziDirection = 'ltr' | 'rtl';
 
 /**
  * Applies the toolbar theme to the preview document. `system` removes the attribute so the
@@ -15,6 +16,15 @@ const withKpziTheme: Decorator = (Story, context) => {
   const root = document.documentElement;
   if (theme === 'system') delete root.dataset.kpziTheme;
   else root.dataset.kpziTheme = theme;
+  return Story();
+};
+
+/**
+ * Applies the toolbar text direction to the preview document. Logical properties in the CSS layer
+ * flip with it, including inside shadow roots, which inherit `direction` from the host.
+ */
+const withKpziDirection: Decorator = (Story, context) => {
+  document.documentElement.dir = (context.globals.kpziDirection ?? 'ltr') as KpziDirection;
   return Story();
 };
 
@@ -43,12 +53,25 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    kpziDirection: {
+      description: 'Text direction',
+      toolbar: {
+        title: 'Direction',
+        icon: 'transfer',
+        items: [
+          { value: 'ltr', title: 'Left to right' },
+          { value: 'rtl', title: 'Right to left' },
+        ],
+        dynamicTitle: true,
+      },
+    },
   },
   initialGlobals: {
     backgrounds: { value: 'canvas' },
     kpziTheme: 'system',
+    kpziDirection: 'ltr',
   },
-  decorators: [withKpziTheme],
+  decorators: [withKpziTheme, withKpziDirection],
 };
 
 export default preview;

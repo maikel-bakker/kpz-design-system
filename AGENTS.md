@@ -14,7 +14,7 @@ Karpouzi (KPZI) is a code-first design system. The implementation, semantic toke
 1. Establish or update semantic tokens and written rules. Tokens live in `src/tokens/tokens.json` (DTCG format); `npm run tokens` generates `src/styles/tokens.css` from it. Never edit `tokens.css` by hand: `npm run lint` fails when it is out of date.
 2. Build the HTML/CSS layer: the component's visual styles as standalone classes on native elements.
 3. Define and implement the Web Component API and behavior on top of that layer.
-4. Validate the component in Storybook with realistic content and states, in both plain HTML and the Web Component, and in both the light and the dark theme.
+4. Validate the component in Storybook with realistic content and states, in both plain HTML and the Web Component, in both the light and the dark theme, and right-to-left.
 5. Write interaction tests through the component's component object (see "Interaction tests" below) and run them in both themes.
 6. Document purpose, anatomy, usage, anti-patterns, accessibility, and APIs, including HTML/CSS usage.
 7. Add or update React adapters only after the core contract is stable.
@@ -43,6 +43,16 @@ KPZI has a light and a dark theme, and both are first-class. Everything going fo
 - Record contrast for both themes in `.agents/design-system/foundations.md` and the component docs, and re-run both records after any token change.
 - Review every story in both themes (Storybook toolbar: Theme) and run accessibility checks in both.
 - Images, icons and illustrations must work on both canvases or ship a variant per theme.
+
+## Right-to-left
+
+Every component works right-to-left (Arabic, Hebrew, Persian, Urdu) without overrides.
+
+- Use logical properties and values: `margin-inline-start`, `padding-block`, `inset-inline-end`, `border-start-start-radius`, `text-align: start`. Stylelint rejects left/right properties and values and 4-value shorthands in `src/**/*.css`. `width`, `height`, `top` and `bottom` stay allowed: they only change in vertical writing modes, which KPZI does not support.
+- Never write direction-specific CSS (`[dir='rtl']`, `:dir()`) in components; logical properties flip on their own, including inside shadow roots.
+- Review every story right-to-left too (Storybook toolbar: Direction).
+- Components whose behaviour depends on direction (arrow-key navigation in tabs, menus and sliders, where "next" flips) also run their interaction tests right-to-left. The test helper for that is added with the first such component.
+- Directional icons (arrows, chevrons) mirror right-to-left; other icons do not. How is part of the icon system ([#3](https://github.com/maikel-bakker/kpz-design-system/issues/3)).
 
 ## Interaction tests
 
