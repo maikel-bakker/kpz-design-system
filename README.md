@@ -16,6 +16,8 @@ npm install @kpzi/design-system
 
 Load the tokens once, at the root of the page. `global.css` includes the tokens plus base page styles; `tokens.css` is the tokens alone.
 
+The base page styles in `global.css` set the body font, text colour and canvas background from the tokens, `box-sizing: border-box` on every element, `margin: 0` and `min-width: 320px` on `body`, and `font: inherit` on form controls. If your app has its own reset, import `tokens.css` instead and add only what you need.
+
 ```js
 import '@kpzi/design-system/global.css';
 ```
