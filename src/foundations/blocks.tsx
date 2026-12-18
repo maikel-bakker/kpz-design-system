@@ -678,3 +678,67 @@ export function LiveGrid() {
     </ThemePanels>
   );
 }
+
+/**
+ * Every easing token drawn as its curve (time across, progress up), in both themes. The curves
+ * are read from tokens.json, so the drawing follows the tokens.
+ */
+export function EasingCurves() {
+  const curves = tokensIn('motion.easing');
+  const size = 96;
+  const pad = 8;
+  return (
+    <ThemePanels>
+      {() => (
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(7.5rem, 1fr))',
+            gap: 'var(--kpzi-space-4)',
+          }}
+        >
+          {curves.map((t) => {
+            const [x1, y1, x2, y2] = t.value as number[];
+            const px = (x: number) => pad + x * size;
+            const py = (y: number) => pad + (1 - y) * size;
+            const name = t.path.replace('motion.easing.', '');
+            return (
+              <figure key={t.path} style={{ margin: 0 }}>
+                <svg
+                  aria-hidden="true"
+                  viewBox={`0 0 ${size + pad * 2} ${size + pad * 2}`}
+                  style={{ inlineSize: '100%', maxInlineSize: '8rem', display: 'block' }}
+                >
+                  <rect
+                    x={pad}
+                    y={pad}
+                    width={size}
+                    height={size}
+                    fill="none"
+                    stroke="var(--kpzi-color-border)"
+                  />
+                  <path
+                    d={`M ${px(0)} ${py(0)} C ${px(x1)} ${py(y1)}, ${px(x2)} ${py(y2)}, ${px(1)} ${py(1)}`}
+                    fill="none"
+                    stroke="var(--kpzi-color-action)"
+                    strokeWidth={2.5}
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <figcaption
+                  style={{
+                    ...mono,
+                    marginBlockStart: 'var(--kpzi-space-1)',
+                    color: 'var(--kpzi-color-text-muted)',
+                  }}
+                >
+                  {name}
+                </figcaption>
+              </figure>
+            );
+          })}
+        </div>
+      )}
+    </ThemePanels>
+  );
+}
