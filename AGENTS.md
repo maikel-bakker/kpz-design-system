@@ -93,7 +93,7 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `<t
 
 - Branch from `main` with a name that matches the change: `<type>/<short-description>`, for example `feat/button-danger-variant`.
 - Open the PR with `gh pr create`. Its title is a Conventional Commit, because the PR is squash-merged and the title becomes the commit on `main`. CI lints the title.
-- Fill in the PR template's checklist and evidence. A PR that settles a decision says `Closes #N`.
+- Fill in the PR template's checklist and evidence. When the change is visible, add screenshots (before and after, light and dark) or a video for behaviour, under "Screenshots / video"; otherwise delete that section. A PR that settles a decision says `Closes #N`.
 - Merge with squash only. The branch is deleted after merging.
 
 ## Releases
