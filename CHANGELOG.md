@@ -2,6 +2,38 @@
 
 All notable changes to the Karpouzi (KPZI) design system are recorded here. The project uses semantic versioning; before 1.0, a breaking change bumps the minor version. From 0.1.0 on, [release-please](https://github.com/googleapis/release-please) writes each entry from the Conventional Commits merged to `main` (see "Releases" in `AGENTS.md`). Do not edit entries by hand; put migration steps in the commit's `BREAKING CHANGE:` footer. The 0.1.0 entry below was written by hand.
 
+## [0.2.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.1.1...v0.2.0) (2026-12-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* **tokens:** the --kpzi-palette-green-600, -amber-600, -red-600, -green-400, -amber-400 and -red-400 primitives are removed, and the values of --kpzi-color-success, -warning and -danger change. Use the semantic status tokens; the new primitives are tonal (red-, green-, orange- and blue- 10 to 90).
+* **tokens:** --kpzi-font-line-height-label is removed. Use --kpzi-font-line-height-sm (same value, 1.25rem), or better the role token --kpzi-type-label-line-height.
+
+### Features
+
+* **tokens:** add elevation, scrim and layering tokens ([#69](https://github.com/maikel-bakker/kpz-design-system/issues/69)) ([6d003d7](https://github.com/maikel-bakker/kpz-design-system/commit/6d003d7e9782065b9dd3c05145339a00c2501e88)), refs [#30](https://github.com/maikel-bakker/kpz-design-system/issues/30)
+* **tokens:** add the status colour roles ([#66](https://github.com/maikel-bakker/kpz-design-system/issues/66)) ([2c23e86](https://github.com/maikel-bakker/kpz-design-system/commit/2c23e86230547cf7d3dd7a9736a917f9ed2ecfd2))
+* **tokens:** add the typography scale and Noto Sans Mono ([#64](https://github.com/maikel-bakker/kpz-design-system/issues/64)) ([2a9e295](https://github.com/maikel-bakker/kpz-design-system/commit/2a9e2950cf2d91e60aa71459fe1f07a98486b283))
+* **tokens:** publish tokens.json in DTCG format and generate tokens.css from it ([#56](https://github.com/maikel-bakker/kpz-design-system/issues/56)) ([e5dabc8](https://github.com/maikel-bakker/kpz-design-system/commit/e5dabc8167921e95fac6cbf024b52017600b2597)), refs [#15](https://github.com/maikel-bakker/kpz-design-system/issues/15)
+* **tokens:** self-host Noto Sans as the KPZI typeface ([#62](https://github.com/maikel-bakker/kpz-design-system/issues/62)) ([460595a](https://github.com/maikel-bakker/kpz-design-system/commit/460595a604e3ff1fdb67e45ebb718a4630cd8d3c)), refs [#13](https://github.com/maikel-bakker/kpz-design-system/issues/13)
+
+
+### Bug fixes
+
+* **storybook:** keep light-dark() in the Storybook build ([#72](https://github.com/maikel-bakker/kpz-design-system/issues/72)) ([469ef9d](https://github.com/maikel-bakker/kpz-design-system/commit/469ef9dfbc49a541faeca17a020fc0fcbcd0c8d0))
+
+
+### Reverts
+
+* review pull requests with Claude Code ([#57](https://github.com/maikel-bakker/kpz-design-system/issues/57)) ([3493ca6](https://github.com/maikel-bakker/kpz-design-system/commit/3493ca617cf71e05694ed7fe10f89d36a5287b96))
+
+
+### Documentation
+
+* add a screenshots and video section to the PR template ([#55](https://github.com/maikel-bakker/kpz-design-system/issues/55)) ([5c726fe](https://github.com/maikel-bakker/kpz-design-system/commit/5c726fef4d1492004e7257775eae5a0040c65744))
+* **tokens:** keep the M3 baseline palette as the KPZI brand palette ([#60](https://github.com/maikel-bakker/kpz-design-system/issues/60)) ([644b419](https://github.com/maikel-bakker/kpz-design-system/commit/644b419f770b595683cc1576ad813e3e8c02a5ad)), refs [#12](https://github.com/maikel-bakker/kpz-design-system/issues/12)
+
 ## [0.1.1](https://github.com/maikel-bakker/kpz-design-system/compare/v0.1.0...v0.1.1) (2026-12-18)
 
 
