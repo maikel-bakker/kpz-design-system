@@ -141,6 +141,8 @@ Use a small radius scale and restrained elevation. Borders and surface contrast 
 
 ### Contrast record (WCAG 2.x relative luminance)
 
+The pairs and their requirements are data in `src/foundations/contrast.ts`, which the Colour page in Storybook renders. `npm run test-unit` (`src/foundations/contrast.test.ts`) checks every pair against its requirement in both themes, and checks that the tables below list the same pairs with the computed ratios. After a token change, update the ratios the test reports; to rely on a new pair, add it to `contrast.ts` and to both tables.
+
 Light theme:
 
 | Pair                                                              | Ratio                | Requirement                                |
