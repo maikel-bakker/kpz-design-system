@@ -220,7 +220,11 @@ export class KpziButton extends KpziElement({
     const name = this.getAttribute('name');
     if (name) this.#internals.setFormValue(this.value);
     const exposeSubmitter = (submitEvent: Event) => {
-      Object.defineProperty(submitEvent, 'submitter', { configurable: true, enumerable: true, value: this });
+      Object.defineProperty(submitEvent, 'submitter', {
+        configurable: true,
+        enumerable: true,
+        value: this,
+      });
     };
     form.addEventListener('submit', exposeSubmitter, { capture: true, once: true });
     try {

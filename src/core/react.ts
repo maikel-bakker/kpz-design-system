@@ -30,22 +30,24 @@ export type KpziJsxAttributes<El extends HTMLElement, S extends PropSchema> = Om
  * back to its documented default. `Omitted` removes props from the adapter's type, for example
  * `'aria-label'` on an element that takes its accessible name from a schema prop.
  */
-export function createReactAdapter<El extends HTMLElement, S extends PropSchema, Omitted extends string = never>(
-  tag: string,
-  props: S,
-  displayName: string,
-) {
+export function createReactAdapter<
+  El extends HTMLElement,
+  S extends PropSchema,
+  Omitted extends string = never,
+>(tag: string, props: S, displayName: string) {
   const keys = Object.keys(props);
-  const Adapter = forwardRef<El, Omit<KpziReactProps<El, S>, Omitted>>(function KpziAdapter(adapterProps, ref) {
-    const hostProps: Record<string, unknown> = { ...adapterProps, ref };
-    for (const key of keys) {
-      if (!(key in hostProps)) continue;
-      const value = hostProps[key];
-      delete hostProps[key];
-      hostProps[toAttributeName(key)] = value || undefined;
-    }
-    return createElement(tag, hostProps);
-  });
+  const Adapter = forwardRef<El, Omit<KpziReactProps<El, S>, Omitted>>(
+    function KpziAdapter(adapterProps, ref) {
+      const hostProps: Record<string, unknown> = { ...adapterProps, ref };
+      for (const key of keys) {
+        if (!(key in hostProps)) continue;
+        const value = hostProps[key];
+        delete hostProps[key];
+        hostProps[toAttributeName(key)] = value || undefined;
+      }
+      return createElement(tag, hostProps);
+    },
+  );
   Adapter.displayName = displayName;
   return Adapter;
 }

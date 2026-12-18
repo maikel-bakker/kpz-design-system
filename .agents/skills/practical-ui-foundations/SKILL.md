@@ -5,7 +5,7 @@ description: Apply the Karpouzi UI foundation rules derived from Practical UI wh
 
 # Practical UI foundations for Karpouzi
 
-Use this skill for KPZI interface work where visual hierarchy, clarity, accessibility, or consistency matter. It is an original operational distillation of the principles behind Adham Dannaway's *Practical UI*; do not reproduce the book or present this file as the book's text.
+Use this skill for KPZI interface work where visual hierarchy, clarity, accessibility, or consistency matter. It is an original operational distillation of the principles behind Adham Dannaway's _Practical UI_; do not reproduce the book or present this file as the book's text.
 
 For the full chapter-by-chapter implementation digest, read [references/practical-ui-digest.md](references/practical-ui-digest.md). Read it when creating or revising foundations, tokens, components, patterns, or review criteria.
 
@@ -48,4 +48,4 @@ Before calling a component or page complete, check:
 
 ## Source boundary
 
-Use the official *Practical UI* product page for the source context and current bundle contents: https://www.practical-ui.com/
+Use the official _Practical UI_ product page for the source context and current bundle contents: https://www.practical-ui.com/
