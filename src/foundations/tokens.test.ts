@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import tokensCss from '../styles/tokens.css?raw';
-import { colorIn, contrastRatio, cssVarFor, flattenTokens, resolveValue, tokens } from './tokens';
+import {
+  colorIn,
+  contrastRatio,
+  cssVarFor,
+  flattenTokens,
+  resolveValue,
+  tokens,
+  tokensIn,
+} from './tokens';
 
 describe('cssVarFor', () => {
   it('follows the naming rules in foundations.md', () => {
@@ -93,5 +101,37 @@ describe('contrastRatio', () => {
     expect(ratio('color.semantic.on-action', 'color.semantic.action', 'dark')).toBe(7.71);
     expect(ratio('color.semantic.text', 'color.semantic.canvas', 'light')).toBe(16.65);
     expect(ratio('color.semantic.text', 'color.semantic.canvas', 'dark')).toBe(14.35);
+  });
+});
+
+describe('breakpoints and the page grid', () => {
+  const breakpoints = tokensIn('breakpoint').map((t) => String(t.value));
+
+  it('switches the current grid values at every breakpoint, in order', () => {
+    const queries = [...tokensCss.matchAll(/^\s*@media \(width >= (\d+px)\)/gm)].map((m) => m[1]);
+    expect(queries).toEqual(breakpoints);
+    for (const prop of ['columns', 'margin', 'gutter']) {
+      expect(tokensCss).toContain(`--kpzi-grid-${prop}: var(--kpzi-grid-compact-${prop});`);
+      expect(tokensCss).toContain(`--kpzi-grid-${prop}: var(--kpzi-grid-extra-large-${prop});`);
+    }
+  });
+
+  // Media queries cannot read custom properties, so page layout repeats the breakpoint literals.
+  // This keeps every media query width in src/ on a breakpoint token.
+  it('uses only breakpoint values in media query widths', () => {
+    const sheets = import.meta.glob<string>('../**/*.css', {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    });
+    const offBreakpoint = Object.entries(sheets).flatMap(([file, css]) =>
+      [...css.matchAll(/^\s*@media[^{]*/gm)].flatMap(([query]) =>
+        [...query.matchAll(/(\d+(?:\.\d+)?(?:px|rem|em))/g)]
+          .map(([, width]) => width)
+          .filter((width) => !breakpoints.includes(width))
+          .map((width) => `${file}: ${width}`),
+      ),
+    );
+    expect(offBreakpoint).toEqual([]);
   });
 });

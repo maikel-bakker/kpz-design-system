@@ -14,6 +14,10 @@
 // - A shadow token (one layer or an array of layers) becomes a box-shadow list:
 //   `<offsetX> <offsetY> <blur> <spread> <color>, …`.
 // - Every literal duration becomes 0ms under prefers-reduced-motion: reduce.
+// - A group with `$extensions.kpzi.responsive: "<breakpoint group>"` holds one subgroup per window
+//   size class (the first applies from 0, every other one names a token in the breakpoint group).
+//   Besides the per-class properties it gets one alias per token name that holds the current
+//   class's value, switched with a min-width media query at each breakpoint.
 // - A group's $description becomes the comment above its block.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -179,6 +183,53 @@ const reducedMotion = [...tokens]
   .filter(([, token]) => token.$type === 'duration' && !REFERENCE.test(String(token.$value)))
   .map(([path]) => `${cssVarFor(path)}: 0ms;`);
 
+/** Aliases and media queries for groups marked `$extensions.kpzi.responsive`. */
+function responsive() {
+  const base = [];
+  const queries = [];
+  for (const [key, group] of Object.entries(source)) {
+    if (key.startsWith('$') || !isGroup(group)) continue;
+    const breakpoints = group.$extensions?.kpzi?.responsive;
+    if (breakpoints === undefined) continue;
+    const classes = Object.keys(group).filter((k) => !k.startsWith('$'));
+    let previous = {};
+    classes.forEach((name, index) => {
+      const values = {};
+      for (const prop of Object.keys(group[name]).filter((k) => !k.startsWith('$'))) {
+        values[prop] = `var(${cssVarFor(`${key}.${name}.${prop}`)})`;
+      }
+      if (index === 0) {
+        base.push(...comment(`${key}: the current window size class's values.`, 2));
+        for (const [prop, value] of Object.entries(values)) {
+          base.push(`--kpzi-${key}-${prop}: ${value};`);
+        }
+      } else {
+        const breakpoint = tokens.get(`${breakpoints}.${name}`);
+        if (!breakpoint) fail(`${key}.${name}`, `no breakpoint token ${breakpoints}.${name}`);
+        else {
+          queries.push({ key, name, width: String(breakpoint.$value), props: Object.keys(values) });
+        }
+      }
+      const missing = Object.keys(previous).filter((prop) => !(prop in values));
+      if (missing.length) fail(`${key}.${name}`, `missing ${missing.join(', ')}`);
+      previous = values;
+    });
+  }
+  return { base, queries };
+}
+
+const { base: responsiveBase, queries: responsiveQueries } = responsive();
+const responsiveCss = responsiveQueries
+  .map(
+    ({ key, name, width, props }) => `@media (width >= ${width}) {
+  :root {
+${props.map((prop) => `    --kpzi-${key}-${prop}: var(${cssVarFor(`${key}.${name}.${prop}`)});`).join('\n')}
+  }
+}
+`,
+  )
+  .join('\n');
+
 const header = `/*
  * Karpouzi design tokens as CSS custom properties.
  *
@@ -224,12 +275,13 @@ const body = blocks()
   .join('\n\n');
 
 const motionNote = source.motion?.['reduced-motion']?.$description;
+const responsiveBody = responsiveBase.map((line) => `  ${line}`).join('\n');
 const layered = `${themes}
 
 :root {
-${body}
+${body}${responsiveBody ? `\n\n${responsiveBody}` : ''}
 }
-
+${responsiveCss ? `\n${responsiveCss}` : ''}
 ${comment(motionNote ?? 'Reduced motion: every duration token is 0ms.').join('\n')}
 @media (prefers-reduced-motion: reduce) {
   :root {
