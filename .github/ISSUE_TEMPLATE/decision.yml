@@ -1,0 +1,47 @@
+name: Design-system decision
+description: An unsettled question about tokens, a component or tooling. Discuss and settle it here.
+labels: [decision]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A decision issue replaces inventing a convention. When it is settled, the PR that implements it says `Closes #<this issue>`, updates the code, tokens and docs, and logs the decision with a date. Add a `component:<name>`, `foundations` or `tooling` label.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Foundations (tokens, colour, type, themes, icons)
+        - Component
+        - Tooling (build, CI, tests)
+        - Governance and docs
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: One question that can be answered with a decision.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Where it came up, current behaviour, and which pages or components it affects.
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options
+      description: Each option with its trade-offs, including accessibility and both themes.
+  - type: textarea
+    id: recommendation
+    attributes:
+      label: Recommendation
+  - type: textarea
+    id: impact
+    attributes:
+      label: What changes when it is decided
+      description: Code, tokens, docs, migration for users.
