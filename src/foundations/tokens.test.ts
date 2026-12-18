@@ -54,6 +54,20 @@ describe('tokens.json', () => {
   });
 });
 
+describe('elevation tokens', () => {
+  it('emit a box-shadow list of the key and ambient layers', () => {
+    expect(tokensCss.replace(/\s+/g, ' ')).toContain(
+      '--kpzi-elevation-1: 0px 1px 2px 0px var(--kpzi-color-shadow-key), 0px 1px 3px 1px var(--kpzi-color-shadow-ambient);',
+    );
+  });
+
+  it('use a shadow colour and a scrim with a value per theme', () => {
+    expect(colorIn('color.semantic.shadow-key', 'light')).toBe('#0000004D');
+    expect(colorIn('color.semantic.scrim', 'light')).toBe('#00000052');
+    expect(colorIn('color.semantic.scrim', 'dark')).toBe('#00000080');
+  });
+});
+
 describe('resolveValue', () => {
   it('follows references per theme', () => {
     expect(resolveValue('{color.semantic.action}', 'light')).toBe('#6750A4');
