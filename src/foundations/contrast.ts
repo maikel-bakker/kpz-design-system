@@ -38,7 +38,7 @@ const pairs = (
   extra: Partial<ContrastPair> = {},
 ): ContrastPair[] => bgs.map((bg, i) => ({ fg, bg, requirement, ...(i === 0 ? extra : {}) }));
 
-const SURFACES = ['canvas', 'surface', 'surface-raised'];
+const SURFACES = ['canvas', 'surface', 'surface-raised', 'surface-overlay'];
 
 /** Every surface under a state layer: `canvas+hover`, `surface+hover`, ... */
 const layered = (state: 'hover' | 'pressed') => SURFACES.map((s) => `${s}+${state}`);
@@ -72,8 +72,10 @@ export function backgroundIn(bg: string, theme: Theme): string {
 }
 
 export const CONTRAST_PAIRS: ContrastPair[] = [
-  ...pairs('text', ['canvas', 'surface-raised'], 'text', { note: 'Body text' }),
-  ...pairs('text-muted', ['canvas', 'surface-raised'], 'text', { note: 'Secondary text' }),
+  ...pairs('text', ['canvas', 'surface-raised', 'surface-overlay'], 'text', { note: 'Body text' }),
+  ...pairs('text-muted', ['canvas', 'surface-raised', 'surface-overlay'], 'text', {
+    note: 'Secondary text',
+  }),
   ...pairs('on-action', ['action', 'action-hover', 'action-active'], 'text', {
     note: 'Primary button at rest, hover and pressed',
   }),
