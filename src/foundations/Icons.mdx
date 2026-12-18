@@ -1,0 +1,112 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as IconStories from '../components/icon/KpziIcon.stories';
+import { TokenTable } from './blocks';
+
+<Meta title="Foundations/Icons" />
+
+# Icons
+
+KPZI icons are [Material Symbols Rounded](https://fonts.google.com/icons?icon.style=Rounded), the Material 3 icon family, at weight 400, fill 0, grade 0 and optical size 24. The set is curated: it holds only the icons KPZI uses, and each icon is its own module, so an app ships only the icons it imports.
+
+Use the `<kpzi-icon>` Web Component, or paste the icon's SVG with the `.kpzi-icon` class in plain HTML. The [Icon component page](?path=/docs/components-icon--icon) has the API and usage.
+
+<Canvas of={IconStories.IconSet} />
+
+## Sizes
+
+<TokenTable prefix="icon" />
+
+- `sm` (`--kpzi-icon-size-sm`, 18px): icons inside controls such as buttons, chips and text fields (M3 18dp).
+- `md` (`--kpzi-icon-size-md`, 24px, the default): standalone icons, icon buttons, lists and navigation.
+- `lg` (`--kpzi-icon-size-lg`, 36px): emphasis, such as empty states and large callouts. Not for body content.
+
+<Canvas of={IconStories.Sizes} />
+
+- Sizes are rem, so icons scale with the text beside them when the user changes the font size.
+- Use only these three sizes. An icon is never sized in pixels or `em` by hand.
+- The glyphs are drawn for 24px. At 18px they keep the 24px drawing, so their strokes are slightly lighter than M3's 20px optical size; the difference is not visible at normal viewing distance.
+- An icon on its own is not a touch target. An icon-only control is at least 24 × 24px including the spacing around it (WCAG 2.2 Target Size), and preferably `--kpzi-control-height-md` (44px).
+
+## Style
+
+- One style: Rounded, outlined (fill 0), weight 400. Don't mix in filled, sharp or other icon families.
+- A filled variant (fill 1) for selected states, such as an active navigation item, is not part of the set yet. It will be added with the first component that needs it.
+- Icons are a single path in the Material 960-unit box (`viewBox="0 -960 960 960"`) with no colour of their own.
+
+## Naming
+
+- An icon's KPZI name is its Material Symbols name in kebab-case: `arrow_back` is `arrow-back`, `check_circle` is `check-circle`. One flat namespace, with no category prefix.
+- The module and SVG use the same name: `@kpzi/design-system/icons/arrow-back` and `@kpzi/design-system/icons/arrow-back.svg`. The module's export is the camelCase name plus `Icon` (`arrowBackIcon`), because some names (`delete`) are reserved words.
+- Name icons after what they show, not what they do here. The control around the icon names the action: an icon called `delete` can label "Remove from list".
+- Directional icons use the logical names Material provides (`arrow-back`, `arrow-forward`, `chevron-backward`, `chevron-forward`), never left and right, because they flip right-to-left.
+
+## Colour and themes
+
+Icons are filled with `currentColor`: they take the text colour of their context and have no colour token of their own. An icon next to body text is `text`, inside a danger message `danger`, inside a primary button `on-action`, and both themes come from those semantic tokens.
+
+<Canvas of={IconStories.Colour} />
+
+<Canvas of={IconStories.Themes} />
+
+- Icons that convey information, such as a status icon with no text, need 3:1 against their background (WCAG 1.4.11). Every KPZI text and status role meets 4.5:1 on the surfaces it is meant for, so an icon in a text role passes in both themes. Decorative icons are exempt.
+- Never let an icon's colour be the only cue: pair a status colour with a distinct glyph (`error`, `warning`, `check-circle`, `info`) and with text.
+
+## Forced colours
+
+In Windows forced-colours mode (high contrast), `currentColor` resolves to the forced text colour of the context (`CanvasText`, `LinkText`, `ButtonText`), so icons stay visible and match their label with no extra CSS. Don't set `forced-color-adjust: none` on icons, and don't use multicolour icons.
+
+## Right-to-left
+
+Directional icons (back, forward, chevrons, send, log out) mirror right-to-left. Other icons, including checkmarks, search, help and settings, keep their drawing.
+
+<Canvas of={IconStories.RightToLeft} />
+
+- The set marks directional icons with `mirror: true` in `src/icons/icons.json`. `<kpzi-icon>` applies it for you.
+- In plain HTML, add `.kpzi-icon--mirror` to a directional icon's `<svg>`. It flips under `:dir(rtl)`, so it follows the `dir` of the page or section, including inside shadow roots.
+- That `:dir(rtl)` rule in `icon.css` is the one sanctioned direction selector in KPZI component CSS. Components never flip icons themselves.
+
+## Accessible names
+
+An icon is decorative unless it is the only thing that carries its meaning.
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Situation</th><th>Rule</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Icon next to visible text</td><td>Decorative. <code>{'<kpzi-icon>'}</code> without <code>label</code>; plain SVG with <code>aria-hidden="true"</code>. The text names the control or item.</td></tr>
+    <tr><td>Icon-only control (button, link)</td><td>Name the control, not the icon: <code>aria-label</code> on a native element, or the component's <code>label</code>. The icon stays decorative.</td></tr>
+    <tr><td>Icon that carries meaning on its own</td><td>Give it a <code>label</code> (<code>role="img"</code> and that name). Prefer visible text instead whenever there is room.</td></tr>
+  </tbody>
+</table>
+</div>
+
+- The name describes the action or meaning, not the glyph: "Delete draft", not "Trash can"; "Verified", not "Check circle".
+- Icon-only controls also need a visible tooltip with the same name, so sighted users can find out what they do. KPZI has no tooltip component yet; until it does, prefer icon plus text.
+- Every pasted SVG keeps `aria-hidden="true"` and `focusable="false"`, so it is never announced on its own or reached by Tab.
+
+```html
+<!-- Icon-only control: the button has the name, the icon is hidden. -->
+<button type="button" aria-label="Delete draft">
+  <svg class="kpzi-icon" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="…" /></svg>
+</button>
+
+<!-- Meaningful icon on its own. -->
+<kpzi-icon name="check-circle" label="Verified"></kpzi-icon>
+```
+
+Icon slots and an icon-only variant for Button are a separate decision: [#10](https://github.com/maikel-bakker/kpz-design-system/issues/10).
+
+## Adding an icon
+
+1. Find the icon in [Material Symbols](https://fonts.google.com/icons?icon.style=Rounded). Check that no icon in the set already covers the meaning.
+2. Add its kebab-case name to `src/icons/icons.json`, with `"mirror": true` if it points in the reading direction.
+3. Run `npm run icons -- --fetch`. It downloads the Rounded, 24px SVG into `src/icons/svg/` and generates the module `src/icons/<name>.ts`.
+4. Commit the SVG and the module. `npm run lint` fails when a generated module is out of date.
+
+Apps register icons of their own with `registerIcon('name', { path, mirror })` from `@kpzi/design-system/icon`. Custom icons follow the same rules: one path in the 960-unit box, drawn for 24px, no colour of their own.
+
+## Licence
+
+Material Symbols are © Google, licensed under the Apache License 2.0. The licence ships with the SVGs in `src/icons/svg/LICENSE` and `dist/icons/LICENSE`.

@@ -1,4 +1,13 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
+
+/** One entry per icon (`@kpzi/design-system/icons/<name>`), so apps ship only the icons they import. */
+const iconEntries = Object.fromEntries(
+  Object.keys(
+    (JSON.parse(readFileSync('src/icons/icons.json', 'utf8')) as { icons: Record<string, unknown> })
+      .icons,
+  ).map((name) => [`icons/${name}`, `src/icons/${name}.ts`]),
+);
 
 /**
  * Library build for the npm package (`npm run build`). Kept apart from `vite.config.ts`, which
@@ -18,6 +27,9 @@ export default defineConfig({
         index: 'src/index.ts',
         button: 'src/components/button/index.ts',
         'button-react': 'src/components/button/react.tsx',
+        icon: 'src/components/icon/index.ts',
+        'icon-react': 'src/components/icon/react.tsx',
+        ...iconEntries,
       },
     },
     rollupOptions: {

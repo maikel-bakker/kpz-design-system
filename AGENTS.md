@@ -61,7 +61,7 @@ Every component works right-to-left (Arabic, Hebrew, Persian, Urdu) without over
 - Never write direction-specific CSS (`[dir='rtl']`, `:dir()`) in components; logical properties flip on their own, including inside shadow roots.
 - Review every story right-to-left too (Storybook toolbar: Direction).
 - Components whose behaviour depends on direction (arrow-key navigation in tabs, menus and sliders, where "next" flips) also run their interaction tests right-to-left. The test helper for that is added with the first such component.
-- Directional icons (arrows, chevrons) mirror right-to-left; other icons do not. How is part of the icon system ([#3](https://github.com/maikel-bakker/kpz-design-system/issues/3)).
+- Directional icons (arrows, chevrons, send) mirror right-to-left; other icons do not. Mark them `"mirror": true` in `src/icons/icons.json`; `.kpzi-icon--mirror:dir(rtl)` in `icon.css` is the one sanctioned direction selector (Storybook: Foundations/Icons).
 
 ## Interaction tests
 

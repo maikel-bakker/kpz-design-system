@@ -8,3 +8,4 @@
  * wins over these classes too: put the reset in a layer below KPZI, `@layer reset, kpzi;`.
  */
 @import '../components/button/button.css' layer(kpzi.components);
+@import '../components/icon/icon.css' layer(kpzi.components);

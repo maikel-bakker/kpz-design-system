@@ -2,6 +2,30 @@
 
 All notable changes to the Karpouzi (KPZI) design system are recorded here. The project uses semantic versioning; before 1.0, a breaking change bumps the minor version. From 0.1.0 on, [release-please](https://github.com/googleapis/release-please) writes each entry from the Conventional Commits merged to `main` (see "Releases" in `AGENTS.md`). Do not edit entries by hand; put migration steps in the commit's `BREAKING CHANGE:` footer. The 0.1.0 entry below was written by hand.
 
+## [0.3.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.2.0...v0.3.0) (2026-12-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* **button:** --kpzi-color-action-subtle, -action-subtle-hover and -action-subtle-active are removed, as are --kpzi-button-{secondary,tertiary}-background-hover and -background-active. Override --kpzi-button-{secondary,tertiary}-state-layer (the layer colour) or --kpzi-state-layer-hover / -pressed (the opacity) instead.
+* **styles:** `@kpzi/design-system/global.css` is removed. Import `@kpzi/design-system/tokens.css` and `@kpzi/design-system/fonts.css` instead, and set the page styles you want yourself, for example `:root { font: var(--kpzi-type-body); color: var(--kpzi-color-text); background: var(--kpzi-color-canvas); }`. If your app has an unlayered reset that targets elements (such as `button { font: inherit }`), it now overrides the plain-HTML classes from components.css: put it in a layer declared before KPZI's, `@layer reset, kpzi;`. The Web Components are not affected.
+
+### Features
+
+* **button:** use M3 state layers for secondary and tertiary hover and pressed ([#68](https://github.com/maikel-bakker/kpz-design-system/issues/68)) ([9b9ef3c](https://github.com/maikel-bakker/kpz-design-system/commit/9b9ef3c85b6330dc106258d376f59dbfdba0b547))
+* **icon:** add the icon system and &lt;kpzi-icon&gt; ([#70](https://github.com/maikel-bakker/kpz-design-system/issues/70)) ([dea73de](https://github.com/maikel-bakker/kpz-design-system/commit/dea73de993315c35bcabe87409cef131eea39943)), refs [#3](https://github.com/maikel-bakker/kpz-design-system/issues/3)
+* **tokens:** add breakpoints, the page grid and container widths ([#71](https://github.com/maikel-bakker/kpz-design-system/issues/71)) ([a61449f](https://github.com/maikel-bakker/kpz-design-system/commit/a61449f8f7f4236c75eb729428dd50c9bd1dcaab)), refs [#31](https://github.com/maikel-bakker/kpz-design-system/issues/31)
+
+
+### Bug fixes
+
+* **storybook:** register components in the production Storybook build ([#67](https://github.com/maikel-bakker/kpz-design-system/issues/67)) ([fe803cf](https://github.com/maikel-bakker/kpz-design-system/commit/fe803cf62f8c9a0b126a5a977fa6344356ae253a))
+
+
+### Refactoring
+
+* **styles:** remove global.css and layer the stylesheets ([#65](https://github.com/maikel-bakker/kpz-design-system/issues/65)) ([bd35728](https://github.com/maikel-bakker/kpz-design-system/commit/bd35728b2691a0752b2c3d68499ee56302250668))
+
 ## [0.2.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.1.1...v0.2.0) (2026-12-18)
 
 
