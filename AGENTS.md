@@ -25,6 +25,8 @@ Karpouzi (KPZI) is a code-first design system. The implementation, semantic toke
 
 Every component is built in three layers, top down. Each layer adds to the one above it and never re-implements it.
 
+Start a new component with `npm run new-component -- <name> [--element <tag>]`. It creates every file below (CSS, element, host styles, JSX types, React adapter, component object, stories, interaction stories in both themes, MDX) from one template, adds the stylesheet to `src/styles/components.css`, and prints the remaining steps. The output typechecks and its tests pass as generated; fill in every TODO before the component is complete.
+
 1. **HTML/CSS** (`src/components/<name>/<name>.css`, collected in `src/styles/components.css`). The visual styles as BEM classes on native elements: `.kpzi-<name>`, modifiers `.kpzi-<name>--<modifier>`, inner elements `.kpzi-<name>__<element>`. The bare block class is the default variant and size. States come from native semantics (`:disabled`, `[aria-busy='true']`, `[aria-invalid='true']`), not state classes. Tokens only (component and semantic, never palette). No shadow-only selectors (`:host`, `::slotted`, `:host-context`) and no dependence on JavaScript. It must be usable on its own, without the Web Component.
 2. **Web Component** (`kpzi-<name>.ts`, built on `KpziElement` from `src/core/`). Renders the same classes in its shadow root and adopts the layer's stylesheet unchanged (`styles: [layer, host]`), so both render identically. It adds only behavior (state, keyboard, form association, announcements) and host-only rules (`:host` display, live regions) in a separate sheet. Declare the public API once as a prop schema; observed attributes, accessors, React props and JSX types derive from it.
 3. **React** (`react.tsx`, from `createReactAdapter`). A thin adapter over the Web Component. No styling and no behavior of its own.
@@ -109,4 +111,5 @@ The package is `@kpzi/design-system` on npm. Releases are automated with release
 - `npm run storybook`
 - `npm run build` (the npm package, into `dist/`)
 - `npm run check-package` (build and lint the package with publint)
+- `npm run new-component -- <name>` (scaffold a new component)
 
