@@ -1,6 +1,6 @@
 # Practical UI digest for KPZI
 
-This is an original implementation digest of *Practical UI, 2nd Edition* by Adham Dannaway. It translates the book's recurring ideas into Karpouzi decisions and review prompts. It is not a substitute for the source book and should not be expanded by copying its prose.
+This is an original implementation digest of _Practical UI, 2nd Edition_ by Adham Dannaway. It translates the book's recurring ideas into Karpouzi decisions and review prompts. It is not a substitute for the source book and should not be expanded by copying its prose.
 
 ## 1. Fundamentals
 
@@ -127,18 +127,18 @@ KPZI check: can a user complete the form with keyboard, autofill, screen reader,
 
 ## KPZI translation map
 
-| Book idea | KPZI artifact |
-| --- | --- |
-| Logical guidelines | `practical-ui-foundations/SKILL.md` and this digest |
-| Predefined styles | `.agents/design-system/tokens.json` |
-| Modular components | Web Component contracts and component specs |
-| Colour rules | Semantic colour aliases plus contrast tests |
-| Layout rhythm | Spacing scale, grid guidance, and layout primitives |
-| Typography rules | Named type roles and content measure guidance |
-| Action hierarchy | Button variants and action-group guidance |
-| Form patterns | Form-field contracts, validation states, and patterns |
-| Tutorials and examples | Storybook stories and review specimens |
+| Book idea              | KPZI artifact                                         |
+| ---------------------- | ----------------------------------------------------- |
+| Logical guidelines     | `practical-ui-foundations/SKILL.md` and this digest   |
+| Predefined styles      | `.agents/design-system/tokens.json`                   |
+| Modular components     | Web Component contracts and component specs           |
+| Colour rules           | Semantic colour aliases plus contrast tests           |
+| Layout rhythm          | Spacing scale, grid guidance, and layout primitives   |
+| Typography rules       | Named type roles and content measure guidance         |
+| Action hierarchy       | Button variants and action-group guidance             |
+| Form patterns          | Form-field contracts, validation states, and patterns |
+| Tutorials and examples | Storybook stories and review specimens                |
 
 ## Source
 
-Adham Dannaway, *Practical UI, 2nd Edition*, supplied to this workspace as a PDF. The official product context is https://www.practical-ui.com/.
+Adham Dannaway, _Practical UI, 2nd Edition_, supplied to this workspace as a PDF. The official product context is https://www.practical-ui.com/.

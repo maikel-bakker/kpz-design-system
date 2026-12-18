@@ -45,20 +45,22 @@ import '@kpzi/design-system/components.css';
 ```jsx
 import { KpziButton } from '@kpzi/design-system/button/react';
 
-<KpziButton variant="primary" onClick={save}>Save changes</KpziButton>;
+<KpziButton variant="primary" onClick={save}>
+  Save changes
+</KpziButton>;
 ```
 
 **Themes.** The page follows the operating system's light or dark setting. To force one, set `data-kpzi-theme="light"` or `"dark"` on `<html>` or on a section.
 
 ## Package entry points
 
-| Import | Contents |
-| --- | --- |
-| `@kpzi/design-system` | Every component; registers all custom elements |
-| `@kpzi/design-system/button` | `<kpzi-button>` and its types |
-| `@kpzi/design-system/button/react` | The React adapter for the button |
-| `@kpzi/design-system/tokens.css` | Design tokens (CSS custom properties) |
-| `@kpzi/design-system/global.css` | Tokens plus base page styles |
+| Import                               | Contents                                           |
+| ------------------------------------ | -------------------------------------------------- |
+| `@kpzi/design-system`                | Every component; registers all custom elements     |
+| `@kpzi/design-system/button`         | `<kpzi-button>` and its types                      |
+| `@kpzi/design-system/button/react`   | The React adapter for the button                   |
+| `@kpzi/design-system/tokens.css`     | Design tokens (CSS custom properties)              |
+| `@kpzi/design-system/global.css`     | Tokens plus base page styles                       |
 | `@kpzi/design-system/components.css` | The CSS classes for plain HTML (load tokens first) |
 
 ## Contributing

@@ -88,7 +88,9 @@ export abstract class KpziElementBase<S extends PropSchema> extends HTMLElement 
 
   attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null): void {
     if (oldValue === newValue) return;
-    const key = (this.constructor as unknown as ConfiguredConstructor)[CONFIG].attributeToKey.get(name);
+    const key = (this.constructor as unknown as ConfiguredConstructor)[CONFIG].attributeToKey.get(
+      name,
+    );
     if (key !== undefined) this.update(new Set([key as PropKey<S>]));
   }
 
@@ -115,9 +117,16 @@ export interface KpziElementClass<S extends PropSchema> {
 }
 
 /** Creates the base class for one component from its prop schema. */
-export function KpziElement<S extends PropSchema>(options: KpziElementOptions<S>): KpziElementClass<S> {
+export function KpziElement<S extends PropSchema>(
+  options: KpziElementOptions<S>,
+): KpziElementClass<S> {
   const { props, shadow = { mode: 'open' } } = options;
-  const styles = options.styles === undefined ? [] : typeof options.styles === 'string' ? [options.styles] : [...options.styles];
+  const styles =
+    options.styles === undefined
+      ? []
+      : typeof options.styles === 'string'
+        ? [options.styles]
+        : [...options.styles];
   const attributeToKey = new Map(Object.keys(props).map((key) => [toAttributeName(key), key]));
   const observedAttributes = [...attributeToKey.keys()];
 
@@ -141,7 +150,7 @@ export function KpziElement<S extends PropSchema>(options: KpziElementOptions<S>
       configurable: true,
       enumerable: true,
       get(this: HTMLElement) {
-        return def.fromAttribute(this.getAttribute(attribute));
+        return def.fromAttribute(this.getAttribute(attribute)) as unknown;
       },
       set(this: HTMLElement, value: unknown) {
         const serialised = def.toAttribute(value);

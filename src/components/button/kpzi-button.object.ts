@@ -39,12 +39,25 @@ export class KpziButtonObject extends KpziComponentObject<KpziButton> {
    * The one `<kpzi-button>` in `root` whose accessible name matches `name` (exact string or
    * RegExp). Throws, listing the names found, when there is not exactly one.
    */
-  static get(root: ParentNode, name: string | RegExp, options: KpziFindOptions = {}): KpziButtonObject {
-    return pickOne(KpziButtonObject.all(root, options), (b) => b.accessibleName, name, `<${KPZI_BUTTON_TAG}>`);
+  static get(
+    root: ParentNode,
+    name: string | RegExp,
+    options: KpziFindOptions = {},
+  ): KpziButtonObject {
+    return pickOne(
+      KpziButtonObject.all(root, options),
+      (b) => b.accessibleName,
+      name,
+      `<${KPZI_BUTTON_TAG}>`,
+    );
   }
 
   /** Like `get`, but waits for the button to appear (async rendering). */
-  static find(root: ParentNode, name: string | RegExp, options: KpziFindOptions = {}): Promise<KpziButtonObject> {
+  static find(
+    root: ParentNode,
+    name: string | RegExp,
+    options: KpziFindOptions = {},
+  ): Promise<KpziButtonObject> {
     return waitForObject(() => KpziButtonObject.get(root, name, options), options.timeout);
   }
 
@@ -122,10 +135,12 @@ export class KpziButtonObject extends KpziComponentObject<KpziButton> {
   }
 
   /** Moves keyboard focus to the button. */
-  async focus(): Promise<void> {
+  focus(): Promise<void> {
     // user-event's Tab does not walk into shadow roots, so focus the host directly:
     // `delegatesFocus` forwards it to the inner button exactly as a Tab press would.
+    // Synchronous, but async like every other action so tests always `await` actions.
     this.host.focus();
+    return Promise.resolve();
   }
 
   /** Focuses the button and presses Enter. */
@@ -145,7 +160,8 @@ export class KpziButtonObject extends KpziComponentObject<KpziButton> {
   /** Resolves once `isLoading` equals `loading`. */
   waitForLoading(loading: boolean, timeout = 1000): Promise<void> {
     return waitForObject(() => {
-      if (this.isLoading !== loading) throw new Error(`Expected loading=${loading}, got ${this.isLoading}.`);
+      if (this.isLoading !== loading)
+        throw new Error(`Expected loading=${loading}, got ${this.isLoading}.`);
     }, timeout);
   }
 }
