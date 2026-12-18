@@ -58,14 +58,15 @@ Every component page should cover:
 - when not to use it and anti-patterns;
 - anatomy, variants, and states;
 - behavior, content guidance, and responsive rules;
-- accessibility requirements;
+- accessibility requirements, as a short summary that links to the component's `Accessibility.mdx`;
 - HTML/CSS (class), Web Component and React usage;
-- appearance and contrast in both the light and the dark theme;
+- appearance in both the light and the dark theme;
 - Storybook examples and related patterns.
 
 Rules:
 
 - Write from the actual implementation and stories; never document an imagined API.
+- Keep each `Accessibility.mdx` consistent in structure and wording with the template in the `documentation-template` skill. Its content belongs to the accessibility and visual QA agent.
 - Prefer reusable templates and consistent terminology.
 - Flag missing behavior or unclear decisions to the coordinator instead of filling gaps silently.
 
@@ -98,8 +99,9 @@ Rules:
 - Check alignment, spacing, typography, scale, states, and responsive behavior.
 - Treat accessibility as part of the component contract, not as a final cosmetic pass.
 - Report severity, reproduction context, and remediation for each finding.
+- Own each component's `Accessibility.mdx` (see "Accessibility pages" in the `documentation-template` skill). After every review, update the WCAG 2.2 mapping, the contrast record, the testing record (one row per manual pass) and the known gaps. Mark a criterion as met only with evidence: a linked interaction story, an axe rule, the contrast record or a recorded manual check. Anything else is a Gap.
 
-Output: pass or fail report, defects fixed, remaining limitations, and commands or screenshots used as evidence.
+Output: pass or fail report, defects fixed, the updated `Accessibility.mdx`, remaining limitations, and commands or screenshots used as evidence.
 
 ## Release and regression agent
 

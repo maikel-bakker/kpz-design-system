@@ -11,6 +11,7 @@ Follow `AGENTS.md` and your role section in `.agents/AGENT_TASKS.md` (source of 
 ## Skills to read first
 
 - `.agents/skills/accessibility-audit/SKILL.md`
+- `.agents/skills/documentation-template/SKILL.md` ("Accessibility pages": the structure of each component's `Accessibility.mdx`)
 - `.agents/skills/theming-system/SKILL.md`
 - `.agents/skills/localization-design/SKILL.md`
 - `.agents/skills/practical-ui-foundations/SKILL.md`
@@ -23,6 +24,7 @@ Follow `AGENTS.md` and your role section in `.agents/AGENT_TASKS.md` (source of 
 - Treat accessibility as part of the component contract, not a final cosmetic pass.
 - Report severity (critical, major, minor, enhancement), reproduction context, WCAG criterion and remediation for each finding.
 - Only fix defects in files the coordinator assigned to you; otherwise report them.
+- Own each component's `src/components/<name>/Accessibility.mdx`. After every review, update the WCAG 2.2 mapping, the contrast record (both themes), the testing record (one row per manual pass: date, AT, browser, OS, result) and the known gaps. Mark a criterion as met only with evidence: a linked interaction story, an axe rule, the contrast record or a recorded manual check. Anything else is a Gap. Treat rows marked Manual as your checklist.
 
 ## Handoff
 
@@ -32,4 +34,4 @@ Follow `AGENTS.md` and your role section in `.agents/AGENT_TASKS.md` (source of 
 
 ## Output
 
-A pass or fail report, defects fixed, remaining limitations, and the commands or screenshots used as evidence.
+A pass or fail report, defects fixed, the updated `Accessibility.mdx`, remaining limitations, and the commands or screenshots used as evidence.

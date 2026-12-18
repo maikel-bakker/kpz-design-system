@@ -16,7 +16,7 @@ Karpouzi (KPZI) is a code-first design system. The implementation, semantic toke
 3. Define and implement the Web Component API and behavior on top of that layer.
 4. Validate the component in Storybook with realistic content and states, in both plain HTML and the Web Component, in both the light and the dark theme, and right-to-left.
 5. Write interaction tests through the component's component object (see "Interaction tests" below) and run them in both themes.
-6. Document purpose, anatomy, usage, anti-patterns, accessibility, and APIs, including HTML/CSS usage.
+6. Document purpose, anatomy, usage, anti-patterns, accessibility, and APIs, including HTML/CSS usage, in `<Name>.mdx`. Record how the component works for assistive technology, and which WCAG 2.2 criteria it meets with the evidence for each, in its `Accessibility.mdx` (see "Accessibility pages" in `.agents/skills/documentation-template/SKILL.md`).
 7. Add or update React adapters only after the core contract is stable.
 8. Run type checking, linting, interaction tests, Storybook build, and relevant accessibility or visual checks.
 9. Use Figma only after the preceding layers agree.
@@ -25,7 +25,7 @@ Karpouzi (KPZI) is a code-first design system. The implementation, semantic toke
 
 Every component is built in three layers, top down. Each layer adds to the one above it and never re-implements it.
 
-Start a new component with `npm run new-component -- <name> [--element <tag>]`. It creates every file below (CSS, element, host styles, JSX types, React adapter, component object, stories, interaction stories in both themes, MDX) from one template, adds the stylesheet to `src/styles/components.css`, and prints the remaining steps. The output typechecks and its tests pass as generated; fill in every TODO before the component is complete.
+Start a new component with `npm run new-component -- <name> [--element <tag>]`. It creates every file below (CSS, element, host styles, JSX types, React adapter, component object, stories, interaction stories in both themes, the docs page and the accessibility page) from one template, adds the stylesheet to `src/styles/components.css`, and prints the remaining steps. The output typechecks and its tests pass as generated; fill in every TODO before the component is complete.
 
 1. **HTML/CSS** (`src/components/<name>/<name>.css`, collected in `src/styles/components.css`). The visual styles as BEM classes on native elements: `.kpzi-<name>`, modifiers `.kpzi-<name>--<modifier>`, inner elements `.kpzi-<name>__<element>`. The bare block class is the default variant and size. States come from native semantics (`:disabled`, `[aria-busy='true']`, `[aria-invalid='true']`), not state classes. Tokens only (component and semantic, never palette). No shadow-only selectors (`:host`, `::slotted`, `:host-context`) and no dependence on JavaScript. It must be usable on its own, without the Web Component.
 2. **Web Component** (`kpzi-<name>.ts`, built on `KpziElement` from `src/core/`). Renders the same classes in its shadow root and adopts the layer's stylesheet unchanged (`styles: [layer, host]`), so both render identically. It adds only behavior (state, keyboard, form association, announcements) and host-only rules (`:host` display, live regions) in a separate sheet. Declare the public API once as a prop schema; observed attributes, accessors, React props and JSX types derive from it.

@@ -460,11 +460,9 @@ TODO
 
 ## Accessibility
 
-TODO: role, accessible name, keyboard, focus, announcements, reduced motion, forced colours.
+TODO: two or three sentences: role, accessible name, what it announces, and contrast in both themes.
 
-### Contrast record
-
-TODO: every colour pair this component introduces, for both the light and the dark theme.
+The **[${Title} accessibility](?path=/docs/components-${name}-accessibility--docs)** page has the full record: keyboard and screen-reader behaviour, the WCAG 2.2 mapping with evidence, the contrast record for both themes, consumer responsibilities, the testing record and known gaps.
 
 ## HTML/CSS usage
 
@@ -520,6 +518,70 @@ TODO: the \`--kpzi-${name}-*\` component tokens.
 
 - None yet.
 `,
+
+  // The accessibility record: how the component works for assistive technology, which WCAG
+  // criteria it meets, who owns each one and the evidence. Owned by kpzi-a11y-qa; see
+  // "Accessibility pages" in .agents/skills/documentation-template/SKILL.md.
+  'Accessibility.mdx': `import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as ${Pascal}Stories from './${Class}.stories';
+
+<Meta title="Components/${Title}/Accessibility" />
+
+# ${Title} accessibility
+
+**Target:** WCAG 2.2 level AA. **Last reviewed:** TODO (date, and what the review covered).
+
+TODO: one paragraph on how \`<${tag}>\` works for keyboard, screen-reader, speech-input and low-vision users. For purpose, API and usage, see the [${Title}](?path=/docs/components-${name}--${Pascal.toLowerCase()}) page.
+
+**How to read the evidence.** Interaction tests (through the component object) and axe checks on every ${Title} story run on every pull request, in the light and the dark theme. Rows marked **Manual** are the checklist for the accessibility review. Rows marked **Gap** say what is missing.
+
+## Summary
+
+- **Role.** TODO
+- **Name.** TODO
+- **States.** TODO
+- **Announcements.** TODO
+
+## Keyboard
+
+TODO: a table of Key, Result and Evidence, one row per key, including what changes right-to-left. Link evidence to the interaction story, for example <a href="./?path=/story/components-${name}-interaction-tests--renders-light" target="_top">Renders</a>.
+
+## Screen readers
+
+TODO: a table of Situation, Exposed as and Evidence: the name, role and every state, and each announcement.
+
+## Focus
+
+TODO: where focus goes, the focus ring, and what happens to focus in each state.
+
+## Motion, display modes and text
+
+TODO: reduced motion, forced colours, text resize and spacing, and right-to-left.
+
+## WCAG 2.2 mapping
+
+**Owner** says who makes the criterion hold: **Component** (the component guarantees it), **Shared** (the component provides the means, and you have to use them correctly) or **Consumer** (it depends on your page). Leave out criteria that cannot apply.
+
+TODO: a table of Criterion, Level, Owner, How it is met and Evidence. Evidence is a linked interaction story, an axe rule, the contrast record, **Manual** (with what to check) or **Gap**.
+
+## Contrast record
+
+TODO: every colour pair this component introduces, light theme then dark theme, with ratio and requirement.
+
+## Your responsibilities
+
+- TODO: what consumers must do, including what the plain HTML/CSS layer leaves to them.
+
+## Testing record
+
+TODO: a table of Check, Scope and Status: interaction tests, axe (and any per-story exceptions), screen readers, forced colours and speech input. Record each manual pass as one row, with the date, assistive technology, browser, operating system and result.
+
+## Known gaps
+
+- TODO: claims without evidence, and open decisions that affect accessibility (link their issues).
+
+<Canvas of={${Pascal}Stories.Playground} />
+`,
 };
 
 // ---- Write ----
@@ -553,7 +615,7 @@ Next steps:
   2. Add \`component.${name}.*\` tokens to src/tokens/tokens.json (semantic aliases only) and
      run npm run tokens to generate --kpzi-${name}-* in src/styles/tokens.css.
   3. Fill in the TODOs: ${name}.css, the prop schema in kpzi-${name}.ts, the component object,
-     stories, interaction tests (both themes) and ${Pascal}.mdx.
+     stories, interaction tests (both themes), ${Pascal}.mdx and Accessibility.mdx.
   4. When the contract is stable, publish it:
        - vite.lib.config.ts:  '${name}': 'src/components/${name}/index.ts',
                               '${name}-react': 'src/components/${name}/react.tsx',
