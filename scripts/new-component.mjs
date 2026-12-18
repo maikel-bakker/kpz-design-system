@@ -525,7 +525,7 @@ TODO: the \`--kpzi-${name}-*\` component tokens.
 // ---- Write ----
 
 const componentsCss = path.join(root, 'src', 'styles', 'components.css');
-const importLine = `@import '../components/${name}/${name}.css';`;
+const importLine = `@import '../components/${name}/${name}.css' layer(kpzi.components);`;
 
 if (dryRun) {
   console.log(`Would create src/components/${name}/:`);
