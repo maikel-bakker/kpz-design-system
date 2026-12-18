@@ -1,0 +1,46 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { ContrastRecord, Palette, SemanticColors } from './blocks';
+
+<Meta title="Foundations/Colour" />
+
+# Colour
+
+KPZI colours come in two layers. **Palette primitives** (`--kpzi-palette-*`) are raw tones. **Semantic colours** (`--kpzi-color-*`) name a purpose, such as canvas, text or action, and have a light and a dark value. Components and product code use semantic colours only. That is what makes both themes work without theme-specific CSS.
+
+The visual reference is Material 3 with a purple primary. KPZI keeps its own semantic names, so they stay valid if the visual reference changes.
+
+## Rules
+
+- Use semantic colours, never palette primitives or hard-coded values.
+- Colour never carries meaning alone. A status also needs text, an icon or a shape.
+- Text needs 4.5:1 against its background, and control boundaries and focus rings need 3:1, in **both** themes.
+- `border` is decorative (below 3:1). Use `border-strong` for the boundary of a control.
+- A new semantic colour needs a light and a dark value and a contrast check in both themes.
+
+## Semantic colours
+
+The swatches show each token in the light and the dark theme, whatever theme is selected in the toolbar.
+
+<SemanticColors />
+
+## Contrast record
+
+Computed from the token values on this page, so it always matches the tokens. Ratios use WCAG 2.x relative luminance.
+
+<ContrastRecord />
+
+## Palette primitives
+
+For reference only: components never use these. The values are the Material 3 baseline tones and are provisional until the brand palette is decided ([#12](https://github.com/maikel-bakker/kpz-design-system/issues/12)).
+
+<Palette />
+
+## Open decisions
+
+- Danger and destructive action treatment: [#4](https://github.com/maikel-bakker/kpz-design-system/issues/4)
+- High-contrast theme: [#5](https://github.com/maikel-bakker/kpz-design-system/issues/5)
+- Hover fill visibility: [#6](https://github.com/maikel-bakker/kpz-design-system/issues/6)
+- Dark status colours: [#11](https://github.com/maikel-bakker/kpz-design-system/issues/11)
+- Brand primitives: [#12](https://github.com/maikel-bakker/kpz-design-system/issues/12)
+- Solid tones instead of M3 state layers: [#14](https://github.com/maikel-bakker/kpz-design-system/issues/14)
+- Remaining semantic colours (`info`, status text and `on-*`): [#16](https://github.com/maikel-bakker/kpz-design-system/issues/16)

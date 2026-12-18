@@ -1,0 +1,67 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+# Karpouzi design system
+
+Karpouzi (KPZI) is a code-first design system: semantic design tokens, CSS classes for plain HTML, Web Components built on the same styles, and thin React adapters. Light and dark themes are both first-class.
+
+> Status: pre-1.0. Expect breaking changes in minor versions until 1.0. Changes are listed in the [changelog](https://github.com/maikel-bakker/kpz-design-system/blob/main/CHANGELOG.md).
+
+## Install
+
+```bash
+npm install @kpzi/design-system
+```
+
+Load the tokens and base styles once, at the root of the page:
+
+```js
+import '@kpzi/design-system/global.css';
+```
+
+## Three ways to use a component
+
+Every component is built in three layers. Each adds to the one above it, so they look the same.
+
+| Layer | Import | Use it when |
+| --- | --- | --- |
+| HTML/CSS classes | `@kpzi/design-system/components.css` | You render HTML on the server or in another framework, and need no behaviour beyond the native element. |
+| Web Component | `@kpzi/design-system/<name>` | You want the full component: states, keyboard behaviour, form association and announcements. |
+| React adapter | `@kpzi/design-system/<name>/react` | You use React 18 or later and want typed props. |
+
+```html
+<!-- HTML/CSS -->
+<button class="kpzi-button kpzi-button--primary">Save changes</button>
+
+<!-- Web Component -->
+<kpzi-button variant="primary">Save changes</kpzi-button>
+```
+
+## Themes
+
+The page follows the operating system's light or dark setting. To force one, set `data-kpzi-theme="light"` or `"dark"` on `<html>` or on a section. See [Themes](?path=/docs/foundations-themes--docs).
+
+## Foundations
+
+- [Colour](?path=/docs/foundations-colour--docs): semantic colours and the contrast record for both themes.
+- [Typography](?path=/docs/foundations-typography--docs): type roles.
+- [Spacing and shape](?path=/docs/foundations-spacing-and-shape--docs): the 4px spacing scale, radii, borders and control heights.
+- [Motion and focus](?path=/docs/foundations-motion-and-focus--docs): durations, easing, reduced motion and the focus ring.
+- [Themes](?path=/docs/foundations-themes--docs): how light and dark work, and how to force one.
+- [Token reference](?path=/docs/foundations-token-reference--docs): every token, its custom property and naming rules.
+
+## Principles
+
+Make the intended action and information hierarchy obvious with the fewest visual decisions necessary.
+
+1. **Structure before styling:** semantic HTML, layout, grouping and content order.
+2. **Hierarchy before decoration:** type, spacing and contrast establish importance.
+3. **Semantics before colour:** colour reinforces meaning and never carries it alone.
+4. **Reuse before invention:** use existing components and patterns when they fit.
+5. **Real content before polish:** test long, short, empty, error and loading states.
+6. **Accessibility throughout:** keyboard, focus, contrast, motion and assistive technology are part of the design.
+
+## Contributing
+
+See [CONTRIBUTING.md](https://github.com/maikel-bakker/kpz-design-system/blob/main/CONTRIBUTING.md). Open design questions are [GitHub issues labelled `decision`](https://github.com/maikel-bakker/kpz-design-system/issues?q=is%3Aissue+is%3Aopen+label%3Adecision).
