@@ -8,7 +8,10 @@ import type { KpziButton as KpziButtonElement } from './kpzi-button';
  * Props of the React adapter: derived from `buttonProps`, plus standard HTML attributes and events.
  * `aria-label` is left out because the host does not forward it; use `label`.
  */
-export type KpziButtonProps = Omit<KpziReactProps<KpziButtonElement, typeof buttonProps>, 'aria-label'>;
+export type KpziButtonProps = Omit<
+  KpziReactProps<KpziButtonElement, typeof buttonProps>,
+  'aria-label'
+>;
 
 /**
  * Thin React adapter for `<kpzi-button>`. All behaviour lives in the Web Component; this only

@@ -6,14 +6,14 @@
 
 The KPZI roles from `.agents/AGENT_TASKS.md` are available as subagents in `.claude/agents/`. The main session acts as the **coordinator / design-system lead**: it splits work into bounded workstreams, assigns file ownership before parallel work, and hands off to the role subagents.
 
-| Role | Subagent |
-|---|---|
-| Foundations and tokens steward | `kpzi-foundations` |
-| Component implementation | `kpzi-component` |
-| Interaction and unit testing (component objects, core) | `kpzi-testing` |
-| Documentation and information architecture | `kpzi-docs` |
-| Accessibility and visual QA | `kpzi-a11y-qa` |
-| Release and regression | `kpzi-release` |
+| Role                                                   | Subagent           |
+| ------------------------------------------------------ | ------------------ |
+| Foundations and tokens steward                         | `kpzi-foundations` |
+| Component implementation                               | `kpzi-component`   |
+| Interaction and unit testing (component objects, core) | `kpzi-testing`     |
+| Documentation and information architecture             | `kpzi-docs`        |
+| Accessibility and visual QA                            | `kpzi-a11y-qa`     |
+| Release and regression                                 | `kpzi-release`     |
 
 Recommended handoff for a new component:
 `coordinator → kpzi-foundations → kpzi-component + kpzi-docs → kpzi-testing → kpzi-a11y-qa → kpzi-release`

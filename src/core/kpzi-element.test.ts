@@ -128,7 +128,9 @@ describe('KpziElement()', () => {
   });
 
   it('adopts the styles in order, parsed once and shared by every instance', () => {
-    const { create } = defineTestElement({ styles: [':host { display: block; }', '.a { color: red; }'] });
+    const { create } = defineTestElement({
+      styles: [':host { display: block; }', '.a { color: red; }'],
+    });
     const first = create();
     const second = create();
     const sheets = first.root.adoptedStyleSheets;

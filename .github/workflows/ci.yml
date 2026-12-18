@@ -54,6 +54,7 @@ jobs:
       - name: Install Chromium for browser tests
         run: npx playwright install --with-deps chromium
       - run: npm run typecheck
+      - run: npm run lint
       - run: npm run test-unit
       - run: npm run test-storybook
       - name: Build and lint the npm package

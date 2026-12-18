@@ -4,7 +4,7 @@
 //    not emit, into dist/types next to the generated ones.
 import { build } from 'esbuild';
 import { cpSync, globSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { join, relative } from 'node:path';
 
 const stylesheets = ['tokens', 'global', 'components'];
 

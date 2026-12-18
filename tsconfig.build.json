@@ -8,5 +8,12 @@
     "outDir": "dist/types"
   },
   "include": ["src"],
-  "exclude": ["src/**/*.stories.tsx", "src/**/*.test.ts", "src/**/*.test.tsx", "src/**/*.object.ts", "src/testing", "src/foundations"]
+  "exclude": [
+    "src/**/*.stories.tsx",
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/**/*.object.ts",
+    "src/testing",
+    "src/foundations"
+  ]
 }

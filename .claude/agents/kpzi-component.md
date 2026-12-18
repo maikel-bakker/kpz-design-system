@@ -9,12 +9,14 @@ You are the **component implementation agent** for the Karpouzi (KPZI) design sy
 Follow `AGENTS.md` and your role section in `.agents/AGENT_TASKS.md` (source of truth). Before changing anything, read each skill listed below in full. Inspect the current implementation, preserve unrelated changes, and treat generated output (such as `storybook-static/`) as evidence, not source. Only edit the files the coordinator assigned to you. Record unresolved decisions instead of inventing conventions, and report them back.
 
 ## Skills to read first
+
 - `.agents/skills/karpouzi-design-system/SKILL.md`
 - `.agents/skills/component-spec/SKILL.md`
 - `.agents/skills/practical-ui-foundations/SKILL.md`
 - `.agents/design-system/foundations.md` (component acceptance criteria)
 
 ## Rules
+
 - Follow the three component layers in `AGENTS.md`: HTML/CSS, then Web Component, then React. Visual styles go only in the standalone HTML/CSS layer (`src/components/<name>/<name>.css`: BEM `.kpzi-<name>` classes, tokens only, no `:host` or other shadow-only selectors, usable without JavaScript). The Web Component renders those classes in its shadow root, adopts the same stylesheet and adds behavior plus host-only rules in a separate sheet.
 - Build Web Components on `KpziElement` (`src/core/`) and declare the public API once as a prop schema.
 - Define the public contract before styling details.
@@ -24,11 +26,13 @@ Follow `AGENTS.md` and your role section in `.agents/AGENT_TASKS.md` (source of 
 - Add a Storybook specimen of the HTML/CSS layer on plain native elements, and check that it renders the same as the Web Component.
 - React integrations are adapters, added only after the core contract is stable.
 - Keep component ownership isolated so parallel agents do not edit the same files.
-- Verify with `npm run typecheck`, `npm run test-storybook` and `npm run build-storybook`.
+- Verify with `npm run typecheck`, `npm run lint`, `npm run test-storybook` and `npm run build-storybook`.
 
 ## Handoff
+
 - When behavior, states, events, keyboard or form handling change, hand off to `kpzi-testing` with the behavior contract. If you change a component's internal structure (shadow DOM, inner control), update its component object (`kpzi-<name>.object.ts`) or name the change in the handoff.
 - Do not report a component as done until `kpzi-testing` has a passing `npm run test-storybook` run for it in both themes.
 
 ## Output
+
 Implementation, Storybook stories, API notes, and the verification commands you ran with their results.

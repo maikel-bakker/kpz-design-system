@@ -14,7 +14,13 @@ export default defineConfig({
   // already loading and can end up with two copies ("Cannot read properties of null (reading
   // 'useState')").
   optimizeDeps: {
-    include: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
+    include: [
+      'react',
+      'react-dom',
+      'react-dom/client',
+      'react/jsx-runtime',
+      'react/jsx-dev-runtime',
+    ],
   },
   test: {
     projects: [

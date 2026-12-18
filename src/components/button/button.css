@@ -97,18 +97,21 @@
   color: var(--kpzi-button-secondary-text);
   border-color: var(--kpzi-button-secondary-border);
 }
+
 .kpzi-button:not(:disabled):not([aria-busy='true']):hover,
 .kpzi-button--secondary:not(:disabled):not([aria-busy='true']):hover {
   background-color: var(--kpzi-button-secondary-background-hover);
   color: var(--kpzi-button-secondary-text-hover);
   border-color: var(--kpzi-button-secondary-border-hover);
 }
+
 .kpzi-button:not(:disabled):not([aria-busy='true']):active,
 .kpzi-button--secondary:not(:disabled):not([aria-busy='true']):active {
   background-color: var(--kpzi-button-secondary-background-active);
   color: var(--kpzi-button-secondary-text-active);
   border-color: var(--kpzi-button-secondary-border-active);
 }
+
 .kpzi-button:disabled,
 .kpzi-button--secondary:disabled {
   background-color: var(--kpzi-button-secondary-background-disabled);
@@ -121,16 +124,19 @@
   color: var(--kpzi-button-primary-text);
   border-color: var(--kpzi-button-primary-border);
 }
+
 .kpzi-button--primary:not(:disabled):not([aria-busy='true']):hover {
   background-color: var(--kpzi-button-primary-background-hover);
   color: var(--kpzi-button-primary-text-hover);
   border-color: var(--kpzi-button-primary-border-hover);
 }
+
 .kpzi-button--primary:not(:disabled):not([aria-busy='true']):active {
   background-color: var(--kpzi-button-primary-background-active);
   color: var(--kpzi-button-primary-text-active);
   border-color: var(--kpzi-button-primary-border-active);
 }
+
 .kpzi-button--primary:disabled {
   background-color: var(--kpzi-button-primary-background-disabled);
   color: var(--kpzi-button-primary-text-disabled);
@@ -142,16 +148,19 @@
   color: var(--kpzi-button-tertiary-text);
   border-color: var(--kpzi-button-tertiary-border);
 }
+
 .kpzi-button--tertiary:not(:disabled):not([aria-busy='true']):hover {
   background-color: var(--kpzi-button-tertiary-background-hover);
   color: var(--kpzi-button-tertiary-text-hover);
   border-color: var(--kpzi-button-tertiary-border-hover);
 }
+
 .kpzi-button--tertiary:not(:disabled):not([aria-busy='true']):active {
   background-color: var(--kpzi-button-tertiary-background-active);
   color: var(--kpzi-button-tertiary-text-active);
   border-color: var(--kpzi-button-tertiary-border-active);
 }
+
 .kpzi-button--tertiary:disabled {
   background-color: var(--kpzi-button-tertiary-background-disabled);
   color: var(--kpzi-button-tertiary-text-disabled);
@@ -211,20 +220,24 @@
     color: ButtonText;
     border-color: ButtonText;
   }
+
   .kpzi-button:not(:disabled):not([aria-busy='true']):hover,
   .kpzi-button:not(:disabled):not([aria-busy='true']):active {
     background-color: ButtonFace;
     color: ButtonText;
     border-color: Highlight;
   }
+
   .kpzi-button:disabled {
     background-color: ButtonFace;
     color: GrayText;
     border-color: GrayText;
   }
+
   .kpzi-button:focus-visible {
     outline-color: Highlight;
   }
+
   /* Opt the spinner out of forced colours: otherwise the UA repaints the transparent gap with
      ButtonText and the indicator becomes a closed, apparently static ring. */
   .kpzi-button__spinner {

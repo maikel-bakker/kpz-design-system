@@ -24,6 +24,9 @@ export interface PropDef<T> {
   readonly toAttribute: (value: T | null | undefined) => string | null;
 }
 
+// `any`, not `unknown`: a schema mixes defs of different value types, and `PropDef<T>` is
+// invariant in T (T appears in both `fromAttribute` and `toAttribute`).
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type PropSchema = Readonly<Record<string, PropDef<any>>>;
 
 /** Property values of a schema, as the element instance exposes them. */

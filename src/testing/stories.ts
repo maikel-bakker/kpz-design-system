@@ -13,7 +13,10 @@ import { resolvedTheme, type KpziTheme } from './kpzi-component-object';
  * export const ClickDark = inTheme('dark', click);
  * ```
  */
-export function inTheme<TArgs extends Args>(theme: KpziTheme, story: StoryObj<TArgs>): StoryObj<TArgs> {
+export function inTheme<TArgs extends Args>(
+  theme: KpziTheme,
+  story: StoryObj<TArgs>,
+): StoryObj<TArgs> {
   const annotations = story as StoryAnnotations<ReactRenderer, TArgs>;
   const themed: StoryAnnotations<ReactRenderer, TArgs> = {
     ...annotations,
