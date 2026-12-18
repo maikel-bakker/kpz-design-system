@@ -23,6 +23,23 @@ The swatches show each token in the light and the dark theme, whatever theme is 
 
 <SemanticColors />
 
+## Status colours
+
+Four statuses: `info`, `success`, `warning` and `danger`. `danger` is the M3 error colour; the other three are M3 custom colours, harmonized slightly towards the purple primary so they sit with the brand. Each status has four roles:
+
+<table>
+  <thead>
+    <tr><th>Role</th><th>Use</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>&lt;status&gt;</code></td><td>Text, icons and filled marks on canvas and surfaces</td></tr>
+    <tr><td><code>on-&lt;status&gt;</code></td><td>Text and icons on a <code>&lt;status&gt;</code> fill, such as a badge</td></tr>
+    <tr><td><code>&lt;status&gt;-subtle</code></td><td>Background of a message or banner</td></tr>
+    <tr><td><code>on-&lt;status&gt;-subtle</code></td><td>Text on <code>&lt;status&gt;-subtle</code>; the icon can use <code>&lt;status&gt;</code></td></tr>
+  </tbody>
+</table>
+Every pairing meets 4.5:1 in both themes (see the contrast record). Because the colours are harmonized, `info` is close to the action colour, so an info message always has its icon and wording, and never looks like a button. A status is never shown by colour alone.
+
 ## Contrast record
 
 Computed from the token values on this page, so it always matches the tokens. Ratios use WCAG 2.x relative luminance.
@@ -40,6 +57,4 @@ For reference only: components never use these. KPZI's brand palette is the Mate
 - Danger and destructive action treatment: [#4](https://github.com/maikel-bakker/kpz-design-system/issues/4)
 - High-contrast theme: [#5](https://github.com/maikel-bakker/kpz-design-system/issues/5)
 - Hover fill visibility: [#6](https://github.com/maikel-bakker/kpz-design-system/issues/6)
-- Dark status colours: [#11](https://github.com/maikel-bakker/kpz-design-system/issues/11)
 - Solid tones instead of M3 state layers: [#14](https://github.com/maikel-bakker/kpz-design-system/issues/14)
-- Remaining semantic colours (`info`, status text and `on-*`): [#16](https://github.com/maikel-bakker/kpz-design-system/issues/16)

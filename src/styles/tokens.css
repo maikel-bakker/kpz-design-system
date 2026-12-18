@@ -59,12 +59,30 @@
   --kpzi-palette-purple-80: #d0bcff;
   --kpzi-palette-purple-90: #eaddff;
   --kpzi-palette-purple-95: #f6edff;
-  --kpzi-palette-green-600: #16a34a;
-  --kpzi-palette-amber-600: #d97706;
-  --kpzi-palette-red-600: #dc2626;
-  --kpzi-palette-green-400: #4ade80;
-  --kpzi-palette-amber-400: #fbbf24;
-  --kpzi-palette-red-400: #f87171;
+  --kpzi-palette-red-10: #410e0b;
+  --kpzi-palette-red-20: #601410;
+  --kpzi-palette-red-30: #8c1d18;
+  --kpzi-palette-red-40: #b3261e;
+  --kpzi-palette-red-80: #f2b8b5;
+  --kpzi-palette-red-90: #f9dedc;
+  --kpzi-palette-green-10: #002113;
+  --kpzi-palette-green-20: #003824;
+  --kpzi-palette-green-30: #005236;
+  --kpzi-palette-green-40: #006c49;
+  --kpzi-palette-green-80: #6ddba7;
+  --kpzi-palette-green-90: #8af8c2;
+  --kpzi-palette-orange-10: #2f1500;
+  --kpzi-palette-orange-20: #4e2600;
+  --kpzi-palette-orange-30: #6e3900;
+  --kpzi-palette-orange-40: #914c00;
+  --kpzi-palette-orange-80: #ffb77f;
+  --kpzi-palette-orange-90: #ffdcc3;
+  --kpzi-palette-blue-10: #06006c;
+  --kpzi-palette-blue-20: #130ba2;
+  --kpzi-palette-blue-30: #3031b7;
+  --kpzi-palette-blue-40: #4a4dcf;
+  --kpzi-palette-blue-80: #c0c1ff;
+  --kpzi-palette-blue-90: #e1e0ff;
 
   /*
    * Semantic colours. Each has a light $value and a dark $extensions.kpzi.darkValue, emitted as
@@ -124,9 +142,40 @@
     var(--kpzi-palette-purple-20)
   );
   --kpzi-color-focus: light-dark(var(--kpzi-palette-purple-40), var(--kpzi-palette-purple-80));
-  --kpzi-color-success: light-dark(var(--kpzi-palette-green-600), var(--kpzi-palette-green-400));
-  --kpzi-color-warning: light-dark(var(--kpzi-palette-amber-600), var(--kpzi-palette-amber-400));
-  --kpzi-color-danger: light-dark(var(--kpzi-palette-red-600), var(--kpzi-palette-red-400));
+  --kpzi-color-danger: light-dark(var(--kpzi-palette-red-40), var(--kpzi-palette-red-80));
+  --kpzi-color-on-danger: light-dark(var(--kpzi-palette-neutral-100), var(--kpzi-palette-red-20));
+  --kpzi-color-danger-subtle: light-dark(var(--kpzi-palette-red-90), var(--kpzi-palette-red-30));
+  --kpzi-color-on-danger-subtle: light-dark(var(--kpzi-palette-red-10), var(--kpzi-palette-red-90));
+  --kpzi-color-success: light-dark(var(--kpzi-palette-green-40), var(--kpzi-palette-green-80));
+  --kpzi-color-on-success: light-dark(
+    var(--kpzi-palette-neutral-100),
+    var(--kpzi-palette-green-20)
+  );
+  --kpzi-color-success-subtle: light-dark(
+    var(--kpzi-palette-green-90),
+    var(--kpzi-palette-green-30)
+  );
+  --kpzi-color-on-success-subtle: light-dark(
+    var(--kpzi-palette-green-10),
+    var(--kpzi-palette-green-90)
+  );
+  --kpzi-color-warning: light-dark(var(--kpzi-palette-orange-40), var(--kpzi-palette-orange-80));
+  --kpzi-color-on-warning: light-dark(
+    var(--kpzi-palette-neutral-100),
+    var(--kpzi-palette-orange-20)
+  );
+  --kpzi-color-warning-subtle: light-dark(
+    var(--kpzi-palette-orange-90),
+    var(--kpzi-palette-orange-30)
+  );
+  --kpzi-color-on-warning-subtle: light-dark(
+    var(--kpzi-palette-orange-10),
+    var(--kpzi-palette-orange-90)
+  );
+  --kpzi-color-info: light-dark(var(--kpzi-palette-blue-40), var(--kpzi-palette-blue-80));
+  --kpzi-color-on-info: light-dark(var(--kpzi-palette-neutral-100), var(--kpzi-palette-blue-20));
+  --kpzi-color-info-subtle: light-dark(var(--kpzi-palette-blue-90), var(--kpzi-palette-blue-30));
+  --kpzi-color-on-info-subtle: light-dark(var(--kpzi-palette-blue-10), var(--kpzi-palette-blue-90));
 
   /* Spacing, on a 4px base. */
   --kpzi-space-1: 4px;
