@@ -14,42 +14,45 @@ Visual reference: Material 3 (look and feel, purple primary). The brand palette 
 - Components follow the M3 shape and type feel (fully rounded buttons, label-large type), but KPZI rules win where they differ: 44px default target, three action weights, solid contrast-checked state colours, Practical UI hierarchy rules.
 - No M3 library, package or role names are consumed. The mapping below is documentation only.
 
-| KPZI semantic token                                              | M3 baseline role                                            | Value                       |
-| ---------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------- |
-| `canvas`                                                         | surface                                                     | #FFFBFE                     |
-| `surface`                                                        | surface-container-lowest                                    | #FFFFFF                     |
-| `surface-raised`                                                 | surface-container                                           | #F3EDF7                     |
-| `surface-disabled`                                               | on-surface at 12% (solid approximation)                     | #E6E0E9                     |
-| `text`                                                           | on-surface                                                  | #1D1B20                     |
-| `text-muted`                                                     | on-surface-variant                                          | #49454F                     |
-| `text-disabled`                                                  | on-surface at 38% (solid approximation)                     | #938F99                     |
-| `border`                                                         | outline-variant                                             | #CAC4D0                     |
-| `border-strong`                                                  | outline                                                     | #79747E                     |
-| `action`                                                         | primary                                                     | #6750A4                     |
-| `on-action`                                                      | on-primary                                                  | #FFFFFF                     |
-| `action-hover` / `action-active`                                 | primary tones 30 / 20 (replaces hover/pressed state layers) | #4F378B / #381E72           |
-| `action-subtle` / `action-subtle-hover` / `action-subtle-active` | primary tones 95 / 90 (primary-container) / 80              | #F6EDFF / #EADDFF / #D0BCFF |
-| `focus`                                                          | primary                                                     | #6750A4                     |
+| KPZI semantic token                                              | M3 baseline role                                               | Value                                 |
+| ---------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------- |
+| `canvas`                                                         | surface                                                        | #FFFBFE                               |
+| `surface`                                                        | surface-container-lowest                                       | #FFFFFF                               |
+| `surface-raised`                                                 | surface-container                                              | #F3EDF7                               |
+| `surface-disabled`                                               | on-surface at 12% (solid approximation)                        | #E6E0E9                               |
+| `text`                                                           | on-surface                                                     | #1D1B20                               |
+| `text-muted`                                                     | on-surface-variant                                             | #49454F                               |
+| `text-disabled`                                                  | on-surface at 38% (solid approximation)                        | #938F99                               |
+| `border`                                                         | outline-variant                                                | #CAC4D0                               |
+| `border-strong`                                                  | outline                                                        | #79747E                               |
+| `action`                                                         | primary                                                        | #6750A4                               |
+| `on-action`                                                      | on-primary                                                     | #FFFFFF                               |
+| `action-hover` / `action-active`                                 | primary tones 30 / 20 (replaces hover/pressed state layers)    | #4F378B / #381E72                     |
+| `action-subtle` / `action-subtle-hover` / `action-subtle-active` | primary tones 95 / 90 (primary-container) / 80                 | #F6EDFF / #EADDFF / #D0BCFF           |
+| `focus`                                                          | primary                                                        | #6750A4                               |
+| `danger` / `on-danger` / `danger-subtle` / `on-danger-subtle`    | error / on-error / error-container / on-error-container        | #B3261E / #FFFFFF / #F9DEDC / #410E0B |
+| `success`, `warning`, `info` (same four roles)                   | custom colours harmonized to primary, tones 40 / 100 / 90 / 10 | #006C49, #914C00, #4A4DCF (tone 40)   |
 
 Dark theme (M3 baseline dark scheme, same purple primary):
 
-| KPZI semantic token                                              | M3 baseline dark role                                       | Value                       |
-| ---------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------- |
-| `canvas`                                                         | surface                                                     | #141218                     |
-| `surface`                                                        | surface-container-lowest                                    | #0F0D13                     |
-| `surface-raised`                                                 | surface-container                                           | #211F26                     |
-| `surface-disabled`                                               | on-surface at 12% (solid approximation, neutral 22)         | #36343B                     |
-| `text`                                                           | on-surface                                                  | #E6E0E9                     |
-| `text-muted`                                                     | on-surface-variant                                          | #CAC4D0                     |
-| `text-disabled`                                                  | on-surface at 38% (solid approximation, neutral variant 50) | #79747E                     |
-| `border`                                                         | outline-variant                                             | #49454F                     |
-| `border-strong`                                                  | outline                                                     | #938F99                     |
-| `action`                                                         | primary                                                     | #D0BCFF                     |
-| `on-action`                                                      | on-primary                                                  | #381E72                     |
-| `action-hover` / `action-active`                                 | primary tones 90 / 95                                       | #EADDFF / #F6EDFF           |
-| `action-subtle` / `action-subtle-hover` / `action-subtle-active` | primary tones 10 / 20 / 30 (primary-container)              | #21005D / #381E72 / #4F378B |
-| `focus`                                                          | primary                                                     | #D0BCFF                     |
-| `success` / `warning` / `danger`                                 | provisional, not M3                                         | #4ADE80 / #FBBF24 / #F87171 |
+| KPZI semantic token                                              | M3 baseline dark role                                         | Value                                 |
+| ---------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------- |
+| `canvas`                                                         | surface                                                       | #141218                               |
+| `surface`                                                        | surface-container-lowest                                      | #0F0D13                               |
+| `surface-raised`                                                 | surface-container                                             | #211F26                               |
+| `surface-disabled`                                               | on-surface at 12% (solid approximation, neutral 22)           | #36343B                               |
+| `text`                                                           | on-surface                                                    | #E6E0E9                               |
+| `text-muted`                                                     | on-surface-variant                                            | #CAC4D0                               |
+| `text-disabled`                                                  | on-surface at 38% (solid approximation, neutral variant 50)   | #79747E                               |
+| `border`                                                         | outline-variant                                               | #49454F                               |
+| `border-strong`                                                  | outline                                                       | #938F99                               |
+| `action`                                                         | primary                                                       | #D0BCFF                               |
+| `on-action`                                                      | on-primary                                                    | #381E72                               |
+| `action-hover` / `action-active`                                 | primary tones 90 / 95                                         | #EADDFF / #F6EDFF                     |
+| `action-subtle` / `action-subtle-hover` / `action-subtle-active` | primary tones 10 / 20 / 30 (primary-container)                | #21005D / #381E72 / #4F378B           |
+| `focus`                                                          | primary                                                       | #D0BCFF                               |
+| `danger` / `on-danger` / `danger-subtle` / `on-danger-subtle`    | error / on-error / error-container / on-error-container       | #F2B8B5 / #601410 / #8C1D18 / #F9DEDC |
+| `success`, `warning`, `info` (same four roles)                   | custom colours harmonized to primary, tones 80 / 20 / 30 / 90 | #6DDBA7, #FFB77F, #C0C1FF (tone 80)   |
 
 KPZI keeps semantic names rather than M3 role names because the semantic names describe purpose in KPZI terms (canvas, action, text-muted) and stay valid if the visual reference changes. KPZI uses solid tonal steps for hover and pressed instead of M3's translucent state layers so every state has a fixed, testable contrast ratio and themes can re-map them directly.
 
@@ -166,6 +169,22 @@ Light theme:
 | `focus` ring vs `canvas` / `surface` / `surface-raised`           | 6.28 / 6.44 / 5.60:1 | 3:1 pass                                   |
 | `text` on `canvas` / `surface-raised`                             | 16.65 / 14.85:1      | 4.5:1 pass                                 |
 | `text-muted` on `canvas` / `surface-raised`                       | 9.11 / 8.13:1        | 4.5:1 pass                                 |
+| `info` text on `canvas` / `surface` / `surface-raised`            | 6.29 / 6.45 / 5.61:1 | 4.5:1 pass                                 |
+| `on-info` on `info`                                               | 6.45:1               | 4.5:1 pass                                 |
+| `on-info-subtle` on `info-subtle`                                 | 13.32:1              | 4.5:1 pass                                 |
+| `info` on `info-subtle`                                           | 5.01:1               | 4.5:1 pass                                 |
+| `success` text on `canvas` / `surface` / `surface-raised`         | 6.32 / 6.48 / 5.64:1 | 4.5:1 pass                                 |
+| `on-success` on `success`                                         | 6.48:1               | 4.5:1 pass                                 |
+| `on-success-subtle` on `success-subtle`                           | 13.27:1              | 4.5:1 pass                                 |
+| `success` on `success-subtle`                                     | 5.02:1               | 4.5:1 pass                                 |
+| `warning` text on `canvas` / `surface` / `surface-raised`         | 6.33 / 6.49 / 5.64:1 | 4.5:1 pass                                 |
+| `on-warning` on `warning`                                         | 6.49:1               | 4.5:1 pass                                 |
+| `on-warning-subtle` on `warning-subtle`                           | 13.25:1              | 4.5:1 pass                                 |
+| `warning` on `warning-subtle`                                     | 5.03:1               | 4.5:1 pass                                 |
+| `danger` text on `canvas` / `surface` / `surface-raised`          | 6.38 / 6.54 / 5.69:1 | 4.5:1 pass                                 |
+| `on-danger` on `danger`                                           | 6.54:1               | 4.5:1 pass                                 |
+| `on-danger-subtle` on `danger-subtle`                             | 12.77:1              | 4.5:1 pass                                 |
+| `danger` on `danger-subtle`                                       | 5.14:1               | 4.5:1 pass                                 |
 | `text-disabled` on `surface-disabled` / `canvas`                  | 2.44 / 3.09:1        | exempt (disabled)                          |
 
 Dark theme:
@@ -186,6 +205,22 @@ Dark theme:
 | `focus` ring vs `canvas` / `surface` / `surface-raised`           | 10.91 / 11.33 / 9.56:1 | 3:1 pass                                                 |
 | `text` on `canvas` / `surface-raised`                             | 14.35 / 12.57:1        | 4.5:1 pass                                               |
 | `text-muted` on `canvas` / `surface-raised`                       | 10.91 / 9.56:1         | 4.5:1 pass                                               |
+| `info` text on `canvas` / `surface` / `surface-raised`            | 10.90 / 11.32 / 9.56:1 | 4.5:1 pass                                               |
+| `on-info` on `info`                                               | 7.71:1                 | 4.5:1 pass                                               |
+| `on-info-subtle` on `info-subtle`                                 | 7.25:1                 | 4.5:1 pass                                               |
+| `info` on `info-subtle`                                           | 5.48:1                 | 4.5:1 pass                                               |
+| `success` text on `canvas` / `surface` / `surface-raised`         | 10.93 / 11.35 / 9.58:1 | 4.5:1 pass                                               |
+| `on-success` on `success`                                         | 7.76:1                 | 4.5:1 pass                                               |
+| `on-success-subtle` on `success-subtle`                           | 7.21:1                 | 4.5:1 pass                                               |
+| `success` on `success-subtle`                                     | 5.46:1                 | 4.5:1 pass                                               |
+| `warning` text on `canvas` / `surface` / `surface-raised`         | 10.92 / 11.34 / 9.57:1 | 4.5:1 pass                                               |
+| `on-warning` on `warning`                                         | 7.70:1                 | 4.5:1 pass                                               |
+| `on-warning-subtle` on `warning-subtle`                           | 7.24:1                 | 4.5:1 pass                                               |
+| `warning` on `warning-subtle`                                     | 5.49:1                 | 4.5:1 pass                                               |
+| `danger` text on `canvas` / `surface` / `surface-raised`          | 10.89 / 11.31 / 9.54:1 | 4.5:1 pass                                               |
+| `on-danger` on `danger`                                           | 7.66:1                 | 4.5:1 pass                                               |
+| `on-danger-subtle` on `danger-subtle`                             | 7.17:1                 | 4.5:1 pass                                               |
+| `danger` on `danger-subtle`                                       | 5.34:1                 | 4.5:1 pass                                               |
 | `text-disabled` on `surface-disabled` / `canvas`                  | 2.70 / 4.08:1          | exempt (disabled)                                        |
 
 ## Component acceptance criteria
@@ -219,15 +254,13 @@ Establish tokens first, then primitives (Text, Stack, Inline, Surface), then con
 
 Each item is tracked in a GitHub issue labelled `decision`, where it is discussed and closed. When one is decided, the closing PR updates this file and the affected component docs.
 
-- **Danger / destructive action treatment.** No danger Button variant yet. `danger` (`red-600`) is not an M3 tone, has not been validated for text or fills, and has no `on-danger`, `danger-hover` or `danger-active` tokens. Decide whether destructive actions get their own variant (for example M3 error tones) or use existing weights plus confirmation and undo. [#4](https://github.com/maikel-bakker/kpz-design-system/issues/4)
+- **Danger / destructive action treatment.** No danger Button variant yet. The `danger` colour roles exist (M3 error, with `on-danger` and contrast recorded), but there are no `danger-hover` or `danger-active` tokens. Decide whether destructive actions get a variant or use the existing weights plus confirmation and undo. [#4](https://github.com/maikel-bakker/kpz-design-system/issues/4)
 - **High contrast.** Light and dark exist; a high-contrast theme does not. Forced-colors behaviour is relied on (outline focus, real borders) but not yet tested in Windows High Contrast. [#5](https://github.com/maikel-bakker/kpz-design-system/issues/5)
-- **Dark status colours.** `green-400`, `amber-400` and `red-400` are provisional, not M3 tones, and not yet contrast-checked as text or fills. [#11](https://github.com/maikel-bakker/kpz-design-system/issues/11)
 - **Hover fill visibility.** The subtle hover fill is faint against the canvas in both themes (dark `action-subtle` on `surface-raised` is 1.05:1). Text colour change and the outline carry the hover cue. [#6](https://github.com/maikel-bakker/kpz-design-system/issues/6)
 - **Fonts for other scripts.** Noto Sans does not cover Arabic, Hebrew or CJK, which fall back to the system face. [#61](https://github.com/maikel-bakker/kpz-design-system/issues/61)
 - **M3 state layers.** KPZI uses solid tonal hover and pressed colours rather than translucent state layers. Revisit only if a theme needs state layers over arbitrary surfaces. [#14](https://github.com/maikel-bakker/kpz-design-system/issues/14)
 - **Tertiary affordance.** Tertiary (M3 text) relies on colour and position to read as interactive at rest. Decide whether context is sufficient or whether a non-colour cue (underline) is needed in some placements. [#9](https://github.com/maikel-bakker/kpz-design-system/issues/9)
 - **Icon system not defined.** No icon sizes, stroke, naming or icon-only button rules yet. Icon-in-button sizing (M3 uses 18px) and accessible-name rules must be decided before Button gains icon slots. [#3](https://github.com/maikel-bakker/kpz-design-system/issues/3)
-- **Remaining semantic colours.** `info` and status `on-*` / text variants are not defined; `success` and `warning` have not been contrast-checked. The light status hues (`green-600`, `amber-600`, `red-600`) are not derived from the M3 palette. [#16](https://github.com/maikel-bakker/kpz-design-system/issues/16)
 - **Elevation and layering.** No shadow, elevation, layering or scrim tokens exist, in either theme. Decide levels, how elevation reads in dark and forced-colors mode, and whether layering relies on the top layer. [#30](https://github.com/maikel-bakker/kpz-design-system/issues/30)
 - **Breakpoints and layout grid.** No breakpoint, grid, gutter or container-width tokens exist, although a 12-column grid is the stated direction. [#31](https://github.com/maikel-bakker/kpz-design-system/issues/31)
 - **Motion for enter and exit.** Motion has two durations and one easing, enough for control state changes but not for menus, dialogs and toasts. [#32](https://github.com/maikel-bakker/kpz-design-system/issues/32)
@@ -238,6 +271,7 @@ Each item is tracked in a GitHub issue labelled `decision`, where it is discusse
 ## Resolved decisions
 
 - **2026-12-18: No global styles.** KPZI styles only what it owns. `global.css` (a page reset) is removed from the package, and apps import `tokens.css` and `fonts.css`; Storybook keeps its own canvas styles in `.storybook/canvas.css`. Component CSS selects only `.kpzi-*` classes and depends on `tokens.css` alone, enforced by Stylelint and `src/foundations/isolation.test.ts`. The stylesheets sit in the `kpzi.tokens` and `kpzi.components` cascade layers, so app styles win; an unlayered app reset therefore also beats the plain-HTML classes, which apps avoid with `@layer reset, kpzi;`. No opt-in base stylesheet: the page is the app's. Rules: "No global styles" in AGENTS.md. [#63](https://github.com/maikel-bakker/kpz-design-system/issues/63)
+- **2026-12-18: Status colours.** Four statuses (`info`, `success`, `warning`, `danger`), each with `<status>`, `on-<status>`, `<status>-subtle` and `on-<status>-subtle` in both themes. `danger` is the M3 baseline error palette; the others are M3 custom colours harmonized towards the primary, chosen over unharmonized hues for a more unified look, with the known trade-off that `info` sits close to `action`. All pairs meet 4.5:1 and are in the contrast record. The provisional `green-*`, `amber-*` and `red-*` primitives are replaced by tonal `red-`, `green-`, `orange-` and `blue-` primitives. [#16](https://github.com/maikel-bakker/kpz-design-system/issues/16), [#11](https://github.com/maikel-bakker/kpz-design-system/issues/11)
 - **2026-12-18: Typography scale.** Twelve roles with the Material 3 sizes and KPZI names (display, heading-xl to heading-sm, title, body, body-sm, label, label-sm, caption, code) rather than M3's fifteen names; Noto Sans Mono, self-hosted, for code; `measure.body` 65ch. The `font.line-height.label` primitive became `font.line-height.sm`. [#29](https://github.com/maikel-bakker/kpz-design-system/issues/29)
 - **2026-12-18: Typeface.** Noto Sans, self-hosted in the package (`fonts.css`, `dist/fonts/`) with no requests to Google Fonts, chosen over Roboto, Roboto Flex and the system stack for its script coverage. Fonts for scripts it does not cover are open in [#61](https://github.com/maikel-bakker/kpz-design-system/issues/61). [#13](https://github.com/maikel-bakker/kpz-design-system/issues/13)
 - **2026-12-18: Brand palette.** KPZI keeps the Material 3 baseline palette (purple primary `#6750A4`, M3 neutrals) as its brand palette, rather than M3 palettes generated from the logo's rind purple or magenta. The primitives are no longer provisional; status hues stay open in [#16](https://github.com/maikel-bakker/kpz-design-system/issues/16) and [#11](https://github.com/maikel-bakker/kpz-design-system/issues/11). [#12](https://github.com/maikel-bakker/kpz-design-system/issues/12)
