@@ -76,6 +76,15 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `<t
 - Scope: the component name (`button`) or the area (`core`, `tokens`, `testing`, `storybook`, `docs`, `ci`, `deps`), in kebab-case.
 - A breaking change uses `!` after the type or scope (`feat(button)!: …`) and a `BREAKING CHANGE:` footer, and gets a migration note in `CHANGELOG.md`.
 
+## Branches and pull requests
+
+`main` is protected: every change lands through a pull request, and the CI jobs must pass first. Nobody pushes to `main` directly, agents included.
+
+- Branch from `main` with a name that matches the change: `<type>/<short-description>`, for example `feat/button-danger-variant`.
+- Open the PR with `gh pr create`. Its title is a Conventional Commit, because the PR is squash-merged and the title becomes the commit on `main`. CI lints the title.
+- Fill in the PR template's checklist and evidence. A PR that settles a decision says `Closes #N`.
+- Merge with squash only. The branch is deleted after merging.
+
 ## CI and hosting
 
 `.github/workflows/ci.yml` runs on every pull request and push to `main`: commitlint, type check, unit tests, interaction tests and the Storybook build. A push to `main` that passes deploys `storybook-static` to GitHub Pages. Storybook is served from a sub-path, so links and assets in `.storybook/` must be relative (`./brand/…`, not `/brand/…`).
