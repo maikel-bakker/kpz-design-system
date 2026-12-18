@@ -421,10 +421,16 @@
     --kpzi-container-lg: 1200px;
     --kpzi-container-xl: 1600px;
 
-    /* Durations and easing. */
+    /* Durations and easing (Material 3 curves). */
     --kpzi-motion-duration-fast: 100ms;
     --kpzi-motion-duration-normal: 200ms;
+    --kpzi-motion-duration-moderate: 300ms;
+    --kpzi-motion-duration-slow: 400ms;
     --kpzi-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+    --kpzi-motion-easing-standard-enter: cubic-bezier(0, 0, 0, 1);
+    --kpzi-motion-easing-standard-exit: cubic-bezier(0.3, 0, 1, 1);
+    --kpzi-motion-easing-emphasized-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+    --kpzi-motion-easing-emphasized-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
 
     /* Button. Component tokens alias semantic tokens only. */
     --kpzi-button-gap: var(--kpzi-space-2);
@@ -525,13 +531,16 @@
   }
 
   /*
-   * Under prefers-reduced-motion: reduce, all motion.duration tokens resolve to 0ms at :root.
-   * Components must use duration tokens so this applies automatically.
+   * Under prefers-reduced-motion: reduce, every motion.duration token resolves to 0ms, enter and
+   * exit transitions included, so elements appear and disappear at once. Components must use
+   * duration tokens so this applies automatically.
    */
   @media (prefers-reduced-motion: reduce) {
     :root {
       --kpzi-motion-duration-fast: 0ms;
       --kpzi-motion-duration-normal: 0ms;
+      --kpzi-motion-duration-moderate: 0ms;
+      --kpzi-motion-duration-slow: 0ms;
     }
   }
 }

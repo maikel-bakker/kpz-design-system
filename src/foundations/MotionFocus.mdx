@@ -1,5 +1,5 @@
 import { Meta } from '@storybook/addon-docs/blocks';
-import { FocusRingSample, TokenTable } from './blocks';
+import { EasingCurves, FocusRingSample, TokenTable } from './blocks';
 
 <Meta title="Foundations/Motion and focus" />
 
@@ -7,13 +7,76 @@ import { FocusRingSample, TokenTable } from './blocks';
 
 ## Motion
 
-Motion is short and quiet: it confirms a state change and never decorates.
+Motion is short and quiet: it confirms a state change or shows where something came from, and never decorates. The durations and curves are Material 3's.
+
+### Durations
+
+<table>
+  <thead>
+    <tr><th>Token</th><th>Value</th><th>Use</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>motion-duration-fast</code></td><td>100ms</td><td>Control state changes (hover, pressed, colour, a checkbox tick) and the exit of small elements such as tooltips.</td></tr>
+    <tr><td><code>motion-duration-normal</code></td><td>200ms</td><td>Small reveals, and the exit of menus, popovers and snackbars.</td></tr>
+    <tr><td><code>motion-duration-moderate</code></td><td>300ms</td><td>The enter of menus, popovers, snackbars and expanding sections; the exit of dialogs and sheets.</td></tr>
+    <tr><td><code>motion-duration-slow</code></td><td>400ms</td><td>The enter of large surfaces: dialogs, sheets and drawers.</td></tr>
+  </tbody>
+</table>
+
+### Easing
+
+<table>
+  <thead>
+    <tr><th>Token</th><th>Use</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>motion-easing-standard</code></td><td>Elements that change state in place (colour, a switch thumb moving across its track).</td></tr>
+    <tr><td><code>motion-easing-standard-enter</code></td><td>Small elements entering the screen: decelerates into place.</td></tr>
+    <tr><td><code>motion-easing-standard-exit</code></td><td>Small elements leaving the screen: accelerates away.</td></tr>
+    <tr><td><code>motion-easing-emphasized-enter</code></td><td>Large surfaces entering the screen: dialogs, sheets, drawers.</td></tr>
+    <tr><td><code>motion-easing-emphasized-exit</code></td><td>Large surfaces leaving the screen.</td></tr>
+  </tbody>
+</table>
+
+<EasingCurves />
+
+### Rules
+
+- Use the duration and easing tokens, never a literal duration or curve. Under `prefers-reduced-motion: reduce` every duration token becomes `0ms`, enter and exit included, so components that use them respect the setting automatically: elements appear and disappear at once.
+- An exit is shorter than its enter: pair `moderate` in with `normal` out for small elements, and `slow` in with `moderate` out for large surfaces.
+- Enter and exit transitions animate `opacity`, and at most a short `transform` (a few pixels of translation or a scale from 0.95). State changes in place transition colour, background and border. Don't animate layout properties such as `width`, `height` or `margin`.
+- No ripple effect. Focus rings appear immediately.
+
+### Enter and exit with `@starting-style`
+
+Components animate elements that enter and leave the top layer or `display: none` with CSS alone: `@starting-style` gives the values to transition from, and `transition-behavior: allow-discrete` keeps `display` and `overlay` in place until the exit finishes. In browsers without `@starting-style`, the element appears and disappears without a transition, which is the same as reduced motion. Which browsers KPZI supports is decided in [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35).
+
+```css
+.kpzi-menu {
+  opacity: 1;
+  transition:
+    opacity var(--kpzi-motion-duration-normal) var(--kpzi-motion-easing-standard-exit),
+    display var(--kpzi-motion-duration-normal) allow-discrete,
+    overlay var(--kpzi-motion-duration-normal) allow-discrete;
+}
+
+.kpzi-menu:popover-open {
+  transition-duration: var(--kpzi-motion-duration-moderate);
+  transition-timing-function: var(--kpzi-motion-easing-standard-enter);
+}
+
+@starting-style {
+  .kpzi-menu:popover-open {
+    opacity: 0;
+  }
+}
+
+.kpzi-menu:not(:popover-open) {
+  opacity: 0;
+}
+```
 
 <TokenTable prefix="motion" />
-
-- Use the duration tokens, never a literal duration. Under `prefers-reduced-motion: reduce` every duration token becomes `0ms`, so components that use them respect the setting automatically.
-- Transition colour, background and border for state changes. Don't animate size or position.
-- No ripple effect. Focus rings appear immediately.
 
 ## Focus
 
@@ -30,6 +93,6 @@ Every interactive element shows a visible focus ring on `:focus-visible`: a 3px 
 }
 ```
 
-## Open decisions
+## Resolved decisions
 
-- Durations and easings for enter and exit transitions: [#32](https://github.com/maikel-bakker/kpz-design-system/issues/32)
+- **2026-12-18: Motion scale.** Four durations (`fast` 100ms, `normal` 200ms, `moderate` 300ms, `slow` 400ms), Material 3's standard and emphasized enter and exit curves, 0ms for every duration under reduced motion, and `@starting-style` with `allow-discrete` for enter and exit. [#32](https://github.com/maikel-bakker/kpz-design-system/issues/32)
