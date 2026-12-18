@@ -1,0 +1,50 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { TokenTable } from './blocks';
+
+<Meta title="Foundations/Token reference" />
+
+# Token reference
+
+Every token in the system, read from `tokens.json`. The CSS custom properties are in `@kpzi/design-system/tokens.css` (also included in `global.css`).
+
+## Naming
+
+- `--kpzi-<group>-<name>`: `--kpzi-color-action`, `--kpzi-space-4`, `--kpzi-type-label`.
+- `--kpzi-palette-*` are primitives. Don't use them; use the semantic tokens.
+- `--kpzi-<component>-<variant|size>-<property>[-<state>]` are component tokens, for example `--kpzi-button-secondary-text-hover`. They alias semantic tokens. Override them to adjust one component without touching others.
+- State suffixes are `-hover`, `-active` (pressed) and `-disabled`.
+- Names describe a role, not an appearance: `action-subtle`, not `purple-light`.
+
+Component tokens resolve at `:root`. To theme a section, apply `data-kpzi-theme` there; to restyle a component in a section, re-declare its component tokens in that scope.
+
+## Semantic colour
+
+<TokenTable prefix="color.semantic" />
+
+## Spacing, shape and controls
+
+<TokenTable prefix="space" />
+
+<TokenTable prefix="radius" />
+
+<TokenTable prefix="border-width" />
+
+<TokenTable prefix="control" />
+
+## Focus
+
+<TokenTable prefix="focus" />
+
+## Typography
+
+<TokenTable prefix="font" />
+
+<TokenTable prefix="type" />
+
+## Motion
+
+<TokenTable prefix="motion" />
+
+## Button
+
+<TokenTable prefix="component.button" />

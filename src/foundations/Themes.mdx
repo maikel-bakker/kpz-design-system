@@ -1,0 +1,56 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { ThemePanels } from './blocks';
+
+<Meta title="Foundations/Themes" />
+
+# Themes
+
+KPZI ships a light and a dark theme, and both are first-class: every token, component and pattern works in both.
+
+## Following the system, or forcing a theme
+
+By default the page follows the operating system's setting. To force a theme, set `data-kpzi-theme` on `<html>`, or on any element to theme just that section:
+
+```html
+<html data-kpzi-theme="dark">
+  …
+  <aside data-kpzi-theme="light">This panel stays light.</aside>
+</html>
+```
+
+Remove the attribute to follow the system again. In Storybook, use the **Theme** toolbar button.
+
+## How it works
+
+Each semantic colour is written as `light-dark(<light>, <dark>)`. The browser picks a value from the `color-scheme` of the element that uses it: `light dark` on `:root` follows the system, and `data-kpzi-theme` sets `color-scheme` to one of the two. Values resolve where they are used, so components need no theme code, also inside Web Components' shadow roots.
+
+This needs `light-dark()` support: Chrome and Edge 123, Firefox 120, Safari 17.5.
+
+## The same component in both themes
+
+<ThemePanels>
+  {() => (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--kpzi-space-2)' }}>
+      <button type="button" className="kpzi-button kpzi-button--primary">Save changes</button>
+      <button type="button" className="kpzi-button">Preview</button>
+      <button type="button" className="kpzi-button kpzi-button--tertiary">Cancel</button>
+    </div>
+  )}
+</ThemePanels>
+
+## What dark means in KPZI
+
+- Dark is not inverted light. It uses the Material 3 dark tones: dark neutral surfaces, a lighter action colour, and dark text on filled actions.
+- Hover and pressed move away from the canvas in both themes: darker in light, lighter in dark.
+- Raised surfaces are lighter than the canvas in dark, to show elevation.
+
+## Rules for your own code
+
+- Use semantic colour tokens only. Then your UI gets both themes for free.
+- Don't write `prefers-color-scheme` or `[data-kpzi-theme]` rules for colours.
+- Check every screen in both themes, and check contrast in both.
+- Images, icons and illustrations must work on both canvases, or ship a variant per theme.
+
+## Open decisions
+
+- High-contrast theme and forced-colours testing: [#5](https://github.com/maikel-bakker/kpz-design-system/issues/5)

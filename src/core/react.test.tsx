@@ -16,7 +16,11 @@ const props = {
 
 // An unregistered tag: the adapter only maps props to attributes, so no element class is needed.
 const TAG = 'kpzi-unit-adapter';
-const Adapter = createReactAdapter<HTMLElement, typeof props, 'aria-label'>(TAG, props, 'KpziUnitAdapter');
+const Adapter = createReactAdapter<HTMLElement, typeof props, 'aria-label'>(
+  TAG,
+  props,
+  'KpziUnitAdapter',
+);
 
 let container: HTMLDivElement;
 let root: Root;

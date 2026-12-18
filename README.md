@@ -16,6 +16,8 @@ npm install @kpzi/design-system
 
 Load the tokens once, at the root of the page. `global.css` includes the tokens plus base page styles; `tokens.css` is the tokens alone.
 
+The base page styles in `global.css` set the body font, text colour and canvas background from the tokens, `box-sizing: border-box` on every element, `margin: 0` and `min-width: 320px` on `body`, and `font: inherit` on form controls. If your app has its own reset, import `tokens.css` instead and add only what you need.
+
 ```js
 import '@kpzi/design-system/global.css';
 ```
@@ -45,21 +47,24 @@ import '@kpzi/design-system/components.css';
 ```jsx
 import { KpziButton } from '@kpzi/design-system/button/react';
 
-<KpziButton variant="primary" onClick={save}>Save changes</KpziButton>;
+<KpziButton variant="primary" onClick={save}>
+  Save changes
+</KpziButton>;
 ```
 
 **Themes.** The page follows the operating system's light or dark setting. To force one, set `data-kpzi-theme="light"` or `"dark"` on `<html>` or on a section.
 
 ## Package entry points
 
-| Import | Contents |
-| --- | --- |
-| `@kpzi/design-system` | Every component; registers all custom elements |
-| `@kpzi/design-system/button` | `<kpzi-button>` and its types |
-| `@kpzi/design-system/button/react` | The React adapter for the button |
-| `@kpzi/design-system/tokens.css` | Design tokens (CSS custom properties) |
-| `@kpzi/design-system/global.css` | Tokens plus base page styles |
-| `@kpzi/design-system/components.css` | The CSS classes for plain HTML (load tokens first) |
+| Import                                     | Contents                                                                                                      |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `@kpzi/design-system`                      | Every component; registers all custom elements                                                                |
+| `@kpzi/design-system/button`               | `<kpzi-button>` and its types                                                                                 |
+| `@kpzi/design-system/button/react`         | The React adapter for the button                                                                              |
+| `@kpzi/design-system/tokens.css`           | Design tokens (CSS custom properties)                                                                         |
+| `@kpzi/design-system/global.css`           | Tokens plus base page styles                                                                                  |
+| `@kpzi/design-system/components.css`       | The CSS classes for plain HTML (load tokens first)                                                            |
+| `@kpzi/design-system/custom-elements.json` | [Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest) for editors and tooling |
 
 ## Contributing
 

@@ -1,10 +1,11 @@
 // Second half of `npm run build`, after Vite (JavaScript) and tsc (declarations):
 // 1. Bundle the public stylesheets, resolving their @imports, into dist/css.
+//    Fail if a Storybook-only class (.sb-*) reaches the package.
 // 2. Copy hand-written declaration files (src/**/*.d.ts, such as the JSX typings), which tsc does
 //    not emit, into dist/types next to the generated ones.
 import { build } from 'esbuild';
-import { cpSync, globSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { cpSync, globSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 
 const stylesheets = ['tokens', 'global', 'components'];
 
@@ -14,6 +15,14 @@ await build({
   outdir: 'dist/css',
   logLevel: 'warning',
 });
+
+for (const name of stylesheets) {
+  const file = `dist/css/${name}.css`;
+  if (/\.sb-[a-z]/.test(readFileSync(file, 'utf8'))) {
+    console.error(`${file} contains a Storybook-only .sb-* class; keep those in .storybook/.`);
+    process.exit(1);
+  }
+}
 
 for (const file of globSync('src/**/*.d.ts')) {
   if (file.endsWith('vite-env.d.ts')) continue;

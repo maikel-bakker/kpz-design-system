@@ -1,0 +1,55 @@
+name: Component proposal
+description: Propose a new component or a new variant before any code is written.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        KPZI prefers reuse over invention. Check the existing components and patterns in Storybook first, and say why they don't fit.
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      description: The kebab-case name, used as `kpzi-<name>` and `.kpzi-<name>`.
+      placeholder: text-field
+    validations:
+      required: true
+  - type: textarea
+    id: purpose
+    attributes:
+      label: Purpose
+      description: What user problem does it solve? When should it be used, and when not?
+    validations:
+      required: true
+  - type: textarea
+    id: existing
+    attributes:
+      label: Why existing components don't fit
+    validations:
+      required: true
+  - type: textarea
+    id: anatomy
+    attributes:
+      label: Anatomy, variants and states
+      description: Parts, variants, sizes and states (hover, focus, disabled, error, loading, empty).
+  - type: textarea
+    id: native
+    attributes:
+      label: Native element and semantics
+      description: Which native element does the HTML/CSS layer style? Which role and keyboard behaviour does it need?
+    validations:
+      required: true
+  - type: textarea
+    id: api
+    attributes:
+      label: Proposed attributes, slots and events
+  - type: textarea
+    id: tokens
+    attributes:
+      label: Tokens
+      description: Existing semantic tokens it would use, and any new ones it needs (each new colour needs a light and a dark value).
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: Material 3 spec, other design systems, screenshots, real product examples.

@@ -8,25 +8,19 @@
   text-rendering: optimizeLegibility;
 }
 
-* { box-sizing: border-box; }
-
-body { margin: 0; min-width: 320px; background: var(--kpzi-color-canvas); }
-
-button, input, textarea, select { font: inherit; }
-
-/* Storybook specimen helpers. Not part of the public component API. */
-.sb-showcase {
-  display: grid;
-  gap: var(--kpzi-space-6);
-  width: min(100%, 720px);
-  padding: var(--kpzi-space-6);
+* {
+  box-sizing: border-box;
 }
 
-.sb-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--kpzi-space-3); }
-.sb-column { display: grid; gap: var(--kpzi-space-4); }
-.sb-surface {
-  padding: var(--kpzi-space-6);
-  border: var(--kpzi-border-width-thin) solid var(--kpzi-color-border);
-  border-radius: var(--kpzi-radius-lg);
-  background: var(--kpzi-color-surface-raised);
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--kpzi-color-canvas);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
 }

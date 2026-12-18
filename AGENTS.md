@@ -18,12 +18,14 @@ Karpouzi (KPZI) is a code-first design system. The implementation, semantic toke
 5. Write interaction tests through the component's component object (see "Interaction tests" below) and run them in both themes.
 6. Document purpose, anatomy, usage, anti-patterns, accessibility, and APIs, including HTML/CSS usage.
 7. Add or update React adapters only after the core contract is stable.
-8. Run type checking, interaction tests, Storybook build, and relevant accessibility or visual checks.
+8. Run type checking, linting, interaction tests, Storybook build, and relevant accessibility or visual checks.
 9. Use Figma only after the preceding layers agree.
 
 ## Component layers
 
 Every component is built in three layers, top down. Each layer adds to the one above it and never re-implements it.
+
+Start a new component with `npm run new-component -- <name> [--element <tag>]`. It creates every file below (CSS, element, host styles, JSX types, React adapter, component object, stories, interaction stories in both themes, MDX) from one template, adds the stylesheet to `src/styles/components.css`, and prints the remaining steps. The output typechecks and its tests pass as generated; fill in every TODO before the component is complete.
 
 1. **HTML/CSS** (`src/components/<name>/<name>.css`, collected in `src/styles/components.css`). The visual styles as BEM classes on native elements: `.kpzi-<name>`, modifiers `.kpzi-<name>--<modifier>`, inner elements `.kpzi-<name>__<element>`. The bare block class is the default variant and size. States come from native semantics (`:disabled`, `[aria-busy='true']`, `[aria-invalid='true']`), not state classes. Tokens only (component and semantic, never palette). No shadow-only selectors (`:host`, `::slotted`, `:host-context`) and no dependence on JavaScript. It must be usable on its own, without the Web Component.
 2. **Web Component** (`kpzi-<name>.ts`, built on `KpziElement` from `src/core/`). Renders the same classes in its shadow root and adopts the layer's stylesheet unchanged (`styles: [layer, host]`), so both render identically. It adds only behavior (state, keyboard, form association, announcements) and host-only rules (`:host` display, live regions) in a separate sheet. Declare the public API once as a prop schema; observed attributes, accessors, React props and JSX types derive from it.
@@ -68,9 +70,18 @@ Open design-system decisions are GitHub issues labelled `decision` (plus `compon
 - **Resolved:** the PR that settles a decision closes its issue (`Closes #N`), updates the code, tokens and docs, removes the open line, and adds a dated entry to the page's "Resolved decisions" log with a link to the issue.
 - **Known limitations** stay in the docs as facts about current behaviour; a fixable one may link to an issue.
 
+## Linting and formatting
+
+ESLint (`eslint.config.js`) lints TypeScript with type information, React hooks in adapters and stories, and Storybook's CSF rules. Stylelint (`stylelint.config.js`) lints all CSS and enforces the HTML/CSS layer rules in `src/components/**/*.css`: KPZI BEM class names, no raw colours or palette tokens, no shadow-only selectors (`:host`, `::slotted`, `::part`), and no theme-specific CSS (`prefers-color-scheme`, `[data-kpzi-theme]`).
+
+Prettier (`prettier.config.js`) owns formatting for code, CSS, JSON, YAML and Markdown; the linters carry no formatting rules. MDX, `CHANGELOG.md` and generated files are excluded in `.prettierignore`. In Markdown, leave a blank line between a table or list and the text after it, or it becomes part of the table or list.
+
+- Fix the code rather than disabling a rule. A disable comment names the rule and says why on the line above it; unused disable comments are errors.
+- Change a project-wide rule in the config, with the reason next to it.
+
 ## Commits
 
-Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<scope>): <subject>`, for example `feat(button): add destructive variant`. A husky `commit-msg` hook runs commitlint (`commitlint.config.js`), and the `pre-commit` hook runs the type check. CI lints the commits again.
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<scope>): <subject>`, for example `feat(button): add destructive variant`. A husky `commit-msg` hook runs commitlint (`commitlint.config.js`), and the `pre-commit` hook runs the type check and the linters. CI lints the commits again.
 
 - Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 - Scope: the component name (`button`) or the area (`core`, `tokens`, `testing`, `storybook`, `docs`, `ci`, `deps`), in kebab-case.
@@ -92,16 +103,18 @@ The package is `@kpzi/design-system` on npm. Releases are automated with release
 - On every push to `main`, release-please updates a release PR that bumps the version in `package.json` and writes the `CHANGELOG.md` entry from the Conventional Commits since the last release. `feat` and `fix` bump the version; before 1.0 a breaking change bumps the minor version.
 - Merging the release PR tags a GitHub release and publishes to npm through trusted publishing (OIDC, with provenance). No npm token is stored.
 - Do not edit `CHANGELOG.md` or the version by hand in feature PRs. The changelog is only as good as the commit messages, so write titles and `BREAKING CHANGE:` footers for the people who use the package.
-- `npm run build` builds the package into `dist/`; `npm run check-package` builds it and lints it with publint. A new component adds an entry in `vite.lib.config.ts` and matching subpaths in `package.json` "exports".
+- `npm run build` builds the package into `dist/`; `npm run check-package` builds it and lints it with publint. `npm run size` checks each entry point against its brotli budget in `.size-limit.json`; a new entry point gets a budget, and raising one is a deliberate change explained in the PR. A new component adds an entry in `vite.lib.config.ts` and matching subpaths in `package.json` "exports". The build also writes `dist/custom-elements.json` (`scripts/build-manifest.mjs`) from each component's prop schema, the JSDoc on its keys and the class JSDoc (`@slot`, `@csspart`, `@fires`), so document the API there.
 - Merging a release PR publishes publicly, so it needs the user's explicit go-ahead.
 
 ## CI and hosting
 
-`.github/workflows/ci.yml` runs on every pull request and push to `main`: commitlint, type check, unit tests, interaction tests, the package build with publint, and the Storybook build. A push to `main` that passes deploys `storybook-static` to GitHub Pages. Storybook is served from a sub-path, so links and assets in `.storybook/` must be relative (`./brand/…`, not `/brand/…`).
+`.github/workflows/ci.yml` runs on every pull request and push to `main`: commitlint, type check, linting, unit tests, interaction tests, the package build with publint, bundle-size budgets, and the Storybook build. A push to `main` that passes deploys `storybook-static` to GitHub Pages. Storybook is served from a sub-path, so links and assets in `.storybook/` must be relative (`./brand/…`, not `/brand/…`).
 
 ## Commands
 
 - `npm run typecheck`
+- `npm run lint` (ESLint, Stylelint and the Prettier check; `npm run lint-fix` applies the safe fixes)
+- `npm run format` (format everything with Prettier)
 - `npm run test-unit` (unit tests, once)
 - `npm run test-storybook` (interaction tests, once)
 - `npm test` (both projects, watch mode)
@@ -109,4 +122,5 @@ The package is `@kpzi/design-system` on npm. Releases are automated with release
 - `npm run storybook`
 - `npm run build` (the npm package, into `dist/`)
 - `npm run check-package` (build and lint the package with publint)
-
+- `npm run size` (bundle sizes against the budgets in `.size-limit.json`; run after `npm run build`)
+- `npm run new-component -- <name>` (scaffold a new component)

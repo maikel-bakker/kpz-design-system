@@ -102,13 +102,16 @@ const loadingBlocksActivation: Story = {
       await expect(save.isFocused).toBe(true);
     });
 
-    await step('When loading ends, the announcement clears and the button works again', async () => {
-      await finish.click();
-      await save.waitForLoading(false);
-      await expect(save.announcement).toBe('');
-      await save.click();
-      await expect(args.onClick).toHaveBeenCalledTimes(2);
-    });
+    await step(
+      'When loading ends, the announcement clears and the button works again',
+      async () => {
+        await finish.click();
+        await save.waitForLoading(false);
+        await expect(save.announcement).toBe('');
+        await save.click();
+        await expect(args.onClick).toHaveBeenCalledTimes(2);
+      },
+    );
   },
 };
 
@@ -146,12 +149,20 @@ function FormDemo({ onSubmit, onReset }: Pick<InteractionArgs, 'onSubmit' | 'onR
     event.preventDefault();
     const submitter = (event.nativeEvent as SubmitEvent).submitter?.textContent?.trim() ?? '';
     const data = Object.fromEntries(
-      [...new FormData(event.currentTarget).entries()].map(([key, value]) => [key, String(value)]),
+      [...new FormData(event.currentTarget).entries()].map(([key, value]) => [
+        key,
+        typeof value === 'string' ? value : value.name,
+      ]),
     );
     onSubmit(data, submitter);
   };
   return (
-    <form className="sb-column" style={{ width: 'min(100%, 320px)' }} onSubmit={handleSubmit} onReset={() => onReset()}>
+    <form
+      className="sb-column"
+      style={{ width: 'min(100%, 320px)' }}
+      onSubmit={handleSubmit}
+      onReset={() => onReset()}
+    >
       <label className="sb-column" style={{ gap: 'var(--kpzi-space-1)' }}>
         Display name
         <input name="displayName" defaultValue="Maria" />
@@ -191,11 +202,17 @@ const formSubmitAndReset: Story = {
       await expect(blocked.form).toBe(form);
     });
 
-    await step('Clicking a submit button submits its name and value, with the host as submitter', async () => {
-      await save.click();
-      await waitFor(() => expect(args.onSubmit).toHaveBeenCalledTimes(1));
-      await expect(args.onSubmit).toHaveBeenLastCalledWith({ displayName: 'Maria', intent: 'save' }, 'Save profile');
-    });
+    await step(
+      'Clicking a submit button submits its name and value, with the host as submitter',
+      async () => {
+        await save.click();
+        await waitFor(() => expect(args.onSubmit).toHaveBeenCalledTimes(1));
+        await expect(args.onSubmit).toHaveBeenLastCalledWith(
+          { displayName: 'Maria', intent: 'save' },
+          'Save profile',
+        );
+      },
+    );
 
     await step('Enter on a submit button submits too', async () => {
       await save.pressEnter();
@@ -217,12 +234,15 @@ const formSubmitAndReset: Story = {
       await expect(args.onReset).toHaveBeenCalledTimes(1);
     });
 
-    await step('A submit button in a disabled fieldset is disabled and does not submit', async () => {
-      await expect(blocked.isDisabled).toBe(true);
-      await blocked.click();
-      await new Promise((resolve) => setTimeout(resolve, 50));
-      await expect(args.onSubmit).toHaveBeenCalledTimes(2);
-    });
+    await step(
+      'A submit button in a disabled fieldset is disabled and does not submit',
+      async () => {
+        await expect(blocked.isDisabled).toBe(true);
+        await blocked.click();
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        await expect(args.onSubmit).toHaveBeenCalledTimes(2);
+      },
+    );
   },
 };
 

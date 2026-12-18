@@ -36,7 +36,8 @@ const meta: Meta<ButtonArgs> = {
     text: {
       name: 'slot (text)',
       control: 'text',
-      description: 'Slotted visible label text. Provides the accessible name unless `label` is set.',
+      description:
+        'Slotted visible label text. Provides the accessible name unless `label` is set.',
     },
     label: {
       control: 'text',
@@ -69,7 +70,8 @@ const meta: Meta<ButtonArgs> = {
     disabled: { control: 'boolean', table: { defaultValue: { summary: 'false' } } },
     loading: {
       control: 'boolean',
-      description: 'Busy: stays focusable, activation suppressed, spinner shown, `loading-label` announced.',
+      description:
+        'Busy: stays focusable, activation suppressed, spinner shown, `loading-label` announced.',
       table: { defaultValue: { summary: 'false' } },
     },
     fullWidth: {
@@ -78,7 +80,10 @@ const meta: Meta<ButtonArgs> = {
       description: 'Stretch to the container width (narrow and mobile layouts).',
       table: { defaultValue: { summary: 'false' } },
     },
-    name: { control: 'text', description: 'Submitted with `value` when this button submits its form.' },
+    name: {
+      control: 'text',
+      description: 'Submitted with `value` when this button submits its form.',
+    },
     value: { control: 'text' },
   },
   args: {
@@ -200,12 +205,19 @@ function InFormDemo() {
     event.preventDefault();
     const native = event.nativeEvent as SubmitEvent;
     const data = new FormData(event.currentTarget);
-    const entries = [...data.entries()].map(([key, value]) => `${key}=${String(value)}`).join(', ');
+    const entries = [...data.entries()]
+      .map(([key, value]) => `${key}=${typeof value === 'string' ? value : value.name}`)
+      .join(', ');
     const submitter = native.submitter?.textContent?.trim() ?? 'unknown';
     setResult(`Submitted by "${submitter}": ${entries}`);
   };
   return (
-    <form className="sb-column" style={{ width: 'min(100%, 320px)' }} onSubmit={onSubmit} onReset={() => setResult('Form reset.')}>
+    <form
+      className="sb-column"
+      style={{ width: 'min(100%, 320px)' }}
+      onSubmit={onSubmit}
+      onReset={() => setResult('Form reset.')}
+    >
       <label className="sb-column" style={{ gap: 'var(--kpzi-space-1)' }}>
         Display name
         <input name="displayName" defaultValue="Maria" />
@@ -307,7 +319,10 @@ export const AccessibleNameOverride: Story = {
     },
   },
   render: () => (
-    <ul className="sb-column" style={{ listStyle: 'none', margin: 0, padding: 0, width: 'min(100%, 360px)' }}>
+    <ul
+      className="sb-column"
+      style={{ listStyle: 'none', margin: 0, padding: 0, width: 'min(100%, 360px)' }}
+    >
       {['INV-1042', 'INV-1043'].map((invoice) => (
         <li className="sb-row" key={invoice} style={{ justifyContent: 'space-between' }}>
           <span>Invoice {invoice}</span>
@@ -389,7 +404,12 @@ export const HtmlCss: Story = {
           <button type="button" className={`kpzi-button kpzi-button--${variant}`} disabled>
             Save draft
           </button>
-          <button type="button" className={`kpzi-button kpzi-button--${variant}`} aria-busy="true" aria-disabled="true">
+          <button
+            type="button"
+            className={`kpzi-button kpzi-button--${variant}`}
+            aria-busy="true"
+            aria-disabled="true"
+          >
             <span className="kpzi-button__label">Save draft</span>
             <span className="kpzi-button__spinner" aria-hidden="true" />
           </button>

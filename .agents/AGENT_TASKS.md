@@ -107,7 +107,7 @@ Owns integration checks, generated Storybook output, the npm package build, the 
 
 Rules:
 
-- Run type checking, the unit tests (`npm run test-unit`), the interaction tests (`npm run test-storybook`) and the Storybook production build.
+- Run type checking, linting (`npm run lint`), the unit tests (`npm run test-unit`), the interaction tests (`npm run test-storybook`) and the Storybook production build.
 - Confirm the change was reviewed in both the light and the dark theme.
 - Check that docs, stories, exports, and adapters refer to the same API.
 - Run `npm run check-package` and check that every public entry is in `vite.lib.config.ts` and `package.json` "exports".
@@ -126,4 +126,3 @@ For a new component:
 The interaction testing agent may write the component object and tests from the approved API contract while implementation is underway, but the tests must pass against the final code before accessibility review.
 
 Documentation may begin from the approved API contract while implementation is underway, but it must be reconciled against the final code before release.
-

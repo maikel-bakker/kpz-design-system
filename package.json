@@ -38,10 +38,12 @@
     "./tokens.css": "./dist/css/tokens.css",
     "./global.css": "./dist/css/global.css",
     "./components.css": "./dist/css/components.css",
+    "./custom-elements.json": "./dist/custom-elements.json",
     "./package.json": "./package.json"
   },
   "module": "./dist/index.js",
   "types": "./dist/types/index.d.ts",
+  "customElements": "./dist/custom-elements.json",
   "files": [
     "dist",
     "README.md",
@@ -70,8 +72,16 @@
     "test-storybook": "vitest run --project=storybook",
     "postinstall": "playwright install chromium || echo 'Could not download Playwright Chromium. Run npx playwright install chromium before npm run test-storybook.'",
     "prepare": "husky",
-    "build": "vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json && node scripts/build-assets.mjs",
-    "check-package": "npm run build && publint --strict"
+    "build": "vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json && node scripts/build-assets.mjs && node scripts/build-manifest.mjs",
+    "check-package": "npm run build && publint --strict",
+    "size": "size-limit",
+    "lint": "npm run lint-js && npm run lint-css && npm run format-check",
+    "lint-js": "eslint .",
+    "lint-css": "stylelint \"**/*.css\"",
+    "lint-fix": "eslint . --fix && stylelint \"**/*.css\" --fix && prettier --write .",
+    "format": "prettier --write .",
+    "format-check": "prettier --check .",
+    "new-component": "node scripts/new-component.mjs"
   },
   "peerDependencies": {
     "react": ">=18"
@@ -84,22 +94,34 @@
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
+    "@eslint/js": "^10.0.0",
+    "@size-limit/preset-small-lib": "^14.3.0",
     "@storybook/addon-a11y": "^11.0.7",
     "@storybook/addon-docs": "^11.0.7",
     "@storybook/addon-vitest": "^11.0.7",
     "@storybook/react": "^11.0.7",
     "@storybook/react-vite": "^11.0.7",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@vitest/browser-playwright": "^4.1.12",
+    "@vitest/browser-playwright": "^5.1.2",
     "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-storybook": "^11.0.7",
+    "globals": "^17.15.0",
     "husky": "^9.1.7",
     "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
     "publint": "^0.3.25",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "typescript": "^5.7.0",
-    "vite": "^6.0.0",
-    "vitest": "^4.1.12"
+    "size-limit": "^14.3.0",
+    "stylelint": "^18.2.0",
+    "stylelint-config-standard": "^41.1.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   }
 }

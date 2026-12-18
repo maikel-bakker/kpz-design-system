@@ -1,0 +1,35 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { FocusRingSample, TokenTable } from './blocks';
+
+<Meta title="Foundations/Motion and focus" />
+
+# Motion and focus
+
+## Motion
+
+Motion is short and quiet: it confirms a state change and never decorates.
+
+<TokenTable prefix="motion" />
+
+- Use the duration tokens, never a literal duration. Under `prefers-reduced-motion: reduce` every duration token becomes `0ms`, so components that use them respect the setting automatically.
+- Transition colour, background and border for state changes. Don't animate size or position.
+- No ripple effect. Focus rings appear immediately.
+
+## Focus
+
+Every interactive element shows a visible focus ring on `:focus-visible`: a 3px outline in the `focus` colour with a 2px offset. It is drawn with `outline`, so it follows the element's shape and survives Windows forced-colours mode. The ring sits on the surrounding surface and has 3:1 contrast against `canvas`, `surface` and `surface-raised` in both themes.
+
+<FocusRingSample />
+
+<TokenTable prefix="focus" />
+
+```css
+.my-control:focus-visible {
+  outline: var(--kpzi-focus-ring-width) solid var(--kpzi-focus-ring-color);
+  outline-offset: var(--kpzi-focus-ring-offset);
+}
+```
+
+## Open decisions
+
+- Durations and easings for enter and exit transitions: [#32](https://github.com/maikel-bakker/kpz-design-system/issues/32)
