@@ -588,3 +588,93 @@ export function OverlaySample() {
     </ThemePanels>
   );
 }
+
+/**
+ * The page grid of every window size class in both themes, each drawn to scale at the width where
+ * its class starts (compact at 360px): margins and gutters keep their proportion to the window, so
+ * twelve columns still fit in a narrow panel.
+ */
+export function GridClasses() {
+  const classes = ['compact', 'medium', 'expanded', 'large', 'extra-large'];
+  return (
+    <ThemePanels>
+      {() => (
+        <div style={{ display: 'grid', gap: 'var(--kpzi-space-4)' }}>
+          {classes.map((name) => {
+            const columns = Number(token(`grid.${name}.columns`).value);
+            const starts = name === 'compact' ? '0' : show(token(`breakpoint.${name}`).value);
+            const width = name === 'compact' ? 360 : parseFloat(starts);
+            // A length at the class's starting width, scaled to the specimen's own width.
+            const scaled = (part: 'margin' | 'gutter') =>
+              `calc(${parseFloat(show(resolveValue(token(`grid.${name}.${part}`).value)))} / ${width} * 100cqi)`;
+            return (
+              <div key={name} style={{ containerType: 'inline-size' }}>
+                <p style={{ margin: '0 0 var(--kpzi-space-1)', font: 'var(--kpzi-type-label-sm)' }}>
+                  {name} · from {starts} · {columns} columns
+                </p>
+                <div
+                  aria-hidden="true"
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+                    columnGap: scaled('gutter'),
+                    paddingInline: scaled('margin'),
+                    blockSize: 'var(--kpzi-space-8)',
+                    background: 'var(--kpzi-color-surface-raised)',
+                    border: '1px solid var(--kpzi-color-border)',
+                    borderRadius: 'var(--kpzi-radius-sm)',
+                  }}
+                >
+                  {Array.from({ length: columns }, (_, i) => (
+                    <span
+                      key={i}
+                      style={{
+                        background: 'color-mix(in sRGB, var(--kpzi-color-action) 24%, transparent)',
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </ThemePanels>
+  );
+}
+
+/** The live page grid: reads the current class's custom properties, so it follows the window. */
+export function LiveGrid() {
+  return (
+    <ThemePanels>
+      {() => (
+        <div
+          aria-hidden="true"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(var(--kpzi-grid-columns), minmax(0, 1fr))',
+            // Twelve columns are drawn; the ones beyond the current count wrap into hidden rows.
+            gridTemplateRows: '100%',
+            gridAutoRows: 0,
+            overflow: 'hidden',
+            columnGap: 'var(--kpzi-grid-gutter)',
+            paddingInline: 'var(--kpzi-grid-margin)',
+            blockSize: 'var(--kpzi-space-12)',
+            background: 'var(--kpzi-color-surface-raised)',
+            border: '1px solid var(--kpzi-color-border)',
+            borderRadius: 'var(--kpzi-radius-sm)',
+          }}
+        >
+          {Array.from({ length: 12 }, (_, i) => (
+            <span
+              key={i}
+              style={{
+                background: 'color-mix(in sRGB, var(--kpzi-color-action) 24%, transparent)',
+              }}
+            />
+          ))}
+        </div>
+      )}
+    </ThemePanels>
+  );
+}
