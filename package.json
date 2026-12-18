@@ -57,7 +57,9 @@
     "./dist/index.js",
     "./dist/button.js",
     "./dist/button-react.js",
-    "./dist/chunks/*.js"
+    "./dist/chunks/*.js",
+    "./src/index.ts",
+    "./src/components/*/index.ts"
   ],
   "engines": {
     "node": ">=20"
@@ -68,6 +70,7 @@
   "scripts": {
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
+    "check-storybook": "node scripts/check-storybook.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest",
     "test-unit": "vitest run --project=unit",
