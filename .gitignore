@@ -10,6 +10,7 @@ dist/
 coverage/
 __screenshots__/
 .vitest-attachments/
+.vitest/
 test-results/
 
 # Storybook runtime

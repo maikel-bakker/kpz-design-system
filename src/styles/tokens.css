@@ -155,18 +155,6 @@
       var(--kpzi-palette-purple-20),
       var(--kpzi-palette-purple-95)
     );
-    --kpzi-color-action-subtle: light-dark(
-      var(--kpzi-palette-purple-95),
-      var(--kpzi-palette-purple-10)
-    );
-    --kpzi-color-action-subtle-hover: light-dark(
-      var(--kpzi-palette-purple-90),
-      var(--kpzi-palette-purple-20)
-    );
-    --kpzi-color-action-subtle-active: light-dark(
-      var(--kpzi-palette-purple-80),
-      var(--kpzi-palette-purple-30)
-    );
     --kpzi-color-on-action: light-dark(
       var(--kpzi-palette-neutral-100),
       var(--kpzi-palette-purple-20)
@@ -212,6 +200,15 @@
       var(--kpzi-palette-blue-10),
       var(--kpzi-palette-blue-90)
     );
+
+    /*
+     * M3 state layer opacities. Transparent controls (secondary and tertiary buttons, and later
+     * menu items, list rows and icon buttons) show hover and pressed as a layer of their content
+     * colour at this opacity over whatever is behind them, so the cue is equally visible on every
+     * surface. Filled controls use solid tonal steps instead.
+     */
+    --kpzi-state-layer-hover: 0.08;
+    --kpzi-state-layer-pressed: 0.12;
 
     /* Spacing, on a 4px base. */
     --kpzi-space-1: 4px;
@@ -424,8 +421,7 @@
 
     /* M3 outlined button. */
     --kpzi-button-secondary-background: var(--kpzi-color-transparent);
-    --kpzi-button-secondary-background-hover: var(--kpzi-color-action-subtle);
-    --kpzi-button-secondary-background-active: var(--kpzi-color-action-subtle-active);
+    --kpzi-button-secondary-state-layer: var(--kpzi-color-action);
     --kpzi-button-secondary-background-disabled: var(--kpzi-color-transparent);
     --kpzi-button-secondary-text: var(--kpzi-color-action);
     --kpzi-button-secondary-text-hover: var(--kpzi-color-action-hover);
@@ -438,8 +434,7 @@
 
     /* M3 text button. */
     --kpzi-button-tertiary-background: var(--kpzi-color-transparent);
-    --kpzi-button-tertiary-background-hover: var(--kpzi-color-action-subtle);
-    --kpzi-button-tertiary-background-active: var(--kpzi-color-action-subtle-active);
+    --kpzi-button-tertiary-state-layer: var(--kpzi-color-action);
     --kpzi-button-tertiary-background-disabled: var(--kpzi-color-transparent);
     --kpzi-button-tertiary-text: var(--kpzi-color-action);
     --kpzi-button-tertiary-text-hover: var(--kpzi-color-action-hover);
