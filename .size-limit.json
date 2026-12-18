@@ -22,6 +22,12 @@
     "limit": "3 kB"
   },
   {
+    "name": "fonts.css",
+    "path": "dist/css/fonts.css",
+    "limit": "1 kB",
+    "rolldown": false
+  },
+  {
     "name": "global.css",
     "path": "dist/css/global.css",
     "rolldown": false,

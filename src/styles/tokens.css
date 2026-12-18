@@ -160,7 +160,7 @@
 
   /* Typography primitives. */
   --kpzi-font-family-sans:
-    Roboto, system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    'Noto Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --kpzi-font-size-sm: 0.875rem;
   --kpzi-font-size-md: 1rem;
   --kpzi-font-weight-regular: 400;

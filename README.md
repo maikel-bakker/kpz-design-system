@@ -14,9 +14,9 @@ npm install @kpzi/design-system
 
 ## Use
 
-Load the tokens once, at the root of the page. `global.css` includes the tokens plus base page styles; `tokens.css` is the tokens alone.
+Load the tokens once, at the root of the page. `global.css` includes the tokens, the Noto Sans typeface (`fonts.css`, self-hosted from the package) and base page styles; `tokens.css` is the tokens alone.
 
-The base page styles in `global.css` set the body font, text colour and canvas background from the tokens, `box-sizing: border-box` on every element, `margin: 0` and `min-width: 320px` on `body`, and `font: inherit` on form controls. If your app has its own reset, import `tokens.css` instead and add only what you need.
+The base page styles in `global.css` set the body font, text colour and canvas background from the tokens, `box-sizing: border-box` on every element, `margin: 0` and `min-width: 320px` on `body`, and `font: inherit` on form controls. If your app has its own reset, import `tokens.css` and `fonts.css` instead and add only what you need. Your bundler copies the font files from `dist/fonts/`; a Latin page downloads about 36 KB.
 
 ```js
 import '@kpzi/design-system/global.css';
@@ -62,7 +62,8 @@ import { KpziButton } from '@kpzi/design-system/button/react';
 | `@kpzi/design-system/button`               | `<kpzi-button>` and its types                                                                                 |
 | `@kpzi/design-system/button/react`         | The React adapter for the button                                                                              |
 | `@kpzi/design-system/tokens.css`           | Design tokens (CSS custom properties)                                                                         |
-| `@kpzi/design-system/global.css`           | Tokens plus base page styles                                                                                  |
+| `@kpzi/design-system/fonts.css`            | The Noto Sans typeface, self-hosted (included in `global.css`)                                                |
+| `@kpzi/design-system/global.css`           | Tokens, fonts and base page styles                                                                            |
 | `@kpzi/design-system/components.css`       | The CSS classes for plain HTML (load tokens first)                                                            |
 | `@kpzi/design-system/custom-elements.json` | [Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest) for editors and tooling |
 | `@kpzi/design-system/tokens.json`          | The token source in [DTCG format](https://www.designtokens.org/), for design-token tools                      |
