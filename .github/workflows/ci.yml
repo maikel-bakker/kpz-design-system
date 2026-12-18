@@ -41,8 +41,23 @@ jobs:
         if: github.event_name != 'pull_request'
         run: npx commitlint --last --verbose
 
-  verify:
-    name: Typecheck, test and build
+  # lint, test and build run in parallel: each pays for its own npm ci, but the
+  # run finishes sooner and reports every failing check at once.
+  lint:
+    name: Typecheck and lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+
+  test:
+    name: Unit and interaction tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -53,10 +68,19 @@ jobs:
       - run: npm ci
       - name: Install Chromium for browser tests
         run: npx playwright install --with-deps chromium
-      - run: npm run typecheck
-      - run: npm run lint
       - run: npm run test-unit
       - run: npm run test-storybook
+
+  build:
+    name: Build package and Storybook
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
       - name: Build and lint the npm package
         run: npm run check-package
       - name: Check bundle sizes against the budgets in .size-limit.json
@@ -70,7 +94,7 @@ jobs:
 
   deploy:
     name: Deploy Storybook to GitHub Pages
-    needs: [commitlint, verify]
+    needs: [commitlint, lint, test, build]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
