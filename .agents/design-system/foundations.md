@@ -11,56 +11,54 @@ The chapter-by-chapter digest is maintained in [the Practical UI foundations ref
 Visual reference: Material 3 (look and feel, purple primary). The brand palette is the M3 baseline palette itself: the purple primary (`#6750A4` light, `#D0BCFF` dark) and its neutral tones, chosen over palettes generated from the logo colours ([#12](https://github.com/maikel-bakker/kpz-design-system/issues/12)). KPZI keeps its own semantic names, rules and accessibility requirements; M3 is a reference, not a dependency.
 
 - Palette primitives use the M3 baseline tonal values (`purple-40` #6750A4 primary, M3 baseline neutrals and neutral variants). Primitive names carry the M3 tone number.
-- Components follow the M3 shape and type feel (fully rounded buttons, label-large type), but KPZI rules win where they differ: 44px default target, three action weights, solid contrast-checked state colours, Practical UI hierarchy rules.
+- Components follow the M3 shape and type feel (fully rounded buttons, label-large type), but KPZI rules win where they differ: 44px default target, three action weights, contrast-checked state colours (solid tones on filled controls, state layers on transparent ones), Practical UI hierarchy rules.
 - No M3 library, package or role names are consumed. The mapping below is documentation only.
 
-| KPZI semantic token                                              | M3 baseline role                                               | Value                                 |
-| ---------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------- |
-| `canvas`                                                         | surface                                                        | #FFFBFE                               |
-| `surface`                                                        | surface-container-lowest                                       | #FFFFFF                               |
-| `surface-raised`                                                 | surface-container                                              | #F3EDF7                               |
-| `surface-overlay`                                                | surface-container-high                                         | #ECE6F0                               |
-| `scrim`                                                          | scrim (neutral 0) at 32%                                       | #000000 at 32%                        |
-| `shadow-key` / `shadow-ambient`                                  | shadow (neutral 0) at 30% / 15%                                | #000000 at 30% / 15%                  |
-| `surface-disabled`                                               | on-surface at 12% (solid approximation)                        | #E6E0E9                               |
-| `text`                                                           | on-surface                                                     | #1D1B20                               |
-| `text-muted`                                                     | on-surface-variant                                             | #49454F                               |
-| `text-disabled`                                                  | on-surface at 38% (solid approximation)                        | #938F99                               |
-| `border`                                                         | outline-variant                                                | #CAC4D0                               |
-| `border-strong`                                                  | outline                                                        | #79747E                               |
-| `action`                                                         | primary                                                        | #6750A4                               |
-| `on-action`                                                      | on-primary                                                     | #FFFFFF                               |
-| `action-hover` / `action-active`                                 | primary tones 30 / 20 (replaces hover/pressed state layers)    | #4F378B / #381E72                     |
-| `action-subtle` / `action-subtle-hover` / `action-subtle-active` | primary tones 95 / 90 (primary-container) / 80                 | #F6EDFF / #EADDFF / #D0BCFF           |
-| `focus`                                                          | primary                                                        | #6750A4                               |
-| `danger` / `on-danger` / `danger-subtle` / `on-danger-subtle`    | error / on-error / error-container / on-error-container        | #B3261E / #FFFFFF / #F9DEDC / #410E0B |
-| `success`, `warning`, `info` (same four roles)                   | custom colours harmonized to primary, tones 40 / 100 / 90 / 10 | #006C49, #914C00, #4A4DCF (tone 40)   |
+| KPZI semantic token                                           | M3 baseline role                                               | Value                                 |
+| ------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------- |
+| `canvas`                                                      | surface                                                        | #FFFBFE                               |
+| `surface`                                                     | surface-container-lowest                                       | #FFFFFF                               |
+| `surface-raised`                                              | surface-container                                              | #F3EDF7                               |
+| `surface-overlay`                                             | surface-container-high                                         | #ECE6F0                               |
+| `scrim`                                                       | scrim (neutral 0) at 32%                                       | #000000 at 32%                        |
+| `shadow-key` / `shadow-ambient`                               | shadow (neutral 0) at 30% / 15%                                | #000000 at 30% / 15%                  |
+| `surface-disabled`                                            | on-surface at 12% (solid approximation)                        | #E6E0E9                               |
+| `text`                                                        | on-surface                                                     | #1D1B20                               |
+| `text-muted`                                                  | on-surface-variant                                             | #49454F                               |
+| `text-disabled`                                               | on-surface at 38% (solid approximation)                        | #938F99                               |
+| `border`                                                      | outline-variant                                                | #CAC4D0                               |
+| `border-strong`                                               | outline                                                        | #79747E                               |
+| `action`                                                      | primary                                                        | #6750A4                               |
+| `on-action`                                                   | on-primary                                                     | #FFFFFF                               |
+| `action-hover` / `action-active`                              | primary tones 30 / 20 (replaces hover/pressed state layers)    | #4F378B / #381E72                     |
+| `focus`                                                       | primary                                                        | #6750A4                               |
+| `danger` / `on-danger` / `danger-subtle` / `on-danger-subtle` | error / on-error / error-container / on-error-container        | #B3261E / #FFFFFF / #F9DEDC / #410E0B |
+| `success`, `warning`, `info` (same four roles)                | custom colours harmonized to primary, tones 40 / 100 / 90 / 10 | #006C49, #914C00, #4A4DCF (tone 40)   |
 
 Dark theme (M3 baseline dark scheme, same purple primary):
 
-| KPZI semantic token                                              | M3 baseline dark role                                         | Value                                 |
-| ---------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------- |
-| `canvas`                                                         | surface                                                       | #141218                               |
-| `surface`                                                        | surface-container-lowest                                      | #0F0D13                               |
-| `surface-raised`                                                 | surface-container                                             | #211F26                               |
-| `surface-overlay`                                                | surface-container-high                                        | #2B2930                               |
-| `scrim`                                                          | scrim at 50% (KPZI: darker than M3's 32%)                     | #000000 at 50%                        |
-| `shadow-key` / `shadow-ambient`                                  | shadow at 30% / 15%                                           | #000000 at 30% / 15%                  |
-| `surface-disabled`                                               | on-surface at 12% (solid approximation, neutral 22)           | #36343B                               |
-| `text`                                                           | on-surface                                                    | #E6E0E9                               |
-| `text-muted`                                                     | on-surface-variant                                            | #CAC4D0                               |
-| `text-disabled`                                                  | on-surface at 38% (solid approximation, neutral variant 50)   | #79747E                               |
-| `border`                                                         | outline-variant                                               | #49454F                               |
-| `border-strong`                                                  | outline                                                       | #938F99                               |
-| `action`                                                         | primary                                                       | #D0BCFF                               |
-| `on-action`                                                      | on-primary                                                    | #381E72                               |
-| `action-hover` / `action-active`                                 | primary tones 90 / 95                                         | #EADDFF / #F6EDFF                     |
-| `action-subtle` / `action-subtle-hover` / `action-subtle-active` | primary tones 10 / 20 / 30 (primary-container)                | #21005D / #381E72 / #4F378B           |
-| `focus`                                                          | primary                                                       | #D0BCFF                               |
-| `danger` / `on-danger` / `danger-subtle` / `on-danger-subtle`    | error / on-error / error-container / on-error-container       | #F2B8B5 / #601410 / #8C1D18 / #F9DEDC |
-| `success`, `warning`, `info` (same four roles)                   | custom colours harmonized to primary, tones 80 / 20 / 30 / 90 | #6DDBA7, #FFB77F, #C0C1FF (tone 80)   |
+| KPZI semantic token                                           | M3 baseline dark role                                         | Value                                 |
+| ------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------- |
+| `canvas`                                                      | surface                                                       | #141218                               |
+| `surface`                                                     | surface-container-lowest                                      | #0F0D13                               |
+| `surface-raised`                                              | surface-container                                             | #211F26                               |
+| `surface-overlay`                                             | surface-container-high                                        | #2B2930                               |
+| `scrim`                                                       | scrim at 50% (KPZI: darker than M3's 32%)                     | #000000 at 50%                        |
+| `shadow-key` / `shadow-ambient`                               | shadow at 30% / 15%                                           | #000000 at 30% / 15%                  |
+| `surface-disabled`                                            | on-surface at 12% (solid approximation, neutral 22)           | #36343B                               |
+| `text`                                                        | on-surface                                                    | #E6E0E9                               |
+| `text-muted`                                                  | on-surface-variant                                            | #CAC4D0                               |
+| `text-disabled`                                               | on-surface at 38% (solid approximation, neutral variant 50)   | #79747E                               |
+| `border`                                                      | outline-variant                                               | #49454F                               |
+| `border-strong`                                               | outline                                                       | #938F99                               |
+| `action`                                                      | primary                                                       | #D0BCFF                               |
+| `on-action`                                                   | on-primary                                                    | #381E72                               |
+| `action-hover` / `action-active`                              | primary tones 90 / 95                                         | #EADDFF / #F6EDFF                     |
+| `focus`                                                       | primary                                                       | #D0BCFF                               |
+| `danger` / `on-danger` / `danger-subtle` / `on-danger-subtle` | error / on-error / error-container / on-error-container       | #F2B8B5 / #601410 / #8C1D18 / #F9DEDC |
+| `success`, `warning`, `info` (same four roles)                | custom colours harmonized to primary, tones 80 / 20 / 30 / 90 | #6DDBA7, #FFB77F, #C0C1FF (tone 80)   |
 
-KPZI keeps semantic names rather than M3 role names because the semantic names describe purpose in KPZI terms (canvas, action, text-muted) and stay valid if the visual reference changes. KPZI uses solid tonal steps for hover and pressed instead of M3's translucent state layers so every state has a fixed, testable contrast ratio and themes can re-map them directly.
+KPZI keeps semantic names rather than M3 role names because the semantic names describe purpose in KPZI terms (canvas, action, text-muted) and stay valid if the visual reference changes. Filled controls use solid tonal steps for hover and pressed (`action-hover`, `action-active`), so their states have exact, testable colours. Transparent controls use M3 state layers (`state-layer.hover` 8%, `state-layer.pressed` 12%, of their content colour), so the cue is equally visible on every surface; the contrast record checks text and outlines on the layer over each surface.
 
 ## Product principle
 
@@ -128,7 +126,7 @@ Elevation is a shadow and a surface tone together ([#30](https://github.com/maik
 - The `color.semantic.*` layer drops the `semantic` segment in CSS (`color.semantic.action` becomes `--kpzi-color-action`).
 - Palette primitives are emitted as `--kpzi-palette-*` so they cannot be confused with semantic colour. Components never reference `--kpzi-palette-*`.
 - Component tokens are `--kpzi-<component>-<variant|size>-<property>[-<state>]`, for example `--kpzi-button-secondary-text-hover`, `--kpzi-button-sm-min-height`. They alias semantic tokens only.
-- Names describe role, not appearance (`action-subtle`, not `purple-light`). State suffixes are `-hover`, `-active` (pressed) and `-disabled`; focus uses the shared focus ring tokens.
+- Names describe role, not appearance (`text-muted`, not `grey-dark`). State suffixes are `-hover`, `-active` (pressed) and `-disabled`; focus uses the shared focus ring tokens.
 - Typography roles expose longhand parts (`-family`, `-size`, `-weight`, `-line-height`) and a `font` shorthand (`--kpzi-type-label`). Font sizes and label line height use `rem` so they follow user text-size settings.
 - Themes override the semantic layer. Component tokens are declared at `:root`, but `light-dark()` stays unresolved through `var()` and picks its value from the `color-scheme` of the element that uses it. So `data-kpzi-theme` works on `<html>` or on any section, including the shadow roots inside it, with no re-declared component tokens (tested in `src/foundations/themes.test.ts`).
 
@@ -153,7 +151,7 @@ Elevation is a shadow and a surface tone together ([#30](https://github.com/maik
   - **secondary** = M3 outlined: no fill, `action` text, 1px `border-strong` (M3 outline) border.
   - **tertiary** = M3 text: no fill or border, `action` text.
 - Secondary is outlined rather than tonal because the outline gives a non-colour boundary (3:1 against every validated surface), keeps a clear visual step between the three weights, and needs no additional secondary-container palette. A tonal fill (`primary-container`) reads close to a hovered filled button and weakens the hierarchy.
-- States: primary hover and pressed step the fill darker (`action-hover`, `action-active`). Secondary and tertiary hover add an `action-subtle` fill with `action-hover` text; pressed uses `action-subtle-active` with `action-active` text. The secondary border becomes `action` when pressed because `border-strong` falls to 2.67:1 against the pressed fill.
+- States: primary hover and pressed step the fill darker (`action-hover`, `action-active`). Secondary and tertiary hover add an 8% `action` state layer with `action-hover` text; pressed uses a 12% layer with `action-active` text. The secondary border becomes `action` when pressed, a stronger cue than `border-strong`.
 - Shape and type: fully rounded (`radius-pill`), label `type.label` 14px / 500 / 20px (M3 label-large) for both sizes.
 - Sizes: **md** (default) uses `control-height-md` 44px min height and `space-6` (24px) inline padding. **sm** uses `control-height-sm` 32px and `space-3` (12px) inline padding. Both define `padding-block` so wrapped labels do not touch the edge.
 - Target size: md meets the 44px recommendation. sm is below 44px; it meets WCAG 2.2 SC 2.5.8 (24px minimum) on its own because it is 32px tall and the inline padding alone gives at least 24px width, but use it only in dense, pointer-first contexts with at least `space-2` between adjacent targets. Prefer md on touch layouts.
@@ -164,79 +162,77 @@ Elevation is a shadow and a surface tone together ([#30](https://github.com/maik
 
 ### Contrast record (WCAG 2.x relative luminance)
 
-The pairs and their requirements are data in `src/foundations/contrast.ts`, which the Colour page in Storybook renders. `npm run test-unit` (`src/foundations/contrast.test.ts`) checks every pair against its requirement in both themes, and checks that the tables below list the same pairs with the computed ratios. After a token change, update the ratios the test reports; to rely on a new pair, add it to `contrast.ts` and to both tables.
+The pairs and their requirements are data in `src/foundations/contrast.ts`, which the Colour page in Storybook renders. `npm run test-unit` (`src/foundations/contrast.test.ts`) checks every pair against its requirement in both themes, and checks that the tables below list the same pairs with the computed ratios. After a token change, update the ratios the test reports; to rely on a new pair, add it to `contrast.ts` and to both tables. A background written `surface+hover` or `surface+pressed` is that surface under an `action` state layer at the `state-layer.hover` (8%) or `state-layer.pressed` (12%) opacity.
 
 Light theme:
 
-| Pair                                                                                  | Ratio                       | Requirement                                |
-| ------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------ |
-| `on-action` on `action` (primary rest)                                                | 6.44:1                      | 4.5:1 pass                                 |
-| `on-action` on `action-hover`                                                         | 9.33:1                      | 4.5:1 pass                                 |
-| `on-action` on `action-active`                                                        | 13.15:1                     | 4.5:1 pass                                 |
-| `action` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`          | 6.28 / 6.44 / 5.60 / 5.26:1 | 4.5:1 pass                                 |
-| `action` fill boundary vs `canvas` / `surface` / `surface-raised` / `surface-overlay` | 6.28 / 6.44 / 5.60 / 5.26:1 | 3:1 pass                                   |
-| `action-hover` on `action-subtle` (secondary/tertiary hover)                          | 8.21:1                      | 4.5:1 pass                                 |
-| `action-active` on `action-subtle-active` (pressed)                                   | 7.71:1                      | 4.5:1 pass                                 |
-| `action` on `action-subtle`                                                           | 5.67:1                      | 4.5:1 pass                                 |
-| `border-strong` vs `canvas` / `surface` / `surface-raised` / `surface-overlay`        | 4.44 / 4.55 / 3.96 / 3.72:1 | 3:1 pass                                   |
-| `border-strong` vs `action-subtle` (hover)                                            | 4.01:1                      | 3:1 pass                                   |
-| `border-strong` vs `action-subtle-active`                                             | 2.67:1                      | fails 3:1, so pressed border uses `action` |
-| `focus` ring vs `canvas` / `surface` / `surface-raised` / `surface-overlay`           | 6.28 / 6.44 / 5.60 / 5.26:1 | 3:1 pass                                   |
-| `text` on `canvas` / `surface-raised` / `surface-overlay`                             | 16.65 / 14.85 / 13.94:1     | 4.5:1 pass                                 |
-| `text-muted` on `canvas` / `surface-raised` / `surface-overlay`                       | 9.11 / 8.13 / 7.63:1        | 4.5:1 pass                                 |
-| `info` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`            | 6.29 / 6.45 / 5.61 / 5.27:1 | 4.5:1 pass                                 |
-| `on-info` on `info`                                                                   | 6.45:1                      | 4.5:1 pass                                 |
-| `on-info-subtle` on `info-subtle`                                                     | 13.32:1                     | 4.5:1 pass                                 |
-| `info` on `info-subtle`                                                               | 5.01:1                      | 4.5:1 pass                                 |
-| `success` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`         | 6.32 / 6.48 / 5.64 / 5.29:1 | 4.5:1 pass                                 |
-| `on-success` on `success`                                                             | 6.48:1                      | 4.5:1 pass                                 |
-| `on-success-subtle` on `success-subtle`                                               | 13.27:1                     | 4.5:1 pass                                 |
-| `success` on `success-subtle`                                                         | 5.02:1                      | 4.5:1 pass                                 |
-| `warning` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`         | 6.33 / 6.49 / 5.64 / 5.29:1 | 4.5:1 pass                                 |
-| `on-warning` on `warning`                                                             | 6.49:1                      | 4.5:1 pass                                 |
-| `on-warning-subtle` on `warning-subtle`                                               | 13.25:1                     | 4.5:1 pass                                 |
-| `warning` on `warning-subtle`                                                         | 5.03:1                      | 4.5:1 pass                                 |
-| `danger` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`          | 6.38 / 6.54 / 5.69 / 5.34:1 | 4.5:1 pass                                 |
-| `on-danger` on `danger`                                                               | 6.54:1                      | 4.5:1 pass                                 |
-| `on-danger-subtle` on `danger-subtle`                                                 | 12.77:1                     | 4.5:1 pass                                 |
-| `danger` on `danger-subtle`                                                           | 5.14:1                      | 4.5:1 pass                                 |
-| `text-disabled` on `surface-disabled` / `canvas`                                      | 2.44 / 3.09:1               | exempt (disabled)                          |
+| Pair                                                                                                                     | Ratio                         | Requirement       |
+| ------------------------------------------------------------------------------------------------------------------------ | ----------------------------- | ----------------- |
+| `on-action` on `action` (primary rest)                                                                                   | 6.44:1                        | 4.5:1 pass        |
+| `on-action` on `action-hover`                                                                                            | 9.33:1                        | 4.5:1 pass        |
+| `on-action` on `action-active`                                                                                           | 13.15:1                       | 4.5:1 pass        |
+| `action` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                             | 6.28 / 6.44 / 5.60 / 5.26:1   | 4.5:1 pass        |
+| `action` fill boundary vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                    | 6.28 / 6.44 / 5.60 / 5.26:1   | 3:1 pass          |
+| `action-hover` on `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`                    | 8.11 / 8.33 / 7.26 / 6.85:1   | 4.5:1 pass        |
+| `action-active` on `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed`           | 10.78 / 11.07 / 9.70 / 9.15:1 | 4.5:1 pass        |
+| `border-strong` vs `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`                   | 3.96 / 4.06 / 3.55 / 3.34:1   | 3:1 pass          |
+| `action` (pressed border) vs `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed` | 5.28 / 5.42 / 4.75 / 4.48:1   | 3:1 pass          |
+| `border-strong` vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                           | 4.44 / 4.55 / 3.96 / 3.72:1   | 3:1 pass          |
+| `focus` ring vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                              | 6.28 / 6.44 / 5.60 / 5.26:1   | 3:1 pass          |
+| `text` on `canvas` / `surface-raised` / `surface-overlay`                                                                | 16.65 / 14.85 / 13.94:1       | 4.5:1 pass        |
+| `text-muted` on `canvas` / `surface-raised` / `surface-overlay`                                                          | 9.11 / 8.13 / 7.63:1          | 4.5:1 pass        |
+| `info` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                               | 6.29 / 6.45 / 5.61 / 5.27:1   | 4.5:1 pass        |
+| `on-info` on `info`                                                                                                      | 6.45:1                        | 4.5:1 pass        |
+| `on-info-subtle` on `info-subtle`                                                                                        | 13.32:1                       | 4.5:1 pass        |
+| `info` on `info-subtle`                                                                                                  | 5.01:1                        | 4.5:1 pass        |
+| `success` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                            | 6.32 / 6.48 / 5.64 / 5.29:1   | 4.5:1 pass        |
+| `on-success` on `success`                                                                                                | 6.48:1                        | 4.5:1 pass        |
+| `on-success-subtle` on `success-subtle`                                                                                  | 13.27:1                       | 4.5:1 pass        |
+| `success` on `success-subtle`                                                                                            | 5.02:1                        | 4.5:1 pass        |
+| `warning` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                            | 6.33 / 6.49 / 5.64 / 5.29:1   | 4.5:1 pass        |
+| `on-warning` on `warning`                                                                                                | 6.49:1                        | 4.5:1 pass        |
+| `on-warning-subtle` on `warning-subtle`                                                                                  | 13.25:1                       | 4.5:1 pass        |
+| `warning` on `warning-subtle`                                                                                            | 5.03:1                        | 4.5:1 pass        |
+| `danger` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                             | 6.38 / 6.54 / 5.69 / 5.34:1   | 4.5:1 pass        |
+| `on-danger` on `danger`                                                                                                  | 6.54:1                        | 4.5:1 pass        |
+| `on-danger-subtle` on `danger-subtle`                                                                                    | 12.77:1                       | 4.5:1 pass        |
+| `danger` on `danger-subtle`                                                                                              | 5.14:1                        | 4.5:1 pass        |
+| `text-disabled` on `surface-disabled` / `canvas`                                                                         | 2.44 / 3.09:1                 | exempt (disabled) |
 
 Dark theme:
 
-| Pair                                                                                  | Ratio                         | Requirement                                              |
-| ------------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------- |
-| `on-action` on `action` (primary rest)                                                | 7.71:1                        | 4.5:1 pass                                               |
-| `on-action` on `action-hover`                                                         | 10.20:1                       | 4.5:1 pass                                               |
-| `on-action` on `action-active`                                                        | 11.57:1                       | 4.5:1 pass                                               |
-| `action` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`          | 10.91 / 11.33 / 9.56 / 8.42:1 | 4.5:1 pass                                               |
-| `action` fill boundary vs `canvas` / `surface` / `surface-raised` / `surface-overlay` | 10.91 / 11.33 / 9.56 / 8.42:1 | 3:1 pass                                                 |
-| `action-hover` on `action-subtle` (secondary/tertiary hover)                          | 13.32:1                       | 4.5:1 pass                                               |
-| `action-active` on `action-subtle-active` (pressed)                                   | 8.21:1                        | 4.5:1 pass                                               |
-| `action` on `action-subtle`                                                           | 10.08:1                       | 4.5:1 pass                                               |
-| `border-strong` vs `canvas` / `surface` / `surface-raised` / `surface-overlay`        | 5.87 / 6.10 / 5.14 / 4.53:1   | 3:1 pass                                                 |
-| `border-strong` vs `action-subtle` (hover)                                            | 5.42:1                        | 3:1 pass                                                 |
-| `border-strong` vs `action-subtle-active`                                             | 2.94:1                        | fails 3:1, so pressed border uses `action` (as in light) |
-| `focus` ring vs `canvas` / `surface` / `surface-raised` / `surface-overlay`           | 10.91 / 11.33 / 9.56 / 8.42:1 | 3:1 pass                                                 |
-| `text` on `canvas` / `surface-raised` / `surface-overlay`                             | 14.35 / 12.57 / 11.08:1       | 4.5:1 pass                                               |
-| `text-muted` on `canvas` / `surface-raised` / `surface-overlay`                       | 10.91 / 9.56 / 8.42:1         | 4.5:1 pass                                               |
-| `info` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`            | 10.90 / 11.32 / 9.56 / 8.42:1 | 4.5:1 pass                                               |
-| `on-info` on `info`                                                                   | 7.71:1                        | 4.5:1 pass                                               |
-| `on-info-subtle` on `info-subtle`                                                     | 7.25:1                        | 4.5:1 pass                                               |
-| `info` on `info-subtle`                                                               | 5.48:1                        | 4.5:1 pass                                               |
-| `success` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`         | 10.93 / 11.35 / 9.58 / 8.44:1 | 4.5:1 pass                                               |
-| `on-success` on `success`                                                             | 7.76:1                        | 4.5:1 pass                                               |
-| `on-success-subtle` on `success-subtle`                                               | 7.21:1                        | 4.5:1 pass                                               |
-| `success` on `success-subtle`                                                         | 5.46:1                        | 4.5:1 pass                                               |
-| `warning` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`         | 10.92 / 11.34 / 9.57 / 8.43:1 | 4.5:1 pass                                               |
-| `on-warning` on `warning`                                                             | 7.70:1                        | 4.5:1 pass                                               |
-| `on-warning-subtle` on `warning-subtle`                                               | 7.24:1                        | 4.5:1 pass                                               |
-| `warning` on `warning-subtle`                                                         | 5.49:1                        | 4.5:1 pass                                               |
-| `danger` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`          | 10.89 / 11.31 / 9.54 / 8.41:1 | 4.5:1 pass                                               |
-| `on-danger` on `danger`                                                               | 7.66:1                        | 4.5:1 pass                                               |
-| `on-danger-subtle` on `danger-subtle`                                                 | 7.17:1                        | 4.5:1 pass                                               |
-| `danger` on `danger-subtle`                                                           | 5.34:1                        | 4.5:1 pass                                               |
-| `text-disabled` on `surface-disabled` / `canvas`                                      | 2.70 / 4.08:1                 | exempt (disabled)                                        |
+| Pair                                                                                                                     | Ratio                          | Requirement       |
+| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------ | ----------------- |
+| `on-action` on `action` (primary rest)                                                                                   | 7.71:1                         | 4.5:1 pass        |
+| `on-action` on `action-hover`                                                                                            | 10.20:1                        | 4.5:1 pass        |
+| `on-action` on `action-active`                                                                                           | 11.57:1                        | 4.5:1 pass        |
+| `action` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                             | 10.91 / 11.33 / 9.56 / 8.42:1  | 4.5:1 pass        |
+| `action` fill boundary vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                    | 10.91 / 11.33 / 9.56 / 8.42:1  | 3:1 pass          |
+| `action-hover` on `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`                    | 12.42 / 13.13 / 10.60 / 9.29:1 | 4.5:1 pass        |
+| `action-active` on `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed`           | 12.92 / 13.66 / 10.95 / 9.56:1 | 4.5:1 pass        |
+| `border-strong` vs `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`                   | 5.05 / 5.35 / 4.32 / 3.78:1    | 3:1 pass          |
+| `action` (pressed border) vs `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed` | 8.62 / 9.11 / 7.30 / 6.37:1    | 3:1 pass          |
+| `border-strong` vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                           | 5.87 / 6.10 / 5.14 / 4.53:1    | 3:1 pass          |
+| `focus` ring vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                              | 10.91 / 11.33 / 9.56 / 8.42:1  | 3:1 pass          |
+| `text` on `canvas` / `surface-raised` / `surface-overlay`                                                                | 14.35 / 12.57 / 11.08:1        | 4.5:1 pass        |
+| `text-muted` on `canvas` / `surface-raised` / `surface-overlay`                                                          | 10.91 / 9.56 / 8.42:1          | 4.5:1 pass        |
+| `info` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                               | 10.90 / 11.32 / 9.56 / 8.42:1  | 4.5:1 pass        |
+| `on-info` on `info`                                                                                                      | 7.71:1                         | 4.5:1 pass        |
+| `on-info-subtle` on `info-subtle`                                                                                        | 7.25:1                         | 4.5:1 pass        |
+| `info` on `info-subtle`                                                                                                  | 5.48:1                         | 4.5:1 pass        |
+| `success` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                            | 10.93 / 11.35 / 9.58 / 8.44:1  | 4.5:1 pass        |
+| `on-success` on `success`                                                                                                | 7.76:1                         | 4.5:1 pass        |
+| `on-success-subtle` on `success-subtle`                                                                                  | 7.21:1                         | 4.5:1 pass        |
+| `success` on `success-subtle`                                                                                            | 5.46:1                         | 4.5:1 pass        |
+| `warning` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                            | 10.92 / 11.34 / 9.57 / 8.43:1  | 4.5:1 pass        |
+| `on-warning` on `warning`                                                                                                | 7.70:1                         | 4.5:1 pass        |
+| `on-warning-subtle` on `warning-subtle`                                                                                  | 7.24:1                         | 4.5:1 pass        |
+| `warning` on `warning-subtle`                                                                                            | 5.49:1                         | 4.5:1 pass        |
+| `danger` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                             | 10.89 / 11.31 / 9.54 / 8.41:1  | 4.5:1 pass        |
+| `on-danger` on `danger`                                                                                                  | 7.66:1                         | 4.5:1 pass        |
+| `on-danger-subtle` on `danger-subtle`                                                                                    | 7.17:1                         | 4.5:1 pass        |
+| `danger` on `danger-subtle`                                                                                              | 5.34:1                         | 4.5:1 pass        |
+| `text-disabled` on `surface-disabled` / `canvas`                                                                         | 2.70 / 4.08:1                  | exempt (disabled) |
 
 ## Component acceptance criteria
 
@@ -271,9 +267,7 @@ Each item is tracked in a GitHub issue labelled `decision`, where it is discusse
 
 - **Danger / destructive action treatment.** No danger Button variant yet. The `danger` colour roles exist (M3 error, with `on-danger` and contrast recorded), but there are no `danger-hover` or `danger-active` tokens. Decide whether destructive actions get a variant or use the existing weights plus confirmation and undo. [#4](https://github.com/maikel-bakker/kpz-design-system/issues/4)
 - **High contrast.** Light and dark exist; a high-contrast theme does not. Forced-colors behaviour is relied on (outline focus, real borders) but not yet tested in Windows High Contrast. [#5](https://github.com/maikel-bakker/kpz-design-system/issues/5)
-- **Hover fill visibility.** The subtle hover fill is faint against the canvas in both themes (dark `action-subtle` on `surface-raised` is 1.05:1). Text colour change and the outline carry the hover cue. [#6](https://github.com/maikel-bakker/kpz-design-system/issues/6)
 - **Fonts for other scripts.** Noto Sans does not cover Arabic, Hebrew or CJK, which fall back to the system face. [#61](https://github.com/maikel-bakker/kpz-design-system/issues/61)
-- **M3 state layers.** KPZI uses solid tonal hover and pressed colours rather than translucent state layers. Revisit only if a theme needs state layers over arbitrary surfaces. [#14](https://github.com/maikel-bakker/kpz-design-system/issues/14)
 - **Tertiary affordance.** Tertiary (M3 text) relies on colour and position to read as interactive at rest. Decide whether context is sufficient or whether a non-colour cue (underline) is needed in some placements. [#9](https://github.com/maikel-bakker/kpz-design-system/issues/9)
 - **Icon system not defined.** No icon sizes, stroke, naming or icon-only button rules yet. Icon-in-button sizing (M3 uses 18px) and accessible-name rules must be decided before Button gains icon slots. [#3](https://github.com/maikel-bakker/kpz-design-system/issues/3)
 - **Breakpoints and layout grid.** No breakpoint, grid, gutter or container-width tokens exist, although a 12-column grid is the stated direction. [#31](https://github.com/maikel-bakker/kpz-design-system/issues/31)
@@ -284,6 +278,7 @@ Each item is tracked in a GitHub issue labelled `decision`, where it is discusse
 
 ## Resolved decisions
 
+- **2026-12-18: State layers.** A hybrid: filled controls keep solid tonal hover and pressed steps; transparent controls use M3 state layers (`state-layer.hover` 0.08, `state-layer.pressed` 0.12) mixed with `color-mix()` in the HTML/CSS layer. Replaces `action-subtle`, `action-subtle-hover` and `action-subtle-active`, which were nearly invisible on `surface-raised` (1.01:1 light, 1.05:1 dark). [#14](https://github.com/maikel-bakker/kpz-design-system/issues/14), [#6](https://github.com/maikel-bakker/kpz-design-system/issues/6)
 - **2026-12-18: No global styles.** KPZI styles only what it owns. `global.css` (a page reset) is removed from the package, and apps import `tokens.css` and `fonts.css`; Storybook keeps its own canvas styles in `.storybook/canvas.css`. Component CSS selects only `.kpzi-*` classes and depends on `tokens.css` alone, enforced by Stylelint and `src/foundations/isolation.test.ts`. The stylesheets sit in the `kpzi.tokens` and `kpzi.components` cascade layers, so app styles win; an unlayered app reset therefore also beats the plain-HTML classes, which apps avoid with `@layer reset, kpzi;`. No opt-in base stylesheet: the page is the app's. Rules: "No global styles" in AGENTS.md. [#63](https://github.com/maikel-bakker/kpz-design-system/issues/63)
 - **2026-12-18: Elevation, layering and scrim.** Elevation is a shadow and a surface tone together: `elevation-1` to `elevation-5` are the M3 shadow levels in both themes, and overlays sit on the new `surface-overlay` (M3 surface-container-high), which carries the elevation in dark. `scrim` is black at 32% in light and 50% in dark. Overlays use the top layer (native `<dialog>` with `showModal()`, the `popover` attribute) instead of a z-index scale; only in-page stacking has tokens (`layer-raised`, `layer-sticky`). Elevated surfaces keep a transparent border that forced-colors mode draws. Chosen over shadow-only (menus barely lift in dark), tone-only in dark, M3's 32% scrim in dark, and a full z-index scale. Rules: "Shape and elevation". [#30](https://github.com/maikel-bakker/kpz-design-system/issues/30)
 - **2026-12-18: Status colours.** Four statuses (`info`, `success`, `warning`, `danger`), each with `<status>`, `on-<status>`, `<status>-subtle` and `on-<status>-subtle` in both themes. `danger` is the M3 baseline error palette; the others are M3 custom colours harmonized towards the primary, chosen over unharmonized hues for a more unified look, with the known trade-off that `info` sits close to `action`. All pairs meet 4.5:1 and are in the contrast record. The provisional `green-*`, `amber-*` and `red-*` primitives are replaced by tonal `red-`, `green-`, `orange-` and `blue-` primitives. [#16](https://github.com/maikel-bakker/kpz-design-system/issues/16), [#11](https://github.com/maikel-bakker/kpz-design-system/issues/11)

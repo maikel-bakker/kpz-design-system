@@ -52,7 +52,7 @@ function documentedPairs(theme: Theme) {
       .split('|')
       .slice(1, 4)
       .map((c) => c.trim());
-    const [fg, ...bgs] = [...pairCell.matchAll(/`([a-z-]+)`/g)].map((m) => m[1]);
+    const [fg, ...bgs] = [...pairCell.matchAll(/`([a-z+-]+)`/g)].map((m) => m[1]);
     const ratios = [...ratioCell.matchAll(/\d+\.\d+/g)].map((m) => Number(m[0]));
     const requirement: Requirement = requirementCell.startsWith('exempt')
       ? 'exempt'

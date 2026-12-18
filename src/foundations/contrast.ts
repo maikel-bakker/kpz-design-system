@@ -4,7 +4,7 @@
  * against its requirement, and checks that the tables in `.agents/design-system/foundations.md`
  * list the same pairs with the same ratios. Add a pair here when a component starts relying on it.
  */
-import { colorIn, contrastRatio } from './tokens';
+import { colorIn, contrastRatio, token } from './tokens';
 
 export type Theme = 'light' | 'dark';
 export const THEMES: readonly Theme[] = ['light', 'dark'];
@@ -15,7 +15,11 @@ export type Requirement = 'text' | 'non-text' | 'exempt';
 export const MINIMUM: Record<Requirement, number> = { text: 4.5, 'non-text': 3, exempt: 0 };
 
 export interface ContrastPair {
-  /** Semantic colour names, without `color.semantic.`. */
+  /**
+   * Semantic colour names, without `color.semantic.`. A background written `<surface>+hover` or
+   * `<surface>+pressed` is that surface under an `action` state layer at the `state-layer.hover`
+   * or `state-layer.pressed` opacity: what a secondary or tertiary button shows in that state.
+   */
   fg: string;
   bg: string;
   requirement: Requirement;
@@ -36,6 +40,37 @@ const pairs = (
 
 const SURFACES = ['canvas', 'surface', 'surface-raised', 'surface-overlay'];
 
+/** Every surface under a state layer: `canvas+hover`, `surface+hover`, ... */
+const layered = (state: 'hover' | 'pressed') => SURFACES.map((s) => `${s}+${state}`);
+
+/** The colour a state layer is mixed from. */
+export const STATE_LAYER_COLOR = 'action';
+
+/** Splits `surface+hover` into its surface and state; a plain name has no state. */
+export function parseBackground(bg: string): { surface: string; state?: 'hover' | 'pressed' } {
+  const [surface, state] = bg.split('+');
+  return { surface, state: state as 'hover' | 'pressed' | undefined };
+}
+
+/** `color` laid over `under` at `opacity`, in sRGB, as `color-mix(in sRGB, …)` renders it. */
+function composite(color: string, under: string, opacity: number): string {
+  const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const [top, bottom] = [channels(color), channels(under)];
+  return `#${top
+    .map((c, i) => Math.round(c * opacity + bottom[i] * (1 - opacity)))
+    .map((c) => c.toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
+/** A background's hex value in one theme, with its state layer composited if it has one. */
+export function backgroundIn(bg: string, theme: Theme): string {
+  const { surface, state } = parseBackground(bg);
+  const base = colorIn(`color.semantic.${surface}`, theme);
+  if (!state) return base;
+  const opacity = Number(token(`state-layer.${state}`).value);
+  return composite(colorIn(`color.semantic.${STATE_LAYER_COLOR}`, theme), base, opacity);
+}
+
 export const CONTRAST_PAIRS: ContrastPair[] = [
   ...pairs('text', ['canvas', 'surface-raised', 'surface-overlay'], 'text', { note: 'Body text' }),
   ...pairs('text-muted', ['canvas', 'surface-raised', 'surface-overlay'], 'text', {
@@ -46,17 +81,13 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   }),
   ...pairs('action', SURFACES, 'text', { note: 'Secondary and tertiary labels' }),
   ...pairs('action', SURFACES, 'non-text', { note: 'Primary button fill boundary' }),
-  ...pairs('action-hover', ['action-subtle'], 'text', { note: 'Secondary and tertiary hover' }),
-  ...pairs('action-active', ['action-subtle-active'], 'text', {
+  ...pairs('action-hover', layered('hover'), 'text', { note: 'Secondary and tertiary hover' }),
+  ...pairs('action-active', layered('pressed'), 'text', {
     note: 'Secondary and tertiary pressed',
   }),
-  ...pairs('action', ['action-subtle'], 'text'),
   ...pairs('border-strong', SURFACES, 'non-text', { note: 'Control boundaries' }),
-  ...pairs('border-strong', ['action-subtle'], 'non-text', { note: 'Secondary hover border' }),
-  ...pairs('border-strong', ['action-subtle-active'], 'non-text', {
-    knownFailure: true,
-    note: 'Fails, so the pressed secondary border uses action',
-  }),
+  ...pairs('border-strong', layered('hover'), 'non-text', { note: 'Secondary hover border' }),
+  ...pairs('action', layered('pressed'), 'non-text', { note: 'Secondary pressed border' }),
   ...pairs('focus', SURFACES, 'non-text', { note: 'Focus ring' }),
   ...pairs('info', SURFACES, 'text', { note: 'Info text and icons' }),
   ...pairs('on-info', ['info'], 'text', { note: 'Filled info mark' }),
@@ -81,10 +112,7 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
 
 /** The pair's contrast ratio in one theme. */
 export function contrastOf(pair: Pick<ContrastPair, 'fg' | 'bg'>, theme: Theme): number {
-  return contrastRatio(
-    colorIn(`color.semantic.${pair.fg}`, theme),
-    colorIn(`color.semantic.${pair.bg}`, theme),
-  );
+  return contrastRatio(colorIn(`color.semantic.${pair.fg}`, theme), backgroundIn(pair.bg, theme));
 }
 
 /** Whether the pair meets its requirement in one theme. Exempt pairs always do. */
