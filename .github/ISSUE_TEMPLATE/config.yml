@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Storybook and docs
+    url: https://maikel-bakker.github.io/kpz-design-system/
+    about: Usage, API and accessibility notes for every component.

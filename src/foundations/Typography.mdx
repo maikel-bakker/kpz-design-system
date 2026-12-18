@@ -1,0 +1,39 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { TokenTable, TypeRoles } from './blocks';
+
+<Meta title="Foundations/Typography" />
+
+# Typography
+
+Text is styled by **role**, not by picking a size. Each role is a set of tokens: `-family`, `-size`, `-weight` and `-line-height`, plus a `font` shorthand you can use directly:
+
+```css
+.my-label {
+  font: var(--kpzi-type-label);
+}
+```
+
+Font sizes and the label line height are in `rem`, so they follow the user's text-size setting.
+
+## Roles
+
+<TypeRoles />
+
+More roles (display, heading, caption, code) are planned, each with size, weight, line height and a maximum measure.
+
+## Rules
+
+- Use a role token, not a raw font size.
+- Keep body text to a readable measure, around 60 to 75 characters a line.
+- Use weight and size for hierarchy before colour. `text-muted` is for secondary text, not for headings.
+- Don't put meaning in text styling alone, such as bold for "required".
+
+## Primitives
+
+The roles are built from these. Use the roles in components.
+
+<TokenTable prefix="font" />
+
+## Open decisions
+
+- Typeface: Roboto is first in the stack but is not loaded as a web font, so most platforms show the system UI face. [#13](https://github.com/maikel-bakker/kpz-design-system/issues/13)

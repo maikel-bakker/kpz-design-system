@@ -77,7 +77,8 @@
     "lint-css": "stylelint \"**/*.css\"",
     "lint-fix": "eslint . --fix && stylelint \"**/*.css\" --fix && prettier --write .",
     "format": "prettier --write .",
-    "format-check": "prettier --check ."
+    "format-check": "prettier --check .",
+    "new-component": "node scripts/new-component.mjs"
   },
   "peerDependencies": {
     "react": ">=18"

@@ -2,6 +2,8 @@
 
 This is the initial KPZI foundation contract. It uses the Practical UI approach as a reference point while keeping the system's rules, naming, and implementation decisions owned by Karpouzi.
 
+The consumer-facing version is the **Foundations** section in Storybook (`src/foundations/*.mdx`). Its tables, swatches and contrast record are read from [tokens.json](tokens.json), so they follow token changes on their own; prose changes here that matter to consumers also go there.
+
 The chapter-by-chapter digest is maintained in [the Practical UI foundations reference](../skills/practical-ui-foundations/references/practical-ui-digest.md). This document is the shorter system-level contract; the reference is the working guidance for implementation and review.
 
 ## Visual reference

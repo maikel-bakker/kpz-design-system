@@ -13,6 +13,7 @@
     "src/**/*.test.ts",
     "src/**/*.test.tsx",
     "src/**/*.object.ts",
-    "src/testing"
+    "src/testing",
+    "src/foundations"
   ]
 }

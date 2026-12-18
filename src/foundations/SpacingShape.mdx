@@ -1,0 +1,32 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { RadiusScale, SpacingScale, TokenTable } from './blocks';
+
+<Meta title="Foundations/Spacing and shape" />
+
+# Spacing and shape
+
+## Spacing
+
+A 4px base unit. Use the scale for padding, gaps and margins; don't invent in-between values. Closer elements read as related, so use smaller steps inside a group and larger steps between groups.
+
+<SpacingScale />
+
+## Radius
+
+A small radius scale. Buttons are fully rounded (`radius-pill`), following Material 3.
+
+<RadiusScale />
+
+<TokenTable prefix="radius" />
+
+## Borders
+
+Borders and surface contrast do most of the grouping work; shadows are for layering, not decoration.
+
+<TokenTable prefix="border-width" />
+
+## Control heights and targets
+
+The default control height is 44px, the recommended touch target. The small size (32px) still meets the WCAG 2.2 minimum target size of 24px, but use it only in dense, pointer-first layouts with at least `space-2` between targets.
+
+<TokenTable prefix="control" />

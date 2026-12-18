@@ -7,6 +7,24 @@ const config: StorybookConfig = {
     name: '@storybook/react-vite',
     options: {},
   },
+  // Sidebar order: the introduction, then foundations in reading order, then components.
+  storySorts: [
+    {
+      order: [
+        'Introduction',
+        'Foundations',
+        [
+          'Colour',
+          'Typography',
+          'Spacing and shape',
+          'Motion and focus',
+          'Themes',
+          'Token reference',
+        ],
+        'Components',
+      ],
+    },
+  ],
   staticDirs: [{ from: './brand', to: '/brand' }],
 };
 

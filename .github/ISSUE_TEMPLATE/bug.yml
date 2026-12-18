@@ -1,0 +1,66 @@
+name: Bug report
+description: Something in a component, token or the package doesn't work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. A minimal reproduction (plain HTML is fine) helps the most.
+  - type: input
+    id: component
+    attributes:
+      label: Component or area
+      description: For example `kpzi-button`, `tokens.css`, the React adapter, the package exports.
+    validations:
+      required: true
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Layer
+      multiple: true
+      options:
+        - HTML/CSS classes
+        - Web Component
+        - React adapter
+        - Tokens
+        - Package / build
+        - Docs / Storybook
+    validations:
+      required: true
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme
+      multiple: true
+      options:
+        - Light
+        - Dark
+        - Both
+        - Not theme-related
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps or code to reproduce
+      render: html
+    validations:
+      required: true
+  - type: textarea
+    id: a11y
+    attributes:
+      label: Accessibility impact
+      description: Does it affect keyboard use, focus, screen readers, contrast or reduced motion? Name the assistive technology if you used one.
+  - type: input
+    id: env
+    attributes:
+      label: Version and browser
+      placeholder: '@kpzi/design-system 0.2.0, Firefox 133, macOS'
+    validations:
+      required: true
