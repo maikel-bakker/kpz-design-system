@@ -1,19 +1,19 @@
 import type { Decorator, Preview } from '@storybook/react';
 import '../src/styles/global.css';
 import '../src/styles/components.css';
-import { kpzDarkTheme, kpzLightTheme, prefersDark } from './kpz-storybook-themes';
+import { kpziDarkTheme, kpziLightTheme, prefersDark } from './kpzi-storybook-themes';
 
-type KpzTheme = 'system' | 'light' | 'dark';
+type KpziTheme = 'system' | 'light' | 'dark';
 
 /**
  * Applies the toolbar theme to the preview document. `system` removes the attribute so the
  * tokens follow the operating system (`color-scheme: light dark`).
  */
-const withKpzTheme: Decorator = (Story, context) => {
-  const theme = (context.globals.kpzTheme ?? 'system') as KpzTheme;
+const withKpziTheme: Decorator = (Story, context) => {
+  const theme = (context.globals.kpziTheme ?? 'system') as KpziTheme;
   const root = document.documentElement;
-  if (theme === 'system') delete root.dataset.kpzTheme;
-  else root.dataset.kpzTheme = theme;
+  if (theme === 'system') delete root.dataset.kpziTheme;
+  else root.dataset.kpziTheme = theme;
   return Story();
 };
 
@@ -23,14 +23,14 @@ const preview: Preview = {
     controls: { expanded: true },
     a11y: { test: 'todo' },
     // Docs pages follow the OS preference, like the Storybook UI. Reload to pick up an OS change.
-    docs: { theme: prefersDark() ? kpzDarkTheme : kpzLightTheme },
+    docs: { theme: prefersDark() ? kpziDarkTheme : kpziLightTheme },
     backgrounds: {
-      options: { canvas: { name: 'Canvas', value: 'var(--kpz-color-canvas)' } },
+      options: { canvas: { name: 'Canvas', value: 'var(--kpzi-color-canvas)' } },
     },
   },
   globalTypes: {
-    kpzTheme: {
-      description: 'KPZ colour theme',
+    kpziTheme: {
+      description: 'KPZI colour theme',
       toolbar: {
         title: 'Theme',
         icon: 'contrast',
@@ -45,9 +45,9 @@ const preview: Preview = {
   },
   initialGlobals: {
     backgrounds: { value: 'canvas' },
-    kpzTheme: 'system',
+    kpziTheme: 'system',
   },
-  decorators: [withKpzTheme],
+  decorators: [withKpziTheme],
 };
 
 export default preview;

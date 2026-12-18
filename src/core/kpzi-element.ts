@@ -2,10 +2,10 @@ import { toAttributeName } from './props';
 import type { PropKey, PropSchema, PropValues } from './props';
 
 /**
- * Dependency-free base for KPZ custom elements.
+ * Dependency-free base for KPZI custom elements.
  *
  * ```ts
- * export class KpzThing extends KpzElement({ props: thingProps, styles: thingStyles }) {
+ * export class KpziThing extends KpziElement({ props: thingProps, styles: thingStyles }) {
  *   constructor() {
  *     super();
  *     // build the shadow DOM in this.renderRoot, then:
@@ -26,7 +26,7 @@ import type { PropKey, PropSchema, PropValues } from './props';
  * `useDefineForClassFields` they would shadow the generated accessors.
  */
 
-export interface KpzElementOptions<S extends PropSchema> {
+export interface KpziElementOptions<S extends PropSchema> {
   /** Public attribute/property API. */
   props: S;
   /**
@@ -38,7 +38,7 @@ export interface KpzElementOptions<S extends PropSchema> {
   shadow?: ShadowRootInit;
 }
 
-interface KpzElementConfig {
+interface KpziElementConfig {
   props: PropSchema;
   attributeToKey: ReadonlyMap<string, string>;
   styles: readonly string[];
@@ -46,14 +46,14 @@ interface KpzElementConfig {
   sheets: CSSStyleSheet[] | null | undefined;
 }
 
-const CONFIG = Symbol('kpz.config');
+const CONFIG = Symbol('kpzi.config');
 
-type ConfiguredConstructor = { [CONFIG]: KpzElementConfig };
+type ConfiguredConstructor = { [CONFIG]: KpziElementConfig };
 
 const supportsConstructableSheets = (): boolean =>
   typeof CSSStyleSheet !== 'undefined' && 'replaceSync' in CSSStyleSheet.prototype;
 
-const adoptStyles = (root: ShadowRoot, config: KpzElementConfig): void => {
+const adoptStyles = (root: ShadowRoot, config: KpziElementConfig): void => {
   if (config.styles.length === 0) return;
   if (config.sheets === undefined) {
     config.sheets = supportsConstructableSheets()
@@ -75,7 +75,7 @@ const adoptStyles = (root: ShadowRoot, config: KpzElementConfig): void => {
   }
 };
 
-export abstract class KpzElementBase<S extends PropSchema> extends HTMLElement {
+export abstract class KpziElementBase<S extends PropSchema> extends HTMLElement {
   /** The element's shadow root. */
   protected readonly renderRoot: ShadowRoot;
 
@@ -106,24 +106,24 @@ export abstract class KpzElementBase<S extends PropSchema> extends HTMLElement {
   }
 }
 
-export interface KpzElementClass<S extends PropSchema> {
-  new (): KpzElementBase<S> & PropValues<S>;
-  readonly prototype: KpzElementBase<S> & PropValues<S>;
+export interface KpziElementClass<S extends PropSchema> {
+  new (): KpziElementBase<S> & PropValues<S>;
+  readonly prototype: KpziElementBase<S> & PropValues<S>;
   /** The schema, for adapters, docs and stories. */
   readonly props: S;
   readonly observedAttributes: string[];
 }
 
 /** Creates the base class for one component from its prop schema. */
-export function KpzElement<S extends PropSchema>(options: KpzElementOptions<S>): KpzElementClass<S> {
+export function KpziElement<S extends PropSchema>(options: KpziElementOptions<S>): KpziElementClass<S> {
   const { props, shadow = { mode: 'open' } } = options;
   const styles = options.styles === undefined ? [] : typeof options.styles === 'string' ? [options.styles] : [...options.styles];
   const attributeToKey = new Map(Object.keys(props).map((key) => [toAttributeName(key), key]));
   const observedAttributes = [...attributeToKey.keys()];
 
-  abstract class Configured extends KpzElementBase<S> {
+  abstract class Configured extends KpziElementBase<S> {
     static readonly props = props;
-    static readonly [CONFIG]: KpzElementConfig = {
+    static readonly [CONFIG]: KpziElementConfig = {
       props,
       attributeToKey,
       styles,
@@ -151,7 +151,7 @@ export function KpzElement<S extends PropSchema>(options: KpzElementOptions<S>):
     });
   }
 
-  return Configured as unknown as KpzElementClass<S>;
+  return Configured as unknown as KpziElementClass<S>;
 }
 
 /** Registers a custom element once. Safe when a module is evaluated twice (HMR, duplicate bundles). */

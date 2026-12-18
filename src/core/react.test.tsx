@@ -15,8 +15,8 @@ const props = {
 };
 
 // An unregistered tag: the adapter only maps props to attributes, so no element class is needed.
-const TAG = 'kpz-unit-adapter';
-const Adapter = createReactAdapter<HTMLElement, typeof props, 'aria-label'>(TAG, props, 'KpzUnitAdapter');
+const TAG = 'kpzi-unit-adapter';
+const Adapter = createReactAdapter<HTMLElement, typeof props, 'aria-label'>(TAG, props, 'KpziUnitAdapter');
 
 let container: HTMLDivElement;
 let root: Root;
@@ -36,7 +36,7 @@ const host = () => container.querySelector(TAG) as HTMLElement;
 
 describe('createReactAdapter()', () => {
   it('sets the display name', () => {
-    expect(Adapter.displayName).toBe('KpzUnitAdapter');
+    expect(Adapter.displayName).toBe('KpziUnitAdapter');
   });
 
   it('maps camelCase schema props to kebab-case attributes', () => {

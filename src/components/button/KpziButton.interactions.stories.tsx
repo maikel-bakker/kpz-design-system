@@ -5,11 +5,11 @@ import { expect, fn, waitFor } from 'storybook/test';
 import { inTheme } from '../../testing';
 import './index';
 import type {} from './jsx';
-import { KpzButtonObject } from './kpz-button.object';
+import { KpziButtonObject } from './kpzi-button.object';
 
 /**
- * Interaction tests for `<kpz-button>`. Each behaviour is exported once per theme (`inTheme`), so
- * light and dark are both exercised. All interaction goes through `KpzButtonObject`.
+ * Interaction tests for `<kpzi-button>`. Each behaviour is exported once per theme (`inTheme`), so
+ * light and dark are both exercised. All interaction goes through `KpziButtonObject`.
  * Run them with `npm run test-storybook`, or from the Storybook sidebar ("Run component tests").
  */
 
@@ -37,12 +37,12 @@ type Story = StoryObj<InteractionArgs>;
 
 const click: Story = {
   render: ({ onClick }) => (
-    <kpz-button variant="primary" onClick={onClick}>
+    <kpzi-button variant="primary" onClick={onClick}>
       Save changes
-    </kpz-button>
+    </kpzi-button>
   ),
   play: async ({ args, canvasElement, userEvent }) => {
-    const save = KpzButtonObject.get(canvasElement, 'Save changes', { user: userEvent });
+    const save = KpziButtonObject.get(canvasElement, 'Save changes', { user: userEvent });
     await expect(save.isDisabled).toBe(false);
     await expect(save.isLoading).toBe(false);
     await save.click();
@@ -59,7 +59,7 @@ function LoadingDemo({ onClick }: Pick<InteractionArgs, 'onClick'>) {
   const [saving, setSaving] = useState(false);
   return (
     <div className="sb-row">
-      <kpz-button
+      <kpzi-button
         variant="primary"
         loading={saving || undefined}
         loading-label="Saving invoice"
@@ -69,10 +69,10 @@ function LoadingDemo({ onClick }: Pick<InteractionArgs, 'onClick'>) {
         }}
       >
         Save invoice
-      </kpz-button>
-      <kpz-button variant="secondary" onClick={() => setSaving(false)}>
+      </kpzi-button>
+      <kpzi-button variant="secondary" onClick={() => setSaving(false)}>
         Finish saving
-      </kpz-button>
+      </kpzi-button>
     </div>
   );
 }
@@ -80,8 +80,8 @@ function LoadingDemo({ onClick }: Pick<InteractionArgs, 'onClick'>) {
 const loadingBlocksActivation: Story = {
   render: ({ onClick }) => <LoadingDemo onClick={onClick} />,
   play: async ({ args, canvasElement, userEvent, step }) => {
-    const save = KpzButtonObject.get(canvasElement, 'Save invoice', { user: userEvent });
-    const finish = KpzButtonObject.get(canvasElement, 'Finish saving', { user: userEvent });
+    const save = KpziButtonObject.get(canvasElement, 'Save invoice', { user: userEvent });
+    const finish = KpziButtonObject.get(canvasElement, 'Finish saving', { user: userEvent });
 
     await step('First click starts loading and announces it', async () => {
       await save.click();
@@ -119,12 +119,12 @@ export const LoadingBlocksActivationDark = inTheme('dark', loadingBlocksActivati
 
 const disabled: Story = {
   render: ({ onClick }) => (
-    <kpz-button variant="primary" disabled onClick={onClick}>
+    <kpzi-button variant="primary" disabled onClick={onClick}>
       Save changes
-    </kpz-button>
+    </kpzi-button>
   ),
   play: async ({ args, canvasElement, userEvent }) => {
-    const save = KpzButtonObject.get(canvasElement, 'Save changes', { user: userEvent });
+    const save = KpziButtonObject.get(canvasElement, 'Save changes', { user: userEvent });
     await expect(save.isDisabled).toBe(true);
     await expect(save.isFocusable).toBe(false);
 
@@ -152,24 +152,24 @@ function FormDemo({ onSubmit, onReset }: Pick<InteractionArgs, 'onSubmit' | 'onR
   };
   return (
     <form className="sb-column" style={{ width: 'min(100%, 320px)' }} onSubmit={handleSubmit} onReset={() => onReset()}>
-      <label className="sb-column" style={{ gap: 'var(--kpz-space-1)' }}>
+      <label className="sb-column" style={{ gap: 'var(--kpzi-space-1)' }}>
         Display name
         <input name="displayName" defaultValue="Maria" />
       </label>
       <div className="sb-row">
-        <kpz-button variant="primary" type="submit" name="intent" value="save">
+        <kpzi-button variant="primary" type="submit" name="intent" value="save">
           Save profile
-        </kpz-button>
-        <kpz-button variant="secondary" type="reset">
+        </kpzi-button>
+        <kpzi-button variant="secondary" type="reset">
           Reset
-        </kpz-button>
-        <kpz-button variant="tertiary">Preview</kpz-button>
+        </kpzi-button>
+        <kpzi-button variant="tertiary">Preview</kpzi-button>
       </div>
       <fieldset disabled style={{ margin: 0 }}>
         <legend>Disabled fieldset</legend>
-        <kpz-button variant="secondary" type="submit">
+        <kpzi-button variant="secondary" type="submit">
           Cannot submit
-        </kpz-button>
+        </kpzi-button>
       </fieldset>
     </form>
   );
@@ -179,10 +179,10 @@ const formSubmitAndReset: Story = {
   render: ({ onSubmit, onReset }) => <FormDemo onSubmit={onSubmit} onReset={onReset} />,
   play: async ({ args, canvas, canvasElement, userEvent, step }) => {
     const options = { user: userEvent };
-    const save = KpzButtonObject.get(canvasElement, 'Save profile', options);
-    const reset = KpzButtonObject.get(canvasElement, 'Reset', options);
-    const preview = KpzButtonObject.get(canvasElement, 'Preview', options);
-    const blocked = KpzButtonObject.get(canvasElement, 'Cannot submit', options);
+    const save = KpziButtonObject.get(canvasElement, 'Save profile', options);
+    const reset = KpziButtonObject.get(canvasElement, 'Reset', options);
+    const preview = KpziButtonObject.get(canvasElement, 'Preview', options);
+    const blocked = KpziButtonObject.get(canvasElement, 'Cannot submit', options);
     const input = canvas.getByLabelText('Display name');
 
     await step('Buttons are associated with their form', async () => {
@@ -233,12 +233,12 @@ export const FormSubmitAndResetDark = inTheme('dark', formSubmitAndReset);
 
 const keyboard: Story = {
   render: ({ onClick }) => (
-    <kpz-button variant="secondary" onClick={onClick}>
+    <kpzi-button variant="secondary" onClick={onClick}>
       Save draft
-    </kpz-button>
+    </kpzi-button>
   ),
   play: async ({ args, canvasElement, userEvent, step }) => {
-    const save = KpzButtonObject.get(canvasElement, 'Save draft', { user: userEvent });
+    const save = KpziButtonObject.get(canvasElement, 'Save draft', { user: userEvent });
 
     await step('Focus lands on the inner button and shows the focus ring', async () => {
       await save.focus();

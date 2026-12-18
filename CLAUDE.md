@@ -4,21 +4,21 @@
 
 ## Agent roles in Claude Code
 
-The KPZ roles from `.agents/AGENT_TASKS.md` are available as subagents in `.claude/agents/`. The main session acts as the **coordinator / design-system lead**: it splits work into bounded workstreams, assigns file ownership before parallel work, and hands off to the role subagents.
+The KPZI roles from `.agents/AGENT_TASKS.md` are available as subagents in `.claude/agents/`. The main session acts as the **coordinator / design-system lead**: it splits work into bounded workstreams, assigns file ownership before parallel work, and hands off to the role subagents.
 
 | Role | Subagent |
 |---|---|
-| Foundations and tokens steward | `kpz-foundations` |
-| Component implementation | `kpz-component` |
-| Interaction and unit testing (component objects, core) | `kpz-testing` |
-| Documentation and information architecture | `kpz-docs` |
-| Accessibility and visual QA | `kpz-a11y-qa` |
-| Release and regression | `kpz-release` |
+| Foundations and tokens steward | `kpzi-foundations` |
+| Component implementation | `kpzi-component` |
+| Interaction and unit testing (component objects, core) | `kpzi-testing` |
+| Documentation and information architecture | `kpzi-docs` |
+| Accessibility and visual QA | `kpzi-a11y-qa` |
+| Release and regression | `kpzi-release` |
 
 Recommended handoff for a new component:
-`coordinator → kpz-foundations → kpz-component + kpz-docs → kpz-testing → kpz-a11y-qa → kpz-release`
+`coordinator → kpzi-foundations → kpzi-component + kpzi-docs → kpzi-testing → kpzi-a11y-qa → kpzi-release`
 
-`kpz-testing` writes or updates the component object and interaction tests for every component change, and its passing `npm run test-storybook` run is required evidence before accessibility review.
+`kpzi-testing` writes or updates the component object and interaction tests for every component change, and its passing `npm run test-storybook` run is required evidence before accessibility review.
 
 Two subagents must never edit the same component or token source at the same time without an explicit handoff.
 

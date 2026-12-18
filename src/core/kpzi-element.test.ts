@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { KpzElement, defineElement } from './kpz-element';
+import { KpziElement, defineElement } from './kpzi-element';
 import { bool, oneOf, str } from './props';
 
 const props = {
@@ -10,12 +10,12 @@ const props = {
 
 let tagCounter = 0;
 /** A fresh tag per test: custom element registrations cannot be undone. */
-const nextTag = () => `kpz-unit-${++tagCounter}`;
+const nextTag = () => `kpzi-unit-${++tagCounter}`;
 
 /** Defines a test element and returns its class, with every `update` call recorded. */
-function defineTestElement(options: Partial<Parameters<typeof KpzElement<typeof props>>[0]> = {}) {
+function defineTestElement(options: Partial<Parameters<typeof KpziElement<typeof props>>[0]> = {}) {
   const calls: string[][] = [];
-  class TestElement extends KpzElement({ props, ...options }) {
+  class TestElement extends KpziElement({ props, ...options }) {
     constructor() {
       super();
       this.updateAll();
@@ -42,7 +42,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('KpzElement()', () => {
+describe('KpziElement()', () => {
   it('derives observedAttributes from the schema in kebab-case', () => {
     const { TestElement } = defineTestElement();
     expect(TestElement.observedAttributes).toEqual(['variant', 'disabled', 'loading-label']);

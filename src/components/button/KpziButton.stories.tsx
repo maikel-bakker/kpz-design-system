@@ -3,16 +3,16 @@ import type { FormEvent } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import './index';
 import type {} from './jsx';
-import type { KpzButtonSize, KpzButtonType, KpzButtonVariant } from './kpz-button';
-import { KpzButton as KpzButtonReact } from './react';
+import type { KpziButtonSize, KpziButtonType, KpziButtonVariant } from './kpzi-button';
+import { KpziButton as KpziButtonReact } from './react';
 
 interface ButtonArgs {
   text: string;
   label: string;
   loadingLabel: string;
-  variant: KpzButtonVariant;
-  size: KpzButtonSize;
-  type: KpzButtonType;
+  variant: KpziButtonVariant;
+  size: KpziButtonSize;
+  type: KpziButtonType;
   disabled: boolean;
   loading: boolean;
   fullWidth: boolean;
@@ -20,7 +20,7 @@ interface ButtonArgs {
   value: string;
 }
 
-const VARIANTS: KpzButtonVariant[] = ['primary', 'secondary', 'tertiary'];
+const VARIANTS: KpziButtonVariant[] = ['primary', 'secondary', 'tertiary'];
 
 const meta: Meta<ButtonArgs> = {
   title: 'Components/Button',
@@ -28,7 +28,7 @@ const meta: Meta<ButtonArgs> = {
     docs: {
       description: {
         component:
-          '`<kpz-button>` is a form-associated Web Component wrapping a native `<button>`. Three action weights (primary, secondary, tertiary), two sizes, disabled and loading states. Use one primary action per meaningful context.',
+          '`<kpzi-button>` is a form-associated Web Component wrapping a native `<button>`. Three action weights (primary, secondary, tertiary), two sizes, disabled and loading states. Use one primary action per meaningful context.',
       },
     },
   },
@@ -101,7 +101,7 @@ type Story = StoryObj<ButtonArgs>;
 
 export const Playground: Story = {
   render: ({ text, label, loadingLabel, fullWidth, disabled, loading, name, value, ...attrs }) => (
-    <kpz-button
+    <kpzi-button
       {...attrs}
       label={label || undefined}
       loading-label={loadingLabel || undefined}
@@ -112,7 +112,7 @@ export const Playground: Story = {
       full-width={fullWidth || undefined}
     >
       {text}
-    </kpz-button>
+    </kpzi-button>
   ),
 };
 
@@ -120,9 +120,9 @@ export const Variants: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
     <div className="sb-row">
-      <kpz-button variant="primary">Save changes</kpz-button>
-      <kpz-button variant="secondary">Cancel</kpz-button>
-      <kpz-button variant="tertiary">Learn more</kpz-button>
+      <kpzi-button variant="primary">Save changes</kpzi-button>
+      <kpzi-button variant="secondary">Cancel</kpzi-button>
+      <kpzi-button variant="tertiary">Learn more</kpzi-button>
     </div>
   ),
 };
@@ -133,12 +133,12 @@ export const Sizes: Story = {
     <div className="sb-column">
       {VARIANTS.map((variant) => (
         <div className="sb-row" key={variant}>
-          <kpz-button variant={variant} size="md">
+          <kpzi-button variant={variant} size="md">
             Medium {variant}
-          </kpz-button>
-          <kpz-button variant={variant} size="sm">
+          </kpzi-button>
+          <kpzi-button variant={variant} size="sm">
             Small {variant}
-          </kpz-button>
+          </kpzi-button>
         </div>
       ))}
     </div>
@@ -151,13 +151,13 @@ export const States: Story = {
     <div className="sb-column">
       {VARIANTS.map((variant) => (
         <div className="sb-row" key={variant}>
-          <kpz-button variant={variant}>Save draft</kpz-button>
-          <kpz-button variant={variant} disabled>
+          <kpzi-button variant={variant}>Save draft</kpzi-button>
+          <kpzi-button variant={variant} disabled>
             Save draft
-          </kpz-button>
-          <kpz-button variant={variant} loading>
+          </kpzi-button>
+          <kpzi-button variant={variant} loading>
             Save draft
-          </kpz-button>
+          </kpzi-button>
         </div>
       ))}
     </div>
@@ -168,14 +168,14 @@ export const LongLabel: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
     <div className="sb-column" style={{ width: 240 }}>
-      <kpz-button variant="primary">Save changes and continue to payment details</kpz-button>
-      <kpz-button variant="secondary">Datenschutzeinstellungen speichern</kpz-button>
-      <kpz-button variant="tertiary" lang="de">
+      <kpzi-button variant="primary">Save changes and continue to payment details</kpzi-button>
+      <kpzi-button variant="secondary">Datenschutzeinstellungen speichern</kpzi-button>
+      <kpzi-button variant="tertiary" lang="de">
         Rechtsschutzversicherungsgesellschaften vergleichen
-      </kpz-button>
-      <kpz-button variant="primary" loading>
+      </kpzi-button>
+      <kpzi-button variant="primary" loading>
         Save changes and continue to payment details
-      </kpz-button>
+      </kpzi-button>
     </div>
   ),
 };
@@ -184,12 +184,12 @@ export const FullWidth: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
     <div className="sb-column" style={{ width: 'min(100%, 320px)' }}>
-      <kpz-button variant="primary" full-width>
+      <kpzi-button variant="primary" full-width>
         Continue
-      </kpz-button>
-      <kpz-button variant="secondary" full-width>
+      </kpzi-button>
+      <kpzi-button variant="secondary" full-width>
         Back
-      </kpz-button>
+      </kpzi-button>
     </div>
   ),
 };
@@ -206,23 +206,23 @@ function InFormDemo() {
   };
   return (
     <form className="sb-column" style={{ width: 'min(100%, 320px)' }} onSubmit={onSubmit} onReset={() => setResult('Form reset.')}>
-      <label className="sb-column" style={{ gap: 'var(--kpz-space-1)' }}>
+      <label className="sb-column" style={{ gap: 'var(--kpzi-space-1)' }}>
         Display name
         <input name="displayName" defaultValue="Maria" />
       </label>
       <div className="sb-row">
-        <kpz-button variant="primary" type="submit" name="intent" value="save">
+        <kpzi-button variant="primary" type="submit" name="intent" value="save">
           Save profile
-        </kpz-button>
-        <kpz-button variant="secondary" type="reset">
+        </kpzi-button>
+        <kpzi-button variant="secondary" type="reset">
           Reset
-        </kpz-button>
+        </kpzi-button>
       </div>
       <fieldset disabled style={{ margin: 0 }}>
         <legend>Disabled fieldset</legend>
-        <kpz-button variant="secondary" type="submit">
+        <kpzi-button variant="secondary" type="submit">
           Cannot submit
-        </kpz-button>
+        </kpzi-button>
       </fieldset>
       <output role="status" aria-live="polite" data-testid="form-result">
         {result}
@@ -241,11 +241,11 @@ export const ActionGroup: Story = {
   render: () => (
     <div className="sb-surface sb-column" style={{ width: 'min(100%, 560px)' }}>
       <p style={{ margin: 0 }}>You have unsaved changes to this invoice.</p>
-      {/* Order and alignment are provisional: left-aligned, primary first (no KPZ rule yet). */}
+      {/* Order and alignment are provisional: left-aligned, primary first (no KPZI rule yet). */}
       <div className="sb-row">
-        <kpz-button variant="primary">Send invoice</kpz-button>
-        <kpz-button variant="secondary">Save draft</kpz-button>
-        <kpz-button variant="tertiary">Preview</kpz-button>
+        <kpzi-button variant="primary">Send invoice</kpzi-button>
+        <kpzi-button variant="secondary">Save draft</kpzi-button>
+        <kpzi-button variant="tertiary">Preview</kpzi-button>
       </div>
     </div>
   ),
@@ -265,7 +265,7 @@ function LoadingAnnouncementDemo() {
   };
   return (
     <div className="sb-column" style={{ width: 'min(100%, 320px)' }}>
-      <kpz-button
+      <kpzi-button
         variant="primary"
         loading={saving || undefined}
         loading-label="Saving invoice"
@@ -273,7 +273,7 @@ function LoadingAnnouncementDemo() {
         data-testid="save"
       >
         Save invoice
-      </kpz-button>
+      </kpzi-button>
       <p role="status" style={{ margin: 0 }} data-testid="page-result">
         {result}
       </p>
@@ -311,9 +311,9 @@ export const AccessibleNameOverride: Story = {
       {['INV-1042', 'INV-1043'].map((invoice) => (
         <li className="sb-row" key={invoice} style={{ justifyContent: 'space-between' }}>
           <span>Invoice {invoice}</span>
-          <kpz-button variant="tertiary" size="sm" label={`Edit invoice ${invoice}`}>
+          <kpzi-button variant="tertiary" size="sm" label={`Edit invoice ${invoice}`}>
             Edit
-          </kpz-button>
+          </kpzi-button>
         </li>
       ))}
     </ul>
@@ -328,7 +328,7 @@ export const Themes: Story = {
     docs: {
       description: {
         story:
-          'Both themes side by side. `data-kpz-theme` on any element scopes a theme to that section, and the Web Component inside follows it with no extra code. Use the Theme toolbar to switch the whole page.',
+          'Both themes side by side. `data-kpzi-theme` on any element scopes a theme to that section, and the Web Component inside follows it with no extra code. Use the Theme toolbar to switch the whole page.',
       },
     },
   },
@@ -337,26 +337,26 @@ export const Themes: Story = {
       {(['light', 'dark'] as const).map((theme) => (
         <section
           key={theme}
-          data-kpz-theme={theme}
+          data-kpzi-theme={theme}
           className="sb-column"
           style={{
-            padding: 'var(--kpz-space-6)',
-            borderRadius: 'var(--kpz-radius-lg)',
-            border: 'var(--kpz-border-width-thin) solid var(--kpz-color-border)',
-            background: 'var(--kpz-color-canvas)',
-            color: 'var(--kpz-color-text)',
+            padding: 'var(--kpzi-space-6)',
+            borderRadius: 'var(--kpzi-radius-lg)',
+            border: 'var(--kpzi-border-width-thin) solid var(--kpzi-color-border)',
+            background: 'var(--kpzi-color-canvas)',
+            color: 'var(--kpzi-color-text)',
           }}
         >
           <strong>{theme === 'light' ? 'Light' : 'Dark'}</strong>
           {VARIANTS.map((variant) => (
             <div className="sb-row" key={variant}>
-              <kpz-button variant={variant}>Save draft</kpz-button>
-              <kpz-button variant={variant} disabled>
+              <kpzi-button variant={variant}>Save draft</kpzi-button>
+              <kpzi-button variant={variant} disabled>
                 Save draft
-              </kpz-button>
-              <kpz-button variant={variant} loading>
+              </kpzi-button>
+              <kpzi-button variant={variant} loading>
                 Save draft
-              </kpz-button>
+              </kpzi-button>
             </div>
           ))}
         </section>
@@ -372,7 +372,7 @@ export const HtmlCss: Story = {
     docs: {
       description: {
         story:
-          'The HTML/CSS layer on plain native `<button>` elements: no JavaScript, no Web Component. These use the same stylesheet (`button.css`) that `<kpz-button>` adopts in its shadow root. Loading here is only the visual state: blocking activation and announcing it are up to you.',
+          'The HTML/CSS layer on plain native `<button>` elements: no JavaScript, no Web Component. These use the same stylesheet (`button.css`) that `<kpzi-button>` adopts in its shadow root. Loading here is only the visual state: blocking activation and announcing it are up to you.',
       },
     },
   },
@@ -380,18 +380,18 @@ export const HtmlCss: Story = {
     <div className="sb-column">
       {VARIANTS.map((variant) => (
         <div className="sb-row" key={variant}>
-          <button type="button" className={`kpz-button kpz-button--${variant}`}>
+          <button type="button" className={`kpzi-button kpzi-button--${variant}`}>
             Save draft
           </button>
-          <button type="button" className={`kpz-button kpz-button--${variant} kpz-button--sm`}>
+          <button type="button" className={`kpzi-button kpzi-button--${variant} kpzi-button--sm`}>
             Save draft
           </button>
-          <button type="button" className={`kpz-button kpz-button--${variant}`} disabled>
+          <button type="button" className={`kpzi-button kpzi-button--${variant}`} disabled>
             Save draft
           </button>
-          <button type="button" className={`kpz-button kpz-button--${variant}`} aria-busy="true" aria-disabled="true">
-            <span className="kpz-button__label">Save draft</span>
-            <span className="kpz-button__spinner" aria-hidden="true" />
+          <button type="button" className={`kpzi-button kpzi-button--${variant}`} aria-busy="true" aria-disabled="true">
+            <span className="kpzi-button__label">Save draft</span>
+            <span className="kpzi-button__spinner" aria-hidden="true" />
           </button>
         </div>
       ))}
@@ -404,15 +404,15 @@ export const ReactAdapter: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
     <div className="sb-row">
-      <KpzButtonReact variant="primary" onClick={() => console.log('clicked')}>
+      <KpziButtonReact variant="primary" onClick={() => console.log('clicked')}>
         Save changes
-      </KpzButtonReact>
-      <KpzButtonReact variant="secondary" loading loadingLabel="Uploading file">
+      </KpziButtonReact>
+      <KpziButtonReact variant="secondary" loading loadingLabel="Uploading file">
         Uploading
-      </KpzButtonReact>
-      <KpzButtonReact variant="tertiary" disabled>
+      </KpziButtonReact>
+      <KpziButtonReact variant="tertiary" disabled>
         Learn more
-      </KpzButtonReact>
+      </KpziButtonReact>
     </div>
   ),
 };

@@ -1,56 +1,56 @@
 import {
-  KpzComponentObject,
+  KpziComponentObject,
   normaliseText,
   pickOne,
   waitForObject,
-  type KpzFindOptions,
-  type KpzUser,
+  type KpziFindOptions,
+  type KpziUser,
 } from '../../testing';
-import { KPZ_BUTTON_TAG } from './index';
-import type { KpzButton, KpzButtonSize, KpzButtonType, KpzButtonVariant } from './kpz-button';
+import { KPZI_BUTTON_TAG } from './index';
+import type { KpziButton, KpziButtonSize, KpziButtonType, KpziButtonVariant } from './kpzi-button';
 
 /**
- * Component object for `<kpz-button>` (see `src/testing/kpz-component-object.ts`).
+ * Component object for `<kpzi-button>` (see `src/testing/kpzi-component-object.ts`).
  *
  * Testing Library's role queries do not reach into shadow roots, and the host has no role of its
- * own, so `canvas.getByRole('button')` cannot find a `<kpz-button>`. Use this object instead:
+ * own, so `canvas.getByRole('button')` cannot find a `<kpzi-button>`. Use this object instead:
  *
  * ```ts
  * play: async ({ canvasElement, userEvent }) => {
- *   const save = KpzButtonObject.get(canvasElement, 'Save profile', { user: userEvent });
+ *   const save = KpziButtonObject.get(canvasElement, 'Save profile', { user: userEvent });
  *   await save.click();
  *   await expect(save.isLoading).toBe(true);
  * }
  * ```
  */
-export class KpzButtonObject extends KpzComponentObject<KpzButton> {
-  static readonly tag = KPZ_BUTTON_TAG;
+export class KpziButtonObject extends KpziComponentObject<KpziButton> {
+  static readonly tag = KPZI_BUTTON_TAG;
 
   // ---- Finders ----
 
-  /** Every `<kpz-button>` inside `root` (a canvas, form or section), in document order. */
-  static all(root: ParentNode, options: KpzFindOptions = {}): KpzButtonObject[] {
-    return [...root.querySelectorAll<KpzButton>(KPZ_BUTTON_TAG)].map(
-      (host) => new KpzButtonObject(host, options.user),
+  /** Every `<kpzi-button>` inside `root` (a canvas, form or section), in document order. */
+  static all(root: ParentNode, options: KpziFindOptions = {}): KpziButtonObject[] {
+    return [...root.querySelectorAll<KpziButton>(KPZI_BUTTON_TAG)].map(
+      (host) => new KpziButtonObject(host, options.user),
     );
   }
 
   /**
-   * The one `<kpz-button>` in `root` whose accessible name matches `name` (exact string or
+   * The one `<kpzi-button>` in `root` whose accessible name matches `name` (exact string or
    * RegExp). Throws, listing the names found, when there is not exactly one.
    */
-  static get(root: ParentNode, name: string | RegExp, options: KpzFindOptions = {}): KpzButtonObject {
-    return pickOne(KpzButtonObject.all(root, options), (b) => b.accessibleName, name, `<${KPZ_BUTTON_TAG}>`);
+  static get(root: ParentNode, name: string | RegExp, options: KpziFindOptions = {}): KpziButtonObject {
+    return pickOne(KpziButtonObject.all(root, options), (b) => b.accessibleName, name, `<${KPZI_BUTTON_TAG}>`);
   }
 
   /** Like `get`, but waits for the button to appear (async rendering). */
-  static find(root: ParentNode, name: string | RegExp, options: KpzFindOptions = {}): Promise<KpzButtonObject> {
-    return waitForObject(() => KpzButtonObject.get(root, name, options), options.timeout);
+  static find(root: ParentNode, name: string | RegExp, options: KpziFindOptions = {}): Promise<KpziButtonObject> {
+    return waitForObject(() => KpziButtonObject.get(root, name, options), options.timeout);
   }
 
   /** Wraps an existing host element. */
-  static of(host: KpzButton, user?: KpzUser): KpzButtonObject {
-    return new KpzButtonObject(host, user);
+  static of(host: KpziButton, user?: KpziUser): KpziButtonObject {
+    return new KpziButtonObject(host, user);
   }
 
   // ---- Queries ----
@@ -58,7 +58,7 @@ export class KpzButtonObject extends KpzComponentObject<KpzButton> {
   /** The inner native `<button>`: what a pointer or keyboard user actually operates. */
   get button(): HTMLButtonElement {
     const button = this.shadow.querySelector<HTMLButtonElement>('button');
-    if (!button) throw new Error('<kpz-button> rendered no inner <button>.');
+    if (!button) throw new Error('<kpzi-button> rendered no inner <button>.');
     return button;
   }
 
@@ -72,15 +72,15 @@ export class KpzButtonObject extends KpzComponentObject<KpzButton> {
     return normaliseText(this.button.getAttribute('aria-label')) || this.text;
   }
 
-  get variant(): KpzButtonVariant {
+  get variant(): KpziButtonVariant {
     return this.host.variant;
   }
 
-  get size(): KpzButtonSize {
+  get size(): KpziButtonSize {
     return this.host.size;
   }
 
-  get type(): KpzButtonType {
+  get type(): KpziButtonType {
     return this.host.type;
   }
 

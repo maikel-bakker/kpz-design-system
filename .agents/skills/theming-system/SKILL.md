@@ -22,10 +22,10 @@ You design theming systems allowing one component library to support multiple vi
 - Provide image/illustration variants
 ## Implementation
 CSS custom properties, token files per theme, Figma variable modes, runtime switching.
-## KPZ implementation
-KPZ ships light and dark; both are required for every change.
+## KPZI implementation
+KPZI ships light and dark; both are required for every change.
 - Semantic colours carry both values: `value` and `darkValue` in `.agents/design-system/tokens.json`, emitted as `light-dark(<light>, <dark>)` in `src/styles/tokens.css`. Primitives and component tokens stay theme-independent.
-- `:root` has `color-scheme: light dark` (follows the OS). `data-kpz-theme="light" | "dark"` forces a theme on `<html>` or scopes it to a section. Shadow roots and component tokens follow automatically.
+- `:root` has `color-scheme: light dark` (follows the OS). `data-kpzi-theme="light" | "dark"` forces a theme on `<html>` or scopes it to a section. Shadow roots and component tokens follow automatically.
 - Dark uses the M3 dark tones with the same purple primary; it is not an inversion. Hover and pressed move away from the canvas in each theme.
 - Components never contain theme selectors or hard-coded colours.
 - Adding a theme (for example high contrast) means adding a value per semantic colour and a full contrast record for it. See `foundations.md`.

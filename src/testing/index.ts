@@ -1,12 +1,12 @@
-// Test support for KPZ components: the Component Object Model base and Storybook helpers.
+// Test support for KPZI components: the Component Object Model base and Storybook helpers.
 // Not part of the public package entry (`src/index.ts`); import from here in stories and tests.
 export {
-  KpzComponentObject,
+  KpziComponentObject,
   matchesName,
   normaliseText,
   pickOne,
   resolvedTheme,
   waitForObject,
-} from './kpz-component-object';
-export type { KpzFindOptions, KpzTheme, KpzUser } from './kpz-component-object';
+} from './kpzi-component-object';
+export type { KpziFindOptions, KpziTheme, KpziUser } from './kpzi-component-object';
 export { inTheme } from './stories';

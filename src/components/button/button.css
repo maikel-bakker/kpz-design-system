@@ -1,44 +1,44 @@
 /*
- * KPZ Button: HTML/CSS layer.
+ * KPZI Button: HTML/CSS layer.
  *
  * Standalone, class-based styles for a native <button>. No JavaScript and no shadow DOM needed:
  *
- *   <button type="button" class="kpz-button kpz-button--primary">Save changes</button>
+ *   <button type="button" class="kpzi-button kpzi-button--primary">Save changes</button>
  *
- * The <kpz-button> Web Component renders the same markup in its shadow root and adopts this exact
+ * The <kpzi-button> Web Component renders the same markup in its shadow root and adopts this exact
  * stylesheet, so both look identical. Behaviour (blocking activation while loading, announcing
  * loading, form association) belongs to the Web Component; plain-HTML users own it themselves.
  *
  * Classes (BEM):
- *   .kpz-button                block; on its own it is the default: secondary, md
- *   .kpz-button--primary | --secondary | --tertiary    action weight
- *   .kpz-button--md | --sm                             size
- *   .kpz-button--full-width                            stretch to the container width
- *   .kpz-button__label                                 optional label wrapper (needed for loading)
- *   .kpz-button__spinner                               loading indicator, aria-hidden="true"
+ *   .kpzi-button                block; on its own it is the default: secondary, md
+ *   .kpzi-button--primary | --secondary | --tertiary    action weight
+ *   .kpzi-button--md | --sm                             size
+ *   .kpzi-button--full-width                            stretch to the container width
+ *   .kpzi-button__label                                 optional label wrapper (needed for loading)
+ *   .kpzi-button__spinner                               loading indicator, aria-hidden="true"
  * States come from native semantics, not classes: :disabled and [aria-busy='true'].
  *
  * Rules:
- * - Only `--kpz-button-*` component tokens and semantic `--kpz-*` tokens are consumed.
+ * - Only `--kpzi-button-*` component tokens and semantic `--kpzi-*` tokens are consumed.
  *   No palette primitives and no raw values other than 0, 100% and keywords.
  * - No shadow-only selectors (:host, ::slotted, :host-context). Those live in the component.
  * - Modifiers come after the block in this file and rely on source order at equal specificity.
  * - Only color, background-color and border-color transition; focus appears immediately.
  */
 
-.kpz-button {
+.kpzi-button {
   position: relative;
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--kpz-button-gap);
+  gap: var(--kpzi-button-gap);
   max-width: 100%;
   margin: 0;
   vertical-align: middle;
   border-style: solid;
-  border-width: var(--kpz-button-border-width);
-  border-radius: var(--kpz-button-radius);
+  border-width: var(--kpzi-button-border-width);
+  border-radius: var(--kpzi-button-radius);
   text-align: center;
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -46,121 +46,121 @@
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition-property: color, background-color, border-color;
-  transition-duration: var(--kpz-button-transition-duration);
-  transition-timing-function: var(--kpz-button-transition-easing);
+  transition-duration: var(--kpzi-button-transition-duration);
+  transition-timing-function: var(--kpzi-button-transition-easing);
 }
 
-.kpz-button:focus {
+.kpzi-button:focus {
   outline: none;
 }
 
-.kpz-button:focus-visible {
-  outline: var(--kpz-button-focus-ring-width) solid var(--kpz-button-focus-ring-color);
-  outline-offset: var(--kpz-button-focus-ring-offset);
+.kpzi-button:focus-visible {
+  outline: var(--kpzi-button-focus-ring-width) solid var(--kpzi-button-focus-ring-color);
+  outline-offset: var(--kpzi-button-focus-ring-offset);
 }
 
-.kpz-button:disabled {
+.kpzi-button:disabled {
   cursor: default;
 }
 
-.kpz-button[aria-busy='true'] {
+.kpzi-button[aria-busy='true'] {
   cursor: progress;
 }
 
-.kpz-button--full-width {
+.kpzi-button--full-width {
   display: flex;
   width: 100%;
 }
 
 /* ---- Sizes: md is the default ---- */
 
-.kpz-button,
-.kpz-button--md {
-  min-height: var(--kpz-button-md-min-height);
-  padding-block: var(--kpz-button-md-padding-block);
-  padding-inline: var(--kpz-button-md-padding-inline);
-  font: var(--kpz-button-md-label);
+.kpzi-button,
+.kpzi-button--md {
+  min-height: var(--kpzi-button-md-min-height);
+  padding-block: var(--kpzi-button-md-padding-block);
+  padding-inline: var(--kpzi-button-md-padding-inline);
+  font: var(--kpzi-button-md-label);
 }
 
-.kpz-button--sm {
-  min-height: var(--kpz-button-sm-min-height);
-  padding-block: var(--kpz-button-sm-padding-block);
-  padding-inline: var(--kpz-button-sm-padding-inline);
-  font: var(--kpz-button-sm-label);
+.kpzi-button--sm {
+  min-height: var(--kpzi-button-sm-min-height);
+  padding-block: var(--kpzi-button-sm-padding-block);
+  padding-inline: var(--kpzi-button-sm-padding-inline);
+  font: var(--kpzi-button-sm-label);
 }
 
 /* ---- Variants: secondary is the default ---- */
 
-.kpz-button,
-.kpz-button--secondary {
-  background-color: var(--kpz-button-secondary-background);
-  color: var(--kpz-button-secondary-text);
-  border-color: var(--kpz-button-secondary-border);
+.kpzi-button,
+.kpzi-button--secondary {
+  background-color: var(--kpzi-button-secondary-background);
+  color: var(--kpzi-button-secondary-text);
+  border-color: var(--kpzi-button-secondary-border);
 }
-.kpz-button:not(:disabled):not([aria-busy='true']):hover,
-.kpz-button--secondary:not(:disabled):not([aria-busy='true']):hover {
-  background-color: var(--kpz-button-secondary-background-hover);
-  color: var(--kpz-button-secondary-text-hover);
-  border-color: var(--kpz-button-secondary-border-hover);
+.kpzi-button:not(:disabled):not([aria-busy='true']):hover,
+.kpzi-button--secondary:not(:disabled):not([aria-busy='true']):hover {
+  background-color: var(--kpzi-button-secondary-background-hover);
+  color: var(--kpzi-button-secondary-text-hover);
+  border-color: var(--kpzi-button-secondary-border-hover);
 }
-.kpz-button:not(:disabled):not([aria-busy='true']):active,
-.kpz-button--secondary:not(:disabled):not([aria-busy='true']):active {
-  background-color: var(--kpz-button-secondary-background-active);
-  color: var(--kpz-button-secondary-text-active);
-  border-color: var(--kpz-button-secondary-border-active);
+.kpzi-button:not(:disabled):not([aria-busy='true']):active,
+.kpzi-button--secondary:not(:disabled):not([aria-busy='true']):active {
+  background-color: var(--kpzi-button-secondary-background-active);
+  color: var(--kpzi-button-secondary-text-active);
+  border-color: var(--kpzi-button-secondary-border-active);
 }
-.kpz-button:disabled,
-.kpz-button--secondary:disabled {
-  background-color: var(--kpz-button-secondary-background-disabled);
-  color: var(--kpz-button-secondary-text-disabled);
-  border-color: var(--kpz-button-secondary-border-disabled);
-}
-
-.kpz-button--primary {
-  background-color: var(--kpz-button-primary-background);
-  color: var(--kpz-button-primary-text);
-  border-color: var(--kpz-button-primary-border);
-}
-.kpz-button--primary:not(:disabled):not([aria-busy='true']):hover {
-  background-color: var(--kpz-button-primary-background-hover);
-  color: var(--kpz-button-primary-text-hover);
-  border-color: var(--kpz-button-primary-border-hover);
-}
-.kpz-button--primary:not(:disabled):not([aria-busy='true']):active {
-  background-color: var(--kpz-button-primary-background-active);
-  color: var(--kpz-button-primary-text-active);
-  border-color: var(--kpz-button-primary-border-active);
-}
-.kpz-button--primary:disabled {
-  background-color: var(--kpz-button-primary-background-disabled);
-  color: var(--kpz-button-primary-text-disabled);
-  border-color: var(--kpz-button-primary-border-disabled);
+.kpzi-button:disabled,
+.kpzi-button--secondary:disabled {
+  background-color: var(--kpzi-button-secondary-background-disabled);
+  color: var(--kpzi-button-secondary-text-disabled);
+  border-color: var(--kpzi-button-secondary-border-disabled);
 }
 
-.kpz-button--tertiary {
-  background-color: var(--kpz-button-tertiary-background);
-  color: var(--kpz-button-tertiary-text);
-  border-color: var(--kpz-button-tertiary-border);
+.kpzi-button--primary {
+  background-color: var(--kpzi-button-primary-background);
+  color: var(--kpzi-button-primary-text);
+  border-color: var(--kpzi-button-primary-border);
 }
-.kpz-button--tertiary:not(:disabled):not([aria-busy='true']):hover {
-  background-color: var(--kpz-button-tertiary-background-hover);
-  color: var(--kpz-button-tertiary-text-hover);
-  border-color: var(--kpz-button-tertiary-border-hover);
+.kpzi-button--primary:not(:disabled):not([aria-busy='true']):hover {
+  background-color: var(--kpzi-button-primary-background-hover);
+  color: var(--kpzi-button-primary-text-hover);
+  border-color: var(--kpzi-button-primary-border-hover);
 }
-.kpz-button--tertiary:not(:disabled):not([aria-busy='true']):active {
-  background-color: var(--kpz-button-tertiary-background-active);
-  color: var(--kpz-button-tertiary-text-active);
-  border-color: var(--kpz-button-tertiary-border-active);
+.kpzi-button--primary:not(:disabled):not([aria-busy='true']):active {
+  background-color: var(--kpzi-button-primary-background-active);
+  color: var(--kpzi-button-primary-text-active);
+  border-color: var(--kpzi-button-primary-border-active);
 }
-.kpz-button--tertiary:disabled {
-  background-color: var(--kpz-button-tertiary-background-disabled);
-  color: var(--kpz-button-tertiary-text-disabled);
-  border-color: var(--kpz-button-tertiary-border-disabled);
+.kpzi-button--primary:disabled {
+  background-color: var(--kpzi-button-primary-background-disabled);
+  color: var(--kpzi-button-primary-text-disabled);
+  border-color: var(--kpzi-button-primary-border-disabled);
+}
+
+.kpzi-button--tertiary {
+  background-color: var(--kpzi-button-tertiary-background);
+  color: var(--kpzi-button-tertiary-text);
+  border-color: var(--kpzi-button-tertiary-border);
+}
+.kpzi-button--tertiary:not(:disabled):not([aria-busy='true']):hover {
+  background-color: var(--kpzi-button-tertiary-background-hover);
+  color: var(--kpzi-button-tertiary-text-hover);
+  border-color: var(--kpzi-button-tertiary-border-hover);
+}
+.kpzi-button--tertiary:not(:disabled):not([aria-busy='true']):active {
+  background-color: var(--kpzi-button-tertiary-background-active);
+  color: var(--kpzi-button-tertiary-text-active);
+  border-color: var(--kpzi-button-tertiary-border-active);
+}
+.kpzi-button--tertiary:disabled {
+  background-color: var(--kpzi-button-tertiary-background-disabled);
+  color: var(--kpzi-button-tertiary-text-disabled);
+  border-color: var(--kpzi-button-tertiary-border-disabled);
 }
 
 /* ---- Label and loading ---- */
 
-.kpz-button__label {
+.kpzi-button__label {
   min-width: 0;
 }
 
@@ -168,31 +168,31 @@
  * Loading: the label keeps its layout box (no width jump) and stays in the accessibility tree
  * (opacity, not visibility/display). A CSS-only ring is overlaid in the centre.
  */
-.kpz-button[aria-busy='true'] .kpz-button__label {
+.kpzi-button[aria-busy='true'] .kpzi-button__label {
   opacity: 0;
 }
 
-.kpz-button__spinner {
+.kpzi-button__spinner {
   display: none;
   position: absolute;
   inset: 0;
   margin: auto;
   box-sizing: border-box;
-  width: var(--kpz-type-label-line-height);
-  height: var(--kpz-type-label-line-height);
+  width: var(--kpzi-type-label-line-height);
+  height: var(--kpzi-type-label-line-height);
   border-style: solid;
-  border-width: calc(var(--kpz-button-border-width) * 2);
+  border-width: calc(var(--kpzi-button-border-width) * 2);
   border-color: currentColor;
   border-inline-end-color: transparent;
-  border-radius: var(--kpz-button-radius);
+  border-radius: var(--kpzi-button-radius);
 }
 
-.kpz-button[aria-busy='true'] .kpz-button__spinner {
+.kpzi-button[aria-busy='true'] .kpzi-button__spinner {
   display: block;
-  animation: kpz-button-spin calc(var(--kpz-motion-duration-normal) * 4) linear infinite;
+  animation: kpzi-button-spin calc(var(--kpzi-motion-duration-normal) * 4) linear infinite;
 }
 
-@keyframes kpz-button-spin {
+@keyframes kpzi-button-spin {
   to {
     transform: rotate(1turn);
   }
@@ -200,34 +200,34 @@
 
 /* Static indicator: the three-quarter ring stays visible but does not rotate. */
 @media (prefers-reduced-motion: reduce) {
-  .kpz-button[aria-busy='true'] .kpz-button__spinner {
+  .kpzi-button[aria-busy='true'] .kpzi-button__spinner {
     animation: none;
   }
 }
 
 @media (forced-colors: active) {
-  .kpz-button {
+  .kpzi-button {
     background-color: ButtonFace;
     color: ButtonText;
     border-color: ButtonText;
   }
-  .kpz-button:not(:disabled):not([aria-busy='true']):hover,
-  .kpz-button:not(:disabled):not([aria-busy='true']):active {
+  .kpzi-button:not(:disabled):not([aria-busy='true']):hover,
+  .kpzi-button:not(:disabled):not([aria-busy='true']):active {
     background-color: ButtonFace;
     color: ButtonText;
     border-color: Highlight;
   }
-  .kpz-button:disabled {
+  .kpzi-button:disabled {
     background-color: ButtonFace;
     color: GrayText;
     border-color: GrayText;
   }
-  .kpz-button:focus-visible {
+  .kpzi-button:focus-visible {
     outline-color: Highlight;
   }
   /* Opt the spinner out of forced colours: otherwise the UA repaints the transparent gap with
      ButtonText and the indicator becomes a closed, apparently static ring. */
-  .kpz-button__spinner {
+  .kpzi-button__spinner {
     forced-color-adjust: none;
     border-color: ButtonText;
     border-inline-end-color: transparent;

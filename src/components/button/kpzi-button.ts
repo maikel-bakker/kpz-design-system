@@ -1,37 +1,37 @@
-import { KpzElement, bool, oneOf, str } from '../../core';
-import { BUTTON_SIZES, BUTTON_VARIANTS, buttonHostStyles, buttonStyles } from './kpz-button.css';
+import { KpziElement, bool, oneOf, str } from '../../core';
+import { BUTTON_SIZES, BUTTON_VARIANTS, buttonHostStyles, buttonStyles } from './kpzi-button.css';
 
-export type KpzButtonVariant = (typeof BUTTON_VARIANTS)[number];
-export type KpzButtonSize = (typeof BUTTON_SIZES)[number];
-export type KpzButtonType = 'button' | 'submit' | 'reset';
+export type KpziButtonVariant = (typeof BUTTON_VARIANTS)[number];
+export type KpziButtonSize = (typeof BUTTON_SIZES)[number];
+export type KpziButtonType = 'button' | 'submit' | 'reset';
 
-const BUTTON_TYPES: readonly KpzButtonType[] = ['button', 'submit', 'reset'];
+const BUTTON_TYPES: readonly KpziButtonType[] = ['button', 'submit', 'reset'];
 
 /**
  * Default action weight. `secondary` so that an unconfigured button never creates an
  * accidental primary action (foundations: one primary per meaningful context). Confirmed.
  */
-export const KPZ_BUTTON_DEFAULT_VARIANT: KpzButtonVariant = 'secondary';
-export const KPZ_BUTTON_DEFAULT_SIZE: KpzButtonSize = 'md';
-export const KPZ_BUTTON_DEFAULT_TYPE: KpzButtonType = 'button';
+export const KPZI_BUTTON_DEFAULT_VARIANT: KpziButtonVariant = 'secondary';
+export const KPZI_BUTTON_DEFAULT_SIZE: KpziButtonSize = 'md';
+export const KPZI_BUTTON_DEFAULT_TYPE: KpziButtonType = 'button';
 /**
  * Text announced through the polite live region when `loading` becomes true. English
  * fallback only: consumers must localise it with the `loading-label` attribute.
  */
-export const KPZ_BUTTON_DEFAULT_LOADING_LABEL = 'Loading';
+export const KPZI_BUTTON_DEFAULT_LOADING_LABEL = 'Loading';
 
 /**
- * The public attribute/property API of `<kpz-button>`. Each key is a reflecting property; its
+ * The public attribute/property API of `<kpzi-button>`. Each key is a reflecting property; its
  * attribute is the kebab-case form (`fullWidth` -> `full-width`). The React adapter props and the
  * JSX attribute types are derived from this object, so add or change props here only.
  */
 export const buttonProps = {
   /** Action weight. Invalid values fall back to `secondary`. */
-  variant: oneOf(BUTTON_VARIANTS, KPZ_BUTTON_DEFAULT_VARIANT),
+  variant: oneOf(BUTTON_VARIANTS, KPZI_BUTTON_DEFAULT_VARIANT),
   /** Default `md`. Invalid values fall back to `md`. */
-  size: oneOf(BUTTON_SIZES, KPZ_BUTTON_DEFAULT_SIZE),
+  size: oneOf(BUTTON_SIZES, KPZI_BUTTON_DEFAULT_SIZE),
   /** Form behaviour. Default `button`. */
-  type: oneOf(BUTTON_TYPES, KPZ_BUTTON_DEFAULT_TYPE),
+  type: oneOf(BUTTON_TYPES, KPZI_BUTTON_DEFAULT_TYPE),
   disabled: bool(),
   /** Busy: stays focusable, activation suppressed, spinner shown, `loading-label` announced. */
   loading: bool(),
@@ -43,7 +43,7 @@ export const buttonProps = {
    */
   label: str(),
   /** Attribute `loading-label`: localised text announced when loading starts. Default "Loading". */
-  loadingLabel: str(KPZ_BUTTON_DEFAULT_LOADING_LABEL),
+  loadingLabel: str(KPZI_BUTTON_DEFAULT_LOADING_LABEL),
   /** Submitted with `value` only when this button submits the form. */
   name: str(),
   value: str(),
@@ -53,10 +53,10 @@ export const buttonProps = {
 let warnedHostAriaLabel = false;
 
 /**
- * `<kpz-button>`: a form-associated action button wrapping a native `<button>`.
+ * `<kpzi-button>`: a form-associated action button wrapping a native `<button>`.
  *
  * Visuals come from the HTML/CSS layer (`button.css`): the inner button carries the same
- * `.kpz-button` classes as a plain-HTML button and the shadow root adopts that stylesheet. This
+ * `.kpzi-button` classes as a plain-HTML button and the shadow root adopts that stylesheet. This
  * class adds behaviour only.
  *
  * @slot - Button label (text). Provides the accessible name unless `label` is set.
@@ -71,7 +71,7 @@ let warnedHostAriaLabel = false;
  * so its later text changes are announced. Not a part: it is not meant to be styled.
  * @fires click - Native click, bubbles from the host. Suppressed while disabled or loading.
  */
-export class KpzButton extends KpzElement({
+export class KpziButton extends KpziElement({
   props: buttonProps,
   styles: [buttonStyles, buttonHostStyles],
   shadow: { mode: 'open', delegatesFocus: true },
@@ -89,16 +89,16 @@ export class KpzButton extends KpzElement({
 
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'kpz-button';
+    button.className = 'kpzi-button';
     button.setAttribute('part', 'button');
 
     const label = document.createElement('span');
-    label.className = 'kpz-button__label';
+    label.className = 'kpzi-button__label';
     label.setAttribute('part', 'label');
     label.append(document.createElement('slot'));
 
     const spinner = document.createElement('span');
-    spinner.className = 'kpz-button__spinner';
+    spinner.className = 'kpzi-button__spinner';
     spinner.setAttribute('part', 'spinner');
     spinner.setAttribute('aria-hidden', 'true');
 
@@ -126,7 +126,7 @@ export class KpzButton extends KpzElement({
 
   // ---- Properties ----
   // Schema props (variant, size, type, disabled, loading, fullWidth, label, loadingLabel, name,
-  // value) are generated from `buttonProps` by KpzElement.
+  // value) are generated from `buttonProps` by KpziElement.
 
   /** The form owner, as for native buttons. */
   get form(): HTMLFormElement | null {
@@ -139,7 +139,7 @@ export class KpzButton extends KpzElement({
     if (!warnedHostAriaLabel && this.hasAttribute('aria-label')) {
       warnedHostAriaLabel = true;
       console.warn(
-        '<kpz-button>: `aria-label` on the host is not forwarded to the inner button. Use the `label` attribute instead.',
+        '<kpzi-button>: `aria-label` on the host is not forwarded to the inner button. Use the `label` attribute instead.',
         this,
       );
     }
@@ -168,7 +168,7 @@ export class KpzButton extends KpzElement({
   protected override update(): void {
     const button = this.#button;
     // The same classes plain-HTML users put on a native <button> (HTML/CSS layer, button.css).
-    button.className = `kpz-button kpz-button--${this.variant} kpz-button--${this.size}`;
+    button.className = `kpzi-button kpzi-button--${this.variant} kpzi-button--${this.size}`;
     button.disabled = this.#isDisabled;
 
     if (this.loading) {
@@ -234,6 +234,6 @@ export class KpzButton extends KpzElement({
 
 declare global {
   interface HTMLElementTagNameMap {
-    'kpz-button': KpzButton;
+    'kpzi-button': KpziButton;
   }
 }

@@ -5,7 +5,7 @@ description: Apply the Karpouzi UI foundation rules derived from Practical UI wh
 
 # Practical UI foundations for Karpouzi
 
-Use this skill for KPZ interface work where visual hierarchy, clarity, accessibility, or consistency matter. It is an original operational distillation of the principles behind Adham Dannaway's *Practical UI*; do not reproduce the book or present this file as the book's text.
+Use this skill for KPZI interface work where visual hierarchy, clarity, accessibility, or consistency matter. It is an original operational distillation of the principles behind Adham Dannaway's *Practical UI*; do not reproduce the book or present this file as the book's text.
 
 For the full chapter-by-chapter implementation digest, read [references/practical-ui-digest.md](references/practical-ui-digest.md). Read it when creating or revising foundations, tokens, components, patterns, or review criteria.
 
@@ -38,7 +38,7 @@ Before calling a component or page complete, check:
 6. Content stress: does it survive long text, missing data, and responsive widths?
 7. Accessibility: are semantics, keyboard behavior, focus, contrast, reduced motion, and announcements addressed?
 
-## KPZ implementation contract
+## KPZI implementation contract
 
 - Build or update the Web Component API before React adapters.
 - Bind components to semantic tokens, not palette primitives.

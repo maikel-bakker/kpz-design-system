@@ -1,8 +1,8 @@
 /**
- * Prop definitions for KPZ elements.
+ * Prop definitions for KPZI elements.
  *
  * A component declares its public attribute/property API once, as a schema of these
- * definitions. `KpzElement` turns the schema into `observedAttributes` and reflecting
+ * definitions. `KpziElement` turns the schema into `observedAttributes` and reflecting
  * accessors, and the React helpers turn it into adapter props and JSX attribute types.
  *
  * Every prop reflects to an attribute whose name is the kebab-case form of its key
