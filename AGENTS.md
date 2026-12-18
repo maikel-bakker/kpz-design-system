@@ -11,7 +11,7 @@ Karpouzi (KPZI) is a code-first design system. The implementation, semantic toke
 
 ## KPZI workflow
 
-1. Establish or update semantic tokens and written rules.
+1. Establish or update semantic tokens and written rules. Tokens live in `src/tokens/tokens.json` (DTCG format); `npm run tokens` generates `src/styles/tokens.css` from it. Never edit `tokens.css` by hand: `npm run lint` fails when it is out of date.
 2. Build the HTML/CSS layer: the component's visual styles as standalone classes on native elements.
 3. Define and implement the Web Component API and behavior on top of that layer.
 4. Validate the component in Storybook with realistic content and states, in both plain HTML and the Web Component, and in both the light and the dark theme.
@@ -37,7 +37,7 @@ A visual change goes in the HTML/CSS layer, so plain-HTML users and the Web Comp
 
 KPZI has a light and a dark theme, and both are first-class. Everything going forward considers both: no change is done when it was only looked at in one theme.
 
-- Colours come only from semantic tokens. Each semantic colour has a light and a dark value (`value` and `darkValue` in `.agents/design-system/tokens.json`, emitted as `light-dark(<light>, <dark>)` in `src/styles/tokens.css`). A new semantic colour needs both values.
+- Colours come only from semantic tokens. Each semantic colour has a light and a dark value (`$value` and `$extensions.kpzi.darkValue` in `src/tokens/tokens.json`, emitted as `light-dark(<light>, <dark>)` in `src/styles/tokens.css`). A new semantic colour needs both values.
 - Never hard-code a colour, and never write theme-specific CSS in components (no `prefers-color-scheme` or `[data-kpzi-theme]` selectors in component styles). Components get both themes for free from the tokens.
 - The page follows the OS by default; `data-kpzi-theme="light" | "dark"` forces a theme on `<html>` or on a section.
 - Record contrast for both themes in `.agents/design-system/foundations.md` and the component docs, and re-run both records after any token change.
@@ -113,7 +113,8 @@ The package is `@kpzi/design-system` on npm. Releases are automated with release
 ## Commands
 
 - `npm run typecheck`
-- `npm run lint` (ESLint, Stylelint and the Prettier check; `npm run lint-fix` applies the safe fixes)
+- `npm run tokens` (generate `src/styles/tokens.css` from `src/tokens/tokens.json`)
+- `npm run lint` (the generated-tokens check, ESLint, Stylelint and the Prettier check; `npm run lint-fix` applies the safe fixes)
 - `npm run format` (format everything with Prettier)
 - `npm run test-unit` (unit tests, once)
 - `npm run test-storybook` (interaction tests, once)

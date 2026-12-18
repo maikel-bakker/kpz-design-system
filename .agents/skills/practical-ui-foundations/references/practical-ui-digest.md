@@ -130,7 +130,7 @@ KPZI check: can a user complete the form with keyboard, autofill, screen reader,
 | Book idea              | KPZI artifact                                         |
 | ---------------------- | ----------------------------------------------------- |
 | Logical guidelines     | `practical-ui-foundations/SKILL.md` and this digest   |
-| Predefined styles      | `.agents/design-system/tokens.json`                   |
+| Predefined styles      | `src/tokens/tokens.json`                              |
 | Modular components     | Web Component contracts and component specs           |
 | Colour rules           | Semantic colour aliases plus contrast tests           |
 | Layout rhythm          | Spacing scale, grid guidance, and layout primitives   |

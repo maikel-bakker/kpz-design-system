@@ -2,7 +2,7 @@
 
 This is the initial KPZI foundation contract. It uses the Practical UI approach as a reference point while keeping the system's rules, naming, and implementation decisions owned by Karpouzi.
 
-The consumer-facing version is the **Foundations** section in Storybook (`src/foundations/*.mdx`). Its tables, swatches and contrast record are read from [tokens.json](tokens.json), so they follow token changes on their own; prose changes here that matter to consumers also go there.
+The consumer-facing version is the **Foundations** section in Storybook (`src/foundations/*.mdx`). Its tables, swatches and contrast record are read from [tokens.json](../../src/tokens/tokens.json), so they follow token changes on their own; prose changes here that matter to consumers also go there.
 
 The chapter-by-chapter digest is maintained in [the Practical UI foundations reference](../skills/practical-ui-foundations/references/practical-ui-digest.md). This document is the shorter system-level contract; the reference is the working guidance for implementation and review.
 
@@ -68,7 +68,7 @@ Make the intended action and information hierarchy obvious with the fewest visua
 
 ## Baseline token direction
 
-The token layer should be split into global primitives, semantic aliases, and component tokens. Components consume aliases or component tokens only. The initial draft is in [tokens.json](tokens.json); brand primitives remain intentionally provisional.
+The token layer should be split into global primitives, semantic aliases, and component tokens. Components consume aliases or component tokens only. The initial draft is in [tokens.json](../../src/tokens/tokens.json); brand primitives remain intentionally provisional.
 
 ### Spacing
 
@@ -86,7 +86,7 @@ Define palette primitives separately from semantic aliases. At minimum, aliases 
 
 KPZI ships a light and a dark theme, and both are first-class: every colour decision, component and pattern must work in both.
 
-- Themes re-map only the semantic colour layer. Primitives and component tokens are theme-independent. Each semantic colour has a light and a dark value (`value` and `darkValue` in `tokens.json`), emitted as `light-dark(<light>, <dark>)` in `tokens.css`.
+- Themes re-map only the semantic colour layer. Primitives and component tokens are theme-independent. Each semantic colour has a light and a dark value (`$value` and `$extensions.kpzi.darkValue` in `tokens.json`), emitted as `light-dark(<light>, <dark>)` in `tokens.css`.
 - The page follows the operating system by default (`color-scheme: light dark` on `:root`). `data-kpzi-theme="light"` or `"dark"` forces a theme on `<html>` or on any element for a scoped section. Components need no theme code: values resolve where they are used, including inside shadow roots.
 - Dark is not inverted light. It uses the M3 dark tones: dark neutral surfaces, lighter (tone 80) action colour with dark (tone 20) text on filled actions.
 - Hover and pressed move away from the canvas in both themes: darker in light (tones 30, 20), lighter in dark (tones 90, 95). Subtle fills move from near the canvas toward the action colour (light 95, 90, 80; dark 10, 20, 30).
@@ -100,7 +100,8 @@ Use a small radius scale and restrained elevation. Borders and surface contrast 
 
 ## Token naming and layers
 
-- Source of truth: [tokens.json](tokens.json). CSS mirror: `src/styles/tokens.css`, imported by `src/styles/global.css`. Keep both in sync by hand until a token build step exists.
+- Source of truth: [`src/tokens/tokens.json`](../../src/tokens/tokens.json), in the [Design Tokens Community Group](https://www.designtokens.org/) format: `$value`, `$type` and `$description` on tokens, `$description` on groups. KPZI-only data (the dark value, M3 roles) lives under `$extensions.kpzi`. Values use the string form (`"16px"`, `"#6750A4"`) that design-token tools read today. The package publishes the file as `@kpzi/design-system/tokens.json`.
+- `src/styles/tokens.css` is generated from it by `scripts/build-tokens.mjs` (`npm run tokens`) and imported by `src/styles/global.css`. Never edit it by hand. `npm run lint` (pre-commit hook and CI) fails when it is out of date, and the generator fails on unresolved references and on a semantic colour without a dark value. A group's `$description` becomes the comment above its block.
 - CSS custom properties follow `--kpzi-<group>-<name>`, where the group is the top-level token group and the name is the path below it joined with hyphens: `--kpzi-color-action`, `--kpzi-space-4`, `--kpzi-radius-md`, `--kpzi-focus-ring-width`, `--kpzi-control-height-md`, `--kpzi-type-label`, `--kpzi-motion-duration-fast`.
 - The `color.semantic.*` layer drops the `semantic` segment in CSS (`color.semantic.action` becomes `--kpzi-color-action`).
 - Palette primitives are emitted as `--kpzi-palette-*` so they cannot be confused with semantic colour. Components never reference `--kpzi-palette-*`.
@@ -222,7 +223,6 @@ Each item is tracked in a GitHub issue labelled `decision`, where it is discusse
 - **M3 state layers.** KPZI uses solid tonal hover and pressed colours rather than translucent state layers. Revisit only if a theme needs state layers over arbitrary surfaces. [#14](https://github.com/maikel-bakker/kpz-design-system/issues/14)
 - **Tertiary affordance.** Tertiary (M3 text) relies on colour and position to read as interactive at rest. Decide whether context is sufficient or whether a non-colour cue (underline) is needed in some placements. [#9](https://github.com/maikel-bakker/kpz-design-system/issues/9)
 - **Icon system not defined.** No icon sizes, stroke, naming or icon-only button rules yet. Icon-in-button sizing (M3 uses 18px) and accessible-name rules must be decided before Button gains icon slots. [#3](https://github.com/maikel-bakker/kpz-design-system/issues/3)
-- **Token build pipeline.** `tokens.css` is hand-maintained from `tokens.json`; no generator or lint keeps them in sync. [#15](https://github.com/maikel-bakker/kpz-design-system/issues/15)
 - **Remaining semantic colours.** `info` and status `on-*` / text variants are not defined; `success` and `warning` have not been contrast-checked. [#16](https://github.com/maikel-bakker/kpz-design-system/issues/16)
 - **Typography scale.** Only `type.body` and `type.label` exist. Display, heading, caption and code roles, their size and line-height primitives, and measure tokens are not defined. [#29](https://github.com/maikel-bakker/kpz-design-system/issues/29)
 - **Elevation and layering.** No shadow, elevation, layering or scrim tokens exist, in either theme. Decide levels, how elevation reads in dark and forced-colors mode, and whether layering relies on the top layer. [#30](https://github.com/maikel-bakker/kpz-design-system/issues/30)
@@ -233,3 +233,7 @@ Each item is tracked in a GitHub issue labelled `decision`, where it is discusse
 - **Browser support.** No written support policy, and all tests run in Chromium only. [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)
 - **Right-to-left.** Logical properties are not enforced and Storybook has no direction toggle. [#36](https://github.com/maikel-bakker/kpz-design-system/issues/36)
 - **Server rendering.** The Web Components render in the browser only; server-rendered use is undocumented. [#37](https://github.com/maikel-bakker/kpz-design-system/issues/37)
+
+## Resolved decisions
+
+- **2026-12-18: Token build pipeline.** `src/tokens/tokens.json` (moved from `.agents/design-system/`, converted to the DTCG `$`-keys) is the only source; `scripts/build-tokens.mjs` generates `src/styles/tokens.css`, and `npm run lint` fails on drift. A small script rather than Style Dictionary, because CSS is the only output and its `light-dark()` and typography rules need custom code either way; revisit if more outputs are needed. [#15](https://github.com/maikel-bakker/kpz-design-system/issues/15)

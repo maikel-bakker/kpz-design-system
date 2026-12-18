@@ -16,13 +16,13 @@ Follow `AGENTS.md` and your role section in `.agents/AGENT_TASKS.md` (source of 
 - `.agents/skills/naming-convention/SKILL.md`
 - `.agents/skills/icon-system/SKILL.md`
 - `.agents/skills/practical-ui-foundations/SKILL.md` (and its `references/practical-ui-digest.md`)
-- `.agents/design-system/foundations.md` and `.agents/design-system/tokens.json`
+- `.agents/design-system/foundations.md` and `src/tokens/tokens.json`
 
 ## Rules
 
 - Prefer semantic tokens over raw values. Components consume aliases or component tokens only.
-- Record new decisions in `.agents/design-system/foundations.md` and `.agents/design-system/tokens.json` when applicable.
-- Check contrast, hierarchy, responsive behavior, and theme implications. Every semantic colour needs a light and a dark value (`value`, `darkValue` in `tokens.json`, `light-dark()` in `tokens.css`); record contrast for both themes and re-run both records after any token change.
+- Record new decisions in `.agents/design-system/foundations.md` and `src/tokens/tokens.json` when applicable, then run `npm run tokens`; never edit `src/styles/tokens.css` by hand.
+- Check contrast, hierarchy, responsive behavior, and theme implications. Every semantic colour needs a light and a dark value (`$value`, `$extensions.kpzi.darkValue` in `tokens.json`, `light-dark()` in the generated `tokens.css`); record contrast for both themes and re-run both records after any token change.
 - Do not add component-specific values when an existing token or foundation rule applies.
 - Own the CSS class naming of the HTML/CSS layer (BEM `.kpzi-<component>`, `--<modifier>`, `__<element>`; see "CSS class naming" in `foundations.md`). Tokens must work in plain light-DOM CSS as well as inside shadow roots.
 

@@ -1,7 +1,9 @@
 // Second half of `npm run build`, after Vite (JavaScript) and tsc (declarations):
 // 1. Bundle the public stylesheets, resolving their @imports, into dist/css.
 //    Fail if a Storybook-only class (.sb-*) reaches the package.
-// 2. Copy hand-written declaration files (src/**/*.d.ts, such as the JSX typings), which tsc does
+// 2. Copy the token source (src/tokens/tokens.json, DTCG format) to dist/tokens.json, for tools that
+//    read design tokens (Figma, Tokens Studio, Style Dictionary).
+// 3. Copy hand-written declaration files (src/**/*.d.ts, such as the JSX typings), which tsc does
 //    not emit, into dist/types next to the generated ones.
 import { build } from 'esbuild';
 import { cpSync, globSync, readFileSync } from 'node:fs';
@@ -23,6 +25,9 @@ for (const name of stylesheets) {
     process.exit(1);
   }
 }
+
+cpSync('src/tokens/tokens.json', 'dist/tokens.json');
+console.log('copied src/tokens/tokens.json -> dist/tokens.json');
 
 for (const file of globSync('src/**/*.d.ts')) {
   if (file.endsWith('vite-env.d.ts')) continue;

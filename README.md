@@ -65,6 +65,7 @@ import { KpziButton } from '@kpzi/design-system/button/react';
 | `@kpzi/design-system/global.css`           | Tokens plus base page styles                                                                                  |
 | `@kpzi/design-system/components.css`       | The CSS classes for plain HTML (load tokens first)                                                            |
 | `@kpzi/design-system/custom-elements.json` | [Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest) for editors and tooling |
+| `@kpzi/design-system/tokens.json`          | The token source in [DTCG format](https://www.designtokens.org/), for design-token tools                      |
 
 ## Contributing
 

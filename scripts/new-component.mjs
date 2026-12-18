@@ -76,7 +76,7 @@ const files = {
  * - No shadow-only selectors (:host, ::slotted, :host-context). Those live in kpzi-${name}.css.ts.
  * - No theme-specific CSS: both themes come from the tokens.
  *
- * TODO: add component tokens to tokens.json and tokens.css, and style the anatomy.
+ * TODO: add component tokens to src/tokens/tokens.json (then npm run tokens), and style the anatomy.
  */
 
 .${cls} {
@@ -548,8 +548,8 @@ console.log(`Created src/components/${name}/ (${Object.keys(files).length} files
 Next steps:
   1. Agree purpose, anatomy and API in a component proposal issue, and file open questions as
      \`decision\` issues (label component:${name}).
-  2. Add \`component.${name}.*\` tokens to .agents/design-system/tokens.json and
-     --kpzi-${name}-* to src/styles/tokens.css (semantic aliases only).
+  2. Add \`component.${name}.*\` tokens to src/tokens/tokens.json (semantic aliases only) and
+     run npm run tokens to generate --kpzi-${name}-* in src/styles/tokens.css.
   3. Fill in the TODOs: ${name}.css, the prop schema in kpzi-${name}.ts, the component object,
      stories, interaction tests (both themes) and ${Pascal}.mdx.
   4. When the contract is stable, publish it:

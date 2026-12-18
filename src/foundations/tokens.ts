@@ -1,9 +1,10 @@
 /**
- * Reads the token source of truth (`.agents/design-system/tokens.json`) for the Foundations pages in
- * Storybook, so the pages show the real token names, values and descriptions and cannot drift from
- * them. Docs-only: not part of the npm package (excluded in `tsconfig.build.json`).
+ * Reads the token source of truth (`src/tokens/tokens.json`, Design Tokens Community Group format)
+ * for the Foundations pages in Storybook, so the pages show the real token names, values and
+ * descriptions and cannot drift from them. Docs-only: not part of the npm package (excluded in
+ * `tsconfig.build.json`). `scripts/build-tokens.mjs` generates `tokens.css` with the same naming.
  */
-import tokenSource from '../../.agents/design-system/tokens.json';
+import tokenSource from '../tokens/tokens.json';
 
 export interface TokenEntry {
   /** Dot path in tokens.json, for example `color.semantic.action`. */
@@ -11,9 +12,9 @@ export interface TokenEntry {
   /** The CSS custom property, for example `--kpzi-color-action`. */
   cssVar: string;
   type?: string;
-  /** Raw value, possibly a `{reference}`. Light value for semantic colours. */
+  /** Raw `$value`, possibly a `{reference}`. Light value for semantic colours. */
   value: unknown;
-  /** Raw dark value, for semantic colours. */
+  /** Raw dark value (`$extensions.kpzi.darkValue`), for semantic colours. */
   darkValue?: unknown;
   description?: string;
 }
@@ -21,7 +22,13 @@ export interface TokenEntry {
 type TokenNode = Record<string, unknown>;
 
 const isToken = (node: unknown): node is TokenNode =>
-  typeof node === 'object' && node !== null && 'value' in node;
+  typeof node === 'object' && node !== null && '$value' in node;
+
+/** The `kpzi` vendor extension of a token, where the dark value and M3 roles live. */
+function kpziExtension(node: TokenNode): Record<string, unknown> {
+  const extensions = node.$extensions as { kpzi?: Record<string, unknown> } | undefined;
+  return extensions?.kpzi ?? {};
+}
 
 /**
  * The CSS custom property for a token path, following the naming rules in foundations.md:
@@ -36,20 +43,20 @@ export function cssVarFor(path: string): string {
   return `--kpzi-${parts.join('-')}`;
 }
 
-/** Every token in a token tree, depth first, in source order. */
+/** Every token in a token tree, depth first, in source order. Keys starting with `$` are metadata. */
 export function flattenTokens(tree: TokenNode, prefix: string[] = []): TokenEntry[] {
   const entries: TokenEntry[] = [];
   for (const [key, node] of Object.entries(tree)) {
-    if (key.startsWith('$') || key === 'meta') continue;
+    if (key.startsWith('$')) continue;
     const path = [...prefix, key];
     if (isToken(node)) {
       entries.push({
         path: path.join('.'),
         cssVar: cssVarFor(path.join('.')),
-        type: typeof node.type === 'string' ? node.type : undefined,
-        value: node.value,
-        darkValue: node.darkValue,
-        description: typeof node.description === 'string' ? node.description : undefined,
+        type: typeof node.$type === 'string' ? node.$type : undefined,
+        value: node.$value,
+        darkValue: kpziExtension(node).darkValue,
+        description: typeof node.$description === 'string' ? node.$description : undefined,
       });
     } else if (typeof node === 'object' && node !== null) {
       entries.push(...flattenTokens(node as TokenNode, path));
