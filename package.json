@@ -38,10 +38,12 @@
     "./tokens.css": "./dist/css/tokens.css",
     "./global.css": "./dist/css/global.css",
     "./components.css": "./dist/css/components.css",
+    "./custom-elements.json": "./dist/custom-elements.json",
     "./package.json": "./package.json"
   },
   "module": "./dist/index.js",
   "types": "./dist/types/index.d.ts",
+  "customElements": "./dist/custom-elements.json",
   "files": [
     "dist",
     "README.md",
@@ -70,7 +72,7 @@
     "test-storybook": "vitest run --project=storybook",
     "postinstall": "playwright install chromium || echo 'Could not download Playwright Chromium. Run npx playwright install chromium before npm run test-storybook.'",
     "prepare": "husky",
-    "build": "vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json && node scripts/build-assets.mjs",
+    "build": "vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json && node scripts/build-assets.mjs && node scripts/build-manifest.mjs",
     "check-package": "npm run build && publint --strict",
     "lint": "npm run lint-js && npm run lint-css && npm run format-check",
     "lint-js": "eslint .",

@@ -56,14 +56,15 @@ import { KpziButton } from '@kpzi/design-system/button/react';
 
 ## Package entry points
 
-| Import                               | Contents                                           |
-| ------------------------------------ | -------------------------------------------------- |
-| `@kpzi/design-system`                | Every component; registers all custom elements     |
-| `@kpzi/design-system/button`         | `<kpzi-button>` and its types                      |
-| `@kpzi/design-system/button/react`   | The React adapter for the button                   |
-| `@kpzi/design-system/tokens.css`     | Design tokens (CSS custom properties)              |
-| `@kpzi/design-system/global.css`     | Tokens plus base page styles                       |
-| `@kpzi/design-system/components.css` | The CSS classes for plain HTML (load tokens first) |
+| Import                                     | Contents                                                                                                      |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `@kpzi/design-system`                      | Every component; registers all custom elements                                                                |
+| `@kpzi/design-system/button`               | `<kpzi-button>` and its types                                                                                 |
+| `@kpzi/design-system/button/react`         | The React adapter for the button                                                                              |
+| `@kpzi/design-system/tokens.css`           | Design tokens (CSS custom properties)                                                                         |
+| `@kpzi/design-system/global.css`           | Tokens plus base page styles                                                                                  |
+| `@kpzi/design-system/components.css`       | The CSS classes for plain HTML (load tokens first)                                                            |
+| `@kpzi/design-system/custom-elements.json` | [Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest) for editors and tooling |
 
 ## Contributing
 
