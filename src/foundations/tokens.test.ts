@@ -7,7 +7,7 @@ describe('cssVarFor', () => {
     expect(cssVarFor('color.semantic.action-hover')).toBe('--kpzi-color-action-hover');
     expect(cssVarFor('color.primitive.purple-40')).toBe('--kpzi-palette-purple-40');
     expect(cssVarFor('space.4')).toBe('--kpzi-space-4');
-    expect(cssVarFor('font.line-height.label')).toBe('--kpzi-font-line-height-label');
+    expect(cssVarFor('font.line-height.sm')).toBe('--kpzi-font-line-height-sm');
     expect(cssVarFor('component.button.sm.min-height')).toBe('--kpzi-button-sm-min-height');
   });
 });
