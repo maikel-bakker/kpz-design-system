@@ -18,7 +18,8 @@ Tick what applies; strike through (`~~ ~~`) what doesn't and say why.
 - [ ] Docs updated from the implementation (purpose, usage, API, accessibility, contrast in both themes)
 - [ ] Accessibility checked: keyboard, focus, names, announcements, a11y addon findings in both themes
 - [ ] Open questions filed as `decision` issues, not invented as conventions
-- [ ] `CHANGELOG.md` updated; breaking changes marked `!` with a migration note
+- [ ] Title written for the changelog (release-please builds it from commits; don't edit `CHANGELOG.md`); a breaking change has `!` and a `BREAKING CHANGE:` footer with migration steps
+- [ ] New public files are in the package (`vite.lib.config.ts` entry and `package.json` "exports"; `npm run check-package` passes)
 
 ## Evidence
 

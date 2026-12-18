@@ -74,7 +74,7 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `<t
 
 - Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
 - Scope: the component name (`button`) or the area (`core`, `tokens`, `testing`, `storybook`, `docs`, `ci`, `deps`), in kebab-case.
-- A breaking change uses `!` after the type or scope (`feat(button)!: …`) and a `BREAKING CHANGE:` footer, and gets a migration note in `CHANGELOG.md`.
+- A breaking change uses `!` after the type or scope (`feat(button)!: …`) and a `BREAKING CHANGE:` footer that says what to change. That footer becomes the migration note in the changelog; a longer migration guide goes in the component docs.
 
 ## Branches and pull requests
 
@@ -85,9 +85,19 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `<t
 - Fill in the PR template's checklist and evidence. A PR that settles a decision says `Closes #N`.
 - Merge with squash only. The branch is deleted after merging.
 
+## Releases
+
+The package is `@kpzi/design-system` on npm. Releases are automated with release-please (`.github/workflows/release.yml`, `release-please-config.json`):
+
+- On every push to `main`, release-please updates a release PR that bumps the version in `package.json` and writes the `CHANGELOG.md` entry from the Conventional Commits since the last release. `feat` and `fix` bump the version; before 1.0 a breaking change bumps the minor version.
+- Merging the release PR tags a GitHub release and publishes to npm through trusted publishing (OIDC, with provenance). No npm token is stored.
+- Do not edit `CHANGELOG.md` or the version by hand in feature PRs. The changelog is only as good as the commit messages, so write titles and `BREAKING CHANGE:` footers for the people who use the package.
+- `npm run build` builds the package into `dist/`; `npm run check-package` builds it and lints it with publint. A new component adds an entry in `vite.lib.config.ts` and matching subpaths in `package.json` "exports".
+- Merging a release PR publishes publicly, so it needs the user's explicit go-ahead.
+
 ## CI and hosting
 
-`.github/workflows/ci.yml` runs on every pull request and push to `main`: commitlint, type check, unit tests, interaction tests and the Storybook build. A push to `main` that passes deploys `storybook-static` to GitHub Pages. Storybook is served from a sub-path, so links and assets in `.storybook/` must be relative (`./brand/…`, not `/brand/…`).
+`.github/workflows/ci.yml` runs on every pull request and push to `main`: commitlint, type check, unit tests, interaction tests, the package build with publint, and the Storybook build. A push to `main` that passes deploys `storybook-static` to GitHub Pages. Storybook is served from a sub-path, so links and assets in `.storybook/` must be relative (`./brand/…`, not `/brand/…`).
 
 ## Commands
 
@@ -97,4 +107,6 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `<t
 - `npm test` (both projects, watch mode)
 - `npm run build-storybook`
 - `npm run storybook`
+- `npm run build` (the npm package, into `dist/`)
+- `npm run check-package` (build and lint the package with publint)
 
