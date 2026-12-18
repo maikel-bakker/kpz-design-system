@@ -62,7 +62,7 @@ import { KpziButton } from '@kpzi/design-system/button/react';
 | `@kpzi/design-system/button`               | `<kpzi-button>` and its types                                                                                 |
 | `@kpzi/design-system/button/react`         | The React adapter for the button                                                                              |
 | `@kpzi/design-system/tokens.css`           | Design tokens (CSS custom properties)                                                                         |
-| `@kpzi/design-system/fonts.css`            | The Noto Sans typeface, self-hosted (included in `global.css`)                                                |
+| `@kpzi/design-system/fonts.css`            | Noto Sans and Noto Sans Mono, self-hosted (included in `global.css`)                                          |
 | `@kpzi/design-system/global.css`           | Tokens, fonts and base page styles                                                                            |
 | `@kpzi/design-system/components.css`       | The CSS classes for plain HTML (load tokens first)                                                            |
 | `@kpzi/design-system/custom-elements.json` | [Custom Elements Manifest](https://github.com/webcomponents/custom-elements-manifest) for editors and tooling |

@@ -349,8 +349,18 @@ export function RadiusScale() {
 }
 
 const SAMPLE: Record<string, string> = {
+  display: '€12,480',
+  'heading-xl': 'Invoices',
+  'heading-lg': 'Payment details',
+  'heading-md': 'Billing address',
+  'heading-sm': 'Recent activity',
+  title: 'Invoice 1042',
   body: 'Invoices are sent on the first working day of the month. You can change the date in Billing settings.',
+  'body-sm': 'Due in 3 days. Reminders go to the billing contact.',
   label: 'Save changes',
+  'label-sm': 'Overdue',
+  caption: 'Last edited 18 December 2026',
+  code: 'npm run tokens',
 };
 
 /** A specimen for every typography role, with its parts. */
