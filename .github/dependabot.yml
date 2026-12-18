@@ -13,6 +13,14 @@ updates:
       prefix: build
       prefix-development: build
       include: scope
+    ignore:
+      # typescript-eslint supports TypeScript below 6.1. Remove once its peer range includes newer
+      # versions. scripts/build-manifest.mjs also uses the TypeScript compiler API.
+      - dependency-name: typescript
+        versions: ['>=6.1']
+      # @types/node follows the Node major in .nvmrc (24); bump both together.
+      - dependency-name: '@types/node'
+        versions: ['>=25']
     groups:
       storybook:
         patterns: ['storybook', '@storybook/*', 'eslint-plugin-storybook']
