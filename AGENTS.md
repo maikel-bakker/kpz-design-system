@@ -69,13 +69,14 @@ Every component has interaction tests written with the Component Object Model. T
 
 - A component object per component, `src/components/<name>/kpzi-<name>.object.ts`, extending `KpziComponentObject` from `src/testing/`. It wraps queries (state getters) and actions (click, keyboard) and holds no assertions. Testing Library role queries do not reach into shadow roots, so tests use the object instead of querying the shadow DOM.
 - Play functions in `Kpzi<Name>.interactions.stories.tsx` (title `Components/<Name>/Interaction tests`) use only the object for the component, and every behavior is exported once per theme with `inTheme('light' | 'dark', story)`.
-- Tests run in headless Chromium through the Storybook Vitest addon: `npm run test-storybook`. Every story runs twice, with the OS in light and in dark mode, and the a11y addon (axe) fails a test on any violation (`test: 'error'`), so accessibility regressions block CI in both themes.
+- Tests run in headless Chromium, Firefox and WebKit through the Storybook Vitest addon: `npm run test-storybook` (`KPZI_TEST_BROWSERS=firefox` runs a subset). Every story runs twice per browser, with the OS in light and in dark mode, and the a11y addon (axe) fails a test on any violation (`test: 'error'`), so accessibility regressions block CI in both themes.
+- Write tests that hold in every engine: no assumptions that only Chromium meets (computed values, event order, focus quirks). A test is skipped in one browser only for a real browser limitation, with a comment naming it and an issue link, never by weakening the assertion. The browser support policy is in `.agents/design-system/foundations.md` ("Browser support").
 - A story that needs an exception turns off one axe rule in `parameters.a11y.config.rules` (`{ id: '<rule>', enabled: false }`), with the reason on the line above and a link to an issue if it can be fixed, like a lint disable comment. A story still in progress may use `parameters.a11y.test: 'todo'` (reported, not failing) and must not be merged that way.
 - When a component's internals change, update its object, not every test.
 
 ## Unit tests
 
-Non-visual code (`src/core/`, and any future utils) has Vitest unit tests next to it: `<file>.test.ts` or `<file>.test.tsx`. They run in the same headless Chromium as the Storybook tests (Vitest project `unit`), so custom elements, shadow DOM and constructable stylesheets behave as in a real browser. Import `describe`, `it` and `expect` from `vitest` explicitly. Give every test element a unique tag, because custom element registrations cannot be undone. Component behavior is tested through component objects and interaction stories, not unit tests.
+Non-visual code (`src/core/`, and any future utils) has Vitest unit tests next to it: `<file>.test.ts` or `<file>.test.tsx`. They run in the same headless Chromium, Firefox and WebKit as the Storybook tests (Vitest project `unit`), so custom elements, shadow DOM and constructable stylesheets behave as in a real browser. Import `describe`, `it` and `expect` from `vitest` explicitly. Give every test element a unique tag, because custom element registrations cannot be undone. Component behavior is tested through component objects and interaction stories, not unit tests.
 
 ## Completion rule
 
@@ -128,7 +129,7 @@ The package is `@kpzi/design-system` on npm. Releases are automated with release
 
 ## CI and hosting
 
-`.github/workflows/ci.yml` runs on every pull request and push to `main`: commitlint, type check, linting, unit tests, interaction tests, the package build with publint, bundle-size budgets, and the Storybook build. After the Storybook build, `npm run check-storybook` loads every component story from `storybook-static/` and fails if an element is not registered. A push to `main` that passes deploys `storybook-static` to GitHub Pages. Storybook is served from a sub-path, so links and assets in `.storybook/` must be relative (`./brand/…`, not `/brand/…`).
+`.github/workflows/ci.yml` runs on every pull request and push to `main`: commitlint, type check, linting, unit and interaction tests (one job per browser: Chromium, Firefox, WebKit), the package build with publint, bundle-size budgets, and the Storybook build. After the Storybook build, `npm run check-storybook` loads every component story from `storybook-static/` and fails if an element is not registered. A push to `main` that passes deploys `storybook-static` to GitHub Pages. Storybook is served from a sub-path, so links and assets in `.storybook/` must be relative (`./brand/…`, not `/brand/…`).
 
 ## Commands
 

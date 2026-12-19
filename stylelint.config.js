@@ -14,6 +14,11 @@
 // right-to-left without overrides: no left/right properties, values or 4-value shorthands.
 // Width, height, top and bottom stay allowed: they do not change in right-to-left, only in
 // vertical writing modes, which KPZI does not support yet.
+//
+// All KPZI source CSS follows the browser support policy (README "Browser support"): core
+// behaviour uses Baseline widely available features only (`plugin/use-baseline`). A newer feature
+// is a progressive enhancement with a fallback; it is either inside `@supports` (which the rule
+// accepts) or listed in BASELINE_EXCEPTIONS with what happens without it.
 
 /** `.kpzi-<block>`, `.kpzi-<block>__<element>`, `.kpzi-<block>--<modifier>`, kebab-case. */
 const KPZI_BEM_CLASS =
@@ -37,12 +42,39 @@ const PHYSICAL_VALUES = {
   'border-radius': [PER_CORNER_RADIUS],
 };
 
+/**
+ * Newer CSS used as progressive enhancement, with the fallback in browsers that lack it. Adding
+ * one is a deliberate change: say what the fallback is and, if it is tested, where.
+ */
+const BASELINE_EXCEPTIONS = {
+  ignoreProperties: {
+    // Only inside `@media (forced-colors: active)`, which a browser without forced colours
+    // (Safari) never applies.
+    'forced-color-adjust': ['/^.+$/'],
+    // The textarea resize handle. Without it (iOS Safari) the field keeps its `rows` height and
+    // scrolls, which is the fixed-height behaviour.
+    resize: ['/^.+$/'],
+    // Safari needs `-webkit-user-select`, which the package build adds from the browserslist
+    // (scripts/browser-targets.mjs). Without either, label text can be selected; nothing breaks.
+    'user-select': ['/^.+$/'],
+    // Enter and exit transitions (motion scale, #32). Without it the element appears and
+    // disappears without a transition, the same as reduced motion.
+    'transition-behavior': ['/^.+$/'],
+    // Stops scroll chaining from a dialog to the page. Without it the page behind a long dialog
+    // can scroll once the dialog reaches its end; the dialog still works.
+    'overscroll-behavior': ['/^.+$/'],
+  },
+  // Enter transitions (#32); without it, no transition, as with `transition-behavior`.
+  ignoreAtRules: ['starting-style'],
+};
+
 const physicalValueMessage = (property, value) =>
   `Unexpected "${property}: ${value}". ${LOGICAL}: start/end, or the -block and -inline properties.`;
 
 /** @type {import('stylelint').Config} */
 export default {
   extends: ['stylelint-config-standard'],
+  plugins: ['stylelint-plugin-use-baseline'],
   ignoreFiles: ['dist/**', 'storybook-static/**', 'coverage/**', 'tmp/**'],
   rules: {
     // Component files order modifiers and states after the block and rely on source order at
@@ -110,6 +142,8 @@ export default {
           PHYSICAL_VALUES,
           { message: (property, value) => physicalValueMessage(property, value) },
         ],
+        // Browser support policy. See the header and BASELINE_EXCEPTIONS.
+        'plugin/use-baseline': [true, { available: 'widely', ...BASELINE_EXCEPTIONS }],
       },
     },
     {

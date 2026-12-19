@@ -398,7 +398,7 @@ The 280px and 560px inline sizes are 7 and 14 times `space-10`; override `min-in
 - **A close (×) button** in the corner needs the icon button, which is not in KPZI yet.
 - **Margins of slotted content.** The first and last content elements lose their outer margins only when they are the first and last children of the host; put the `actions` buttons after the content.
 - **Escape is handled by the component.** It keeps `cancel` cancelable on every press, where browsers make it non-cancelable after repeated presses without other user activity to stop pages trapping users. Do not use `preventDefault()` on `cancel` to trap the user; ask, then close.
-- **Interaction tests run in Chromium only** ([#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)). `@starting-style`, `overlay` and `closedby` are not in every browser; without them the dialog shows and hides without motion, and the plain `<dialog>` has no light dismiss.
+- **Newer features are enhancements.** `@starting-style`, `overlay` and `closedby` are not Baseline widely available, so under the browser support policy ([#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)) they only add polish: without them the dialog shows and hides without motion, and the plain `<dialog>` has no light dismiss. The interaction tests run in Chromium, Firefox and WebKit, in their current versions; the fallbacks in older browsers are reviewed by hand.
 
 ## Related
 
@@ -416,8 +416,8 @@ These are recorded, not settled. Do not build on them as conventions until they 
 3. **Extra-large corner radius.** M3 dialogs have 28px corners; KPZI's largest radius token is 12px (`radius-lg`), which the dialog uses. Proposed: add a `radius-xl` foundation token. [#105](https://github.com/maikel-bakker/kpz-design-system/issues/105).
 4. **Page scroll lock.** Whether an open modal should stop the page scrolling. Proposed: no, document the one-line app style. [#106](https://github.com/maikel-bakker/kpz-design-system/issues/106).
 5. **Overlay size tokens.** The 280px and 560px widths are composed from `space-10`; there are no size tokens for overlays. Proposed: keep the composition until a second overlay needs them. [#107](https://github.com/maikel-bakker/kpz-design-system/issues/107).
-6. **Browser support** for `@starting-style`, `overlay` and `closedby`. [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)
 
 ## Resolved decisions
 
+- **2026-12-19: Browser support.** KPZI supports Baseline widely available browsers. `@starting-style`, `overlay` and `closedby` stay as progressive enhancements (no motion and no plain-HTML light dismiss without them), and the interaction tests run in Chromium, Firefox and WebKit. [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)
 - **2026-12-19, Destructive confirmations:** the confirming action of a destructive choice uses the Button `danger` variant, next to a normal Cancel; the wording rules stay. See [Button](?path=/docs/components-button--button). [#4](https://github.com/maikel-bakker/kpz-design-system/issues/4)

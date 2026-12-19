@@ -11,6 +11,7 @@
 import { build } from 'esbuild';
 import { cpSync, globSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { browserTargets } from './browser-targets.mjs';
 
 const stylesheets = ['tokens', 'fonts', 'components'];
 
@@ -18,6 +19,9 @@ await build({
   entryPoints: stylesheets.map((name) => `src/styles/${name}.css`),
   bundle: true,
   outdir: 'dist/css',
+  // The browser support policy (package.json "browserslist"). Every target supports
+  // `light-dark()` and nesting, so they are kept as written.
+  target: browserTargets(),
   // fonts.css points at ../fonts/<family>/<file>.woff2. Kept as-is and src/fonts is copied to
   // dist/fonts below, so the same relative url()s work from dist/css.
   external: ['*.woff2'],

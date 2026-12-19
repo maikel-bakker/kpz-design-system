@@ -102,7 +102,9 @@ function EnterDemo({ onSubmit }: Pick<InteractionArgs, 'onSubmit'>) {
     <form className="sb-column" style={column} onSubmit={handleSubmit}>
       <kpzi-textarea label="Feedback" name="feedback" />
       <div className="sb-row">
-        <button type="submit">Send</button>
+        <button className="kpzi-button kpzi-button--primary" type="submit">
+          Send
+        </button>
       </div>
     </form>
   );
@@ -447,8 +449,8 @@ const sizing: Story = {
       },
     );
 
-    // The test browser (Chromium) supports `field-sizing`; the fallback is a fixed, resizable
-    // height, reviewed by hand in other browsers.
+    // All three test browsers (Chromium, Firefox, WebKit) support `field-sizing`; the fallback for
+    // older browsers is a fixed, resizable height, reviewed by hand.
     await step('auto-grow starts at rows, grows with the text, stops at max-rows', async () => {
       await expect(growing.growsWithContent).toBe(true);
       await expect(growing.resize).toBe('none');

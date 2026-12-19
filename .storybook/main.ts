@@ -1,6 +1,7 @@
 import type { StorybookConfig } from '@storybook/react-vite';
 import remarkGfm from 'remark-gfm';
 import { mergeConfig } from 'vite';
+import { browserTargets } from '../scripts/browser-targets.mjs';
 
 const config: StorybookConfig = {
   stories: ['../src/**/*.mdx', '../src/**/*.stories.@(ts|tsx)'],
@@ -42,11 +43,11 @@ const config: StorybookConfig = {
   // The production build minifies CSS with Lightning CSS, which lowers `light-dark()` for older
   // browsers into `--lightningcss-light` / `--lightningcss-dark` variables. Those resolve where each
   // token is declared (`:root`), so a section with `data-kpzi-theme` would follow the OS theme
-  // instead. Target the browsers KPZI requires (they support `light-dark()`, see
-  // `.agents/design-system/foundations.md`) so the function is kept as written.
+  // instead. Target the browsers KPZI supports (package.json "browserslist", Baseline widely
+  // available; they all support `light-dark()`) so the function is kept as written.
   viteFinal: (viteConfig) =>
     mergeConfig(viteConfig, {
-      build: { cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'] },
+      build: { cssTarget: browserTargets() },
     }),
 };
 
