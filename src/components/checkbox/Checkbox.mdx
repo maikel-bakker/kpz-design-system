@@ -441,11 +441,11 @@ The 2px outline and 2px corners are derived from `border-width-thin` and `radius
 
 - Native constraint errors (an unchecked `required` box) are not shown or announced automatically; only an app-set `error` is. See [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80).
 - An error message that appears is read when the box gets focus, not announced at once.
-- No group component: group-level validation ("select at least one") and a group error are up to the page.
+- No group component: group-level validation ("select at least one") and a group error are up to the page. [#84](https://github.com/maikel-bakker/kpz-design-system/issues/84)
 - Hover and pressed states are reviewed by eye; synthetic events in tests cannot trigger them.
 - The defaultChecked snapshot is taken on first connection. A `checked` attribute changed later is the current state, not a new default (unlike the native `checked` attribute); set `defaultChecked` to change the default.
-- An external `<label for="…">` that points at the host neither names nor toggles the box: clicking it only moves focus to the box, and the box has no accessible name from it. Put the label text in the default slot, or use `label`.
-- <kbd>Enter</kbd> on the box does not submit its form, unlike a native checkbox in Chromium (implicit submission). <kbd>Enter</kbd> never toggles it, as native.
+- An external `<label for="…">` that points at the host neither names nor toggles the box: clicking it only moves focus to the box, and the box has no accessible name from it. Put the label text in the default slot, or use `label`. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
+- <kbd>Enter</kbd> on the box does not submit its form, unlike a native checkbox in Chromium (implicit submission). <kbd>Enter</kbd> never toggles it, as native. [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
 
 ## Related
 
@@ -455,6 +455,11 @@ The 2px outline and 2px corners are derived from `border-width-thin` and `radius
 ## Open decisions
 
 - **Validation error timing.** When form controls show native constraint errors (on submit, on blur, after the first interaction) and whether new errors are announced. [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)
+- **2px outline and corner tokens.** The box's 2px outline and corners use `calc()` on `border-width-thin` and `radius-sm`. [#82](https://github.com/maikel-bakker/kpz-design-system/issues/82)
+- **Focus state layer.** Focus reuses the hover opacity (0.08); M3 uses 0.10. [#83](https://github.com/maikel-bakker/kpz-design-system/issues/83)
+- **Checkbox group.** [#84](https://github.com/maikel-bakker/kpz-design-system/issues/84)
+- **External labels.** [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
+- **Enter submits the form.** [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
 
 ## Resolved decisions
 
