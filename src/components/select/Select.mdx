@@ -173,7 +173,7 @@ To ask for a choice with nothing chosen yet, start with an empty-value option: `
 - **Keyboard.** Tab focuses the select. Space, Enter or Alt+Down open the picker (depending on the platform); arrow keys, Home, End and typing the start of an option move through the options; Enter picks; Escape closes. On Windows and Linux the arrow keys also change the selection without opening the picker. All of this is the browser's.
 - **Required.** `required` sets `required` on the select, which screen readers announce. The visible asterisk is CSS generated content with empty alternative text (`content: ' *' / ''`), so it is not read as "star".
 - **Descriptions.** Helper or error text is linked with `aria-describedby`, so it is read after the name and value when the select gets focus. Only the visible one is linked.
-- **Errors.** `error` sets `aria-invalid="true"` and is the element's validation message. A new message is not announced when it appears; it is read on focus (part of [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)). Move focus to the first invalid field on submit.
+- **Errors.** `error` sets `aria-invalid="true"` and is the element's validation message. Without an error the select has `aria-invalid="false"`, so a required select with nothing chosen is not announced as invalid before anyone has chosen (Chromium would otherwise expose the native `valueMissing` as invalid). A new message is not announced when it appears; it is read on focus (part of [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)). Move focus to the first invalid field on submit.
 - **Focus.** `element.focus()` focuses the select; clicking the label does too. The 2px `focus` outline has at least 3:1 contrast on every validated surface, and the label turns `action`, so focus is not shown by colour alone.
 - **Target size.** The select is at least 44px tall and as wide as the field; the chevron does not take clicks, so the whole outline is the target.
 - **Disabled.** Removed from the tab order and exempt from contrast. Disabled options stay in the picker, greyed out, so people can see what exists; say why in the option text or helper text.
@@ -240,6 +240,7 @@ The HTML/CSS layer is the select's visual styles as plain classes on native elem
       name="country"
       autocomplete="country"
       required
+      aria-invalid="false"
       aria-describedby="country-help"
     >
       <option value="">Choose a country</option>
@@ -292,7 +293,7 @@ The HTML/CSS layer is the select's visual styles as plain classes on native elem
 </table>
 </div>
 
-The HTML/CSS layer is styling only. A native select in a form already submits, resets and validates; you own the description wiring and `aria-invalid`. Use only single selects (no `multiple`, no `size`).
+The HTML/CSS layer is styling only. A native select in a form already submits, resets and validates; you own the description wiring and `aria-invalid`. Set `aria-invalid="false"` on a select without an error, as `<kpzi-select>` does: Chromium otherwise reports a required select with nothing chosen as invalid before anyone has chosen. Use only single selects (no `multiple`, no `size`).
 
 <Canvas of={SelectStories.HtmlCssParity} />
 

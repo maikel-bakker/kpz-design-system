@@ -454,6 +454,7 @@ export const HtmlCss: Story = {
               id="html-country"
               name="country"
               required
+              aria-invalid="false"
               aria-describedby="html-country-help"
             >
               {countryOptions()}
@@ -538,6 +539,7 @@ export const HtmlCssParity: Story = {
               id="parity-select"
               defaultValue="nl"
               required
+              aria-invalid="false"
               aria-describedby="parity-help"
             >
               {countryOptions()}

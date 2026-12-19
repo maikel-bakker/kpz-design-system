@@ -155,6 +155,14 @@ export class KpziSelectObject extends KpziComponentObject<KpziSelect> {
     return this.select.getAttribute('aria-invalid') === 'true';
   }
 
+  /**
+   * The select's raw `aria-invalid` attribute. `'false'` without an error: an explicit value, so
+   * Chromium does not expose a required select with nothing chosen as invalid on its own.
+   */
+  get ariaInvalid(): string | null {
+    return this.select.getAttribute('aria-invalid');
+  }
+
   /** The host's validity, as the form sees it. */
   get validity(): ValidityState {
     return this.host.validity;

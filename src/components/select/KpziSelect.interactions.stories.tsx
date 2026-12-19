@@ -236,6 +236,8 @@ const requiredValidity: Story = {
         await expect(country.validationMessage).not.toBe('');
         await expect(form.checkValidity()).toBe(false);
         await expect(country.isInvalid).toBe(false);
+        // Explicitly false: otherwise Chromium exposes the native valueMissing as invalid.
+        await expect(country.ariaInvalid).toBe('false');
         await expect(country.description).toBe('');
       },
     );
@@ -441,6 +443,7 @@ const errorDescription: Story = {
       await KpziButtonObject.get(canvasElement, 'Clear error', options).click();
       await expect(country.description).toBe('We ship to these countries.');
       await expect(country.isInvalid).toBe(false);
+      await expect(country.ariaInvalid).toBe('false');
       await expect(country.validity.valid).toBe(true);
     });
   },

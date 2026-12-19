@@ -365,6 +365,10 @@ export class KpziSelect extends KpziElement({
     // As native: with no option selected, nothing is submitted.
     this.#form.setFormValue(select.selectedIndex === -1 ? null : select.value, select.value);
     this.#form.sync({ helper: this.helper, error: this.error });
+    // Chromium exposes a required <select> whose empty option is selected as invalid from the
+    // start (it does not for an <input>), so screen readers said "invalid" before anyone chose.
+    // Only an app-set `error` marks the field invalid (#80), as in the text field: say so.
+    if (!this.error) select.setAttribute('aria-invalid', 'false');
   }
 
   #warnMissingLabel(): void {
