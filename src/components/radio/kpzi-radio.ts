@@ -147,8 +147,7 @@ export class KpziRadio
     input.disabled = this.disabled || state.groupDisabled;
     input.tabIndex = state.tabbable ? 0 : -1;
 
-    if (state.invalid) input.setAttribute('aria-invalid', 'true');
-    else input.removeAttribute('aria-invalid');
+    input.setAttribute('aria-invalid', state.invalid ? 'true' : 'false');
 
     // Each inner radio is alone in its shadow root, so the browser would announce "1 of 1".
     if (state.size > 0) {

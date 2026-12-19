@@ -120,7 +120,7 @@ Disabled wins over error. Only colours and the dot's scale transition, with `mot
 - **Reset.** `form.reset()` restores the value the group had when it was first connected. The `defaultValue` property reads and changes that default.
 - **Disabled.** `disabled` on the group, or an ancestor `<fieldset disabled>`, disables every radio, removes the group from the tab order and the form data, and bars it from validation. `disabled` on a radio disables only that radio; the arrow keys skip it.
 - **Required.** With `required` and nothing selected, the group is invalid (`validity.valueMissing`, with the browser's own message), so `form.checkValidity()` is false and `requestSubmit()` stops with the message on the focusable radio. `checkValidity()` and `reportValidity()` work on the host too.
-- **No automatic error display.** A required group with nothing selected does not turn red on its own: when to show native validation errors is open ([#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)). Show an error by setting `error`.
+- **Errors come from the app.** A required group with nothing selected blocks submission and sets `validity`, but does not turn red or announce on its own: the group shows an error only when you set `error` ([#80](https://github.com/maikel-bakker/kpz-design-system/issues/80), decided). See the [validation pattern](?path=/docs/components-text-field--textfield) on the Text field page.
 - **Error.** A non-empty `error` shows the message, applies the error style to every radio, sets `aria-invalid="true"` on the group (and each radio) and makes the group invalid with that message (`customError`).
 - **Browser restore.** Back/forward navigation and autofill restore the selection through `formStateRestoreCallback`.
 
@@ -173,7 +173,7 @@ The arrow keys work the same in vertical and horizontal groups, as native radios
 - **Why native inputs and not ARIA on the host.** A native input keeps the HTML/CSS layer identical (`:checked`, `:disabled`, `:focus-visible`), gives the label association and <kbd>Space</kbd> for free, and is what axe and screen readers understand best. `role="radio"` through `ElementInternals` on the host would need its own focus, state and styling hooks and would diverge from the plain-HTML layer.
 - **Do not set `aria-label` on the group host.** It is not forwarded, and the element logs a console warning once per page pointing you to `label`.
 - **Focus.** `group.focus()` focuses its Tab stop; `radio.focus()` focuses that radio. The focus ring is a 3px ring around the 40px state-layer circle, on `:focus-visible` only, with at least 3:1 contrast on every validated surface.
-- **Errors.** The message is text and is exposed as the group's validation message. It is not announced when it appears; it is read when focus enters the group (announcing is part of [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)).
+- **Errors.** The message is text and is exposed as the group's validation message. Without an error neither the group nor its radios have an `aria-invalid` attribute, also when the group is required and nothing is selected ([#80](https://github.com/maikel-bakker/kpz-design-system/issues/80), decided). The message is not announced when it appears; it is read when focus enters the group, so move focus to the first invalid field on submit (see the [validation pattern](?path=/docs/components-text-field--textfield)).
 - **Target size.** Each row is at least 44px tall and includes the label text.
 - **Forced colours.** The circle uses a `CanvasText` outline; selected uses a `Highlight` outline and dot; disabled uses `GrayText`; the focus ring uses `Highlight`. The state layer is not drawn. In an error group the circles look the same, and the error message carries the error.
 - **Manual checks.** How screen readers announce the shadow-DOM radiogroup (group name and description on entry, "2 of 3") needs a manual check with NVDA, JAWS and VoiceOver; automated tests cannot cover it. The Chromium accessibility tree and real <kbd>Tab</kbd> order have been reviewed.
@@ -373,7 +373,7 @@ export function SizePicker() {
   <tbody>
     <tr><td><code>value</code></td><td><code>value</code></td><td><code>string</code></td><td><code>''</code></td><td>The selected radio's value. Reflects. Selects the radio with that value, or none.</td></tr>
     <tr><td><code>name</code></td><td><code>name</code></td><td><code>string</code></td><td><code>''</code></td><td>Form field name.</td></tr>
-    <tr><td><code>required</code></td><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>A radio must be selected (<code>valueMissing</code>). Not shown visually (see #80).</td></tr>
+    <tr><td><code>required</code></td><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>A radio must be selected (<code>valueMissing</code>). Not shown until you set <code>error</code> (see #80).</td></tr>
     <tr><td><code>disabled</code></td><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Disables every radio. An ancestor <code>{'<fieldset disabled>'}</code> has the same effect without setting the attribute.</td></tr>
     <tr><td><code>label</code></td><td><code>label</code></td><td><code>string</code></td><td><code>''</code></td><td>Visible legend text and the group's accessible name. Required.</td></tr>
     <tr><td><code>helper</code></td><td><code>helper</code></td><td><code>string</code></td><td><code>''</code></td><td>Helper text after the radios. Hidden while <code>error</code> is set.</td></tr>
@@ -450,7 +450,6 @@ The 2px outline is derived from `border-width-thin` and the 10px dot is half the
 
 ## Known limitations
 
-- Native constraint errors (a required group with nothing selected) are not shown or announced automatically; only an app-set `error` is. See [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80).
 - An error message that appears is read when focus enters the group, not announced at once.
 - `<kpzi-radio>` works only inside a `<kpzi-radio-group>`. On its own it can be selected but never unselected, and is not submitted.
 - The group description (`aria-describedby` on the radiogroup) is read on entering the group by most screen readers but not on every radio; real screen reader output across shadow roots is a manual check.
@@ -468,9 +467,8 @@ The 2px outline is derived from `border-width-thin` and the 10px dot is half the
 
 ## Open decisions
 
-- **Validation error timing.** When form controls show native constraint errors (on submit, on blur, after the first interaction) and whether new errors are announced. [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)
 - **Enter submits the form.** Whether KPZI form controls implement implicit submission. [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
 
 ## Resolved decisions
 
-- None yet.
+- **2026-12-19, errors come from the app.** A KPZI form control shows an error only when the app sets `error`. Native constraints (`required`, `minlength`, the input type) still block submission and set `validity`, but never turn the field red or announce on their own, and the field is not marked invalid until `error` is set. Recommended: validate on submit, move focus to the first invalid field, then update errors live as each field is fixed (see the [validation pattern](?path=/docs/components-text-field--textfield)). [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)
