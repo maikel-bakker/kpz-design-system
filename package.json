@@ -43,6 +43,14 @@
       "types": "./dist/types/components/checkbox/react.d.ts",
       "default": "./dist/checkbox-react.js"
     },
+    "./radio": {
+      "types": "./dist/types/components/radio/index.d.ts",
+      "default": "./dist/radio.js"
+    },
+    "./radio/react": {
+      "types": "./dist/types/components/radio/react.d.ts",
+      "default": "./dist/radio-react.js"
+    },
     "./switch": {
       "types": "./dist/types/components/switch/index.d.ts",
       "default": "./dist/switch.js"
@@ -95,7 +103,9 @@
     "./dist/chunks/*.js",
     "./src/index.ts",
     "./src/components/*/index.ts",
-    "./src/icons/*.ts"
+    "./src/icons/*.ts",
+    "./dist/radio.js",
+    "./dist/radio-react.js"
   ],
   "engines": {
     "node": ">=20"

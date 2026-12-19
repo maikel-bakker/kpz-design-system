@@ -1,0 +1,331 @@
+/*
+ * KPZI Radio group and radio button: HTML/CSS layer.
+ *
+ * Standalone, class-based styles for native radio buttons grouped by `name` in a fieldset. No
+ * JavaScript and no shadow DOM needed:
+ *
+ *   <fieldset class="kpzi-radio-group">
+ *     <legend class="kpzi-radio-group__legend">Size</legend>
+ *     <label class="kpzi-radio">
+ *       <input class="kpzi-radio__input" type="radio" name="size" value="s" />
+ *       <span class="kpzi-radio__label">Small</span>
+ *     </label>
+ *     <label class="kpzi-radio">…</label>
+ *     <div class="kpzi-radio-group__helper" id="size-help">Optional helper text.</div>
+ *   </fieldset>
+ *
+ * The <kpzi-radio-group> and <kpzi-radio> Web Components render the same markup in their shadow
+ * roots and adopt this exact stylesheet, so both look identical.
+ *
+ * Classes (BEM):
+ *   .kpzi-radio-group               the <fieldset>: resets the native fieldset box, stacks the rows
+ *   .kpzi-radio-group--horizontal   rows side by side, wrapping onto new lines when they do not fit
+ *   .kpzi-radio-group__legend       the <legend>: the question the radios answer
+ *   .kpzi-radio-group__helper       group helper text, after the radios, linked with
+ *                                   aria-describedby on the fieldset
+ *   .kpzi-radio-group__error        group error text, as the helper
+ *   .kpzi-radio                     one row: a <label> wrapping the input and its text (44px tall)
+ *   .kpzi-radio__input              the native <input type="radio">, drawn as the M3 radio
+ *   .kpzi-radio__label              the visible label text; must directly follow the input
+ * The helper and error elements set no `display`, so the `hidden` attribute hides them.
+ *
+ * States come from native semantics: :checked, :disabled and :focus-visible on the input,
+ * :disabled on the fieldset (<fieldset disabled>), and [aria-invalid='true'] on the fieldset. The
+ * group is the unit that is valid or invalid, so the error state is set on the fieldset
+ * (`role="radiogroup"`, `aria-invalid="true"`, `aria-describedby` pointing at the error). The
+ * Web Component cannot reach across shadow roots with a descendant selector, so it also marks
+ * each inner input `aria-invalid="true"`; that selector is supported here for that reason.
+ *
+ * Anatomy of the radio (M3 radio): a 20px circle with a 2px outline. Selected adds a 10px dot and
+ * turns the outline `selected`. The input's ::before is the 40px circular state layer (hover,
+ * pressed, focus) and its ::after is the dot, which scales in. The 2px outline is derived from
+ * `border-width-thin`, as there is no 2px token, and the dot is half the circle.
+ *
+ * Rules:
+ * - Only `--kpzi-radio-*` / `--kpzi-radio-group-*` component tokens and semantic `--kpzi-*`
+ *   tokens. No palette primitives.
+ * - No shadow-only selectors (:host, ::slotted, :host-context). Those live in kpzi-radio.css.ts.
+ * - No theme-specific CSS: both themes come from the tokens.
+ * - Logical properties and values only, so the label moves to the other side right-to-left.
+ */
+
+/* ---- Group ---- */
+
+.kpzi-radio-group {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+
+  /* Native fieldsets have a border, padding, margins and a min-content minimum width. */
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--kpzi-radio-text);
+  font: var(--kpzi-radio-label);
+}
+
+.kpzi-radio-group--horizontal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: var(--kpzi-radio-group-column-gap);
+}
+
+.kpzi-radio-group__legend {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0;
+  padding-block: 0 var(--kpzi-radio-group-legend-gap);
+  padding-inline: 0;
+  color: var(--kpzi-radio-group-legend-text);
+  font: var(--kpzi-radio-group-legend);
+  overflow-wrap: anywhere;
+}
+
+.kpzi-radio-group:disabled > .kpzi-radio-group__legend {
+  color: var(--kpzi-radio-group-disabled);
+}
+
+.kpzi-radio-group__helper,
+.kpzi-radio-group__error {
+  box-sizing: border-box;
+
+  /* A full line of its own in a horizontal group. Ignored in the default block layout. */
+  flex-basis: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--kpzi-radio-group-helper-text);
+  font: var(--kpzi-radio-group-description);
+  overflow-wrap: anywhere;
+}
+
+.kpzi-radio-group__error {
+  color: var(--kpzi-radio-group-error);
+}
+
+/* ---- Row ---- */
+
+.kpzi-radio {
+  /* Stacking context, so the state layer (z-index -1) sits behind the circle but above the row. */
+  isolation: isolate;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--kpzi-radio-gap);
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  min-height: var(--kpzi-radio-min-height);
+  margin: 0;
+  padding: 0;
+  color: var(--kpzi-radio-text);
+  font: var(--kpzi-radio-label);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kpzi-radio:has(.kpzi-radio__input:disabled) {
+  cursor: default;
+}
+
+/* ---- Circle ---- */
+
+.kpzi-radio__input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--kpzi-radio-size);
+  height: var(--kpzi-radio-size);
+
+  /* Centres the circle in a state-layer-wide column and the first line of a 44px row. */
+  margin-block: calc((var(--kpzi-radio-min-height) - var(--kpzi-radio-size)) / 2);
+  margin-inline: calc((var(--kpzi-radio-state-layer-size) - var(--kpzi-radio-size)) / 2);
+  padding: 0;
+  border: calc(var(--kpzi-border-width-thin) * 2) solid var(--kpzi-radio-outline);
+  border-radius: var(--kpzi-radius-pill);
+  background-color: var(--kpzi-color-transparent);
+  color: var(--kpzi-radio-selected);
+  font: inherit;
+  cursor: inherit;
+  transition: border-color var(--kpzi-radio-transition-duration) var(--kpzi-radio-transition-easing);
+}
+
+/* State layer: a circle centred on the radio, behind it. */
+.kpzi-radio__input::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+
+  /* Insets are measured from the padding box, inside the 2px outline. */
+  inset: calc(
+    (
+        var(--kpzi-radio-size) - var(--kpzi-border-width-thin) * 4 -
+          var(--kpzi-radio-state-layer-size)
+      ) /
+      2
+  );
+  border-radius: var(--kpzi-radius-pill);
+  background-color: var(--kpzi-color-transparent);
+  pointer-events: none;
+  transition: background-color var(--kpzi-radio-transition-duration)
+    var(--kpzi-radio-transition-easing);
+}
+
+/* The dot: half the circle, centred inside the outline, filled with the input's `color`. */
+.kpzi-radio__input::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--kpzi-radio-size) / 2 - var(--kpzi-border-width-thin) * 4) / 2);
+  border-radius: var(--kpzi-radius-pill);
+  background-color: currentColor;
+  pointer-events: none;
+  transform: scale(0);
+  transition: transform var(--kpzi-radio-transition-duration) var(--kpzi-radio-transition-easing);
+}
+
+.kpzi-radio__input:checked {
+  border-color: var(--kpzi-radio-selected);
+}
+
+.kpzi-radio__input:checked::after {
+  transform: scale(1);
+}
+
+/* ---- Hover, pressed and focus: the M3 state layer ---- */
+
+.kpzi-radio:hover > .kpzi-radio__input:not(:disabled)::before,
+.kpzi-radio__input:not(:disabled):focus-visible::before {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-radio-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
+.kpzi-radio:active > .kpzi-radio__input:not(:disabled)::before {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-radio-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
+    transparent
+  );
+}
+
+/* The focus ring hugs the state layer circle, not the small radio. */
+.kpzi-radio__input:focus-visible {
+  outline: none;
+}
+
+.kpzi-radio__input:focus-visible::before {
+  outline: var(--kpzi-radio-focus-ring-width) solid var(--kpzi-radio-focus-ring-color);
+}
+
+/* ---- Error: an invalid group (aria-invalid on the fieldset, or on the input in the WC) ---- */
+
+.kpzi-radio-group[aria-invalid='true'] .kpzi-radio__input,
+.kpzi-radio__input[aria-invalid='true'] {
+  border-color: var(--kpzi-radio-error);
+  color: var(--kpzi-radio-error);
+}
+
+.kpzi-radio-group[aria-invalid='true']
+  .kpzi-radio:hover
+  > .kpzi-radio__input:not(:disabled)::before,
+.kpzi-radio-group[aria-invalid='true'] .kpzi-radio__input:not(:disabled):focus-visible::before,
+.kpzi-radio:hover > .kpzi-radio__input[aria-invalid='true']:not(:disabled)::before,
+.kpzi-radio__input[aria-invalid='true']:not(:disabled):focus-visible::before {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-radio-error) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
+.kpzi-radio-group[aria-invalid='true']
+  .kpzi-radio:active
+  > .kpzi-radio__input:not(:disabled)::before,
+.kpzi-radio:active > .kpzi-radio__input[aria-invalid='true']:not(:disabled)::before {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-radio-error) calc(var(--kpzi-state-layer-pressed) * 100%),
+    transparent
+  );
+}
+
+/* ---- Disabled (after error, so it wins) ---- */
+
+.kpzi-radio__input:disabled,
+.kpzi-radio-group[aria-invalid='true'] .kpzi-radio__input:disabled {
+  border-color: var(--kpzi-radio-disabled);
+  color: var(--kpzi-radio-disabled);
+}
+
+/* ---- Text ---- */
+
+.kpzi-radio__label {
+  min-width: 0;
+
+  /*
+   * Centres the first line in the 44px row; further lines wrap below it. `1lh` is the label's own
+   * line height (the type token's line height is unitless).
+   */
+  padding-block: calc((var(--kpzi-radio-min-height) - 1lh) / 2);
+  overflow-wrap: anywhere;
+}
+
+.kpzi-radio__input:disabled + .kpzi-radio__label {
+  color: var(--kpzi-radio-disabled);
+}
+
+@media (forced-colors: active) {
+  /*
+   * The dot is a background, which forced colours would erase: draw with system colours. The
+   * error selectors are listed so their author `danger` outline does not outrank this rule; the
+   * error message carries the error in forced colours.
+   */
+  .kpzi-radio__input,
+  .kpzi-radio-group[aria-invalid='true'] .kpzi-radio__input,
+  .kpzi-radio__input[aria-invalid='true'] {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background-color: Canvas;
+    color: Highlight;
+  }
+
+  .kpzi-radio__input:checked,
+  .kpzi-radio-group[aria-invalid='true'] .kpzi-radio__input:checked,
+  .kpzi-radio__input[aria-invalid='true']:checked {
+    border-color: Highlight;
+    color: Highlight;
+  }
+
+  .kpzi-radio__input:disabled,
+  .kpzi-radio__input:disabled:checked,
+  .kpzi-radio-group[aria-invalid='true'] .kpzi-radio__input:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .kpzi-radio__input::before,
+  .kpzi-radio:hover > .kpzi-radio__input:not(:disabled)::before,
+  .kpzi-radio:active > .kpzi-radio__input:not(:disabled)::before,
+  .kpzi-radio__input:not(:disabled):focus-visible::before,
+  .kpzi-radio-group[aria-invalid='true']
+    .kpzi-radio:hover
+    > .kpzi-radio__input:not(:disabled)::before,
+  .kpzi-radio-group[aria-invalid='true'] .kpzi-radio__input:not(:disabled):focus-visible::before,
+  .kpzi-radio:hover > .kpzi-radio__input[aria-invalid='true']:not(:disabled)::before,
+  .kpzi-radio__input[aria-invalid='true']:not(:disabled):focus-visible::before {
+    background-color: transparent;
+  }
+
+  .kpzi-radio__input:focus-visible::before {
+    outline-color: Highlight;
+  }
+
+  .kpzi-radio__input:disabled + .kpzi-radio__label,
+  .kpzi-radio-group:disabled > .kpzi-radio-group__legend {
+    color: GrayText;
+  }
+}

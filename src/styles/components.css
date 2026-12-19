@@ -10,4 +10,5 @@
 @import '../components/button/button.css' layer(kpzi.components);
 @import '../components/icon/icon.css' layer(kpzi.components);
 @import '../components/checkbox/checkbox.css' layer(kpzi.components);
+@import '../components/radio/radio.css' layer(kpzi.components);
 @import '../components/switch/switch.css' layer(kpzi.components);

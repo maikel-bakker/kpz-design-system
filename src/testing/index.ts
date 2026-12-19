@@ -9,4 +9,5 @@ export {
   waitForObject,
 } from './kpzi-component-object';
 export type { KpziFindOptions, KpziTheme, KpziUser } from './kpzi-component-object';
-export { inTheme } from './stories';
+export { inDirection, inTheme } from './stories';
+export type { KpziDirection } from './stories';

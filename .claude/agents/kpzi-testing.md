@@ -19,7 +19,7 @@ Follow `AGENTS.md` and your role section in `.agents/AGENT_TASKS.md` (source of 
 
 - Every component gets a component object, `src/components/<name>/kpzi-<name>.object.ts`, extending `KpziComponentObject` from `src/testing/`. Follow `KpziButtonObject` as the reference: static finders by accessible name, state getters, actions through the injected `userEvent`, no assertions.
 - Write play functions in `src/components/<name>/Kpzi<Name>.interactions.stories.tsx` (title `Components/<Name>/Interaction tests`, `tags: ['!autodocs']`). They reach the component only through its object; use Testing Library queries only for surrounding native elements (inputs, labels).
-- Export every behavior twice with `inTheme('light', …)` and `inTheme('dark', …)` from `src/testing/`.
+- Export every behavior twice with `inTheme('light', …)` and `inTheme('dark', …)` from `src/testing/`. Direction-dependent behavior (arrow keys) also runs right-to-left with `inDirection('rtl', …)`, combined with `inTheme`.
 - Cover pointer, Enter and Space activation, disabled (including a disabled fieldset), loading or busy blocking, focus and `:focus-visible`, form submit and reset, announcements and accessible names, where relevant.
 - Your files are the component objects, `src/testing/` and the `*.interactions.stories.tsx` files. Do not change component source to make a test pass: report the gap to the coordinator and `kpzi-component`.
 - Never skip, delete or loosen a failing test to get a green run.
