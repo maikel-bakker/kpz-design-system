@@ -7,7 +7,7 @@ import * as TextareaStories from './KpziTextarea.stories';
 
 **Status:** Draft, in review. The Web Component contract is implemented; the open decisions at the end of this page must be resolved before the status changes to Stable.
 
-`<kpzi-textarea>` lets the user write more than one line of text: a message, a comment, delivery instructions, a description. It is the multi-line sibling of the [text field](?path=/docs/components-text-field--docs): the same label above the outline, the same outline, padding, focus, error, read-only and disabled styles, the same helper and error text and the same required asterisk. It comes in three layers: an HTML/CSS layer (`.kpzi-textarea` classes on a native `<label>` and `<textarea>`, no JavaScript), the form-associated `<kpzi-textarea>` Web Component built on those same styles, and a thin React adapter. Unlike the text field, <kbd>Enter</kbd> inserts a new line and never submits the form.
+`<kpzi-textarea>` lets the user write more than one line of text: a message, a comment, delivery instructions, a description. It is the multi-line sibling of the [text field](?path=/docs/components-text-field--textfield): the same label above the outline, the same outline, padding, focus, error, read-only and disabled styles, the same helper and error text and the same required asterisk. It comes in three layers: an HTML/CSS layer (`.kpzi-textarea` classes on a native `<label>` and `<textarea>`, no JavaScript), the form-associated `<kpzi-textarea>` Web Component built on those same styles, and a thin React adapter. Unlike the text field, <kbd>Enter</kbd> inserts a new line and never submits the form.
 
 <Canvas of={TextareaStories.Playground} />
 
@@ -23,7 +23,7 @@ import * as TextareaStories from './KpziTextarea.stories';
 
 ## When not to use
 
-- **A single-line answer.** A name, an email address, a postcode or a search term goes in a [text field](?path=/docs/components-text-field--docs). A big box for a short answer suggests that more is expected.
+- **A single-line answer.** A name, an email address, a postcode or a search term goes in a [text field](?path=/docs/components-text-field--textfield). A big box for a short answer suggests that more is expected.
 - **Formatted text.** Bold, lists and links need a rich-text editor; a textarea holds plain text only.
 - **Code.** A textarea has no syntax highlighting, indentation or monospace font; use a code editor.
 - **A choice from a known list.** Use radio buttons or a select.
@@ -173,7 +173,7 @@ Disabled wins over error. Only colours transition, with `motion-duration-fast` (
 - **Native semantics.** The textarea is a real `<textarea>`: role textbox, multi-line (`aria-multiline` is implied), with the platform's keyboard, selection and validity. Do not add `role` or `tabindex` to the host.
 - **Accessible name.** The `label` attribute is rendered as a visible `<label for>` the textarea, which is its name. It is required: without it the field has no name, and the element warns once in the console. Do not set `aria-label` on the host: it is not forwarded, and the element warns once.
 - **External labels are not supported.** A `<label for="…">` in the page pointing at the host does not name the inner textarea. Use `label` ([#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)).
-- **Keyboard.** <kbd>Tab</kbd> moves into and out of the field; <kbd>Enter</kbd> inserts a new line. The Tab key never inserts a tab character, so keyboard users cannot get stuck.
+- **Keyboard.** <kbd>Tab</kbd> moves into and out of the field; <kbd>Enter</kbd> inserts a new line. The Tab key never inserts a tab character, so keyboard users cannot get stuck. The resize handle is pointer-only (the browser's own control); keyboard users lose nothing, because the arrow keys, <kbd>Page Up</kbd> and <kbd>Page Down</kbd> scroll long text inside the field, read-only included.
 - **Required.** `required` sets `required` on the textarea, which screen readers announce. The visible asterisk is CSS generated content with empty alternative text (`content: ' *' / ''`), so it is not read as "star" and not part of the name.
 - **Descriptions.** Helper or error text is linked with `aria-describedby`, so it is read after the name when the field gets focus. Only the visible one is linked.
 - **Errors.** `error` sets `aria-invalid="true"` and is the element's validation message. A new message is not announced when it appears; it is read on focus (part of [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)). Move focus to the first invalid field on submit.
@@ -424,7 +424,7 @@ From `@kpzi/design-system/textarea` (and the package root): `KpziTextarea` (clas
 
 ## Styling hooks
 
-The textarea has no component tokens of its own. It is styled by the text field's component tokens (`--kpzi-text-field-*`, see [Text field: Styling hooks](?path=/docs/components-text-field--docs)), so the two fields always match: overriding one of them changes both. The tokens it uses:
+The textarea has no component tokens of its own. It is styled by the text field's component tokens (`--kpzi-text-field-*`, see [Text field: Styling hooks](?path=/docs/components-text-field--textfield)), so the two fields always match: overriding one of them changes both. The tokens it uses:
 
 <div style={{ overflowX: 'auto' }}>
 <table>
@@ -459,8 +459,8 @@ Per field, set `rows` and `max-rows` (or, in the HTML/CSS layer, `--kpzi-textare
 
 ## Related
 
-- [Text field](?path=/docs/components-text-field--docs): the single-line sibling, with the same look and tokens.
-- [Button](?path=/docs/components-button--docs): submit a form with a primary button; Enter in a textarea does not.
+- [Text field](?path=/docs/components-text-field--textfield): the single-line sibling, with the same look and tokens.
+- [Button](?path=/docs/components-button--button): submit a form with a primary button; Enter in a textarea does not.
 
 ## Open decisions
 
