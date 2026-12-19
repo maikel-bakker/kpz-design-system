@@ -49,6 +49,17 @@
     "limit": "2.5 kB"
   },
   {
+    "name": "@kpzi/design-system/icon-button",
+    "path": "dist/icon-button.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/icon-button/react",
+    "path": "dist/icon-button-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
+  },
+  {
     "name": "@kpzi/design-system/text-field",
     "path": "dist/text-field.js",
     "limit": "5 kB"

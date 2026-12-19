@@ -38,6 +38,8 @@ export default defineConfig({
         'switch-react': 'src/components/switch/react.tsx',
         icon: 'src/components/icon/index.ts',
         'icon-react': 'src/components/icon/react.tsx',
+        'icon-button': 'src/components/icon-button/index.ts',
+        'icon-button-react': 'src/components/icon-button/react.tsx',
         'text-field': 'src/components/text-field/index.ts',
         'text-field-react': 'src/components/text-field/react.tsx',
         ...iconEntries,
