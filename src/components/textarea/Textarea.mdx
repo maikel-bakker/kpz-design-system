@@ -1,0 +1,475 @@
+import { Meta, Canvas, Controls, ArgTypes } from '@storybook/addon-docs/blocks';
+import * as TextareaStories from './KpziTextarea.stories';
+
+<Meta of={TextareaStories} />
+
+# Textarea
+
+**Status:** Draft, in review. The Web Component contract is implemented; the open decisions at the end of this page must be resolved before the status changes to Stable.
+
+`<kpzi-textarea>` lets the user write more than one line of text: a message, a comment, delivery instructions, a description. It is the multi-line sibling of the [text field](?path=/docs/components-text-field--docs): the same label above the outline, the same outline, padding, focus, error, read-only and disabled styles, the same helper and error text and the same required asterisk. It comes in three layers: an HTML/CSS layer (`.kpzi-textarea` classes on a native `<label>` and `<textarea>`, no JavaScript), the form-associated `<kpzi-textarea>` Web Component built on those same styles, and a thin React adapter. Unlike the text field, <kbd>Enter</kbd> inserts a new line and never submits the form.
+
+<Canvas of={TextareaStories.Playground} />
+
+<Controls of={TextareaStories.Playground} />
+
+**On this page:** When to use · When not to use · Textarea or text field · Anatomy · Sizing · States · Behaviour · Content · Responsive · Accessibility · HTML/CSS usage · Web Component usage · React usage · API · Styling hooks · Known limitations · Related · Open decisions
+
+## When to use
+
+- Free-form answers that may run over one line: **Message**, **Comment**, **Delivery instructions**, **Reason for the return**.
+- Text where line breaks matter: an address written as lines, a short bio, notes.
+- Text the user pastes in: a description, an error log, a cover letter.
+
+## When not to use
+
+- **A single-line answer.** A name, an email address, a postcode or a search term goes in a [text field](?path=/docs/components-text-field--docs). A big box for a short answer suggests that more is expected.
+- **Formatted text.** Bold, lists and links need a rich-text editor; a textarea holds plain text only.
+- **Code.** A textarea has no syntax highlighting, indentation or monospace font; use a code editor.
+- **A choice from a known list.** Use radio buttons or a select.
+
+### Anti-patterns
+
+- **Placeholder as label.** The placeholder disappears as soon as the user types, has lower contrast, and is not reliably announced as the name. Always set `label`.
+- **Instructions in the placeholder.** What the user needs while writing (**Do not include door codes.**) goes in `helper`, which stays visible.
+- **A tiny box for a long answer.** Set `rows` to the length you expect, so the user sees how much room there is. Two lines for a comment, four to six for a message.
+- **Fixed height without a reason.** `resize="none"` takes away the handle that lets the user see more of a long text. Use it only where the layout cannot move, and then prefer `auto-grow`.
+- **Enter as a send key.** Users expect Enter to start a new line in a textarea. A chat-style "Enter sends" needs its own decision; it is not built in.
+- **Colour as the only error cue.** The red outline is backed by error text; always set `error` with a message.
+
+## Textarea or text field
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th></th><th>Text field</th><th>Textarea</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Content</td><td>One line: a name, an email address, a number</td><td>Several lines: a message, a description</td></tr>
+    <tr><td>Native element</td><td><code>{'<input>'}</code> with a <code>type</code></td><td><code>{'<textarea>'}</code></td></tr>
+    <tr><td><kbd>Enter</kbd></td><td>Submits the form</td><td>Inserts a new line; never submits</td></tr>
+    <tr><td>Height</td><td>44px, grows with the text size</td><td><code>rows</code> lines (3 by default), resizable or growing with the content</td></tr>
+    <tr><td>Icons</td><td>Optional leading and trailing icons</td><td>None</td></tr>
+    <tr><td>Look, states, helper and error</td><td colSpan={2}>The same: the textarea uses the text field's component tokens</td></tr>
+  </tbody>
+</table>
+</div>
+
+## Anatomy
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Part</th><th>Element</th><th>Required</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Host</td><td><code>{'<kpzi-textarea>'}</code></td><td>Yes</td><td>Form-associated custom element, block by default, as wide as its container. Focus is delegated to the inner textarea.</td></tr>
+    <tr><td>Field</td><td><code>{'<div class="kpzi-textarea">'}</code>, CSS part <code>container</code></td><td>Yes</td><td>Stacks the label, the textarea and the description with a 4px gap. Carries the sizing modifiers.</td></tr>
+    <tr><td>Label</td><td><code>{'<label class="kpzi-textarea__label">'}</code>, CSS part <code>label</code></td><td>Yes</td><td>From the <code>label</code> attribute. Above the outline, always visible. Names the textarea. A required field adds an asterisk.</td></tr>
+    <tr><td>Textarea</td><td>Native <code>{'<textarea class="kpzi-textarea__input">'}</code>, CSS part <code>textarea</code></td><td>Yes</td><td>The outlined field: <code>rows</code> lines tall (at least 44px), 1px outline, 4px corners, 16px side padding. Carries the role, focus, value and validity. Resize handle at the end corner.</td></tr>
+    <tr><td>Helper text</td><td><code>{'<div class="kpzi-textarea__helper">'}</code>, CSS part <code>helper</code></td><td>No</td><td>From <code>helper</code>. Under the field, aligned with the text inside it, linked with <code>aria-describedby</code>. Hidden while an error is shown.</td></tr>
+    <tr><td>Error text</td><td><code>{'<div class="kpzi-textarea__error">'}</code>, CSS part <code>error</code></td><td>No</td><td>From <code>error</code>. Replaces the helper text and is linked instead.</td></tr>
+  </tbody>
+</table>
+</div>
+
+## Sizing
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Setting</th><th>Effect</th><th>Use it for</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>rows</code> (default <code>3</code>)</td><td>Visible lines, and the minimum height: the field is never resized or auto-grown below it. Never less than 44px.</td><td>Match the answer you expect: 2 for a comment, 4 to 6 for a message.</td></tr>
+    <tr><td><code>resize="vertical"</code> (default)</td><td>The user can drag the end corner to make the field taller (CSS <code>resize: block</code>; the width follows the container).</td><td>Most fields: the user decides how much of a long text to see.</td></tr>
+    <tr><td><code>resize="none"</code></td><td>No handle; the height stays at <code>rows</code> (or follows the content with <code>auto-grow</code>). Long text scrolls.</td><td>Layouts that must not move. Prefer <code>auto-grow</code>.</td></tr>
+    <tr><td><code>auto-grow</code></td><td>The field grows with its content, from <code>rows</code> up to <code>max-rows</code>, then scrolls. CSS <code>field-sizing: content</code>, no JavaScript. Removes the resize handle.</td><td>Comments and replies, where most answers are short and some are long.</td></tr>
+    <tr><td><code>max-rows</code></td><td>Maximum height in lines; beyond it the text scrolls, and the field cannot be resized taller. Raised to <code>rows</code> if it is smaller.</td><td>With <code>auto-grow</code>, so a long text does not push the rest of the page away.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<Canvas of={TextareaStories.AutoGrow} />
+
+**Auto-grow fallback.** `field-sizing: content` is supported in Chromium browsers (Chrome and Edge 123 and later) and Safari 26, not yet in Firefox. Where it is missing, an `auto-grow` field behaves like a default one: `rows` lines tall, with the resize handle and a scroll bar for longer text, so nothing is lost. KPZI does not size the field with JavaScript. Which browsers KPZI tests in is open ([#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)).
+
+<Canvas of={TextareaStories.ResizeNone} />
+
+## States
+
+<Canvas of={TextareaStories.States} />
+
+The states are the text field's, on the textarea:
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>State</th><th>Outline</th><th>Label</th><th>Value and placeholder</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Rest</td><td>1px <code>border-strong</code></td><td><code>text</code></td><td><code>text</code>; placeholder <code>text-muted</code></td></tr>
+    <tr><td>Hover</td><td>1px <code>text</code> (M3 on-surface)</td><td>unchanged</td><td>unchanged</td></tr>
+    <tr><td>Focus</td><td>2px <code>focus</code> (the 1px border plus a 1px inset outline: the text does not move)</td><td><code>action</code></td><td>unchanged, with the caret</td></tr>
+    <tr><td>Error</td><td>1px <code>danger</code> at rest and on hover, 2px with focus</td><td><code>danger</code></td><td>unchanged; the message below is <code>danger</code></td></tr>
+    <tr><td>Read-only</td><td>1px <code>border-strong</code>, dashed. No hover change. Focus as above. Still resizable.</td><td><code>text</code></td><td><code>text</code>: full contrast, selectable</td></tr>
+    <tr><td>Disabled</td><td>1px <code>border</code>. No resize handle.</td><td><code>text-disabled</code></td><td><code>text-disabled</code>. Helper text keeps <code>text-muted</code>.</td></tr>
+    <tr><td>Required</td><td>unchanged</td><td>Followed by an asterisk, hidden from screen readers</td><td>unchanged</td></tr>
+  </tbody>
+</table>
+</div>
+
+Disabled wins over error. Only colours transition, with `motion-duration-fast` (100ms); with reduced motion they change at once. The field has no fill, so it sits on `canvas`, `surface`, `surface-raised` and `surface-overlay`.
+
+<Canvas of={TextareaStories.HelperAndError} />
+
+## Behaviour
+
+### Typing and value
+
+- The inner element is a native `<textarea>`, so typing, line breaks, selection, the caret, undo, the clipboard, spell checking and the virtual keyboard are the platform's.
+- **Enter inserts a new line and never submits the form**, with or without <kbd>Shift</kbd>. This differs from the text field, which submits on Enter. Submit with the form's submit button.
+- Every edit fires `input` from the host; leaving an edited field fires `change`. Listeners read the new `event.currentTarget.value`. Line breaks are `\n`.
+- The `value` property is live: it follows typing, and setting it replaces the text. Setting it from code fires no events, as native.
+- The `value` attribute sets the value too, but typing does **not** write it back, as for the text field: a value in the DOM can be read by page scripts and CSS attribute selectors. Read the property. Unlike a native `<textarea>`, the element's text content is not its value: use the `value` attribute.
+- The global `spellcheck` attribute on the host (`spellcheck="false"` for codes, addresses or names) is forwarded to the textarea.
+
+### Form association
+
+`<kpzi-textarea>` takes part in the nearest ancestor `<form>`, like a native textarea.
+
+<Canvas of={TextareaStories.ContactForm} />
+
+- **Value.** The form data has `name=value` with the line breaks, also when the value is empty. Without a `name`, nothing is submitted. Browsers send line breaks as CRLF when the form is submitted over the network, as for a native textarea.
+- **Reset.** `form.reset()` restores the value the element had when it was first connected (its `value` attribute in the original markup, or the value React set before inserting it). The `defaultValue` property reads and changes that default.
+- **Disabled.** `disabled`, or an ancestor `<fieldset disabled>`, disables the field, removes it from the tab order and the form data, and bars it from validation.
+- **Read-only.** `readonly` keeps the field focusable, selectable and submitted, but not editable, and bars it from validation (as native).
+- **Validation.** `required`, `minlength` and `maxlength` work as on a native textarea; typing stops at `maxlength`, and a line break counts as one character. The element's `validity`, `validationMessage`, `checkValidity()` and `reportValidity()` mirror the textarea, and `form.requestSubmit()` stops on an invalid field with the browser's message.
+- **No automatic error display.** An empty required field does not turn red on its own: when to show native validation errors is open ([#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)). Show an error by setting `error` with a message, for example on submit, as the contact form story does.
+- **Error.** A non-empty `error` shows the message, applies the error style, sets `aria-invalid="true"` on the textarea and makes the element invalid with that message (`customError`). Clear it when the problem is fixed.
+- **Browser restore.** Back/forward navigation restores the value through `formStateRestoreCallback`.
+
+## Content
+
+- **Label: a short noun phrase in sentence case, without a colon:** **Message**, **Delivery instructions**, **Reason for the return**.
+- **Helper text: what the user needs while writing:** **Describe the problem and what you expected.**, **Visible to the courier. Do not include door codes.**
+- **Error text: what went wrong and how to fix it:** **Tell us a bit more: what is broken, and how?**, not **Invalid input**.
+- **Placeholder: an example, or nothing.** Start it with **For example,**: the placeholder colour (`text-muted`) is close to a typed value, most of all in the dark theme ([#95](https://github.com/maikel-bakker/kpz-design-system/issues/95)).
+- **Length limits:** say them in the helper text (**At most 280 characters.**). A live character counter is not built in yet ([#90](https://github.com/maikel-bakker/kpz-design-system/issues/90)); the React adapter story shows one made from `helper`.
+- Long labels, helper and error text wrap; long words break. Text longer than the field scrolls inside it.
+
+<Canvas of={TextareaStories.LongText} />
+
+## Responsive
+
+- The host is a block as wide as its container. Set a `width` or `max-width` on the host (or a wrapper); the resize handle changes only the height.
+- The height is `rows` lines of the field's own line height plus its padding, so it grows when the text size grows. The text is 16px, so mobile browsers do not zoom in on focus.
+- Right-to-left, the label, text, descriptions and the resize handle move to the other side with no extra code.
+
+<Canvas of={TextareaStories.RightToLeft} />
+
+## Accessibility
+
+- **Native semantics.** The textarea is a real `<textarea>`: role textbox, multi-line (`aria-multiline` is implied), with the platform's keyboard, selection and validity. Do not add `role` or `tabindex` to the host.
+- **Accessible name.** The `label` attribute is rendered as a visible `<label for>` the textarea, which is its name. It is required: without it the field has no name, and the element warns once in the console. Do not set `aria-label` on the host: it is not forwarded, and the element warns once.
+- **External labels are not supported.** A `<label for="…">` in the page pointing at the host does not name the inner textarea. Use `label` ([#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)).
+- **Keyboard.** <kbd>Tab</kbd> moves into and out of the field; <kbd>Enter</kbd> inserts a new line. The Tab key never inserts a tab character, so keyboard users cannot get stuck.
+- **Required.** `required` sets `required` on the textarea, which screen readers announce. The visible asterisk is CSS generated content with empty alternative text (`content: ' *' / ''`), so it is not read as "star" and not part of the name.
+- **Descriptions.** Helper or error text is linked with `aria-describedby`, so it is read after the name when the field gets focus. Only the visible one is linked.
+- **Errors.** `error` sets `aria-invalid="true"` and is the element's validation message. A new message is not announced when it appears; it is read on focus (part of [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)). Move focus to the first invalid field on submit.
+- **Focus.** `element.focus()` focuses the textarea; clicking the label does too. The 2px `focus` outline has at least 3:1 contrast on every validated surface, and the label turns `action`, so focus is not shown by colour alone.
+- **Target size.** The textarea is at least 44px tall (three lines, 90px, by default) and as wide as the field.
+- **Disabled and read-only.** Disabled is removed from the tab order and exempt from contrast; read-only keeps full contrast and stays in the tab order, so its value can be read and copied.
+- **Forced colours.** The outline is a real border, so Windows High Contrast draws it 1px in `CanvasText`; focus draws it 2px in `Highlight`, so focus changes thickness as well as colour; disabled uses `GrayText`.
+- **Reduced motion.** With `prefers-reduced-motion: reduce`, the colour transitions drop to 0ms. Auto-grow changes the height at once; it is not animated.
+
+### Contrast record
+
+The textarea uses exactly the colour pairs of the text field, through the same tokens, so it adds no pairs to the foundations contrast record (`src/foundations/contrast.ts` records each pair once, and `npm run test-unit` checks it). The textarea has no theme code: it follows the page or the nearest `data-kpzi-theme`.
+
+<Canvas of={TextareaStories.Themes} />
+
+Light theme:
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Pair</th><th>Ratio</th><th>Requirement</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Outline at rest and read-only: <code>border-strong</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>4.44 / 4.55 / 3.96 / 3.72:1</td><td>3:1 pass</td></tr>
+    <tr><td>Hover outline, value and label: <code>text</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>16.65 / 17.07 / 14.85 / 13.94:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Focus outline: <code>focus</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>6.28 / 6.44 / 5.60 / 5.26:1</td><td>3:1 pass</td></tr>
+    <tr><td>Focused label: <code>action</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>6.28 / 6.44 / 5.60 / 5.26:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Placeholder and helper: <code>text-muted</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>9.11 / 9.34 / 8.13 / 7.63:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Error outline, label and message: <code>danger</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>6.38 / 6.54 / 5.69 / 5.34:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Disabled value and label: <code>text-disabled</code> on <code>canvas</code></td><td>3.09:1</td><td>Exempt (disabled)</td></tr>
+  </tbody>
+</table>
+</div>
+
+Dark theme:
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Pair</th><th>Ratio</th><th>Requirement</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Outline at rest and read-only: <code>border-strong</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>5.87 / 6.10 / 5.14 / 4.53:1</td><td>3:1 pass</td></tr>
+    <tr><td>Hover outline, value and label: <code>text</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>14.35 / 14.90 / 12.57 / 11.08:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Focus outline: <code>focus</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>10.91 / 11.33 / 9.56 / 8.42:1</td><td>3:1 pass</td></tr>
+    <tr><td>Focused label: <code>action</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>10.91 / 11.33 / 9.56 / 8.42:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Placeholder and helper: <code>text-muted</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>10.91 / 11.33 / 9.56 / 8.42:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Error outline, label and message: <code>danger</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>10.89 / 11.31 / 9.54 / 8.41:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Disabled value and label: <code>text-disabled</code> on <code>canvas</code></td><td>4.08:1</td><td>Exempt (disabled)</td></tr>
+  </tbody>
+</table>
+</div>
+
+The disabled outline (`border`) is decorative and exempt with the disabled control. Placeholder and typed value are close in lightness in the dark theme (1.32:1 between the two); see [#95](https://github.com/maikel-bakker/kpz-design-system/issues/95).
+
+## HTML/CSS usage
+
+The HTML/CSS layer is the textarea's visual styles as plain classes on native elements, for server-rendered HTML, other frameworks or prototypes. It lives in `src/components/textarea/textarea.css` (all components: `src/styles/components.css`) and needs the KPZI tokens loaded. It does not need the text-field stylesheet: it reads the text field's tokens from `tokens.css`. `<kpzi-textarea>` adopts this exact stylesheet in its shadow root, so the two render the same.
+
+```html
+<div class="kpzi-textarea">
+  <label class="kpzi-textarea__label" for="message">Message</label>
+  <textarea
+    class="kpzi-textarea__input"
+    id="message"
+    name="message"
+    rows="4"
+    required
+    aria-describedby="message-help"
+    style="--kpzi-textarea-rows: 4"
+  ></textarea>
+  <div class="kpzi-textarea__helper" id="message-help">We reply within two working days.</div>
+</div>
+
+<!-- Auto-grow from 2 to 6 lines, with an error -->
+<div class="kpzi-textarea kpzi-textarea--auto-grow">
+  <label class="kpzi-textarea__label" for="comment">Comment</label>
+  <textarea
+    class="kpzi-textarea__input"
+    id="comment"
+    name="comment"
+    rows="2"
+    style="--kpzi-textarea-rows: 2; --kpzi-textarea-max-rows: 6"
+    aria-invalid="true"
+    aria-describedby="comment-error"
+  ></textarea>
+  <div class="kpzi-textarea__error" id="comment-error">Write a comment before you post it.</div>
+</div>
+```
+
+<Canvas of={TextareaStories.HtmlCss} />
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Class, property or state</th><th>Effect</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>.kpzi-textarea</code></td><td>The field: stacks label, textarea and description.</td></tr>
+    <tr><td><code>.kpzi-textarea--resize-none</code></td><td>No resize handle.</td></tr>
+    <tr><td><code>.kpzi-textarea--auto-grow</code></td><td>Grows with the content where <code>field-sizing</code> is supported, and drops the resize handle there.</td></tr>
+    <tr><td><code>.kpzi-textarea__label</code></td><td>The <code>{'<label for>'}</code> above the field.</td></tr>
+    <tr><td><code>.kpzi-textarea__input</code></td><td>On the native <code>{'<textarea>'}</code>: draws the outlined field.</td></tr>
+    <tr><td><code>.kpzi-textarea__helper</code>, <code>__error</code></td><td>Description under the field. They set no <code>display</code>, so <code>hidden</code> hides them.</td></tr>
+    <tr><td><code>--kpzi-textarea-rows</code> (on the textarea)</td><td>Minimum height in lines, default 3. Set it to the same number as <code>rows</code>: <code>rows</code> sizes the field, this keeps resizing and auto-grow from going below it (<code>field-sizing: content</code> ignores <code>rows</code>).</td></tr>
+    <tr><td><code>--kpzi-textarea-max-rows</code> (on the textarea)</td><td>Optional maximum height in lines; beyond it the text scrolls.</td></tr>
+    <tr><td><code>:required</code></td><td>Asterisk after the label, hidden from screen readers.</td></tr>
+    <tr><td><code>:read-only</code>, <code>:disabled</code></td><td>Read-only (dashed outline) and disabled styling (no resize handle).</td></tr>
+    <tr><td><code>[aria-invalid="true"]</code></td><td>Error styling, label included. Pair it with a <code>.kpzi-textarea__error</code> message linked by <code>aria-describedby</code>.</td></tr>
+  </tbody>
+</table>
+</div>
+
+The two custom properties are per-field settings, like `rows`, not design tokens: `tokens.css` does not declare them. The HTML/CSS layer is styling only. A native textarea in a form already submits its value, resets and validates; you own the description wiring and `aria-invalid`.
+
+<Canvas of={TextareaStories.HtmlCssParity} />
+
+## Web Component usage
+
+Importing the textarea module registers `<kpzi-textarea>` (idempotent). Load `@kpzi/design-system/tokens.css` once per page; the textarea needs no page reset.
+
+```ts
+import '@kpzi/design-system/textarea';
+// or, for the class and constants
+import { KpziTextarea, KPZI_TEXTAREA_TAG } from '@kpzi/design-system/textarea';
+```
+
+```html
+<form id="contact" novalidate>
+  <kpzi-text-field label="Email" name="email" type="email" required></kpzi-text-field>
+  <kpzi-textarea
+    label="Message"
+    name="message"
+    rows="4"
+    required
+    helper="Describe the problem and what you expected."
+  ></kpzi-textarea>
+  <kpzi-button variant="primary" type="submit">Send message</kpzi-button>
+</form>
+
+<script type="module">
+  const form = document.getElementById('contact');
+  const message = form.querySelector('kpzi-textarea');
+  form.addEventListener('submit', (event) => {
+    message.error = '';
+    if (!message.checkValidity()) {
+      event.preventDefault();
+      message.error = 'Write a message before you send it.';
+      message.focus();
+    }
+  });
+</script>
+```
+
+## React usage
+
+The React adapter is a thin wrapper: it maps props to attributes and forwards `ref` to the `<kpzi-textarea>` host. Importing it also registers the element. Controlled use works: pass `value` from state and update it in `onInput` (every edit) or `onChange` (on commit), reading `event.currentTarget.value`.
+
+```tsx
+import { useState } from 'react';
+import { KpziTextarea } from '@kpzi/design-system/textarea/react';
+
+export function Bio() {
+  const [bio, setBio] = useState('');
+  return (
+    <KpziTextarea
+      label="Short bio"
+      name="bio"
+      maxlength="160"
+      autoGrow
+      maxRows="6"
+      helper={`${bio.length} of 160 characters`}
+      value={bio}
+      onInput={(event) => setBio(event.currentTarget.value)}
+    />
+  );
+}
+```
+
+<Canvas of={TextareaStories.ReactAdapter} />
+
+The adapter props are the attributes below in camelCase: `autoGrow`, `maxRows`; the native ones keep their lowercase names (`readonly`, `maxlength`, `minlength`, `autocomplete`). Pass `spellCheck`, as for any element. `aria-label` is not a prop; use `label`. Other HTML attributes and event handlers go to the host.
+
+## API
+
+### Attributes and properties
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Attribute (property)</th><th>Type</th><th>Default</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>label</code></td><td><code>string</code></td><td><code>''</code></td><td>Visible label and accessible name. Required.</td></tr>
+    <tr><td><code>value</code></td><td><code>string</code></td><td><code>''</code></td><td>Current value. The property is live and does not reflect; the attribute sets the value. The value when first connected is the reset default.</td></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td><code>''</code></td><td>Form field name.</td></tr>
+    <tr><td><code>placeholder</code></td><td><code>string</code></td><td><code>''</code></td><td>Example of the content, shown while empty.</td></tr>
+    <tr><td><code>rows</code></td><td><code>string</code></td><td><code>'3'</code></td><td>Visible lines and the minimum height. A positive whole number; anything else is 3.</td></tr>
+    <tr><td><code>max-rows</code> (<code>maxRows</code>)</td><td><code>string</code></td><td><code>''</code></td><td>Maximum height in lines; beyond it the text scrolls. Empty: no maximum.</td></tr>
+    <tr><td><code>auto-grow</code> (<code>autoGrow</code>)</td><td><code>boolean</code></td><td><code>false</code></td><td>Grow with the content from <code>rows</code> to <code>max-rows</code> (<code>field-sizing: content</code>). No resize handle. Falls back to the default sizing.</td></tr>
+    <tr><td><code>resize</code></td><td><code>'vertical' | 'none'</code></td><td><code>'vertical'</code></td><td>Whether the user can drag the height. Other values fall back to <code>vertical</code>.</td></tr>
+    <tr><td><code>autocomplete</code></td><td><code>string</code></td><td><code>''</code></td><td>Autofill hint (<code>street-address</code>, <code>off</code>, ...).</td></tr>
+    <tr><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Must have a value (<code>valueMissing</code>). Asterisk after the label.</td></tr>
+    <tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Disables the field. An ancestor <code>{'<fieldset disabled>'}</code> has the same effect without setting the attribute.</td></tr>
+    <tr><td><code>readonly</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Focusable and submitted, not editable.</td></tr>
+    <tr><td><code>minlength</code>, <code>maxlength</code></td><td><code>string</code></td><td><code>''</code></td><td>Length limits, as native. Typing stops at <code>maxlength</code>.</td></tr>
+    <tr><td><code>helper</code></td><td><code>string</code></td><td><code>''</code></td><td>Helper text, linked with <code>aria-describedby</code>. Hidden while <code>error</code> is set.</td></tr>
+    <tr><td><code>error</code></td><td><code>string</code></td><td><code>''</code></td><td>Error message: error style, <code>aria-invalid="true"</code>, linked with <code>aria-describedby</code>, <code>customError</code> validity.</td></tr>
+    <tr><td><code>spellcheck</code> (global attribute)</td><td><code>'true' | 'false'</code></td><td>browser default</td><td>Forwarded to the textarea. Not a schema prop: the host keeps the native <code>spellcheck</code> property.</td></tr>
+    <tr><td><code>aria-label</code> (host)</td><td><code>string</code></td><td>none</td><td>Not supported. Ignored, with a one-time console warning. Use <code>label</code>.</td></tr>
+    <tr><td><code>defaultValue</code> (property)</td><td><code>string</code></td><td>the first value</td><td>What a form reset restores. Setting it does not change the current value.</td></tr>
+    <tr><td><code>form</code>, <code>labels</code> (read-only)</td><td><code>{'HTMLFormElement | null'}</code>, <code>NodeList</code></td><td>none</td><td>The form owner and the <code>{'<label>'}</code> elements associated with the host (which do not name the textarea).</td></tr>
+    <tr><td><code>validity</code>, <code>validationMessage</code>, <code>willValidate</code> (read-only)</td><td><code>ValidityState</code>, <code>string</code>, <code>boolean</code></td><td>none</td><td>Constraint validation state, as for native controls.</td></tr>
+    <tr><td><code>checkValidity()</code>, <code>reportValidity()</code></td><td><code>{'() => boolean'}</code></td><td>none</td><td>Check validity; <code>reportValidity()</code> also shows the browser's message on the textarea.</td></tr>
+    <tr><td><code>select()</code>, <code>setSelectionRange(start, end, direction?)</code></td><td>methods</td><td>none</td><td>Select all or part of the text, as native.</td></tr>
+    <tr><td><code>focus()</code></td><td>method</td><td>none</td><td>Focuses the textarea (<code>delegatesFocus</code>).</td></tr>
+  </tbody>
+</table>
+</div>
+
+Every schema attribute except `value` reflects its property.
+
+### Slots, CSS parts and events
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Kind</th><th>Name</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Slot</td><td>none</td><td>The textarea has no slots. Its text content is not its value: use <code>value</code>.</td></tr>
+    <tr><td>CSS part</td><td><code>container</code></td><td>The inner <code>{'<div class="kpzi-textarea">'}</code>.</td></tr>
+    <tr><td>CSS part</td><td><code>label</code>, <code>textarea</code></td><td>The label and the native textarea.</td></tr>
+    <tr><td>CSS part</td><td><code>helper</code>, <code>error</code></td><td>Helper and error text.</td></tr>
+    <tr><td>Event</td><td><code>input</code></td><td>Native, composed: bubbles from the host on every edit by the user.</td></tr>
+    <tr><td>Event</td><td><code>change</code></td><td>Re-dispatched from the host (bubbles, composed) when the user leaves an edited field. Not fired for changes made from code.</td></tr>
+  </tbody>
+</table>
+</div>
+
+### Exports
+
+HTML/CSS layer: `src/components/textarea/textarea.css` (also in `src/styles/components.css`).
+
+From `@kpzi/design-system/textarea` (and the package root): `KpziTextarea` (class), `KPZI_TEXTAREA_TAG` (`'kpzi-textarea'`), `KPZI_TEXTAREA_DEFAULT_RESIZE` (`'vertical'`), `KPZI_TEXTAREA_DEFAULT_ROWS` (`3`), type `KpziTextareaResize`. From `@kpzi/design-system/textarea/react`: `KpziTextarea` (React component) and `KpziTextareaProps`.
+
+<ArgTypes of={TextareaStories} />
+
+## Styling hooks
+
+The textarea has no component tokens of its own. It is styled by the text field's component tokens (`--kpzi-text-field-*`, see [Text field: Styling hooks](?path=/docs/components-text-field--docs)), so the two fields always match: overriding one of them changes both. The tokens it uses:
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Group</th><th>Tokens</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Size and layout</td><td><code>--kpzi-text-field-min-height</code> (the 44px floor), <code>-padding-inline</code>, <code>-padding-block</code>, <code>-gap</code>, <code>-radius</code>, <code>-border-width</code></td></tr>
+    <tr><td>Type</td><td><code>--kpzi-text-field-label</code>, <code>-input</code> (also sets the line height that <code>rows</code> counts in), <code>-description</code></td></tr>
+    <tr><td>Colour</td><td><code>--kpzi-text-field-background</code>, <code>-outline</code>, <code>-outline-hover</code>, <code>-outline-focus</code>, <code>-outline-error</code>, <code>-outline-disabled</code>, <code>-text</code>, <code>-label-text</code>, <code>-label-focus</code>, <code>-placeholder</code>, <code>-helper-text</code>, <code>-error</code>, <code>-disabled</code></td></tr>
+    <tr><td>Motion</td><td><code>--kpzi-text-field-transition-duration</code>, <code>-transition-easing</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+Per field, set `rows` and `max-rows` (or, in the HTML/CSS layer, `--kpzi-textarea-rows` and `--kpzi-textarea-max-rows`).
+
+## Light and dark
+
+<Canvas of={TextareaStories.Themes} />
+
+## Known limitations
+
+- Native constraint errors are not shown or announced automatically; only an app-set `error` is. See [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80).
+- A `<label for>` outside the element does not name the textarea; use `label`. See [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86).
+- `auto-grow` needs `field-sizing: content` (Chromium 123+, Safari 26); elsewhere the field keeps its `rows` height with the resize handle. See [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35).
+- In the HTML/CSS layer, the row minimum is the `--kpzi-textarea-rows` custom property, not the `rows` attribute: CSS cannot read `rows` in every browser yet. Set both.
+- No character counter yet ([#90](https://github.com/maikel-bakker/kpz-design-system/issues/90)).
+- The element's text content is not its value, unlike a native `<textarea>`: use the `value` attribute.
+- React, controlled: when `onInput` maps the typed text back to the value already in state (for example, rejecting a character), React does not re-render, so the rejected character stays until the next accepted edit. Native React textareas reset it; custom elements do not get that. The same holds for the text field.
+- Tests: `change`, `tooShort` and `tooLong` follow trusted user edits only, which the interaction tests cannot produce; they are checked by hand. Hover, dragging the resize handle and the auto-grow fallback in Firefox are reviewed by eye.
+
+## Related
+
+- [Text field](?path=/docs/components-text-field--docs): the single-line sibling, with the same look and tokens.
+- [Button](?path=/docs/components-button--docs): submit a form with a primary button; Enter in a textarea does not.
+
+## Open decisions
+
+- **Validation error timing.** When form controls show native constraint errors and whether new errors are announced. [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)
+- **External labels.** Whether a page `<label for>` pointing at a KPZI control should name its inner control. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
+- **Character counter.** A live counter for `maxlength`, shared with the text field. [#90](https://github.com/maikel-bakker/kpz-design-system/issues/90)
+- **Placeholder colour.** Whether placeholders get their own colour, distinct from a typed value in dark. [#95](https://github.com/maikel-bakker/kpz-design-system/issues/95)
+- **Browser support.** Which browsers KPZI tests in, and so how far the auto-grow fallback must go. [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)
+
+## Resolved decisions
+
+- None yet.

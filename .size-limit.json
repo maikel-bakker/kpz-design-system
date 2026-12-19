@@ -60,6 +60,17 @@
     "limit": "5 kB"
   },
   {
+    "name": "@kpzi/design-system/textarea",
+    "path": "dist/textarea.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/textarea/react",
+    "path": "dist/textarea-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
+  },
+  {
     "name": "@kpzi/design-system/icons/<name> (largest icon, settings)",
     "path": "dist/icons/settings.js",
     "limit": "1 kB"
