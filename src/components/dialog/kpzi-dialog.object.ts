@@ -169,10 +169,23 @@ export class KpziDialogObject extends KpziComponentObject<KpziDialog> {
     return false;
   }
 
+  /** The content wrapper around the default slot (CSS part `content`). */
+  get contentElement(): HTMLElement {
+    const content = this.shadow.querySelector<HTMLElement>('[part~="content"]');
+    if (!content) throw new Error('<kpzi-dialog> rendered no content element.');
+    return content;
+  }
+
   /** True when the content area is taller than its box and scrolls. */
   get contentScrolls(): boolean {
-    const content = this.shadow.querySelector<HTMLElement>('[part~="content"]');
-    return content !== null && content.scrollHeight > content.clientHeight;
+    const content = this.contentElement;
+    return content.scrollHeight > content.clientHeight;
+  }
+
+  /** True when the actions row is rendered (it is hidden when the `actions` slot is empty). */
+  get actionsShown(): boolean {
+    const actions = this.shadow.querySelector<HTMLElement>('[part~="actions"]');
+    return actions !== null && getComputedStyle(actions).display !== 'none';
   }
 
   /** The inner dialog's computed style, for parity checks against the HTML/CSS layer. */

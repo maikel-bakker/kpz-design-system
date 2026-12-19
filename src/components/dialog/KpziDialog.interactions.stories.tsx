@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, waitFor } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 import type { Mock } from 'storybook/test';
 import { inTheme } from '../../testing';
 import '../button/index';
@@ -264,6 +264,53 @@ const escapeCloses: Story = {
 export const EscapeClosesLight = inTheme('light', escapeCloses);
 export const EscapeClosesDark = inTheme('dark', escapeCloses);
 
+// ---- Escape that belongs to the content ----
+
+const escapeLeftToContent: Story = {
+  render: () => (
+    <kpzi-dialog headline="Find a file">
+      <input type="search" aria-label="File name" />
+      <div popover="auto">Recent files</div>
+      <kpzi-button slot="actions" variant="tertiary">
+        Close
+      </kpzi-button>
+    </kpzi-dialog>
+  ),
+  play: async ({ args, canvasElement, userEvent, step }) => {
+    const dialog = KpziDialogObject.get(canvasElement, 'Find a file', { user: userEvent });
+    listen(dialog.host, args);
+    const search = within(dialog.host).getByRole('searchbox', { name: 'File name' });
+    const popover = dialog.host.querySelector<HTMLElement>('[popover]');
+    if (!popover) throw new Error('The story rendered no popover.');
+    dialog.host.show();
+
+    await step('Escape in a search field with text is the field’s (it clears)', async () => {
+      await userEvent.type(search, 'report');
+      await dialog.pressEscape();
+      await expect(dialog.isOpen).toBe(true);
+      await expect(args.onCancel).not.toHaveBeenCalled();
+    });
+
+    await step('Escape with a popover open is the popover’s (it closes first)', async () => {
+      await userEvent.clear(search);
+      popover.showPopover();
+      await dialog.pressEscape();
+      await expect(dialog.isOpen).toBe(true);
+      await expect(args.onCancel).not.toHaveBeenCalled();
+      popover.hidePopover();
+    });
+
+    await step('Otherwise Escape cancels the dialog', async () => {
+      await dialog.pressEscape();
+      await expect(args.onCancel).toHaveBeenCalledOnce();
+      await expect(dialog.isOpen).toBe(false);
+    });
+  },
+};
+
+export const EscapeLeftToContentLight = inTheme('light', escapeLeftToContent);
+export const EscapeLeftToContentDark = inTheme('dark', escapeLeftToContent);
+
 // ---- cancel.preventDefault() ----
 
 const cancelCanBePrevented: Story = {
@@ -515,6 +562,10 @@ const labelNamesDialog: Story = {
       await expect(dialog.containsFocus).toBe(true);
     });
 
+    await step('Without actions, the empty actions row takes no space', async () => {
+      await expect(dialog.actionsShown).toBe(false);
+    });
+
     await step('A headline set later replaces the label as the name', async () => {
       dialog.host.headline = 'Search shortcut';
       await expect(dialog.accessibleName).toBe('Search shortcut');
@@ -548,6 +599,14 @@ const scrollableContent: Story = {
   play: async ({ canvasElement, userEvent, step }) => {
     const dialog = KpziDialogObject.get(canvasElement, 'Terms of service', { user: userEvent });
     dialog.host.show();
+
+    await step(
+      'With nothing focusable in it, the scrolling content takes focus first',
+      async () => {
+        await expect(dialog.focusedElement).toBe(dialog.contentElement);
+        await expect(dialog.contentElement.tabIndex).toBe(0);
+      },
+    );
 
     await step('Tall content scrolls inside; the dialog stays inside the viewport', async () => {
       await expect(dialog.contentScrolls).toBe(true);

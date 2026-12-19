@@ -55,6 +55,20 @@ const isFocusable = (element: Element): element is HTMLElement => {
 };
 
 /**
+ * Whether `root` holds an open popover that Escape closes (`auto` or `hint`, not `manual`),
+ * looking into open shadow roots. The browser closes the topmost popover before the dialog.
+ */
+const hasOpenPopover = (root: ParentNode): boolean => {
+  for (const element of root.querySelectorAll('*')) {
+    if (element.matches(':popover-open') && element.getAttribute('popover') !== 'manual') {
+      return true;
+    }
+    if (element.shadowRoot && hasOpenPopover(element.shadowRoot)) return true;
+  }
+  return false;
+};
+
+/**
  * `<kpzi-dialog>`: a modal dialog (Material 3 basic dialog) built on the native `<dialog>` and
  * `showModal()`. The browser puts it in the top layer, makes the page inert, moves focus into the
  * dialog and back to the opener on close.
@@ -247,8 +261,9 @@ export class KpziDialog extends KpziElement({
       dialog.returnValue = '';
       dialog.showModal();
       this.#track();
-      this.#focusInitial();
+      // Measured first: a scrolling content area is a candidate for initial focus.
       this.#syncScrollable();
+      this.#focusInitial();
       this.dispatchEvent(new Event('open'));
     } else if (!this.open && dialog.open) {
       dialog.close();
@@ -272,25 +287,36 @@ export class KpziDialog extends KpziElement({
   /**
    * `showModal()` focuses the first focusable element, or the one with `autofocus`, by walking
    * the dialog's descendants. Browsers that do not walk into the slotted light DOM focus the
-   * dialog itself instead, so this repeats the step over the slotted content: the `autofocus`
-   * element first, then the first focusable element in the content, then in the actions.
+   * dialog itself instead, so this repeats the step over the slotted content, in tree order: the
+   * `autofocus` element first, then the first focusable element in the content, then the content
+   * area itself when it scrolls (as in a plain `<dialog>` with `tabindex="0"` on its content, so
+   * keyboard users start at the top of long text), then the first action.
    */
   #focusInitial(): void {
-    const slotted = [
-      ...this.#defaultSlot.assignedElements({ flatten: true }),
-      ...this.#actionsSlot.assignedElements({ flatten: true }),
-    ];
-    const candidates = slotted.flatMap((element) => [element, ...element.querySelectorAll('*')]);
-    const autofocus = candidates.find(
+    const descendants = (slot: HTMLSlotElement): Element[] =>
+      slot
+        .assignedElements({ flatten: true })
+        .flatMap((element) => [element, ...element.querySelectorAll('*')]);
+    const content = descendants(this.#defaultSlot);
+    const actions = descendants(this.#actionsSlot);
+    const autofocus = [...content, ...actions].find(
       (element) => element.hasAttribute('autofocus') && isFocusable(element),
     );
     const active = document.activeElement;
-    const focusInside = active !== null && active !== this && this.contains(active);
     if (autofocus) {
       if (active !== autofocus) (autofocus as HTMLElement).focus();
-    } else if (!focusInside) {
-      candidates.find(isFocusable)?.focus();
+      return;
     }
+    // The browser already found a focusable element in the content: keep it.
+    if (active !== null && content.includes(active)) return;
+    const contentTarget =
+      content.find(isFocusable) ?? (this.#content.tabIndex === 0 ? this.#content : undefined);
+    if (contentTarget) {
+      contentTarget.focus();
+      return;
+    }
+    if (active !== null && actions.includes(active)) return;
+    actions.find(isFocusable)?.focus();
   }
 
   #syncActions = (): void => {
@@ -327,6 +353,13 @@ export class KpziDialog extends KpziElement({
     if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
     if (openDialogs.at(-1) !== this || !this.#dialog.open) return;
     const path = event.composedPath();
+    // Escape the browser gives to something above the dialog stays theirs, as in a native dialog:
+    // an open popover (a menu) closes first, and a search field with text clears first.
+    const target = path[0];
+    if (target instanceof HTMLInputElement && target.type === 'search' && target.value !== '') {
+      return;
+    }
+    if (hasOpenPopover(this)) return;
     // Escape inside another open dialog (a plain <dialog> opened above this one) is its own.
     if (
       !path.includes(this.#dialog) &&

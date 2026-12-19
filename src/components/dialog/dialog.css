@@ -179,6 +179,11 @@
   padding: 0;
 }
 
+/* The display above would override the UA's [hidden] style and keep the empty row's spacing. */
+.kpzi-dialog__actions[hidden] {
+  display: none;
+}
+
 @media (forced-colors: active) {
   .kpzi-dialog {
     border-color: CanvasText;

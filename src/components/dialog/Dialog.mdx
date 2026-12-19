@@ -109,7 +109,7 @@ The dialog fades in and moves 8px down into place over `motion-duration-slow` (4
 
 ## Focus
 
-- **On open**, focus moves into the dialog: to the element with `autofocus` if there is one, otherwise to the first focusable element in the content, then in the actions. With nothing focusable inside, the dialog itself takes focus. The browser does this for a native `<dialog>`; `<kpzi-dialog>` repeats the step across the shadow boundary for browsers that do not look into slotted content.
+- **On open**, focus moves into the dialog: to the element with `autofocus` if there is one, otherwise to the first focusable element in the content, then to the content area itself when it scrolls, then to the first action. With nothing focusable inside, the dialog itself takes focus. The browser does this for a native `<dialog>`; `<kpzi-dialog>` repeats the step across the shadow boundary for browsers that do not look into slotted content.
 - **Choose where focus starts.** For a form, the first field (the default). For a destructive confirmation, put `autofocus` on the least destructive action (**Cancel**), so a stray Enter does not delete. For long content, the content area: it takes focus when it scrolls.
 - **While open**, the page behind is inert: it cannot be clicked, focused or read by assistive technology. Tab moves through the dialog and the browser's own controls.
 - **On close**, focus returns to the element that had it before the dialog opened, usually the button that opened it. If that element is gone, move focus to a sensible place yourself in `close`.
@@ -123,7 +123,7 @@ The dialog fades in and moves 8px down into place over `motion-duration-slow` (4
   </thead>
   <tbody>
     <tr><td><kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Move through the focusable elements in the dialog. The page behind is skipped.</td></tr>
-    <tr><td><kbd>Escape</kbd></td><td>Cancels and closes the dialog (alert dialogs too). A control inside that handles Escape itself (calls <code>preventDefault()</code>) keeps the dialog open.</td></tr>
+    <tr><td><kbd>Escape</kbd></td><td>Cancels and closes the dialog (alert dialogs too). A control inside that handles Escape itself (calls <code>preventDefault()</code>) keeps the dialog open, and so do an open popover and a search field with text, as in a native dialog: the first Escape closes the popover or clears the field.</td></tr>
     <tr><td><kbd>Enter</kbd>, <kbd>Space</kbd></td><td>Activate the focused button. <kbd>Enter</kbd> in a text field submits its form, as everywhere (see <a href="https://github.com/maikel-bakker/kpz-design-system/issues/87">#87</a>).</td></tr>
   </tbody>
 </table>
