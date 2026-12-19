@@ -1,0 +1,76 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as ChipStories from './KpziChip.stories';
+
+<Meta of={ChipStories} />
+
+# Chip
+
+**Status:** Draft. Chips are compact controls for an assist action, a filter selection, or a removable input value. KPZI ships the standalone `.kpzi-chip` HTML/CSS layer, `<kpzi-chip>` and `<kpzi-chip-set>` Web Components, and React adapters.
+
+<Canvas of={ChipStories.Playground} />
+
+## When to use
+
+Use an assist chip for a contextual action, filter chips for a set of results filters, and input chips for discrete values such as recipients or tags.
+
+Do not use chips for primary actions, navigation, or passive status text; use Button, a link, or a badge/tag instead.
+
+## Anatomy and variants
+
+Each chip has a label and may have a leading icon. Filter chips show a check mark when selected. Input chips have a separate remove button. `assist`, `filter`, and `input` are selected with the `type` attribute. A chip set wraps chips with a shared gap, or uses `scroll` for one horizontal row.
+
+## Behaviour and content
+
+Assist chips behave as buttons. Filter chips are toggle buttons; a single-selection set exposes radio semantics and arrow-key navigation. Input chips remove themselves after a cancelable `remove` event unless a listener prevents it, then focus the next or previous chip. Labels are required and may truncate visually; the full `label` remains the accessible name. Use translated labels and test long German and Arabic strings.
+
+## Accessibility
+
+Assist chips expose a button. Filters expose `aria-pressed`, or `radio` and `aria-checked` in a single-selection set. Input-chip removal is a separately named button, with a 44px target. The full accessibility record, WCAG mapping, contrast record and testing evidence are on the [Chip accessibility](?path=/docs/components-chip-accessibility--docs) page.
+
+## HTML/CSS usage
+
+<Canvas of={ChipStories.HtmlCss} />
+
+```html
+<button class="kpzi-chip" type="button">Add to calendar</button>
+<button class="kpzi-chip kpzi-chip--filter" type="button" aria-pressed="true">Open now</button>
+```
+
+## Web Component usage
+
+```js
+import '@kpzi/design-system/chip';
+```
+
+```html
+<kpzi-chip type="assist" label="Add to calendar"></kpzi-chip>
+<kpzi-chip-set label="Filters">
+  <kpzi-chip type="filter" label="Open now" value="open"></kpzi-chip>
+</kpzi-chip-set>
+```
+
+## React usage
+
+```jsx
+import { KpziChip, KpziChipSet } from '@kpzi/design-system/chip/react';
+
+<KpziChip type="filter" label="Open now" selected onChange={handleChange} />;
+<KpziChipSet label="Filters"><KpziChip type="filter" label="Open now" /></KpziChipSet>;
+```
+
+## API
+
+`kpzi-chip`: `type`, `label`, `selected`, `disabled`, `value`, and `remove-label`. It emits `change` for filter toggles and a cancelable `remove` event for input chips. `kpzi-chip-set` accepts `label`, `selection="none|single|multiple"`, `scroll`, and a space-separated `value` string. It emits `change` when a managed selection changes.
+
+## Light, dark and RTL
+
+<Canvas of={ChipStories.Themes} />
+
+All visual values use semantic/component tokens. Styles use logical properties, and single-selection arrow navigation flips in RTL.
+
+## Open decisions
+
+- [Secondary-container colour](https://github.com/maikel-bakker/kpz-design-system/issues/100) — selected filters use the current action-subtle interim token.
+- [Link buttons](https://github.com/maikel-bakker/kpz-design-system/issues/10) — href chips remain out of scope.
+- [Text-field action icons](https://github.com/maikel-bakker/kpz-design-system/issues/90) — chip input fields remain out of scope.
+- [Focus state layer](https://github.com/maikel-bakker/kpz-design-system/issues/83) — chips use the current shared state-layer tokens.
