@@ -199,6 +199,8 @@ Light theme:
 | `action-active` on `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed`           | 10.78 / 11.07 / 9.70 / 9.15:1 | 4.5:1 pass        |
 | `border-strong` vs `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`                   | 3.96 / 4.06 / 3.55 / 3.34:1   | 3:1 pass          |
 | `action` (pressed border) vs `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed` | 5.28 / 5.42 / 4.75 / 4.48:1   | 3:1 pass          |
+| `action` (checkbox) vs `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`               | 5.60 / 5.75 / 5.02 / 4.73:1   | 3:1 pass          |
+| `border-strong` vs `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed`           | 3.73 / 3.83 / 3.36 / 3.17:1   | 3:1 pass          |
 | `border-strong` vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                           | 4.44 / 4.55 / 3.96 / 3.72:1   | 3:1 pass          |
 | `focus` ring vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                              | 6.28 / 6.44 / 5.60 / 5.26:1   | 3:1 pass          |
 | `text` on `canvas` / `surface-raised` / `surface-overlay`                                                                | 16.65 / 14.85 / 13.94:1       | 4.5:1 pass        |
@@ -234,6 +236,8 @@ Dark theme:
 | `action-active` on `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed`           | 12.92 / 13.66 / 10.95 / 9.56:1 | 4.5:1 pass        |
 | `border-strong` vs `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`                   | 5.05 / 5.35 / 4.32 / 3.78:1    | 3:1 pass          |
 | `action` (pressed border) vs `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed` | 8.62 / 9.11 / 7.30 / 6.37:1    | 3:1 pass          |
+| `action` (checkbox) vs `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`               | 9.39 / 9.94 / 8.02 / 7.02:1    | 3:1 pass          |
+| `border-strong` vs `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed`           | 4.64 / 4.90 / 3.93 / 3.43:1    | 3:1 pass          |
 | `border-strong` vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                           | 5.87 / 6.10 / 5.14 / 4.53:1    | 3:1 pass          |
 | `focus` ring vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                              | 10.91 / 11.33 / 9.56 / 8.42:1  | 3:1 pass          |
 | `text` on `canvas` / `surface-raised` / `surface-overlay`                                                                | 14.35 / 12.57 / 11.08:1        | 4.5:1 pass        |

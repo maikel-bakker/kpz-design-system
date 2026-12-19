@@ -1,0 +1,459 @@
+import { Meta, Canvas, Controls, ArgTypes } from '@storybook/addon-docs/blocks';
+import * as CheckboxStories from './KpziCheckbox.stories';
+
+<Meta of={CheckboxStories} />
+
+# Checkbox
+
+**Status:** Draft, in review. The Web Component contract is implemented; the open decisions at the end of this page must be resolved before the status changes to Stable.
+
+`<kpzi-checkbox>` lets the user turn one independent option on or off, or pick any number of options from a group. It comes in three layers: an HTML/CSS layer (`.kpzi-checkbox` classes on a native `<label>` and `<input type="checkbox">`, no JavaScript), the form-associated `<kpzi-checkbox>` Web Component built on those same styles, and a thin React adapter. It has checked, unchecked and indeterminate states, helper and error text, and disabled and required behaviour. The visual reference is the Material 3 checkbox; KPZI rules win where they differ.
+
+<Canvas of={CheckboxStories.Playground} />
+
+<Controls of={CheckboxStories.Playground} />
+
+In the Playground, the **slot (text)** control sets the visible label text in the default slot. The **label** control is the accessible-name override described under Accessibility, not the visible text.
+
+**On this page:** When to use · When not to use · Anatomy · States · Behaviour · Content · Responsive · Groups · Accessibility · HTML/CSS usage · Web Component usage · React usage · API · Styling hooks · Known limitations · Related · Open decisions · Resolved decisions
+
+## When to use
+
+- One independent yes/no choice that takes effect when the form is submitted: **Email me about new features**, **Remember me on this device**.
+- Consent that must be given before continuing: **I accept the terms and conditions** (with `required`).
+- Several options from a list where any number, including none, can be selected: toppings, notification channels, table rows.
+- A parent option that selects or clears a group of children, showing `indeterminate` when only some are checked.
+
+## When not to use
+
+- **A setting that applies immediately.** Use a switch: a checkbox implies the change is saved with the form.
+- **Exactly one option from a list.** Use a radio group. Checkboxes let the user select none or several.
+- **Triggering an action.** Use a button.
+- **A long list of options** (more than about 7). Consider a multi-select list or a searchable picker.
+
+### Anti-patterns
+
+- **Negative labels.** **Don't send me emails** forces the user to work out a double negative. Write the positive: **Send me emails**.
+- **A checkbox as the only explanation of a required choice.** Say what happens if it is left unchecked, in the label or helper text.
+- **Colour as the only error cue.** The red box is backed by error text; always set `error` with a message, never style the box red on its own.
+- **Disabling to explain.** A disabled checkbox cannot be focused and its contrast is exempt. Prefer an enabled control with helper text that explains the dependency.
+- **Interactive content in the label.** A link inside the label toggles the box as well as following the link, and makes the name noisy. Put links in the helper text or next to the checkbox.
+
+## Anatomy
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Part</th><th>Element</th><th>Required</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Host</td><td><code>{'<kpzi-checkbox>'}</code></td><td>Yes</td><td>Form-associated custom element, block by default. Focus is delegated to the inner input.</td></tr>
+    <tr><td>Row</td><td><code>{'<label class="kpzi-checkbox">'}</code>, CSS part <code>container</code></td><td>Yes</td><td>Wraps the box and the label text, so clicking either toggles the box. At least 44px tall (the touch target), sized to its content.</td></tr>
+    <tr><td>Box</td><td>Native <code>{'<input type="checkbox" class="kpzi-checkbox__input">'}</code>, CSS part <code>input</code></td><td>Yes</td><td>18px, 2px outline, 2px corners. Carries the role, focus, state and validity. Its <code>::before</code> is the 40px circular state layer and focus ring; its <code>::after</code> is the check mark or dash.</td></tr>
+    <tr><td>Label text</td><td>Default slot inside <code>{'<span class="kpzi-checkbox__label">'}</code>, CSS part <code>label</code></td><td>Yes</td><td>Text only. Provides the accessible name unless <code>label</code> is set. Wraps on long content.</td></tr>
+    <tr><td>Helper text</td><td><code>{'<div class="kpzi-checkbox__helper">'}</code>, CSS part <code>helper</code></td><td>No</td><td>From the <code>helper</code> attribute. After the row, aligned with the label text, linked with <code>aria-describedby</code>. Hidden while an error is shown.</td></tr>
+    <tr><td>Error text</td><td><code>{'<div class="kpzi-checkbox__error">'}</code>, CSS part <code>error</code></td><td>No</td><td>From the <code>error</code> attribute. Replaces the helper text and is linked with <code>aria-describedby</code> instead.</td></tr>
+  </tbody>
+</table>
+</div>
+
+The helper and error text sit after the `<label>`, not inside it: they are not part of the accessible name, and clicking them does not toggle the box.
+
+## States
+
+<Canvas of={CheckboxStories.States} />
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>State</th><th>Box</th><th>Label</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Unchecked</td><td>2px <code>border-strong</code> outline, no fill</td><td><code>text</code></td></tr>
+    <tr><td>Checked</td><td><code>action</code> fill and outline, <code>on-action</code> check mark</td><td><code>text</code></td></tr>
+    <tr><td>Indeterminate</td><td><code>action</code> fill, <code>on-action</code> dash. Shown even if the box is also checked.</td><td><code>text</code></td></tr>
+    <tr><td>Hover</td><td>40px circle of <code>action</code> at 8% (<code>state-layer-hover</code>) behind the box. Hovering the label text counts.</td><td>unchanged</td></tr>
+    <tr><td>Pressed</td><td>The circle at 12% (<code>state-layer-pressed</code>)</td><td>unchanged</td></tr>
+    <tr><td>Focus visible</td><td>The circle at 8%, plus a 3px <code>focus-ring-color</code> ring around it, on <code>:focus-visible</code> only</td><td>unchanged</td></tr>
+    <tr><td>Error</td><td><code>danger</code> outline; checked or indeterminate get a <code>danger</code> fill with an <code>on-danger</code> mark. Hover, pressed and focus circles use <code>danger</code>.</td><td><code>text</code>; the error message below is <code>danger</code></td></tr>
+    <tr><td>Disabled</td><td><code>text-disabled</code> outline (and fill when checked or indeterminate), <code>surface</code> mark. No state layer.</td><td><code>text-disabled</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+Disabled wins over error. Only colours and the mark's opacity transition, with `motion-duration-fast` (100ms); under reduced motion they change at once. There is no ripple and no check-drawing animation.
+
+<Canvas of={CheckboxStories.HelperAndError} />
+
+## Behaviour
+
+### Toggling
+
+- Click or tap the box or the label text, or press <kbd>Space</kbd> while it has focus. The inner element is a native checkbox, so this is the platform's behaviour.
+- Toggling updates the `checked` property and attribute, clears `indeterminate`, and fires `input` and then `change` from the host, once each. Your listeners already see the new `checked` value.
+- Setting `checked` or `indeterminate` from code fires no events, as for a native checkbox.
+
+### Indeterminate
+
+`indeterminate` shows a dash for a parent whose children are partly checked. Unlike the native property, it is also a reflecting attribute, so you can set it in markup and from the React adapter. The user toggling the box clears it; a form reset leaves it as it is, as native. It does not change what is submitted: that follows `checked` only. Keeping the parent in step with its children is the page's job (see Groups).
+
+### Form association
+
+`<kpzi-checkbox>` takes part in the nearest ancestor `<form>`, like a native checkbox.
+
+<Canvas of={CheckboxStories.InForm} />
+
+- **Value.** While checked, the form data has `name=value` (`value` defaults to `on`). While unchecked, nothing is submitted. Without a `name`, nothing is submitted.
+- **Reset.** `form.reset()` restores the `checked` state the element had when it was first connected (its `checked` attribute in the original markup). The `defaultChecked` property reads and changes that default.
+- **Disabled.** `disabled`, or an ancestor `<fieldset disabled>`, disables the box, removes it from the tab order and from the form data, and bars it from validation. The fieldset does not change the attribute.
+- **Required.** With `required`, an unchecked box is invalid (`validity.valueMissing`), so `form.checkValidity()` is false and `form.requestSubmit()` stops with the browser's message on the box. `checkValidity()` and `reportValidity()` work on the host too.
+- **No automatic error display.** A required, unchecked box does not turn red on its own: when to show native validation errors is open ([#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)). Show an error by setting `error` with a message.
+- **Error.** A non-empty `error` shows the message, applies the error style, sets `aria-invalid="true"` on the box and makes the element invalid with that message (`customError`). Remove it (empty or absent) when the problem is fixed.
+- **Browser restore.** Back/forward navigation and autofill restore the checked state through `formStateRestoreCallback`.
+
+## Content
+
+- **Write the label as the positive option, in sentence case, without a full stop:** **Send me the monthly digest**, not **Don't send me the digest.**.
+- **Keep it short and scannable.** One line is best. Put details and consequences in `helper`.
+- **Make the error say how to fix it:** **Accept the terms and conditions to create your account.**, not **Invalid**.
+- Long labels wrap; the box stays aligned with the first line. Long single words break anywhere to fit.
+- Label text is plain text in the default slot. Do not put links, buttons or rich formatting in it.
+
+<Canvas of={CheckboxStories.LongLabel} />
+
+## Responsive
+
+- The row sizes to its content and never grows wider than its container; the host is a block, so checkboxes stack.
+- The whole row (box and text) is the click target, at least 44px tall. The visible box is 18px and scales with the root font size.
+- Right-to-left, the box moves to the start (right) side and the text, helper and error follow, with no extra code. The check mark does not mirror.
+
+<Canvas of={CheckboxStories.RightToLeft} />
+
+## Groups
+
+Put related checkboxes in a `<fieldset>` with a `<legend>` that asks the question. Screen readers announce the legend with each checkbox, and `<fieldset disabled>` disables the whole group. Give the checkboxes the same `name` and different `value`s; the form data then has one entry per checked box. Stack them vertically, one per row. A parent "All" checkbox is optional; keep it in step with its children (`checked` when all are, `indeterminate` when some are).
+
+<Canvas of={CheckboxStories.Group} />
+
+```html
+<fieldset>
+  <legend>Toppings</legend>
+  <kpzi-checkbox name="toppings" value="mushrooms">Mushrooms</kpzi-checkbox>
+  <kpzi-checkbox name="toppings" value="olives" checked>Olives</kpzi-checkbox>
+  <kpzi-checkbox name="toppings" value="red-onion">Red onion</kpzi-checkbox>
+</fieldset>
+```
+
+There is no group component yet, so "select at least one" validation and a group-level error message are up to the page.
+
+## Accessibility
+
+- **Native semantics.** The box is a real `<input type="checkbox">`: role checkbox, checked, unchecked and mixed states, <kbd>Space</kbd> to toggle, and the platform's disabled behaviour. Do not add `role` or `tabindex` to the host.
+- **Accessible name.** The slotted label text is the name, through the wrapping `<label>`. Prefer that.
+- **`label` override.** When the visible text is not enough on its own, for example several **Select** checkboxes in table rows, set `label` (property `label`, React prop `label`). It becomes the box's `aria-label`. **Start it with the visible text** (WCAG 2.5.3): a visible **Select** can become `label="Select invoice INV-1042"`.
+- **Do not set `aria-label` on the host.** It is not forwarded, and the element logs a console warning once per page pointing you to `label`.
+- **Descriptions.** Helper or error text is linked with `aria-describedby` on the box, so screen readers read it after the name and state when the box gets focus. Only the visible one is linked.
+- **Errors.** `error` sets `aria-invalid="true"` on the box and is also exposed as the element's validation message. The message is not announced when it appears; it is read on focus (announcing on change is part of [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)). Errors never rely on colour alone: the message is text.
+
+<Canvas of={CheckboxStories.AccessibleNameOverride} />
+
+- **Focus.** Focus is delegated through the shadow root, so `element.focus()` focuses the box. The focus ring is a 3px ring around the 40px state-layer circle, on `:focus-visible` only, with at least 3:1 contrast on every validated surface.
+- **Target size.** The whole row is at least 44px tall and includes the label text. Stacked checkboxes have no gap between rows, but each row is its own 44px target.
+- **Disabled.** Removed from the tab order and exempt from contrast requirements. Never rely on disabled alone to explain why an option is unavailable.
+- **Forced colours.** In Windows High Contrast and other forced-colours modes, the box uses a `CanvasText` outline; checked and indeterminate use a `Highlight` fill with a `HighlightText` mark; disabled uses `GrayText`; the focus ring uses `Highlight`. The state layer is not drawn.
+- **Reduced motion.** With `prefers-reduced-motion: reduce`, the colour and mark transitions drop to 0ms.
+
+### Contrast record
+
+From the foundations contrast record (WCAG 2.x relative luminance), which `npm run test-unit` checks. The checkbox has no theme code: it follows the page or the nearest `data-kpzi-theme`.
+
+<Canvas of={CheckboxStories.Themes} />
+
+Light theme:
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Pair</th><th>Ratio</th><th>Requirement</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Unchecked outline: <code>border-strong</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>4.44 / 4.55 / 3.96:1</td><td>3:1 pass</td></tr>
+    <tr><td>Unchecked outline on the hover and focus layer: <code>border-strong</code> vs <code>canvas+hover</code> / <code>surface+hover</code> / <code>surface-raised+hover</code></td><td>3.96 / 4.06 / 3.55:1</td><td>3:1 pass</td></tr>
+    <tr><td>Unchecked outline on the pressed layer: <code>border-strong</code> vs <code>canvas+pressed</code> / <code>surface+pressed</code> / <code>surface-raised+pressed</code></td><td>3.73 / 3.83 / 3.36:1</td><td>3:1 pass</td></tr>
+    <tr><td>Selected box: <code>action</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.28 / 6.44 / 5.60:1</td><td>3:1 pass</td></tr>
+    <tr><td>Selected box on the hover and focus layer: <code>action</code> vs <code>canvas+hover</code> / <code>surface+hover</code> / <code>surface-raised+hover</code></td><td>5.60 / 5.75 / 5.02:1</td><td>3:1 pass</td></tr>
+    <tr><td>Selected box on the pressed layer: <code>action</code> vs <code>canvas+pressed</code> / <code>surface+pressed</code> / <code>surface-raised+pressed</code></td><td>5.28 / 5.42 / 4.75:1</td><td>3:1 pass</td></tr>
+    <tr><td>Check mark and dash: <code>on-action</code> on <code>action</code></td><td>6.44:1</td><td>3:1 pass</td></tr>
+    <tr><td>Error outline and message: <code>danger</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.38 / 6.54 / 5.69:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Error check mark: <code>on-danger</code> on <code>danger</code></td><td>6.54:1</td><td>3:1 pass</td></tr>
+    <tr><td>Error box on its own <code>danger</code> layer, hover / pressed, over <code>canvas</code> (computed, not in the automated record)</td><td>5.61 / 5.23:1</td><td>3:1 pass</td></tr>
+    <tr><td>Focus ring: <code>focus</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.28 / 6.44 / 5.60:1</td><td>3:1 pass</td></tr>
+    <tr><td>Label: <code>text</code> on <code>canvas</code> / <code>surface-raised</code></td><td>16.65 / 14.85:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Helper: <code>text-muted</code> on <code>canvas</code> / <code>surface-raised</code></td><td>9.11 / 8.13:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Disabled: <code>text-disabled</code> on <code>canvas</code></td><td>3.09:1</td><td>Exempt (disabled)</td></tr>
+  </tbody>
+</table>
+</div>
+
+Dark theme:
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Pair</th><th>Ratio</th><th>Requirement</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Unchecked outline: <code>border-strong</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>5.87 / 6.10 / 5.14:1</td><td>3:1 pass</td></tr>
+    <tr><td>Unchecked outline on the hover and focus layer: <code>border-strong</code> vs <code>canvas+hover</code> / <code>surface+hover</code> / <code>surface-raised+hover</code></td><td>5.05 / 5.35 / 4.32:1</td><td>3:1 pass</td></tr>
+    <tr><td>Unchecked outline on the pressed layer: <code>border-strong</code> vs <code>canvas+pressed</code> / <code>surface+pressed</code> / <code>surface-raised+pressed</code></td><td>4.64 / 4.90 / 3.93:1</td><td>3:1 pass</td></tr>
+    <tr><td>Selected box: <code>action</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.91 / 11.33 / 9.56:1</td><td>3:1 pass</td></tr>
+    <tr><td>Selected box on the hover and focus layer: <code>action</code> vs <code>canvas+hover</code> / <code>surface+hover</code> / <code>surface-raised+hover</code></td><td>9.39 / 9.94 / 8.02:1</td><td>3:1 pass</td></tr>
+    <tr><td>Selected box on the pressed layer: <code>action</code> vs <code>canvas+pressed</code> / <code>surface+pressed</code> / <code>surface-raised+pressed</code></td><td>8.62 / 9.11 / 7.30:1</td><td>3:1 pass</td></tr>
+    <tr><td>Check mark and dash: <code>on-action</code> on <code>action</code></td><td>7.71:1</td><td>3:1 pass</td></tr>
+    <tr><td>Error outline and message: <code>danger</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.89 / 11.31 / 9.54:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Error check mark: <code>on-danger</code> on <code>danger</code></td><td>7.66:1</td><td>3:1 pass</td></tr>
+    <tr><td>Error box on its own <code>danger</code> layer, hover / pressed, over <code>canvas</code> (computed, not in the automated record)</td><td>9.42 / 8.58:1</td><td>3:1 pass</td></tr>
+    <tr><td>Focus ring: <code>focus</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.91 / 11.33 / 9.56:1</td><td>3:1 pass</td></tr>
+    <tr><td>Label: <code>text</code> on <code>canvas</code> / <code>surface-raised</code></td><td>14.35 / 12.57:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Helper: <code>text-muted</code> on <code>canvas</code> / <code>surface-raised</code></td><td>10.91 / 9.56:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Disabled: <code>text-disabled</code> on <code>canvas</code></td><td>4.08:1</td><td>Exempt (disabled)</td></tr>
+  </tbody>
+</table>
+</div>
+
+`surface-overlay` ratios are in the foundations record; all pass. The error state layer is tinted with `danger`, which the automated record cannot express yet (it composites `action` layers only), so those two rows are computed by hand.
+
+## HTML/CSS usage
+
+The HTML/CSS layer is the checkbox's visual styles as plain classes on native elements, for server-rendered HTML, other frameworks or prototypes. It lives in `src/components/checkbox/checkbox.css` (all components: `src/styles/components.css`) and needs the KPZI tokens loaded. `<kpzi-checkbox>` adopts this exact stylesheet in its shadow root, so the two render the same.
+
+```html
+<label class="kpzi-checkbox">
+  <input class="kpzi-checkbox__input" type="checkbox" name="digest" aria-describedby="digest-help" />
+  <span class="kpzi-checkbox__label">Send me the monthly digest</span>
+</label>
+<div class="kpzi-checkbox__helper" id="digest-help">One email on the first Monday of each month.</div>
+
+<!-- Error: aria-invalid on the input, the message linked with aria-describedby -->
+<label class="kpzi-checkbox">
+  <input
+    class="kpzi-checkbox__input"
+    type="checkbox"
+    name="terms"
+    required
+    aria-invalid="true"
+    aria-describedby="terms-error"
+  />
+  <span class="kpzi-checkbox__label">I accept the terms and conditions</span>
+</label>
+<div class="kpzi-checkbox__error" id="terms-error">
+  Accept the terms and conditions to create your account.
+</div>
+```
+
+<Canvas of={CheckboxStories.HtmlCss} />
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Class or state</th><th>Effect</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>.kpzi-checkbox</code></td><td>On the <code>{'<label>'}</code> that wraps the input and its text: the 44px row.</td></tr>
+    <tr><td><code>.kpzi-checkbox__input</code></td><td>On the native <code>{'<input type="checkbox">'}</code>: draws the box, state layer and mark.</td></tr>
+    <tr><td><code>.kpzi-checkbox__label</code></td><td>The label text. Must directly follow the input (the disabled text colour uses <code>input:disabled + .kpzi-checkbox__label</code>).</td></tr>
+    <tr><td><code>.kpzi-checkbox__helper</code>, <code>.kpzi-checkbox__error</code></td><td>Description after the label, aligned with the text. They set no <code>display</code>, so <code>hidden</code> hides them.</td></tr>
+    <tr><td><code>:checked</code>, <code>:indeterminate</code></td><td>Selected fill with a check mark or dash. Indeterminate has no HTML attribute: set <code>input.indeterminate = true</code> from script.</td></tr>
+    <tr><td><code>:disabled</code></td><td>Disabled styling, box and text.</td></tr>
+    <tr><td><code>[aria-invalid="true"]</code></td><td>Error styling. Pair it with a <code>.kpzi-checkbox__error</code> message linked by <code>aria-describedby</code>.</td></tr>
+  </tbody>
+</table>
+</div>
+
+The HTML/CSS layer is styling only. A native checkbox already submits, resets and validates; you own the description wiring and `aria-invalid`.
+
+<Canvas of={CheckboxStories.HtmlCssParity} />
+
+## Web Component usage
+
+Importing the checkbox module registers `<kpzi-checkbox>` (idempotent). Load `@kpzi/design-system/tokens.css` once per page; the checkbox needs no page reset.
+
+```ts
+import '@kpzi/design-system/checkbox';
+// or, for the class and constants
+import { KpziCheckbox, KPZI_CHECKBOX_TAG } from '@kpzi/design-system/checkbox';
+```
+
+```html
+<form id="signup">
+  <kpzi-checkbox name="updates" value="yes" helper="At most one email a month.">
+    Email me about new features
+  </kpzi-checkbox>
+  <kpzi-checkbox name="terms" required>I accept the terms and conditions</kpzi-checkbox>
+  <kpzi-button variant="primary" type="submit">Create account</kpzi-button>
+</form>
+
+<script type="module">
+  const terms = document.querySelector('kpzi-checkbox[name="terms"]');
+  document.getElementById('signup').addEventListener('submit', (event) => {
+    if (!terms.checked) {
+      event.preventDefault();
+      terms.error = 'Accept the terms and conditions to create your account.';
+      terms.focus();
+    }
+  });
+  terms.addEventListener('change', () => {
+    if (terms.checked) terms.error = '';
+  });
+</script>
+```
+
+## React usage
+
+The React adapter is a thin wrapper: it maps camelCase props to attributes and forwards `ref` to the `<kpzi-checkbox>` host. Importing it also registers the element. Because `checked` reflects, the adapter works controlled: pass `checked` from state and update it in `onChange` (React attaches it to the host, which re-dispatches the native `change`).
+
+```tsx
+import { useState } from 'react';
+import { KpziCheckbox } from '@kpzi/design-system/checkbox/react';
+
+export function UpdatesOption() {
+  const [checked, setChecked] = useState(false);
+  return (
+    <KpziCheckbox
+      name="updates"
+      checked={checked}
+      onChange={(event) => setChecked(event.currentTarget.checked)}
+    >
+      Email me about new features
+    </KpziCheckbox>
+  );
+}
+```
+
+<Canvas of={CheckboxStories.ReactAdapter} />
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Prop</th><th>Type</th><th>Default</th><th>Maps to</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>checked</code></td><td><code>boolean</code></td><td><code>false</code></td><td><code>checked</code> (omitted when false)</td></tr>
+    <tr><td><code>indeterminate</code></td><td><code>boolean</code></td><td><code>false</code></td><td><code>indeterminate</code> (omitted when false)</td></tr>
+    <tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td><code>disabled</code> (omitted when false)</td></tr>
+    <tr><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td><code>required</code> (omitted when false)</td></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td>none</td><td><code>name</code></td></tr>
+    <tr><td><code>value</code></td><td><code>string</code></td><td><code>'on'</code> (from the element)</td><td><code>value</code></td></tr>
+    <tr><td><code>helper</code></td><td><code>string</code></td><td>none</td><td><code>helper</code></td></tr>
+    <tr><td><code>error</code></td><td><code>string</code></td><td>none</td><td><code>error</code></td></tr>
+    <tr><td><code>label</code></td><td><code>string</code></td><td>none</td><td><code>label</code>: accessible-name override, must start with the visible text</td></tr>
+    <tr><td><code>children</code></td><td><code>ReactNode</code></td><td>none</td><td>Default slot (use plain text)</td></tr>
+    <tr><td><code>onChange</code>, <code>onInput</code></td><td><code>{'FormEventHandler<KpziCheckbox>'}</code></td><td>none</td><td>The host's <code>change</code> and <code>input</code> events</td></tr>
+    <tr><td><code>ref</code></td><td><code>{'Ref<KpziCheckbox>'}</code></td><td>none</td><td>The <code>{'<kpzi-checkbox>'}</code> element</td></tr>
+  </tbody>
+</table>
+</div>
+
+`aria-label` is not a prop; use `label`. Other HTML attributes and event handlers go to the host.
+
+## API
+
+### Attributes and properties
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Attribute</th><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>checked</code></td><td><code>checked</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Current state. Reflects: toggling updates the attribute. Its value when first connected is the reset default.</td></tr>
+    <tr><td><code>indeterminate</code></td><td><code>indeterminate</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Mixed state (dash). Reflects. Cleared when the user toggles the box; not changed by reset.</td></tr>
+    <tr><td><code>disabled</code></td><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Disables the checkbox. An ancestor <code>{'<fieldset disabled>'}</code> has the same effect without setting the attribute.</td></tr>
+    <tr><td><code>required</code></td><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Must be checked for the form to be valid. Not shown visually (see #80).</td></tr>
+    <tr><td><code>name</code></td><td><code>name</code></td><td><code>string</code></td><td><code>''</code></td><td>Form field name.</td></tr>
+    <tr><td><code>value</code></td><td><code>value</code></td><td><code>string</code></td><td><code>'on'</code></td><td>Submitted with <code>name</code> while checked. An empty value reads as <code>'on'</code>.</td></tr>
+    <tr><td><code>helper</code></td><td><code>helper</code></td><td><code>string</code></td><td><code>''</code></td><td>Helper text, linked with <code>aria-describedby</code>. Hidden while <code>error</code> is set.</td></tr>
+    <tr><td><code>error</code></td><td><code>error</code></td><td><code>string</code></td><td><code>''</code></td><td>Error message: error style, <code>aria-invalid="true"</code>, linked with <code>aria-describedby</code>, <code>customError</code> validity with this message.</td></tr>
+    <tr><td><code>label</code></td><td><code>label</code></td><td><code>string</code></td><td><code>''</code></td><td>Accessible-name override, applied as the box's <code>aria-label</code>. Must start with the visible text (WCAG 2.5.3).</td></tr>
+    <tr><td><code>aria-label</code> (host)</td><td>none</td><td><code>string</code></td><td>none</td><td>Not supported. Ignored, with a one-time console warning. Use <code>label</code>.</td></tr>
+    <tr><td>none</td><td><code>defaultChecked</code></td><td><code>boolean</code></td><td>the first <code>checked</code></td><td>What a form reset restores. Setting it does not change the current state.</td></tr>
+    <tr><td>none</td><td><code>form</code>, <code>labels</code> (read-only)</td><td><code>{'HTMLFormElement | null'}</code>, <code>NodeList</code></td><td>none</td><td>The form owner and the associated <code>{'<label>'}</code> elements.</td></tr>
+    <tr><td>none</td><td><code>validity</code>, <code>validationMessage</code>, <code>willValidate</code> (read-only)</td><td><code>ValidityState</code>, <code>string</code>, <code>boolean</code></td><td>none</td><td>Constraint validation state, as for native controls.</td></tr>
+    <tr><td>none</td><td><code>checkValidity()</code>, <code>reportValidity()</code></td><td><code>{'() => boolean'}</code></td><td>none</td><td>Check validity; <code>reportValidity()</code> also shows the browser's message on the box.</td></tr>
+  </tbody>
+</table>
+</div>
+
+### Slots, CSS parts and events
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Kind</th><th>Name</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Slot</td><td>default</td><td>Visible label text. Provides the accessible name unless <code>label</code> is set.</td></tr>
+    <tr><td>CSS part</td><td><code>container</code></td><td>The inner <code>{'<label class="kpzi-checkbox">'}</code> row.</td></tr>
+    <tr><td>CSS part</td><td><code>input</code></td><td>The inner native <code>{'<input type="checkbox">'}</code>.</td></tr>
+    <tr><td>CSS part</td><td><code>label</code></td><td>Wrapper around the default slot.</td></tr>
+    <tr><td>CSS part</td><td><code>helper</code>, <code>error</code></td><td>Helper and error text.</td></tr>
+    <tr><td>Event</td><td><code>input</code></td><td>Native, composed: bubbles from the host when the user toggles the box.</td></tr>
+    <tr><td>Event</td><td><code>change</code></td><td>Re-dispatched from the host (bubbles, composed) when the user toggles the box. Not fired for changes made from code.</td></tr>
+  </tbody>
+</table>
+</div>
+
+### Exports
+
+HTML/CSS layer: `src/components/checkbox/checkbox.css` (also in `src/styles/components.css`).
+
+From `@kpzi/design-system/checkbox` (and the package root): `KpziCheckbox` (class), `KPZI_CHECKBOX_TAG` (`'kpzi-checkbox'`), `KPZI_CHECKBOX_DEFAULT_VALUE` (`'on'`). From `@kpzi/design-system/checkbox/react`: `KpziCheckbox` (React component) and `KpziCheckboxProps`.
+
+The form plumbing is the shared `FormControlController` in `src/core/form-control.ts`, which the other KPZI form controls use too.
+
+<ArgTypes of={CheckboxStories} />
+
+## Styling hooks
+
+Style the checkbox by overriding component tokens, not by targeting the internals. They are declared at `:root` and alias semantic tokens.
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Group</th><th>Tokens</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Size and layout</td><td><code>--kpzi-checkbox-size</code> (<code>icon-size-sm</code>, 18px), <code>--kpzi-checkbox-state-layer-size</code> (<code>space-10</code>, 40px), <code>--kpzi-checkbox-min-height</code> (<code>control-height-md</code>, 44px), <code>--kpzi-checkbox-gap</code> (<code>space-2</code>)</td></tr>
+    <tr><td>Type</td><td><code>--kpzi-checkbox-label</code> (<code>type-body</code>), <code>--kpzi-checkbox-description</code> (<code>type-body-sm</code>)</td></tr>
+    <tr><td>Colour</td><td><code>--kpzi-checkbox-outline</code>, <code>-selected</code>, <code>-mark</code>, <code>-state-layer</code>, <code>-error</code>, <code>-mark-error</code>, <code>-disabled</code>, <code>-mark-disabled</code>, <code>-text</code>, <code>-helper-text</code></td></tr>
+    <tr><td>Focus and motion</td><td><code>--kpzi-checkbox-focus-ring-color</code>, <code>-focus-ring-width</code>, <code>-transition-duration</code>, <code>-transition-easing</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+The 2px outline and 2px corners are derived from `border-width-thin` and `radius-sm`, because KPZI has no 2px border-width or radius token.
+
+## Light and dark
+
+<Canvas of={CheckboxStories.Themes} />
+
+## Known limitations
+
+- Native constraint errors (an unchecked `required` box) are not shown or announced automatically; only an app-set `error` is. See [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80).
+- An error message that appears is read when the box gets focus, not announced at once.
+- No group component: group-level validation ("select at least one") and a group error are up to the page.
+- Hover and pressed states are reviewed by eye; synthetic events in tests cannot trigger them.
+- The defaultChecked snapshot is taken on first connection. A `checked` attribute changed later is the current state, not a new default (unlike the native `checked` attribute); set `defaultChecked` to change the default.
+
+## Related
+
+- [Button](?path=/docs/components-button--docs): for actions; submit a form of checkboxes with a primary button.
+- Switch, Radio group and Text field: the other KPZI form controls, built on the same form-control helper (in progress).
+
+## Open decisions
+
+- **Validation error timing.** When form controls show native constraint errors (on submit, on blur, after the first interaction) and whether new errors are announced. [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)
+
+## Resolved decisions
+
+- None yet.

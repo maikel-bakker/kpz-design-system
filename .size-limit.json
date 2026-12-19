@@ -16,6 +16,17 @@
     "limit": "5 kB"
   },
   {
+    "name": "@kpzi/design-system/checkbox",
+    "path": "dist/checkbox.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/checkbox/react",
+    "path": "dist/checkbox-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
+  },
+  {
     "name": "@kpzi/design-system/icon",
     "path": "dist/icon.js",
     "limit": "2.5 kB"

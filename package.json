@@ -35,6 +35,14 @@
       "types": "./dist/types/components/button/react.d.ts",
       "default": "./dist/button-react.js"
     },
+    "./checkbox": {
+      "types": "./dist/types/components/checkbox/index.d.ts",
+      "default": "./dist/checkbox.js"
+    },
+    "./checkbox/react": {
+      "types": "./dist/types/components/checkbox/react.d.ts",
+      "default": "./dist/checkbox-react.js"
+    },
     "./icon": {
       "types": "./dist/types/components/icon/index.d.ts",
       "default": "./dist/icon.js"
@@ -69,6 +77,8 @@
     "./dist/index.js",
     "./dist/button.js",
     "./dist/button-react.js",
+    "./dist/checkbox.js",
+    "./dist/checkbox-react.js",
     "./dist/icon.js",
     "./dist/icon-react.js",
     "./dist/icons/*.js",
