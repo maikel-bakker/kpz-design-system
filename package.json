@@ -67,6 +67,14 @@
       "types": "./dist/types/components/icon/react.d.ts",
       "default": "./dist/icon-react.js"
     },
+    "./icon-button": {
+      "types": "./dist/types/components/icon-button/index.d.ts",
+      "default": "./dist/icon-button.js"
+    },
+    "./icon-button/react": {
+      "types": "./dist/types/components/icon-button/react.d.ts",
+      "default": "./dist/icon-button-react.js"
+    },
     "./text-field": {
       "types": "./dist/types/components/text-field/index.d.ts",
       "default": "./dist/text-field.js"
@@ -74,6 +82,22 @@
     "./text-field/react": {
       "types": "./dist/types/components/text-field/react.d.ts",
       "default": "./dist/text-field-react.js"
+    },
+    "./select": {
+      "types": "./dist/types/components/select/index.d.ts",
+      "default": "./dist/select.js"
+    },
+    "./select/react": {
+      "types": "./dist/types/components/select/react.d.ts",
+      "default": "./dist/select-react.js"
+    },
+    "./textarea": {
+      "types": "./dist/types/components/textarea/index.d.ts",
+      "default": "./dist/textarea.js"
+    },
+    "./textarea/react": {
+      "types": "./dist/types/components/textarea/react.d.ts",
+      "default": "./dist/textarea-react.js"
     },
     "./dialog": {
       "types": "./dist/types/components/dialog/index.d.ts",
@@ -115,8 +139,12 @@
     "./dist/switch-react.js",
     "./dist/icon.js",
     "./dist/icon-react.js",
+    "./dist/icon-button.js",
+    "./dist/icon-button-react.js",
     "./dist/text-field.js",
     "./dist/text-field-react.js",
+    "./dist/textarea.js",
+    "./dist/textarea-react.js",
     "./dist/icons/*.js",
     "./dist/chunks/*.js",
     "./src/index.ts",
@@ -124,6 +152,8 @@
     "./src/icons/*.ts",
     "./dist/radio.js",
     "./dist/radio-react.js",
+    "./dist/select.js",
+    "./dist/select-react.js",
     "./dist/dialog.js",
     "./dist/dialog-react.js"
   ],

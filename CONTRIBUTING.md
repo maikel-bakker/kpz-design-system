@@ -79,6 +79,7 @@ Interaction tests go through the component's component object (`kpzi-<name>.obje
 | `Kpzi<Name>.stories.tsx`              | Specimens, in plain HTML and the Web Component |
 | `Kpzi<Name>.interactions.stories.tsx` | Interaction tests, once per theme              |
 | `<Name>.mdx`                          | Docs page                                      |
+| `Accessibility.mdx`                   | Accessibility record: WCAG mapping, evidence   |
 
 It also adds the stylesheet to `src/styles/components.css`. It prints the remaining manual steps: component tokens in `src/tokens/tokens.json` (then `npm run tokens`), the package entry in `vite.lib.config.ts` and `package.json`, and the export in `src/index.ts` once the contract is stable.
 

@@ -2,7 +2,7 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "10 kB"
+    "limit": "15 kB"
   },
   {
     "name": "@kpzi/design-system/button",
@@ -49,6 +49,17 @@
     "limit": "2.5 kB"
   },
   {
+    "name": "@kpzi/design-system/icon-button",
+    "path": "dist/icon-button.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/icon-button/react",
+    "path": "dist/icon-button-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
+  },
+  {
     "name": "@kpzi/design-system/text-field",
     "path": "dist/text-field.js",
     "limit": "5 kB"
@@ -60,13 +71,13 @@
     "limit": "5 kB"
   },
   {
-    "name": "@kpzi/design-system/dialog",
-    "path": "dist/dialog.js",
+    "name": "@kpzi/design-system/textarea",
+    "path": "dist/textarea.js",
     "limit": "5 kB"
   },
   {
-    "name": "@kpzi/design-system/dialog/react",
-    "path": "dist/dialog-react.js",
+    "name": "@kpzi/design-system/textarea/react",
+    "path": "dist/textarea-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "5 kB"
   },
@@ -79,7 +90,7 @@
     "name": "tokens.css",
     "path": "dist/css/tokens.css",
     "rolldown": false,
-    "limit": "3 kB"
+    "limit": "4 kB"
   },
   {
     "name": "fonts.css",
@@ -91,7 +102,7 @@
     "name": "components.css",
     "path": "dist/css/components.css",
     "rolldown": false,
-    "limit": "4 kB"
+    "limit": "6 kB"
   },
   {
     "name": "@kpzi/design-system/radio",
@@ -101,6 +112,28 @@
   {
     "name": "@kpzi/design-system/radio/react",
     "path": "dist/radio-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/select",
+    "path": "dist/select.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/select/react",
+    "path": "dist/select-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/dialog",
+    "path": "dist/dialog.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/dialog/react",
+    "path": "dist/dialog-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "5 kB"
   }
