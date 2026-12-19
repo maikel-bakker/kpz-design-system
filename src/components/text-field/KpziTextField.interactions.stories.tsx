@@ -457,7 +457,8 @@ const selectionAndIcons: Story = {
     <div className="sb-column" style={{ width: 'min(100%, 360px)' }}>
       <kpzi-text-field label="Coupon code" value="SPRING-2026" />
       <kpzi-text-field label="Search the docs" type="search">
-        <kpzi-icon slot="leading" name="search" size="sm" />
+        {/* A label on a decorative slot icon is a misuse: the field must still hide it. */}
+        <kpzi-icon slot="leading" name="search" size="sm" label="Search icon" />
       </kpzi-text-field>
     </div>
   ),
@@ -478,6 +479,10 @@ const selectionAndIcons: Story = {
       await expect(coupon.icons).toEqual([]);
       await expect(search.icons).toEqual(['leading']);
       await expect(search.accessibleName).toBe('Search the docs');
+    });
+
+    await step('Icons are hidden from assistive technology, even with a label', async () => {
+      await expect(search.iconsHiddenFromAssistiveTech).toEqual(['leading', 'trailing']);
     });
   },
 };

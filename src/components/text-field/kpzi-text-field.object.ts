@@ -172,6 +172,14 @@ export class KpziTextFieldObject extends KpziComponentObject<KpziTextField> {
     });
   }
 
+  /** Names of the icon slots whose wrapper is hidden from assistive technology (`aria-hidden`). */
+  get iconsHiddenFromAssistiveTech(): ('leading' | 'trailing')[] {
+    return (['leading', 'trailing'] as const).filter(
+      (name) =>
+        this.shadow.querySelector(`[part~="${name}"]`)?.getAttribute('aria-hidden') === 'true',
+    );
+  }
+
   // ---- Actions ----
 
   /** Pointer click in the input. */

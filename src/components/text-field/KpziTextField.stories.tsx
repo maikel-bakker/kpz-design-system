@@ -336,7 +336,7 @@ export const RightToLeft: Story = {
             بحث (HTML/CSS)
           </label>
           <div className="kpzi-text-field__control">
-            <span className="kpzi-text-field__leading">
+            <span className="kpzi-text-field__leading" aria-hidden="true">
               <kpzi-icon name="search" size="sm" />
             </span>
             <input className="kpzi-text-field__input" id="rtl-html-search" type="search" />
@@ -433,7 +433,7 @@ export const HtmlCss: Story = {
             Search the docs
           </label>
           <div className="kpzi-text-field__control">
-            <span className="kpzi-text-field__leading">
+            <span className="kpzi-text-field__leading" aria-hidden="true">
               <kpzi-icon name="search" size="sm" />
             </span>
             <input className="kpzi-text-field__input" id="html-search" type="search" />
@@ -487,7 +487,7 @@ export const HtmlCssParity: Story = {
             HTML/CSS layer
           </label>
           <div className="kpzi-text-field__control">
-            <span className="kpzi-text-field__leading">
+            <span className="kpzi-text-field__leading" aria-hidden="true">
               <kpzi-icon name="person" size="sm" />
             </span>
             <input

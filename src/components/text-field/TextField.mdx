@@ -87,7 +87,7 @@ Disabled wins over error. Only colours transition, with `motion-duration-fast` (
 
 <Canvas of={TextFieldStories.Icons} />
 
-Icons are decorative: put a `<kpzi-icon size="sm">` in the `leading` or `trailing` slot. They take the `text-muted` colour (`text-disabled` while disabled), do not take clicks (a click on an icon lands in the input), and are hidden from assistive technology. The label names the field, never the icon. A clickable icon, such as a show-password or clear button, is not supported yet.
+Icons are decorative: put a `<kpzi-icon size="sm">` in the `leading` or `trailing` slot. They take the `text-muted` colour (`text-disabled` while disabled), do not take clicks (a click on an icon lands in the input), and are hidden from assistive technology: the icon wrapper is `aria-hidden`, so even an icon given a `label` is not announced. The label names the field, never the icon. In the HTML/CSS layer, put `aria-hidden="true"` on the `__leading` and `__trailing` wrappers yourself. A clickable icon, such as a show-password or clear button, is not supported yet.
 
 ## Behaviour
 
@@ -119,7 +119,7 @@ Icons are decorative: put a `<kpzi-icon size="sm">` in the `leading` or `trailin
 - **Label: a short noun phrase in sentence case, without a colon:** **Email**, **Full name**, **Postcode**.
 - **Helper text: what the user needs while typing:** **At least 12 characters.**, **We send the receipt to this address.**
 - **Error text: what went wrong and how to fix it:** **Enter an email address, like name@example.com.**, not **Invalid input**.
-- **Placeholder: an example, or nothing.** Never repeat the label or put rules in it.
+- **Placeholder: an example, or nothing.** Never repeat the label or put rules in it. Start it with **For example,**: the placeholder (`text-muted`) is close in lightness to a typed value, most of all in the dark theme (1.32:1 between the two), so a bare example can read as a filled-in field.
 - **Required fields:** say once, above the form, that fields marked with \* are required, or mark the optional ones instead when most are required.
 - Long labels, helper and error text wrap; long words break anywhere. A value longer than the field scrolls inside it, as native.
 
@@ -145,7 +145,7 @@ Icons are decorative: put a `<kpzi-icon size="sm">` in the `leading` or `trailin
 - **Focus.** `element.focus()` focuses the input; clicking the label does too. The 2px `focus` outline has at least 3:1 contrast on every validated surface, and the label turns `action`, so focus is not shown by colour alone.
 - **Target size.** The input is at least 44px tall and as wide as the field; icons do not take clicks, so the whole outline is the target.
 - **Disabled and read-only.** Disabled is removed from the tab order and exempt from contrast; read-only keeps full contrast and stays in the tab order, so its value can be read and copied.
-- **Forced colours.** The outline is a real border, so Windows High Contrast draws it in `CanvasText`; focus uses `Highlight` (border and inset outline); disabled uses `GrayText`.
+- **Forced colours.** The outline is a real border, so Windows High Contrast draws it 1px in `CanvasText`; focus draws it 2px in `Highlight` (border and inset outline), so focus changes thickness as well as colour; disabled uses `GrayText`.
 - **Reduced motion.** With `prefers-reduced-motion: reduce`, the colour transitions drop to 0ms.
 
 ### Contrast record
@@ -219,7 +219,7 @@ The HTML/CSS layer is the text field's visual styles as plain classes on native 
 <div class="kpzi-text-field">
   <label class="kpzi-text-field__label" for="username">Username</label>
   <div class="kpzi-text-field__control">
-    <span class="kpzi-text-field__leading">
+    <span class="kpzi-text-field__leading" aria-hidden="true">
       <svg class="kpzi-icon kpzi-icon--sm" viewBox="0 -960 960 960" aria-hidden="true" focusable="false">…</svg>
     </span>
     <input
@@ -419,6 +419,7 @@ Style the text field by overriding component tokens, not by targeting the intern
 - Chrome's autofill background is the browser's own and is not themed.
 - No clickable trailing icon (show password, clear) and no character counter yet.
 - Enter submits even when the form has several fields and no submit button, where a native form would not.
+- Right-to-left, an email address, URL or negative number follows the page direction while it is typed: **ada@** shows as **@ada**, **-12.5** as **12.5-**. Setting `dir="ltr"` on the element would turn the label left-to-right too. Whether the field should set the input direction for these types is not decided yet.
 - Tests: `change`, `tooShort` and `tooLong` follow trusted user edits only, which the interaction tests cannot produce; they are checked by hand. Hover is reviewed by eye.
 
 ## Related

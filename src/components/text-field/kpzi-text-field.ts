@@ -192,6 +192,9 @@ export class KpziTextField extends KpziElement({
     const wrapper = document.createElement('span');
     wrapper.className = `kpzi-text-field__${name}`;
     wrapper.setAttribute('part', name);
+    // The icons are decorative: hide the wrapper, so an icon given a `label` by mistake is not
+    // announced as an image inside the field. The label names the field.
+    wrapper.setAttribute('aria-hidden', 'true');
     wrapper.hidden = true;
     const slot = document.createElement('slot');
     slot.name = name;
