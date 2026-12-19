@@ -29,6 +29,8 @@ export default defineConfig({
         'button-react': 'src/components/button/react.tsx',
         checkbox: 'src/components/checkbox/index.ts',
         'checkbox-react': 'src/components/checkbox/react.tsx',
+        radio: 'src/components/radio/index.ts',
+        'radio-react': 'src/components/radio/react.tsx',
         icon: 'src/components/icon/index.ts',
         'icon-react': 'src/components/icon/react.tsx',
         ...iconEntries,

@@ -43,6 +43,14 @@
       "types": "./dist/types/components/checkbox/react.d.ts",
       "default": "./dist/checkbox-react.js"
     },
+    "./radio": {
+      "types": "./dist/types/components/radio/index.d.ts",
+      "default": "./dist/radio.js"
+    },
+    "./radio/react": {
+      "types": "./dist/types/components/radio/react.d.ts",
+      "default": "./dist/radio-react.js"
+    },
     "./icon": {
       "types": "./dist/types/components/icon/index.d.ts",
       "default": "./dist/icon.js"
@@ -79,6 +87,8 @@
     "./dist/button-react.js",
     "./dist/checkbox.js",
     "./dist/checkbox-react.js",
+    "./dist/radio.js",
+    "./dist/radio-react.js",
     "./dist/icon.js",
     "./dist/icon-react.js",
     "./dist/icons/*.js",
