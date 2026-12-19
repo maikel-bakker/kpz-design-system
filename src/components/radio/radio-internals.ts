@@ -20,7 +20,10 @@ export interface RadioGroupState {
   tabbable: boolean;
   /** The group has an error: the radio is marked `aria-invalid` and shows the error style. */
   invalid: boolean;
-  /** 1-based position and group size, for `aria-posinset` / `aria-setsize`. */
+  /**
+   * 1-based position and group size among the shown radios, for `aria-posinset` /
+   * `aria-setsize`. Both 0 for a hidden radio, which then carries neither attribute.
+   */
   position: number;
   size: number;
 }

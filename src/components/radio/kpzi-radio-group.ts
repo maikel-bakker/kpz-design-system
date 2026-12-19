@@ -56,6 +56,12 @@ const isUpgraded = (radio: Radio): radio is HTMLElement & RadioLink => applyGrou
 
 const isEnabled = (radio: Element): boolean => !radio.hasAttribute('disabled');
 
+/** Not hidden with the `hidden` attribute: rendered, counted in the set size. */
+const isShown = (radio: Element): boolean => !radio.hasAttribute('hidden');
+
+/** Can be the Tab stop or an arrow-key target: enabled and shown, as for native radios. */
+const isAvailable = (radio: Element): boolean => isEnabled(radio) && isShown(radio);
+
 /** Arrow keys and the step they take: +1 next, -1 previous (left to right). */
 const ARROW_STEPS: Readonly<Record<string, number>> = {
   ArrowDown: 1,
@@ -117,6 +123,11 @@ export class KpziRadioGroup
   #defaultValue: string | undefined;
   /** Set on first connection, once the initial selection has been read from the radios. */
   #initialised = false;
+  /**
+   * `hidden` is not part of the radio's prop schema, so a radio cannot report it. A hidden radio
+   * must not be the Tab stop or counted in "2 of 3", so the group watches the attribute itself.
+   */
+  readonly #hiddenObserver = new MutationObserver(() => this.update());
 
   constructor() {
     super();
@@ -229,7 +240,16 @@ export class KpziRadioGroup
     }
     this.#defaultValue ??= this.value;
     this.#initialised = true;
+    this.#hiddenObserver.observe(this, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['hidden'],
+    });
     this.update();
+  }
+
+  disconnectedCallback(): void {
+    this.#hiddenObserver.disconnect();
   }
 
   formDisabledCallback(disabled: boolean): void {
@@ -286,10 +306,13 @@ export class KpziRadioGroup
     return value ? radios.find((radio) => radioValueOf(radio) === value) : undefined;
   }
 
-  /** The one radio in the Tab order: the selected one if enabled, else the first enabled one. */
+  /**
+   * The one radio in the Tab order: the selected one if enabled and shown, else the first enabled
+   * and shown one. A hidden Tab stop would take the whole group out of the Tab order.
+   */
   #tabStop(radios: HTMLElement[]): HTMLElement | undefined {
     const selected = this.#selected(radios);
-    return selected && isEnabled(selected) ? selected : radios.find(isEnabled);
+    return selected && isAvailable(selected) ? selected : radios.find(isAvailable);
   }
 
   #onKeydown = (event: KeyboardEvent): void => {
@@ -307,12 +330,15 @@ export class KpziRadioGroup
     const rtl = getComputedStyle(current).direction === 'rtl';
     const delta = horizontal && rtl ? -step : step;
 
-    // Next enabled radio in that direction, wrapping around; none when every other is disabled.
+    // Next available radio in that direction, wrapping around; none when every other is disabled
+    // or hidden. A radio that cannot take focus (hidden by CSS, inert) is skipped too, as native,
+    // so the selection never moves to a radio the user cannot see.
     for (let offset = 1; offset < radios.length; offset++) {
       const n = radios.length;
       const next = radios[(((index + delta * offset) % n) + n) % n];
-      if (!isEnabled(next)) continue;
+      if (!isAvailable(next)) continue;
       next.focus();
+      if (!next.matches(':focus-within')) continue;
       this[selectByUser](next);
       return;
     }
@@ -327,8 +353,10 @@ export class KpziRadioGroup
     const label = this.label;
     const selected = this.#selected(radios);
     const tabStop = this.#tabStop(radios);
+    // "2 of 3" counts the radios the user can see; a hidden radio has no position.
+    const shown = radios.filter(isShown);
 
-    radios.forEach((radio: Radio, index) => {
+    radios.forEach((radio: Radio) => {
       // Before the first connection the radios' `checked` attributes are still the initial
       // selection, which `connectedCallback` reads; do not overwrite them yet (React sets the
       // group's props after appending its children, before connecting).
@@ -338,8 +366,8 @@ export class KpziRadioGroup
         groupDisabled: disabled,
         tabbable: radio === tabStop,
         invalid: Boolean(error),
-        position: index + 1,
-        size: radios.length,
+        position: shown.indexOf(radio) + 1,
+        size: isShown(radio) ? shown.length : 0,
       });
     });
 
@@ -357,8 +385,8 @@ export class KpziRadioGroup
     this.#error.hidden = !error;
     this.#helper.textContent = helper;
     this.#helper.hidden = Boolean(error) || !helper;
-    const shown = error ? this.#error : helper ? this.#helper : null;
-    if (shown) fieldset.setAttribute('aria-describedby', shown.id);
+    const description = error ? this.#error : helper ? this.#helper : null;
+    if (description) fieldset.setAttribute('aria-describedby', description.id);
     else fieldset.removeAttribute('aria-describedby');
     if (error) fieldset.setAttribute('aria-invalid', 'true');
     else fieldset.removeAttribute('aria-invalid');

@@ -279,8 +279,14 @@
 }
 
 @media (forced-colors: active) {
-  /* The dot is a background, which forced colours would erase: draw with system colours. */
-  .kpzi-radio__input {
+  /*
+   * The dot is a background, which forced colours would erase: draw with system colours. The
+   * error selectors are listed so their author `danger` outline does not outrank this rule; the
+   * error message carries the error in forced colours.
+   */
+  .kpzi-radio__input,
+  .kpzi-radio-group[aria-invalid='true'] .kpzi-radio__input,
+  .kpzi-radio__input[aria-invalid='true'] {
     forced-color-adjust: none;
     border-color: CanvasText;
     background-color: Canvas;

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 import { inDirection, inTheme, type KpziDirection } from '../../testing';
 import '../button/index';
 import type {} from '../button/jsx';
@@ -228,6 +228,63 @@ export const ArrowKeysLight = inTheme('light', inDirection('ltr', arrowKeys('ltr
 export const ArrowKeysDark = inTheme('dark', inDirection('ltr', arrowKeys('ltr')));
 export const ArrowKeysRtlLight = inTheme('light', inDirection('rtl', arrowKeys('rtl')));
 export const ArrowKeysRtlDark = inTheme('dark', inDirection('rtl', arrowKeys('rtl')));
+
+// ---- Hidden radios ----
+
+/**
+ * A radio hidden with the `hidden` attribute is not the Tab stop, is skipped by the arrow keys and
+ * is not counted in "2 of 3". A hidden Tab stop would take the whole group out of the Tab order.
+ */
+const hiddenRadios: Story = {
+  render: () => (
+    <kpzi-radio-group label="Size">
+      <kpzi-radio value="s" hidden>
+        Small
+      </kpzi-radio>
+      <kpzi-radio value="m">Medium</kpzi-radio>
+      <kpzi-radio value="l">Large</kpzi-radio>
+    </kpzi-radio-group>
+  ),
+  play: async ({ canvasElement, userEvent, step }) => {
+    const size = KpziRadioGroupObject.get(canvasElement, 'Size', { user: userEvent });
+
+    await step(
+      'The first shown radio is the Tab stop and positions skip the hidden one',
+      async () => {
+        await expect(size.tabStops.map((r) => r.accessibleName)).toEqual(['Medium']);
+        await expect(size.radios.map((r) => r.position)).toEqual([
+          { index: 0, size: 0 },
+          { index: 1, size: 2 },
+          { index: 2, size: 2 },
+        ]);
+      },
+    );
+
+    await step('Arrow keys skip the hidden radio when wrapping', async () => {
+      await size.focus();
+      await size.press('ArrowUp');
+      await expect(size.focusedRadio?.accessibleName).toBe('Large');
+      await expect(size.value).toBe('l');
+      await size.press('ArrowDown');
+      await expect(size.focusedRadio?.accessibleName).toBe('Medium');
+      await expect(size.value).toBe('m');
+      await expect(size.radio('Small').isChecked).toBe(false);
+    });
+
+    await step('Hiding and showing a radio later updates the Tab stop and positions', async () => {
+      size.host.value = '';
+      size.radio('Medium').host.hidden = true;
+      await waitFor(() => expect(size.tabStops.map((r) => r.accessibleName)).toEqual(['Large']));
+      await expect(size.radio('Large').position).toEqual({ index: 1, size: 1 });
+      size.radio('Small').host.hidden = false;
+      await waitFor(() => expect(size.tabStops.map((r) => r.accessibleName)).toEqual(['Small']));
+      await expect(size.radio('Large').position).toEqual({ index: 2, size: 2 });
+    });
+  },
+};
+
+export const HiddenRadiosLight = inTheme('light', hiddenRadios);
+export const HiddenRadiosDark = inTheme('dark', hiddenRadios);
 
 // ---- Space ----
 

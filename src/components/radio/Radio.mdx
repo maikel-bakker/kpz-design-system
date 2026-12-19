@@ -144,7 +144,7 @@ The group is one Tab stop (roving tabindex): the selected radio, or the first en
 </table>
 </div>
 
-The arrow keys work the same in vertical and horizontal groups, as native radios do. Disabled radios are skipped; in a disabled group nothing is focusable. Direction comes from the computed `direction` (the `dir` attribute on the page or an ancestor).
+The arrow keys work the same in vertical and horizontal groups, as native radios do. Disabled and hidden radios are skipped; in a disabled group nothing is focusable. <kbd>Home</kbd> and <kbd>End</kbd> do nothing, as for native radios. Direction comes from the computed `direction` (the `dir` attribute on the page or an ancestor).
 
 ## Content
 
@@ -175,8 +175,8 @@ The arrow keys work the same in vertical and horizontal groups, as native radios
 - **Focus.** `group.focus()` focuses its Tab stop; `radio.focus()` focuses that radio. The focus ring is a 3px ring around the 40px state-layer circle, on `:focus-visible` only, with at least 3:1 contrast on every validated surface.
 - **Errors.** The message is text and is exposed as the group's validation message. It is not announced when it appears; it is read when focus enters the group (announcing is part of [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)).
 - **Target size.** Each row is at least 44px tall and includes the label text.
-- **Forced colours.** The circle uses a `CanvasText` outline; selected uses a `Highlight` outline and dot; disabled uses `GrayText`; the focus ring uses `Highlight`. The state layer is not drawn.
-- **Manual checks.** How screen readers announce the shadow-DOM radiogroup (group name and description on entry, "2 of 3") and real <kbd>Tab</kbd> order are reviewed by the accessibility role with NVDA, JAWS and VoiceOver; automated tests cannot cover them.
+- **Forced colours.** The circle uses a `CanvasText` outline; selected uses a `Highlight` outline and dot; disabled uses `GrayText`; the focus ring uses `Highlight`. The state layer is not drawn. In an error group the circles look the same, and the error message carries the error.
+- **Manual checks.** How screen readers announce the shadow-DOM radiogroup (group name and description on entry, "2 of 3") needs a manual check with NVDA, JAWS and VoiceOver; automated tests cannot cover it. The Chromium accessibility tree and real <kbd>Tab</kbd> order have been reviewed.
 
 ### Contrast record
 
@@ -456,6 +456,8 @@ The 2px outline is derived from `border-width-thin` and the 10px dot is half the
 - The group description (`aria-describedby` on the radiogroup) is read on entering the group by most screen readers but not on every radio; real screen reader output across shadow roots is a manual check.
 - The default selection is taken on first connection. A `checked` radio added later selects itself only if the group has no value; it does not change `defaultValue`.
 - If a selected radio's `value` changes, the group keeps its `value`, so that radio becomes unselected.
+- Hide an option with the `hidden` attribute on its `<kpzi-radio>`, or remove it. A radio hidden another way (CSS, a hidden wrapper) is skipped by the arrow keys but still counted in "2 of 3", and can be the group's Tab stop, which takes the group out of the Tab order.
+- <kbd>Enter</kbd> on a radio does not submit its form, unlike a native radio in Chromium (implicit submission). [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
 - Hover and pressed states are reviewed by eye; synthetic events in tests cannot trigger them.
 
 ## Related
@@ -467,6 +469,7 @@ The 2px outline is derived from `border-width-thin` and the 10px dot is half the
 ## Open decisions
 
 - **Validation error timing.** When form controls show native constraint errors (on submit, on blur, after the first interaction) and whether new errors are announced. [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)
+- **Enter submits the form.** Whether KPZI form controls implement implicit submission. [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
 
 ## Resolved decisions
 
