@@ -316,7 +316,11 @@ export const RightToLeft: Story = {
           <kpzi-button variant={variant} size="sm">
             {variant === 'danger' ? 'حذف 3 ملفات' : 'حفظ المسودة'}
           </kpzi-button>
-          <kpzi-button variant={variant} loading loading-label="جارٍ الحفظ">
+          <kpzi-button
+            variant={variant}
+            loading
+            loading-label={variant === 'danger' ? 'جارٍ الحذف' : 'جارٍ الحفظ'}
+          >
             {variant === 'danger' ? 'حذف 3 ملفات' : 'حفظ المسودة'}
           </kpzi-button>
         </div>
