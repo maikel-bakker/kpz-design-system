@@ -2,6 +2,22 @@
 
 All notable changes to the Karpouzi (KPZI) design system are recorded here. The project uses semantic versioning; before 1.0, a breaking change bumps the minor version. From 0.1.0 on, [release-please](https://github.com/googleapis/release-please) writes each entry from the Conventional Commits merged to `main` (see "Releases" in `AGENTS.md`). Do not edit entries by hand; put migration steps in the commit's `BREAKING CHANGE:` footer. The 0.1.0 entry below was written by hand.
 
+## [0.4.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.3.0...v0.4.0) (2026-12-19)
+
+
+### Features
+
+* **checkbox:** add kpzi-checkbox and the shared form-control helper ([#88](https://github.com/maikel-bakker/kpz-design-system/issues/88)) ([d1e77bb](https://github.com/maikel-bakker/kpz-design-system/commit/d1e77bbda21110c1daee0548cfcc1426e59bdea0))
+* **radio:** add kpzi-radio-group and kpzi-radio ([#93](https://github.com/maikel-bakker/kpz-design-system/issues/93)) ([8b89884](https://github.com/maikel-bakker/kpz-design-system/commit/8b898843c549de7dd1b6c98fc21b61cc4df9259e))
+* **switch:** add kpzi-switch ([#92](https://github.com/maikel-bakker/kpz-design-system/issues/92)) ([3420c77](https://github.com/maikel-bakker/kpz-design-system/commit/3420c773343aa3481e66ed0cd0877a005c3e795a))
+* **text-field:** add kpzi-text-field ([#97](https://github.com/maikel-bakker/kpz-design-system/issues/97)) ([95af52e](https://github.com/maikel-bakker/kpz-design-system/commit/95af52eed5158dc0b2f57b890b9e4b2b04101328))
+* **tokens:** add the motion scale for enter and exit transitions ([#79](https://github.com/maikel-bakker/kpz-design-system/issues/79)) ([7903706](https://github.com/maikel-bakker/kpz-design-system/commit/7903706b3edf36781a9d84422fd500fdd586fbb8)), refs [#32](https://github.com/maikel-bakker/kpz-design-system/issues/32)
+
+
+### Documentation
+
+* **storybook:** render Markdown tables and add a React usage snippet ([#76](https://github.com/maikel-bakker/kpz-design-system/issues/76)) ([072e19a](https://github.com/maikel-bakker/kpz-design-system/commit/072e19a4f49be61d96de41ce18f85b7c196ff576))
+
 ## [0.3.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.2.0...v0.3.0) (2026-12-18)
 
 
