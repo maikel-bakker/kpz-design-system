@@ -1,6 +1,6 @@
 <!--
 Title: a Conventional Commit, for example `feat(button): add destructive variant`.
-It becomes the squashed commit on main. See "Commits" in AGENTS.md.
+It becomes the squashed commit on main. See "Commits" in .agents/skills/contributing-and-release/SKILL.md.
 -->
 
 ## What and why
