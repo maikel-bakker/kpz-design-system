@@ -2,6 +2,22 @@
 
 All notable changes to the Karpouzi (KPZI) design system are recorded here. The project uses semantic versioning; before 1.0, a breaking change bumps the minor version. From 0.1.0 on, [release-please](https://github.com/googleapis/release-please) writes each entry from the Conventional Commits merged to `main` (see "Releases" in `AGENTS.md`). Do not edit entries by hand; put migration steps in the commit's `BREAKING CHANGE:` footer. The 0.1.0 entry below was written by hand.
 
+## [0.6.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.5.0...v0.6.0) (2026-12-19)
+
+
+### Features
+
+* **button:** add danger variant ([#125](https://github.com/maikel-bakker/kpz-design-system/issues/125)) ([70f3f01](https://github.com/maikel-bakker/kpz-design-system/commit/70f3f013cd23c8e8c2b02eea633fbe5a0cc79661))
+* **icons:** add filled icon variants for selected states ([#122](https://github.com/maikel-bakker/kpz-design-system/issues/122)) ([ad1905b](https://github.com/maikel-bakker/kpz-design-system/commit/ad1905b595dd5a6a0ca4a1e4517bce60f34e991d))
+* **tokens:** add danger hover and pressed colours ([#127](https://github.com/maikel-bakker/kpz-design-system/issues/127)) ([1a43b58](https://github.com/maikel-bakker/kpz-design-system/commit/1a43b584ba398d258cfd7ae702c1345995789119)), refs [#124](https://github.com/maikel-bakker/kpz-design-system/issues/124)
+* **tokens:** add inverse and subtle action colours ([#123](https://github.com/maikel-bakker/kpz-design-system/issues/123)) ([3f18632](https://github.com/maikel-bakker/kpz-design-system/commit/3f1863259892cfff720ab23f0cd15b8c3230bb62))
+
+
+### Documentation
+
+* reduce agent token usage ([#128](https://github.com/maikel-bakker/kpz-design-system/issues/128)) ([dfd18d8](https://github.com/maikel-bakker/kpz-design-system/commit/dfd18d8ee5b50562bd1b7b98ff174185a6d3f4a3))
+* settle validation timing and overlay positioning ([#119](https://github.com/maikel-bakker/kpz-design-system/issues/119)) ([d479012](https://github.com/maikel-bakker/kpz-design-system/commit/d47901215948cc67dc6379b73b376d0b389790fe))
+
 ## [0.5.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.4.0...v0.5.0) (2026-12-19)
 
 
