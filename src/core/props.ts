@@ -55,6 +55,22 @@ export const str = (fallback = ''): PropDef<string> => ({
   toAttribute: (value) => (value == null ? null : String(value)),
 });
 
+/** Number attribute with a typed fallback and finite-number normalisation. */
+export function num(fallback: null): PropDef<number | null>;
+export function num(fallback: number): PropDef<number>;
+export function num(fallback: number | null): PropDef<number> | PropDef<number | null> {
+  return {
+    kind: 'number',
+    default: fallback,
+    fromAttribute: (value) => {
+      if (value === null || value.trim() === '') return fallback;
+      const number = Number(value);
+      return Number.isFinite(number) ? number : fallback;
+    },
+    toAttribute: (value) => (value == null ? null : String(value)),
+  };
+}
+
 /**
  * Number attribute. An absent, empty or invalid attribute reads as `fallback`; null and undefined
  * remove the attribute. This keeps numeric component APIs typed while retaining HTML attributes.
