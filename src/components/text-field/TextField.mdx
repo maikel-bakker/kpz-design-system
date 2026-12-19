@@ -7,7 +7,7 @@ import * as TextFieldStories from './KpziTextField.stories';
 
 **Status:** Draft, in review. The Web Component contract is implemented; the open decisions at the end of this page must be resolved before the status changes to Stable.
 
-`<kpzi-text-field>` lets the user enter one line of text: a name, an email address, a password, a search term, a number. It comes in three layers: an HTML/CSS layer (`.kpzi-text-field` classes on a native `<label>` and `<input>`, no JavaScript), the form-associated `<kpzi-text-field>` Web Component built on those same styles, and a thin React adapter. It has a visible label above the field, optional placeholder, leading and trailing icons, helper and error text, and required, read-only and disabled states. The visual reference is the Material 3 outlined text field; KPZI rules win where they differ, most visibly in the label, which sits above the outline instead of floating inside it. Multi-line text (textarea) is not part of this component.
+`<kpzi-text-field>` lets the user enter one line of text: a name, an email address, a password, a search term, a number. It comes in three layers: an HTML/CSS layer (`.kpzi-text-field` classes on a native `<label>` and `<input>`, no JavaScript), the form-associated `<kpzi-text-field>` Web Component built on those same styles, and a thin React adapter. It has a visible label above the field, optional placeholder, leading and trailing icons, helper and error text, and required, read-only and disabled states. The visual reference is the Material 3 outlined text field; KPZI rules win where they differ, most visibly in the label, which sits above the outline instead of floating inside it. For more than one line, use [Textarea](?path=/docs/components-textarea--docs).
 
 <Canvas of={TextFieldStories.Playground} />
 
@@ -24,7 +24,7 @@ import * as TextFieldStories from './KpziTextField.stories';
 
 ## When not to use
 
-- **More than one line of text.** Use a textarea (not in KPZI yet).
+- **More than one line of text.** Use [Textarea](?path=/docs/components-textarea--docs).
 - **A choice from a known, short list.** Use radio buttons or a select: they prevent typos and show the options.
 - **Yes/no.** Use a checkbox or a switch.
 - **Dates.** A dedicated date input is clearer than a typed format.
