@@ -145,7 +145,7 @@ Disabled wins over error. Only colours transition, with `motion-duration-fast` (
 - **Disabled.** `disabled`, or an ancestor `<fieldset disabled>`, disables the field, removes it from the tab order and the form data, and bars it from validation.
 - **Read-only.** `readonly` keeps the field focusable, selectable and submitted, but not editable, and bars it from validation (as native).
 - **Validation.** `required`, `minlength` and `maxlength` work as on a native textarea; typing stops at `maxlength`, and a line break counts as one character. The element's `validity`, `validationMessage`, `checkValidity()` and `reportValidity()` mirror the textarea, and `form.requestSubmit()` stops on an invalid field with the browser's message.
-- **No automatic error display.** An empty required field does not turn red on its own: when to show native validation errors is open ([#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)). Show an error by setting `error` with a message, for example on submit, as the contact form story does.
+- **Errors come from the app.** An empty required field or one shorter than `minlength` blocks submission and sets `validity`, but does not turn red or announce on its own: the field shows an error only when you set `error` ([#80](https://github.com/maikel-bakker/kpz-design-system/issues/80), decided). See the [validation pattern](?path=/docs/components-text-field--textfield) on the Text field page.
 - **Error.** A non-empty `error` shows the message, applies the error style, sets `aria-invalid="true"` on the textarea and makes the element invalid with that message (`customError`). Clear it when the problem is fixed.
 - **Browser restore.** Back/forward navigation restores the value through `formStateRestoreCallback`.
 
@@ -176,7 +176,7 @@ Disabled wins over error. Only colours transition, with `motion-duration-fast` (
 - **Keyboard.** <kbd>Tab</kbd> moves into and out of the field; <kbd>Enter</kbd> inserts a new line. The Tab key never inserts a tab character, so keyboard users cannot get stuck. The resize handle is pointer-only (the browser's own control); keyboard users lose nothing, because the arrow keys, <kbd>Page Up</kbd> and <kbd>Page Down</kbd> scroll long text inside the field, read-only included.
 - **Required.** `required` sets `required` on the textarea, which screen readers announce. The visible asterisk is CSS generated content with empty alternative text (`content: ' *' / ''`), so it is not read as "star" and not part of the name.
 - **Descriptions.** Helper or error text is linked with `aria-describedby`, so it is read after the name when the field gets focus. Only the visible one is linked.
-- **Errors.** `error` sets `aria-invalid="true"` and is the element's validation message. A new message is not announced when it appears; it is read on focus (part of [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)). Move focus to the first invalid field on submit.
+- **Errors.** `error` sets `aria-invalid="true"` on the textarea and is the element's validation message. Without an error the textarea has no `aria-invalid` attribute, also when a native constraint fails ([#80](https://github.com/maikel-bakker/kpz-design-system/issues/80), decided). A new message is not announced when it appears; it is read on focus, so move focus to the first invalid field on submit (see the [validation pattern](?path=/docs/components-text-field--textfield)).
 - **Focus.** `element.focus()` focuses the textarea; clicking the label does too. The 2px `focus` outline has at least 3:1 contrast on every validated surface, and the label turns `action`, so focus is not shown by colour alone.
 - **Target size.** The textarea is at least 44px tall (three lines, 90px, by default) and as wide as the field.
 - **Disabled and read-only.** Disabled is removed from the tab order and exempt from contrast; read-only keeps full contrast and stays in the tab order, so its value can be read and copied.
@@ -448,7 +448,7 @@ Per field, set `rows` and `max-rows` (or, in the HTML/CSS layer, `--kpzi-textare
 
 ## Known limitations
 
-- Native constraint errors are not shown or announced automatically; only an app-set `error` is. See [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80).
+- An error message that appears is read when the field gets focus, not announced at once.
 - A `<label for>` outside the element does not name the textarea; use `label`. See [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86).
 - `auto-grow` needs `field-sizing: content` (Chrome and Edge 123+, Safari 26, current Firefox); in older browsers the field keeps its `rows` height with the resize handle. See [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35).
 - In the HTML/CSS layer, the row minimum is the `--kpzi-textarea-rows` custom property, not the `rows` attribute: CSS cannot read `rows` in every browser yet. Set both.
@@ -464,7 +464,6 @@ Per field, set `rows` and `max-rows` (or, in the HTML/CSS layer, `--kpzi-textare
 
 ## Open decisions
 
-- **Validation error timing.** When form controls show native constraint errors and whether new errors are announced. [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)
 - **External labels.** Whether a page `<label for>` pointing at a KPZI control should name its inner control. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
 - **Character counter.** A live counter for `maxlength`, shared with the text field. [#90](https://github.com/maikel-bakker/kpz-design-system/issues/90)
 - **Placeholder colour.** Whether placeholders get their own colour, distinct from a typed value in dark. [#95](https://github.com/maikel-bakker/kpz-design-system/issues/95)
@@ -472,3 +471,4 @@ Per field, set `rows` and `max-rows` (or, in the HTML/CSS layer, `--kpzi-textare
 ## Resolved decisions
 
 - **2026-12-19: Browser support.** KPZI supports Baseline widely available browsers, so auto-grow (`field-sizing`) stays a progressive enhancement with the fixed `rows` height as its fallback, and the tests run in Chromium, Firefox and WebKit. [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)
+- **2026-12-19, errors come from the app.** A KPZI form control shows an error only when the app sets `error`. Native constraints (`required`, `minlength`, the input type) still block submission and set `validity`, but never turn the field red or announce on their own, and the field is not marked invalid until `error` is set. Recommended: validate on submit, move focus to the first invalid field, then update errors live as each field is fixed (see the [validation pattern](?path=/docs/components-text-field--textfield)). [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)

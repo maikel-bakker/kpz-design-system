@@ -17,8 +17,10 @@ export const MINIMUM: Record<Requirement, number> = { text: 4.5, 'non-text': 3, 
 export interface ContrastPair {
   /**
    * Semantic colour names, without `color.semantic.`. A background written `<surface>+hover` or
-   * `<surface>+pressed` is that surface under an `action` state layer at the `state-layer.hover`
-   * or `state-layer.pressed` opacity: what a secondary or tertiary button shows in that state.
+   * `<surface>+pressed` is that surface under a state layer at the `state-layer.hover` or
+   * `state-layer.pressed` opacity: an `action` layer over a surface (what a secondary or tertiary
+   * button shows in that state), or the fill's content colour over a filled role
+   * (`danger+hover` is `on-danger` over `danger`, the danger button's hover).
    */
   fg: string;
   bg: string;
@@ -43,8 +45,19 @@ const SURFACES = ['canvas', 'surface', 'surface-raised', 'surface-overlay'];
 /** Every surface under a state layer: `canvas+hover`, `surface+hover`, ... */
 const layered = (state: 'hover' | 'pressed') => SURFACES.map((s) => `${s}+${state}`);
 
-/** The colour a state layer is mixed from. */
+/** The colour a state layer is mixed from, over a surface. */
 export const STATE_LAYER_COLOR = 'action';
+
+/**
+ * Filled roles whose state layer is their content colour (the M3 filled-button state layer)
+ * instead of `action`: the danger button lays `on-danger` over its `danger` fill.
+ */
+const FILLED_STATE_LAYER_COLORS: Record<string, string> = { danger: 'on-danger' };
+
+/** The colour of the state layer over `surface`: its content colour if it is a filled role. */
+export function stateLayerColor(surface: string): string {
+  return FILLED_STATE_LAYER_COLORS[surface] ?? STATE_LAYER_COLOR;
+}
 
 /** Splits `surface+hover` into its surface and state; a plain name has no state. */
 export function parseBackground(bg: string): { surface: string; state?: 'hover' | 'pressed' } {
@@ -68,7 +81,7 @@ export function backgroundIn(bg: string, theme: Theme): string {
   const base = colorIn(`color.semantic.${surface}`, theme);
   if (!state) return base;
   const opacity = Number(token(`state-layer.${state}`).value);
-  return composite(colorIn(`color.semantic.${STATE_LAYER_COLOR}`, theme), base, opacity);
+  return composite(colorIn(`color.semantic.${stateLayerColor(surface)}`, theme), base, opacity);
 }
 
 export const CONTRAST_PAIRS: ContrastPair[] = [
@@ -111,7 +124,11 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   ...pairs('on-warning-subtle', ['warning-subtle'], 'text', { note: 'Warning message text' }),
   ...pairs('warning', ['warning-subtle'], 'text', { note: 'Icon or link in a warning message' }),
   ...pairs('danger', SURFACES, 'text', { note: 'Danger text and icons' }),
-  ...pairs('on-danger', ['danger'], 'text', { note: 'Filled danger mark' }),
+  ...pairs('on-danger', ['danger'], 'text', { note: 'Filled danger mark; danger button at rest' }),
+  ...pairs('on-danger', ['danger+hover', 'danger+pressed'], 'text', {
+    note: 'Danger button text on its hover and pressed state layer (on-danger over danger)',
+  }),
+  ...pairs('danger', SURFACES, 'non-text', { note: 'Danger button fill boundary' }),
   ...pairs('on-danger-subtle', ['danger-subtle'], 'text', { note: 'Danger message text' }),
   ...pairs('danger', ['danger-subtle'], 'text', { note: 'Icon or link in a danger message' }),
   ...pairs('text-disabled', ['surface-disabled', 'canvas'], 'exempt', {
@@ -136,8 +153,25 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
     'non-text',
     { note: 'Tertiary and secondary icon button icon on its hover and pressed state layer' },
   ),
-  ...pairs('text', ['surface-raised+hover', 'surface-raised+pressed'], 'non-text', {
-    note: 'Tonal icon button icon on its container under the hover and pressed state layer',
+  ...pairs('on-action-subtle', ['action-subtle'], 'text', {
+    note: 'Text and icons on a tonal container (tonal icon button, selected filter chip)',
+  }),
+  ...pairs('on-action-subtle', ['action-subtle+hover', 'action-subtle+pressed'], 'text', {
+    note: 'Text and icons on a tonal container under the hover and pressed state layer',
+  }),
+  ...pairs('action', ['action-subtle'], 'non-text', {
+    note: 'Selected tonal toggle (action fill) against the unselected tonal container',
+  }),
+  // The tonal container is quieter than 3:1 against the page, as in M3: the icon or label
+  // identifies the control. Recorded so the gap stays visible; never rely on the container alone.
+  ...pairs('action-subtle', SURFACES, 'non-text', {
+    note: 'Tonal container edge: below 3:1 by design; its content identifies the control',
+  }).map((pair) => ({ ...pair, knownFailure: true })),
+  ...pairs('text-inverse', ['surface-inverse'], 'text', {
+    note: 'Text and icons on an inverse surface (snackbar, plain tooltip)',
+  }),
+  ...pairs('action-inverse', ['surface-inverse'], 'text', {
+    note: 'Action text and icons on an inverse surface (snackbar action)',
   }),
 ];
 
