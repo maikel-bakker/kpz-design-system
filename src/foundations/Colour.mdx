@@ -40,6 +40,20 @@ Four statuses: `info`, `success`, `warning` and `danger`. `danger` is the M3 err
 </table>
 Every pairing meets 4.5:1 in both themes (see the contrast record). Because the colours are harmonized, `info` is close to the action colour, so an info message always has its icon and wording, and never looks like a button. A status is never shown by colour alone.
 
+`danger` also has two state tones, for the hover and pressed fills of the danger button:
+
+<table>
+  <thead>
+    <tr><th>Role</th><th>Use</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>danger-hover</code></td><td>Hovered <code>danger</code> fill, with <code>on-danger</code> text</td></tr>
+    <tr><td><code>danger-active</code></td><td>Pressed <code>danger</code> fill, with <code>on-danger</code> text</td></tr>
+  </tbody>
+</table>
+
+They are the same tones of the error palette that `action-hover` and `action-active` are of the primary palette, so they step away from the canvas: darker in light (error 30, 20), lighter in dark (error 90, 95). `on-danger` meets 4.5:1 on both and each fill meets 3:1 against the canvas and every surface. The other statuses have no state tones: they are not filled controls.
+
 ## Subtle action colours
 
 `action-subtle` is a quiet, purple-tinted container for **tonal** controls: the tonal [icon button](?path=/docs/components-icon-button--iconbutton) at rest, a selected filter chip, the navigation indicator. Text and icons on it use `on-action-subtle`. It is the Material 3 secondary container.
@@ -81,8 +95,7 @@ Inverse colours flip the page: a dark container in the light theme and a light o
 
 Hover and pressed work differently for filled and transparent controls:
 
-- **Filled controls** (the primary button) step their fill to a solid tone: `action-hover`, then `action-active`. The fill is the control, so its states have exact colours.
-- **The danger button** is filled but has no solid danger tones, so it lays its content colour, `on-danger`, over its `danger` fill at the same 8% and 12% (the M3 filled-button state layer).
+- **Filled controls** step their fill to a solid tone: the primary button to `action-hover`, then `action-active`; the danger button to `danger-hover`, then `danger-active`. The fill is the control, so its states have exact colours.
 - **Transparent controls** (secondary and tertiary buttons, and later menu items, list rows and icon buttons) lay their content colour over whatever is behind them, at `--kpzi-state-layer-hover` (8%) or `--kpzi-state-layer-pressed` (12%), as in M3. The cue is equally visible on every surface.
 
 ```css
@@ -95,7 +108,7 @@ Hover and pressed work differently for filled and transparent controls:
 }
 ```
 
-In the contrast record, a background written `surface+hover` or `surface+pressed` (or `action-subtle+hover`) is that colour under an `action` state layer. `danger+hover` and `danger+pressed` are the `danger` fill under an `on-danger` layer.
+In the contrast record, a background written `surface+hover` or `surface+pressed` (or `action-subtle+hover`) is that colour under an `action` state layer.
 
 <TokenTable prefix="state-layer" />
 

@@ -19,8 +19,7 @@ export interface ContrastPair {
    * Semantic colour names, without `color.semantic.`. A background written `<surface>+hover` or
    * `<surface>+pressed` is that surface under a state layer at the `state-layer.hover` or
    * `state-layer.pressed` opacity: an `action` layer over a surface (what a secondary or tertiary
-   * button shows in that state), or the fill's content colour over a filled role
-   * (`danger+hover` is `on-danger` over `danger`, the danger button's hover).
+   * button shows in that state).
    */
   fg: string;
   bg: string;
@@ -48,17 +47,6 @@ const layered = (state: 'hover' | 'pressed') => SURFACES.map((s) => `${s}+${stat
 /** The colour a state layer is mixed from, over a surface. */
 export const STATE_LAYER_COLOR = 'action';
 
-/**
- * Filled roles whose state layer is their content colour (the M3 filled-button state layer)
- * instead of `action`: the danger button lays `on-danger` over its `danger` fill.
- */
-const FILLED_STATE_LAYER_COLORS: Record<string, string> = { danger: 'on-danger' };
-
-/** The colour of the state layer over `surface`: its content colour if it is a filled role. */
-export function stateLayerColor(surface: string): string {
-  return FILLED_STATE_LAYER_COLORS[surface] ?? STATE_LAYER_COLOR;
-}
-
 /** Splits `surface+hover` into its surface and state; a plain name has no state. */
 export function parseBackground(bg: string): { surface: string; state?: 'hover' | 'pressed' } {
   const [surface, state] = bg.split('+');
@@ -81,7 +69,7 @@ export function backgroundIn(bg: string, theme: Theme): string {
   const base = colorIn(`color.semantic.${surface}`, theme);
   if (!state) return base;
   const opacity = Number(token(`state-layer.${state}`).value);
-  return composite(colorIn(`color.semantic.${stateLayerColor(surface)}`, theme), base, opacity);
+  return composite(colorIn(`color.semantic.${STATE_LAYER_COLOR}`, theme), base, opacity);
 }
 
 export const CONTRAST_PAIRS: ContrastPair[] = [
@@ -125,10 +113,12 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   ...pairs('warning', ['warning-subtle'], 'text', { note: 'Icon or link in a warning message' }),
   ...pairs('danger', SURFACES, 'text', { note: 'Danger text and icons' }),
   ...pairs('on-danger', ['danger'], 'text', { note: 'Filled danger mark; danger button at rest' }),
-  ...pairs('on-danger', ['danger+hover', 'danger+pressed'], 'text', {
-    note: 'Danger button text on its hover and pressed state layer (on-danger over danger)',
+  ...pairs('on-danger', ['danger-hover', 'danger-active'], 'text', {
+    note: 'Danger button text on its hover and pressed fills',
   }),
   ...pairs('danger', SURFACES, 'non-text', { note: 'Danger button fill boundary' }),
+  ...pairs('danger-hover', SURFACES, 'non-text', { note: 'Danger button hover fill boundary' }),
+  ...pairs('danger-active', SURFACES, 'non-text', { note: 'Danger button pressed fill boundary' }),
   ...pairs('on-danger-subtle', ['danger-subtle'], 'text', { note: 'Danger message text' }),
   ...pairs('danger', ['danger-subtle'], 'text', { note: 'Icon or link in a danger message' }),
   ...pairs('text-disabled', ['surface-disabled', 'canvas'], 'exempt', {
