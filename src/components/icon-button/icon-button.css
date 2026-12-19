@@ -93,7 +93,15 @@
   outline: none;
 }
 
-/* The ring hugs the 40px circle, 2px away from it, on the surface around the button. */
+/*
+ * The ring hugs the 40px circle, 2px away from it, on the surface around the button. It reaches
+ * 1px past the 44px target, so the focused button is raised: otherwise an adjacent button later in
+ * the source (gap 0) paints its container over the ring's outer edge.
+ */
+.kpzi-icon-button:focus-visible {
+  z-index: 1;
+}
+
 .kpzi-icon-button:focus-visible::before {
   outline: var(--kpzi-icon-button-focus-ring-width) solid var(--kpzi-icon-button-focus-ring-color);
   outline-offset: var(--kpzi-icon-button-focus-ring-offset);

@@ -168,9 +168,9 @@ Filled containers step to solid tones, so their hover and pressed colours are ex
 
 ## Responsive
 
-- One size: 44 × 44px target, 40px circle, 24px icon. The container and target are pixel sizes and the icon is rem, so with a large root font size the icon grows inside the circle; at 200% text size it fills most of it.
+- One size: 44 × 44px target, 40px circle, 24px icon. The container and target are pixel sizes and the icon is rem, so with a large root font size the icon grows inside the circle: at 150% text size it is 36px, and at 200% it is 48px and overflows the circle and the target (page zoom scales everything together and is unaffected).
 - Icon buttons never wrap or truncate. In narrow app bars, move less important actions into a **More actions** menu instead of shrinking them.
-- Placed edge to edge (`gap: 0`) the targets touch but don't overlap; add `space-1` or more between groups.
+- Placed edge to edge (`gap: 0`) the targets touch but don't overlap. The focus ring reaches 1px past the target, so at `gap: 0` it touches a neighbour's filled or outlined circle; put `space-1` or more between icon buttons with containers, and between groups.
 
 ## Accessibility
 
@@ -412,14 +412,16 @@ Style the icon button by overriding component tokens, not by targeting the inter
 
 ## Known limitations
 
-- A `tertiary` toggle shows its state by icon colour alone. Use another variant, or a different glyph per state.
+- A `tertiary` toggle shows its state by icon colour alone (`text-muted` off, `action` on: 1.45:1 between them in light, 1.00:1 in dark, a hue change only), which does not meet WCAG 1.4.1 with the same glyph in both states. Use another variant, or a different glyph per state. In forced colours the selected state fills with `Highlight`, so it is visible there.
 - No filled icon variants for a selected state (a filled heart); swap to another glyph instead.
 - The tonal container uses `surface-raised`, not a purple-tinted secondary container, and disappears on `surface-raised` cards.
 - One size only; no small or large icon button, and no wide or narrow widths (M3 expressive).
 - No tooltip: KPZI has no tooltip component yet ([#98](https://github.com/maikel-bakker/kpz-design-system/issues/98)).
 - No focus state layer: focus shows the ring only, like Button ([#83](https://github.com/maikel-bakker/kpz-design-system/issues/83)).
 - Hover and pressed states are reviewed by eye; synthetic events in tests cannot trigger them.
-- The container and target are pixel sizes while the icon is rem, so very large text sizes crowd the icon inside the circle.
+- The container and target are pixel sizes while the icon is rem, so at 200% text size the 48px icon overflows the 40px circle, and the parts outside a filled circle lose their contrast.
+- A disabled selected toggle looks the same as a disabled unselected one in `primary`, `tonal` and `tertiary` (only `secondary` keeps its filled container). `aria-pressed` still exposes the state.
+- **Implicit submission.** As for Button, pressing <kbd>Enter</kbd> in a text field does not go through `<kpzi-icon-button type="submit">`: it is not the `submitter` and its `name` and `value` are not submitted.
 
 ## Related
 
