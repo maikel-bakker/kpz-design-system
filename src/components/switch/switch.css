@@ -201,13 +201,16 @@
   );
 }
 
-/* The focus ring hugs the state layer circle around the handle, with no offset. */
+/*
+ * The focus ring goes around the whole track with the standard offset, so it sits on the parent
+ * surface. A ring around the handle's state layer would cross the filled track when on, where
+ * `focus` matches `action` (1:1) and nearly matches `danger` (1.01:1), and part of the ring would
+ * disappear. The 2px gap keeps the ring clear of the track fill in every state; the state layer's
+ * 4px overhang is covered by the ring.
+ */
 .kpzi-switch__input:focus-visible {
-  outline: none;
-}
-
-.kpzi-switch__input:focus-visible::before {
   outline: var(--kpzi-switch-focus-ring-width) solid var(--kpzi-switch-focus-ring-color);
+  outline-offset: var(--kpzi-switch-focus-ring-offset);
 }
 
 /* ---- Error: an app-set error message, exposed as aria-invalid ---- */
@@ -349,7 +352,8 @@
     background-color: transparent;
   }
 
-  .kpzi-switch__input:focus-visible::before {
+  /* The input opts out of forced colours (above), so the ring colour has to be set here. */
+  .kpzi-switch__input:focus-visible {
     outline-color: Highlight;
   }
 

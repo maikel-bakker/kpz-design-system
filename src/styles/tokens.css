@@ -536,6 +536,7 @@
     --kpzi-switch-transition-easing: var(--kpzi-motion-easing-standard);
     --kpzi-switch-focus-ring-color: var(--kpzi-focus-ring-color);
     --kpzi-switch-focus-ring-width: var(--kpzi-focus-ring-width);
+    --kpzi-switch-focus-ring-offset: var(--kpzi-focus-ring-offset);
     --kpzi-switch-track: var(--kpzi-color-surface-raised);
     --kpzi-switch-outline: var(--kpzi-color-border-strong);
     --kpzi-switch-handle: var(--kpzi-color-border-strong);
