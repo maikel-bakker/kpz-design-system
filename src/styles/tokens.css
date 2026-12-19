@@ -618,6 +618,43 @@
     --kpzi-text-field-disabled: var(--kpzi-color-text-disabled);
 
     /*
+     * Select (a native <select> drawn as the M3 outlined text field, with the label above). The
+     * closed field shares its geometry, type and colours with the text field: these tokens alias
+     * the text-field tokens, so the two stay identical. Only the chevron and the option list have
+     * their own values.
+     */
+    --kpzi-select-min-height: var(--kpzi-text-field-min-height);
+    --kpzi-select-padding-inline: var(--kpzi-text-field-padding-inline);
+    --kpzi-select-padding-block: var(--kpzi-text-field-padding-block);
+    --kpzi-select-gap: var(--kpzi-text-field-gap);
+    --kpzi-select-radius: var(--kpzi-text-field-radius);
+    --kpzi-select-border-width: var(--kpzi-text-field-border-width);
+    --kpzi-select-icon-size: var(--kpzi-text-field-icon-size);
+    --kpzi-select-icon-inset: var(--kpzi-text-field-icon-inset);
+    --kpzi-select-icon-gap: var(--kpzi-text-field-icon-gap);
+    --kpzi-select-label: var(--kpzi-text-field-label);
+    --kpzi-select-input: var(--kpzi-text-field-input);
+    --kpzi-select-description: var(--kpzi-text-field-description);
+    --kpzi-select-transition-duration: var(--kpzi-text-field-transition-duration);
+    --kpzi-select-transition-easing: var(--kpzi-text-field-transition-easing);
+    --kpzi-select-background: var(--kpzi-text-field-background);
+    --kpzi-select-outline: var(--kpzi-text-field-outline);
+    --kpzi-select-outline-hover: var(--kpzi-text-field-outline-hover);
+    --kpzi-select-outline-focus: var(--kpzi-text-field-outline-focus);
+    --kpzi-select-outline-error: var(--kpzi-text-field-outline-error);
+    --kpzi-select-outline-disabled: var(--kpzi-text-field-outline-disabled);
+    --kpzi-select-text: var(--kpzi-text-field-text);
+    --kpzi-select-label-text: var(--kpzi-text-field-label-text);
+    --kpzi-select-label-focus: var(--kpzi-text-field-label-focus);
+    --kpzi-select-placeholder: var(--kpzi-text-field-placeholder);
+    --kpzi-select-icon: var(--kpzi-text-field-icon);
+    --kpzi-select-helper-text: var(--kpzi-text-field-helper-text);
+    --kpzi-select-error: var(--kpzi-text-field-error);
+    --kpzi-select-disabled: var(--kpzi-text-field-disabled);
+    --kpzi-select-option-background: var(--kpzi-color-surface-overlay);
+    --kpzi-select-option-text: var(--kpzi-color-text);
+
+    /*
      * Icon button (M3 icon button). Component tokens alias semantic tokens only. The 40px container
      * is drawn by the button's ::before inside a 44px target. Variant names follow Button's action
      * weights: primary = M3 filled, secondary = M3 outlined, tertiary = M3 standard; tonal = M3

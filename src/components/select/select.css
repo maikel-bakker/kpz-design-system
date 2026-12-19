@@ -1,0 +1,275 @@
+/*
+ * KPZI Select: HTML/CSS layer.
+ *
+ * Standalone, class-based styles for a single native <select> with its label and helper text. No
+ * JavaScript and no shadow DOM needed:
+ *
+ *   <div class="kpzi-select">
+ *     <label class="kpzi-select__label" for="country">Country</label>
+ *     <div class="kpzi-select__control">
+ *       <select class="kpzi-select__input" id="country" aria-describedby="country-help">
+ *         <option value="">Choose a country</option>
+ *         <option value="nl">Netherlands</option>
+ *       </select>
+ *     </div>
+ *     <div class="kpzi-select__helper" id="country-help">We ship to these countries.</div>
+ *   </div>
+ *
+ * The <kpzi-select> Web Component renders the same markup in its shadow root and adopts this
+ * exact stylesheet, so both look identical.
+ *
+ * The closed field is the text field's outlined field (text-field.css): same layout, heights,
+ * outline, focus, error and disabled styles, from `--kpzi-select-*` tokens that alias the
+ * `--kpzi-text-field-*` tokens. The open list stays the browser's own picker, so keyboard, mobile
+ * and assistive-technology support are the platform's. Only the closed field drops its native
+ * look (`appearance: none`); the customisable select (`appearance: base-select`) is not used.
+ *
+ * Classes (BEM):
+ *   .kpzi-select              the field: label, control and description, stacked
+ *   .kpzi-select__label       the visible <label>, above the outline (always visible)
+ *   .kpzi-select__control     wraps the <select> and draws the chevron (`::after`)
+ *   .kpzi-select__input       the native <select>, drawn as the M3 outlined field
+ *   .kpzi-select__helper      helper text, linked with aria-describedby
+ *   .kpzi-select__error       error text, linked with aria-describedby
+ * The helper and error elements set no `display`, so the `hidden` attribute hides them.
+ *
+ * Why a control wrapper: a <select> is a replaced element and cannot carry `::before` or
+ * `::after`, so the chevron is drawn by the wrapper, over the select's end padding, with
+ * `pointer-events: none` so a click on it opens the picker. The chevron is a CSS mask filled with
+ * a token colour (the `keyboard-arrow-down` icon), so it follows both themes and needs no markup.
+ * It points down in both directions: it is not mirrored right-to-left.
+ *
+ * States come from native semantics on the select: :hover, :focus-visible, :disabled, :required
+ * and [aria-invalid='true']. No state classes. A <select> always matches :read-only (it is never
+ * "mutable" text), so no rule here uses :read-only.
+ *
+ * Rules:
+ * - Only `--kpzi-select-*` component tokens and semantic `--kpzi-*` tokens. No palette primitives.
+ * - No shadow-only selectors (:host, ::slotted, :host-context). Those live in kpzi-select.css.ts.
+ * - No theme-specific CSS: both themes come from the tokens.
+ * - Logical properties and values only, so the chevron and text move to the other side
+ *   right-to-left.
+ */
+
+.kpzi-select {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kpzi-select-gap);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--kpzi-select-text);
+  font: var(--kpzi-select-input);
+}
+
+/* ---- Label ---- */
+
+.kpzi-select__label {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  color: var(--kpzi-select-label-text);
+  font: var(--kpzi-select-label);
+  overflow-wrap: anywhere;
+  cursor: default;
+  transition: color var(--kpzi-select-transition-duration) var(--kpzi-select-transition-easing);
+}
+
+/*
+ * Required: a visible asterisk after the label text (M3). The alternative text after the slash is
+ * empty, so screen readers do not read "star": the select's `required` already says it.
+ */
+.kpzi-select:has(.kpzi-select__input:required) > .kpzi-select__label::after {
+  content: ' *' / '';
+}
+
+/* ---- Control, select and chevron ---- */
+
+.kpzi-select__control {
+  position: relative;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  color: var(--kpzi-select-icon);
+}
+
+.kpzi-select__control::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--kpzi-select-icon-inset);
+  width: var(--kpzi-select-icon-size);
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M465-363.5q-7-2.5-13-8.5L268-556q-11-11-11-28t11-28q11-11 28-11t28 11l156 156 156-156q11-11 28-11t28 11q11 11 11 28t-11 28L508-372q-6 6-13 8.5t-15 2.5q-8 0-15-2.5Z'/%3E%3C/svg%3E")
+    center / var(--kpzi-select-icon-size) no-repeat;
+  pointer-events: none;
+  transition: color var(--kpzi-select-transition-duration) var(--kpzi-select-transition-easing);
+}
+
+.kpzi-select__input {
+  appearance: none;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--kpzi-select-min-height);
+  margin: 0;
+  padding-block: var(--kpzi-select-padding-block);
+  padding-inline: var(--kpzi-select-padding-inline)
+    calc(var(--kpzi-select-icon-inset) + var(--kpzi-select-icon-size) + var(--kpzi-select-icon-gap));
+  border: var(--kpzi-select-border-width) solid var(--kpzi-select-outline);
+  border-radius: var(--kpzi-select-radius);
+  outline: var(--kpzi-select-border-width) solid var(--kpzi-color-transparent);
+  outline-offset: calc(var(--kpzi-select-border-width) * -2);
+  background-color: var(--kpzi-select-background);
+  color: var(--kpzi-select-text);
+  font: var(--kpzi-select-input);
+  text-align: start;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition-property: border-color, outline-color, color;
+  transition-duration: var(--kpzi-select-transition-duration);
+  transition-timing-function: var(--kpzi-select-transition-easing);
+}
+
+/*
+ * The option list. Where the browser lets the page style it (Chrome and Firefox on Windows and
+ * Linux), options would otherwise inherit the select's transparent background and, below, the
+ * placeholder colour. macOS and mobile pickers are the system's and ignore this.
+ */
+.kpzi-select__input option,
+.kpzi-select__input optgroup {
+  background-color: var(--kpzi-select-option-background);
+  color: var(--kpzi-select-option-text);
+}
+
+.kpzi-select__input option:disabled {
+  color: var(--kpzi-select-disabled);
+}
+
+/*
+ * Placeholder: an empty-value option (`<option value="">Choose a country</option>`) that is
+ * selected shows in the placeholder colour, as an empty text field's placeholder does. In
+ * :where(), so the rule keeps the specificity of the block class and disabled wins.
+ */
+.kpzi-select__input:where(:has(option[value='']:checked)) {
+  color: var(--kpzi-select-placeholder);
+}
+
+/*
+ * ---- Hover (not while focused or disabled) ----
+ * The exclusion sits in :where() so the rule stays at the specificity of `.class:hover`, and the
+ * error outline below keeps its colour on hover.
+ */
+
+.kpzi-select__input:hover:where(:not(:focus-visible)) {
+  border-color: var(--kpzi-select-outline-hover);
+}
+
+/* ---- Focus: a 2px outline and the label in the action colour ---- */
+
+.kpzi-select__input:focus {
+  outline-color: var(--kpzi-color-transparent);
+}
+
+.kpzi-select__input:focus-visible {
+  border-color: var(--kpzi-select-outline-focus);
+  outline-color: var(--kpzi-select-outline-focus);
+}
+
+.kpzi-select:has(.kpzi-select__input:focus-visible) > .kpzi-select__label {
+  color: var(--kpzi-select-label-focus);
+}
+
+/* ---- Error: an app-set error message, exposed as aria-invalid ---- */
+
+/*
+ * 1px at rest and on hover, 2px with focus (M3), so focus stays visible on an invalid field. This
+ * comes after the hover rule at the same specificity, so it wins on hover; disabled, later, wins.
+ */
+.kpzi-select__input[aria-invalid='true'] {
+  border-color: var(--kpzi-select-outline-error);
+}
+
+.kpzi-select__input[aria-invalid='true']:focus-visible {
+  border-color: var(--kpzi-select-outline-error);
+  outline-color: var(--kpzi-select-outline-error);
+}
+
+.kpzi-select:has(.kpzi-select__input[aria-invalid='true']) > .kpzi-select__label {
+  color: var(--kpzi-select-error);
+}
+
+/* ---- Disabled (after error, so it wins) ---- */
+
+.kpzi-select__input:disabled {
+  border-color: var(--kpzi-select-outline-disabled);
+  outline-color: var(--kpzi-color-transparent);
+  color: var(--kpzi-select-disabled);
+  cursor: default;
+}
+
+.kpzi-select:has(.kpzi-select__input:disabled) > .kpzi-select__label,
+.kpzi-select__control:has(> .kpzi-select__input:disabled) {
+  color: var(--kpzi-select-disabled);
+}
+
+/*
+ * ---- Helper and error text ----
+ * The helper keeps its colour while the field is disabled: it may be what explains why, and it is
+ * not exempt from contrast the way the disabled control and its label are.
+ */
+
+.kpzi-select__helper,
+.kpzi-select__error {
+  box-sizing: border-box;
+  margin: 0;
+
+  /* Aligned with the selected text inside the outline (M3). */
+  padding-block: 0;
+  padding-inline: var(--kpzi-select-padding-inline);
+  color: var(--kpzi-select-helper-text);
+  font: var(--kpzi-select-description);
+  overflow-wrap: anywhere;
+}
+
+.kpzi-select__error {
+  color: var(--kpzi-select-error);
+}
+
+@media (forced-colors: active) {
+  /*
+   * Forced colours paint the transparent rest outline in CanvasText, which would draw every field
+   * 2px and leave focus told apart by colour alone. Draw the outline only with focus.
+   */
+  .kpzi-select__input:not(:focus-visible) {
+    outline-style: none;
+  }
+
+  .kpzi-select__input:hover:where(:not(:focus-visible)) {
+    border-color: CanvasText;
+  }
+
+  .kpzi-select__input:focus-visible {
+    border-color: Highlight;
+    outline-color: Highlight;
+  }
+
+  /* The chevron is a background, which forced colours would erase: draw it in a system colour. */
+  .kpzi-select__control::after {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+
+  .kpzi-select__input:disabled,
+  .kpzi-select:has(.kpzi-select__input:disabled) > .kpzi-select__label {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .kpzi-select__control:has(> .kpzi-select__input:disabled)::after {
+    background-color: GrayText;
+  }
+}

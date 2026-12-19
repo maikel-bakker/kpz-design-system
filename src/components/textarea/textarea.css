@@ -1,0 +1,271 @@
+/*
+ * KPZI Textarea: HTML/CSS layer.
+ *
+ * Standalone, class-based styles for a multi-line native <textarea> with its label and helper
+ * text. The multi-line sibling of the text field: same layout, outline, states and descriptions.
+ * No JavaScript and no shadow DOM needed:
+ *
+ *   <div class="kpzi-textarea">
+ *     <label class="kpzi-textarea__label" for="message">Message</label>
+ *     <textarea class="kpzi-textarea__input" id="message" rows="3"
+ *       aria-describedby="message-help"></textarea>
+ *     <div class="kpzi-textarea__helper" id="message-help">We reply within two working days.</div>
+ *   </div>
+ *
+ * The <kpzi-textarea> Web Component renders the same markup in its shadow root and adopts this
+ * exact stylesheet, so both look identical.
+ *
+ * Classes (BEM):
+ *   .kpzi-textarea                 the field: label, textarea and description, stacked
+ *   .kpzi-textarea--resize-none    no resize handle (default: the user can resize the height)
+ *   .kpzi-textarea--auto-grow      grows with its content where `field-sizing` is supported
+ *   .kpzi-textarea__label          the visible <label>, above the outline (always visible)
+ *   .kpzi-textarea__input          the native <textarea>, drawn as the M3 outlined field
+ *   .kpzi-textarea__helper         helper text, linked with aria-describedby
+ *   .kpzi-textarea__error          error text, linked with aria-describedby
+ * The helper and error elements set no `display`, so the `hidden` attribute hides them.
+ *
+ * Sizing. Two per-instance custom properties on the <textarea> (not tokens: they are set per
+ * field, like the `rows` attribute, and the Web Component sets them from `rows` and `max-rows`):
+ *   --kpzi-textarea-rows       minimum height in lines (default 3). Set it with `rows` to the same
+ *                              number: `rows` sizes the field, this keeps resizing and auto-grow
+ *                              from going below it (`field-sizing: content` ignores `rows`).
+ *   --kpzi-textarea-max-rows   optional maximum height in lines; beyond it the text scrolls. Unset
+ *                              means no maximum (the calc is then invalid and max-height is none).
+ * Heights are lines of the field's own line height (`lh`) plus its padding and border, and never
+ * below the 44px touch target.
+ *
+ * States come from native semantics on the textarea: :hover, :focus-visible, :disabled,
+ * :read-only, :required and [aria-invalid='true']. No state classes. A required field adds a
+ * visible asterisk to the label, hidden from assistive technology because `required` already
+ * announces it.
+ *
+ * Why a block of its own and not a text-field modifier: a modifier would make plain-HTML users
+ * load the text-field stylesheet for a textarea, couple both components' markup and release
+ * cycles, and need overrides for the input-only rules (icons, single-line height). The look is
+ * shared through the text field's component tokens instead: this file sets no value of its own,
+ * so a change to a `--kpzi-text-field-*` token changes both fields together.
+ *
+ * Rules:
+ * - Only `--kpzi-text-field-*` component tokens (the field family's tokens) and semantic `--kpzi-*`
+ *   tokens. No palette primitives.
+ * - No shadow-only selectors (:host, ::slotted, :host-context). Those live in kpzi-textarea.css.ts.
+ * - No theme-specific CSS: both themes come from the tokens.
+ * - Logical properties and values only (`resize: block`), so it works right-to-left.
+ */
+
+.kpzi-textarea {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kpzi-text-field-gap);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--kpzi-text-field-text);
+  font: var(--kpzi-text-field-input);
+}
+
+/* ---- Label ---- */
+
+.kpzi-textarea__label {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  color: var(--kpzi-text-field-label-text);
+  font: var(--kpzi-text-field-label);
+  overflow-wrap: anywhere;
+  cursor: default;
+  transition: color var(--kpzi-text-field-transition-duration)
+    var(--kpzi-text-field-transition-easing);
+}
+
+/*
+ * Required: a visible asterisk after the label text (M3). The alternative text after the slash is
+ * empty, so screen readers do not read "star": the textarea's `required` already says it.
+ */
+.kpzi-textarea:has(.kpzi-textarea__input:required) > .kpzi-textarea__label::after {
+  content: ' *' / '';
+}
+
+/* ---- Textarea ---- */
+
+.kpzi-textarea__input {
+  /* The padding and border around the lines, for the row-based heights below. */
+  --kpzi-textarea-chrome: calc(
+    var(--kpzi-text-field-padding-block) * 2 + var(--kpzi-text-field-border-width) * 2
+  );
+
+  appearance: none;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: max(
+    var(--kpzi-text-field-min-height),
+    calc(var(--kpzi-textarea-rows, 3) * 1lh + var(--kpzi-textarea-chrome))
+  );
+  max-height: calc(var(--kpzi-textarea-max-rows) * 1lh + var(--kpzi-textarea-chrome));
+  margin: 0;
+  padding-block: var(--kpzi-text-field-padding-block);
+  padding-inline: var(--kpzi-text-field-padding-inline);
+  border: var(--kpzi-text-field-border-width) solid var(--kpzi-text-field-outline);
+  border-radius: var(--kpzi-text-field-radius);
+  outline: var(--kpzi-text-field-border-width) solid var(--kpzi-color-transparent);
+  outline-offset: calc(var(--kpzi-text-field-border-width) * -2);
+  background-color: var(--kpzi-text-field-background);
+  color: var(--kpzi-text-field-text);
+  font: var(--kpzi-text-field-input);
+  text-align: start;
+  overflow-wrap: break-word;
+  resize: block;
+  transition-property: border-color, outline-color, color;
+  transition-duration: var(--kpzi-text-field-transition-duration);
+  transition-timing-function: var(--kpzi-text-field-transition-easing);
+}
+
+.kpzi-textarea__input::placeholder {
+  color: var(--kpzi-text-field-placeholder);
+  opacity: 1;
+}
+
+/* ---- Sizing modifiers ---- */
+
+.kpzi-textarea--resize-none > .kpzi-textarea__input {
+  resize: none;
+}
+
+/*
+ * Auto-grow: the field grows with its content, from `--kpzi-textarea-rows` up to
+ * `--kpzi-textarea-max-rows`, then scrolls. No JavaScript sizing. A manual resize would fix the
+ * height and stop the growing, so the handle goes. Where `field-sizing` is not supported (#35),
+ * the field keeps its row height and the resize handle, and long text scrolls.
+ */
+@supports (field-sizing: content) {
+  .kpzi-textarea--auto-grow > .kpzi-textarea__input {
+    field-sizing: content;
+    resize: none;
+  }
+}
+
+/*
+ * ---- Hover (not while focused, read-only or disabled) ----
+ * The exclusions sit in :where() so the rule stays at the specificity of `.class:hover`, and the
+ * error outline below keeps its colour on hover.
+ */
+
+.kpzi-textarea__input:hover:where(:not(:focus-visible):not(:read-only)) {
+  border-color: var(--kpzi-text-field-outline-hover);
+}
+
+/* ---- Focus: a 2px outline and the label in the action colour ---- */
+
+.kpzi-textarea__input:focus {
+  outline-color: var(--kpzi-color-transparent);
+}
+
+.kpzi-textarea__input:focus-visible {
+  border-color: var(--kpzi-text-field-outline-focus);
+  outline-color: var(--kpzi-text-field-outline-focus);
+}
+
+.kpzi-textarea:has(.kpzi-textarea__input:focus-visible) > .kpzi-textarea__label {
+  color: var(--kpzi-text-field-label-focus);
+}
+
+/*
+ * ---- Read-only: focusable and selectable, but not editable ----
+ * A dashed outline and no hover tell it apart from an editable field; the value keeps full
+ * contrast, unlike disabled. It stays resizable, so long text can be read.
+ */
+.kpzi-textarea__input:read-only {
+  border-style: dashed;
+}
+
+/* ---- Error: an app-set error message, exposed as aria-invalid ---- */
+
+/*
+ * 1px at rest and on hover, 2px with focus (M3), so focus stays visible on an invalid field. This
+ * comes after the hover rule at the same specificity, so it wins on hover; disabled, later, wins.
+ */
+.kpzi-textarea__input[aria-invalid='true'] {
+  border-color: var(--kpzi-text-field-outline-error);
+}
+
+.kpzi-textarea__input[aria-invalid='true']:focus-visible {
+  border-color: var(--kpzi-text-field-outline-error);
+  outline-color: var(--kpzi-text-field-outline-error);
+}
+
+.kpzi-textarea:has(.kpzi-textarea__input[aria-invalid='true']) > .kpzi-textarea__label {
+  color: var(--kpzi-text-field-error);
+}
+
+/* ---- Disabled (after error, so it wins) ---- */
+
+.kpzi-textarea__input:disabled {
+  border-style: solid;
+  border-color: var(--kpzi-text-field-outline-disabled);
+  outline-color: var(--kpzi-color-transparent);
+  color: var(--kpzi-text-field-disabled);
+  cursor: default;
+  resize: none;
+}
+
+.kpzi-textarea__input:disabled::placeholder {
+  color: var(--kpzi-text-field-disabled);
+}
+
+.kpzi-textarea:has(.kpzi-textarea__input:disabled) > .kpzi-textarea__label {
+  color: var(--kpzi-text-field-disabled);
+}
+
+/*
+ * ---- Helper and error text ----
+ * The helper keeps its colour while the field is disabled: it may be what explains why, and it is
+ * not exempt from contrast the way the disabled control and its label are.
+ */
+
+.kpzi-textarea__helper,
+.kpzi-textarea__error {
+  box-sizing: border-box;
+  margin: 0;
+
+  /* Aligned with the text inside the outline (M3). */
+  padding-block: 0;
+  padding-inline: var(--kpzi-text-field-padding-inline);
+  color: var(--kpzi-text-field-helper-text);
+  font: var(--kpzi-text-field-description);
+  overflow-wrap: anywhere;
+}
+
+.kpzi-textarea__error {
+  color: var(--kpzi-text-field-error);
+}
+
+@media (forced-colors: active) {
+  /*
+   * Forced colours paint the transparent rest outline in CanvasText, which would draw every field
+   * 2px and leave focus told apart by colour alone. Draw the outline only with focus.
+   */
+  .kpzi-textarea__input:not(:focus-visible) {
+    outline-style: none;
+  }
+
+  .kpzi-textarea__input:hover:where(:not(:focus-visible):not(:read-only)) {
+    border-color: CanvasText;
+  }
+
+  .kpzi-textarea__input:focus-visible {
+    border-color: Highlight;
+    outline-color: Highlight;
+  }
+
+  .kpzi-textarea__input:disabled,
+  .kpzi-textarea__input:disabled::placeholder,
+  .kpzi-textarea:has(.kpzi-textarea__input:disabled) > .kpzi-textarea__label {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}
