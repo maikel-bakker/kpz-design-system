@@ -2,6 +2,22 @@
 
 All notable changes to the Karpouzi (KPZI) design system are recorded here. The project uses semantic versioning; before 1.0, a breaking change bumps the minor version. From 0.1.0 on, [release-please](https://github.com/googleapis/release-please) writes each entry from the Conventional Commits merged to `main` (see "Releases" in `AGENTS.md`). Do not edit entries by hand; put migration steps in the commit's `BREAKING CHANGE:` footer. The 0.1.0 entry below was written by hand.
 
+## [0.5.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.4.0...v0.5.0) (2026-12-19)
+
+
+### Features
+
+* **dialog:** add kpzi-dialog ([#111](https://github.com/maikel-bakker/kpz-design-system/issues/111)) ([1507c5c](https://github.com/maikel-bakker/kpz-design-system/commit/1507c5c1b31d6269ac1a74ce522f89b45ee63d3a))
+* **icon-button:** add kpzi-icon-button ([#110](https://github.com/maikel-bakker/kpz-design-system/issues/110)) ([6ddb265](https://github.com/maikel-bakker/kpz-design-system/commit/6ddb26588d9e0a29f6b11328f563f6ba751f272e))
+* **select:** add kpzi-select ([#109](https://github.com/maikel-bakker/kpz-design-system/issues/109)) ([06fdaa9](https://github.com/maikel-bakker/kpz-design-system/commit/06fdaa9c26bc82fe41b800c573fb478a27051d46))
+* **textarea:** add kpzi-textarea ([#104](https://github.com/maikel-bakker/kpz-design-system/issues/104)) ([41a1632](https://github.com/maikel-bakker/kpz-design-system/commit/41a163257db8cc647093e5ccf9a5100a18922f84))
+
+
+### Documentation
+
+* **button:** add an accessibility page with a WCAG 2.2 mapping ([#78](https://github.com/maikel-bakker/kpz-design-system/issues/78)) ([3ecec31](https://github.com/maikel-bakker/kpz-design-system/commit/3ecec3183616f7c6bcf6f8ea8510913092b6ece5))
+* fix links to component docs pages and check every Storybook link ([#102](https://github.com/maikel-bakker/kpz-design-system/issues/102)) ([850a2f6](https://github.com/maikel-bakker/kpz-design-system/commit/850a2f60416662996c74ae44ca7e77c2cd0caf51))
+
 ## [0.4.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.3.0...v0.4.0) (2026-12-19)
 
 
