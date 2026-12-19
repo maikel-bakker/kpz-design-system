@@ -246,8 +246,13 @@
 }
 
 @media (forced-colors: active) {
-  /* Fills and masks are backgrounds, which forced colours would erase: draw with system colours. */
-  .kpzi-checkbox__input {
+  /*
+   * Fills and masks are backgrounds, which forced colours would erase: draw with system colours.
+   * The error selector is listed so its author `danger` outline does not outrank this rule; the
+   * error message carries the error in forced colours.
+   */
+  .kpzi-checkbox__input,
+  .kpzi-checkbox__input[aria-invalid='true'] {
     forced-color-adjust: none;
     border-color: CanvasText;
     background-color: Canvas;
