@@ -75,6 +75,14 @@
       "types": "./dist/types/components/text-field/react.d.ts",
       "default": "./dist/text-field-react.js"
     },
+    "./dialog": {
+      "types": "./dist/types/components/dialog/index.d.ts",
+      "default": "./dist/dialog.js"
+    },
+    "./dialog/react": {
+      "types": "./dist/types/components/dialog/react.d.ts",
+      "default": "./dist/dialog-react.js"
+    },
     "./icons/*.svg": "./dist/icons/*.svg",
     "./icons/*": {
       "types": "./dist/types/icons/*.d.ts",
@@ -115,7 +123,9 @@
     "./src/components/*/index.ts",
     "./src/icons/*.ts",
     "./dist/radio.js",
-    "./dist/radio-react.js"
+    "./dist/radio-react.js",
+    "./dist/dialog.js",
+    "./dist/dialog-react.js"
   ],
   "engines": {
     "node": ">=20"

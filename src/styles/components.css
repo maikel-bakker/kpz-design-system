@@ -13,3 +13,4 @@
 @import '../components/radio/radio.css' layer(kpzi.components);
 @import '../components/switch/switch.css' layer(kpzi.components);
 @import '../components/text-field/text-field.css' layer(kpzi.components);
+@import '../components/dialog/dialog.css' layer(kpzi.components);

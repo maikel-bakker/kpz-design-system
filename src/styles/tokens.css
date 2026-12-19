@@ -617,6 +617,34 @@
     --kpzi-text-field-error: var(--kpzi-color-danger);
     --kpzi-text-field-disabled: var(--kpzi-color-text-disabled);
 
+    /*
+     * Dialog (M3 basic dialog). Component tokens alias semantic tokens only. The minimum (280px)
+     * and maximum (560px) inline sizes are composed from space.10 in dialog.css.
+     */
+    --kpzi-dialog-padding: var(--kpzi-space-6);
+    --kpzi-dialog-gap: var(--kpzi-space-4);
+    --kpzi-dialog-actions-margin: var(--kpzi-space-2);
+    --kpzi-dialog-actions-gap: var(--kpzi-space-2);
+    --kpzi-dialog-viewport-margin: var(--kpzi-space-6);
+    --kpzi-dialog-radius: var(--kpzi-radius-lg);
+    --kpzi-dialog-border-width: var(--kpzi-border-width-thin);
+    --kpzi-dialog-elevation: var(--kpzi-elevation-3);
+    --kpzi-dialog-headline: var(--kpzi-type-heading-md);
+    --kpzi-dialog-content: var(--kpzi-type-body);
+    --kpzi-dialog-enter-offset: var(--kpzi-space-2);
+    --kpzi-dialog-enter-duration: var(--kpzi-motion-duration-slow);
+    --kpzi-dialog-enter-easing: var(--kpzi-motion-easing-emphasized-enter);
+    --kpzi-dialog-exit-duration: var(--kpzi-motion-duration-moderate);
+    --kpzi-dialog-exit-easing: var(--kpzi-motion-easing-emphasized-exit);
+    --kpzi-dialog-background: var(--kpzi-color-surface-overlay);
+    --kpzi-dialog-border: var(--kpzi-color-transparent);
+    --kpzi-dialog-headline-text: var(--kpzi-color-text);
+    --kpzi-dialog-content-text: var(--kpzi-color-text-muted);
+    --kpzi-dialog-scrim: var(--kpzi-color-scrim);
+    --kpzi-dialog-focus-ring-color: var(--kpzi-focus-ring-color);
+    --kpzi-dialog-focus-ring-width: var(--kpzi-focus-ring-width);
+    --kpzi-dialog-focus-ring-offset: var(--kpzi-focus-ring-offset);
+
     /* grid: the current window size class's values. */
     --kpzi-grid-columns: var(--kpzi-grid-compact-columns);
     --kpzi-grid-margin: var(--kpzi-grid-compact-margin);

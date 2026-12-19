@@ -40,6 +40,8 @@ export default defineConfig({
         'icon-react': 'src/components/icon/react.tsx',
         'text-field': 'src/components/text-field/index.ts',
         'text-field-react': 'src/components/text-field/react.tsx',
+        dialog: 'src/components/dialog/index.ts',
+        'dialog-react': 'src/components/dialog/react.tsx',
         ...iconEntries,
       },
     },
