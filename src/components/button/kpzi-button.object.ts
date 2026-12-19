@@ -7,6 +7,7 @@ import {
   type KpziUser,
 } from '../../testing';
 import { KPZI_BUTTON_TAG } from './index';
+import { BUTTON_VARIANTS } from './kpzi-button.css';
 import type { KpziButton, KpziButtonSize, KpziButtonType, KpziButtonVariant } from './kpzi-button';
 
 /**
@@ -87,6 +88,17 @@ export class KpziButtonObject extends KpziComponentObject<KpziButton> {
 
   get variant(): KpziButtonVariant {
     return this.host.variant;
+  }
+
+  /**
+   * The variant the inner button is styled as: its `.kpzi-button--<variant>` modifier class from
+   * the HTML/CSS layer. Differs from `variant` only if the rendering is out of step.
+   */
+  get renderedVariant(): KpziButtonVariant | undefined {
+    const variants: readonly string[] = BUTTON_VARIANTS;
+    return [...this.button.classList]
+      .map((name) => name.replace(/^kpzi-button--/, ''))
+      .find((name): name is KpziButtonVariant => variants.includes(name));
   }
 
   get size(): KpziButtonSize {

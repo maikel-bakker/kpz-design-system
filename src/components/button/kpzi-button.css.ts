@@ -10,7 +10,7 @@
  */
 import buttonLayerStyles from './button.css?inline';
 
-export const BUTTON_VARIANTS = ['primary', 'secondary', 'tertiary'] as const;
+export const BUTTON_VARIANTS = ['primary', 'secondary', 'tertiary', 'danger'] as const;
 export const BUTTON_SIZES = ['md', 'sm'] as const;
 
 /** The HTML/CSS layer, adopted first. */
