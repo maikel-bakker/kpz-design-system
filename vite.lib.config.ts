@@ -46,6 +46,8 @@ export default defineConfig({
         'select-react': 'src/components/select/react.tsx',
         textarea: 'src/components/textarea/index.ts',
         'textarea-react': 'src/components/textarea/react.tsx',
+        dialog: 'src/components/dialog/index.ts',
+        'dialog-react': 'src/components/dialog/react.tsx',
         ...iconEntries,
       },
     },

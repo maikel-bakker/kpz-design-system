@@ -99,6 +99,14 @@
       "types": "./dist/types/components/textarea/react.d.ts",
       "default": "./dist/textarea-react.js"
     },
+    "./dialog": {
+      "types": "./dist/types/components/dialog/index.d.ts",
+      "default": "./dist/dialog.js"
+    },
+    "./dialog/react": {
+      "types": "./dist/types/components/dialog/react.d.ts",
+      "default": "./dist/dialog-react.js"
+    },
     "./icons/*.svg": "./dist/icons/*.svg",
     "./icons/*": {
       "types": "./dist/types/icons/*.d.ts",
@@ -145,7 +153,9 @@
     "./dist/radio.js",
     "./dist/radio-react.js",
     "./dist/select.js",
-    "./dist/select-react.js"
+    "./dist/select-react.js",
+    "./dist/dialog.js",
+    "./dist/dialog-react.js"
   ],
   "engines": {
     "node": ">=20"

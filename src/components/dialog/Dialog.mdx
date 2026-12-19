@@ -1,0 +1,416 @@
+import { Meta, Canvas, Controls, ArgTypes } from '@storybook/addon-docs/blocks';
+import * as DialogStories from './KpziDialog.stories';
+
+<Meta of={DialogStories} />
+
+# Dialog
+
+**Status:** Draft, in review. The Web Component contract is implemented; the open decisions at the end of this page must be resolved before the status changes to Stable.
+
+A dialog interrupts the task to ask for a decision or show information the user must act on before going on: confirm a reset, rename a file, accept new terms. It is always **modal**: the page behind it is dimmed by a scrim and inert until the dialog closes. It comes in three layers: an HTML/CSS layer (`.kpzi-dialog` classes on a native `<dialog>`), the `<kpzi-dialog>` Web Component built on those same styles, and a thin React adapter. The visual reference is the Material 3 basic dialog. The full-screen dialog is not part of this component.
+
+<Canvas of={DialogStories.Playground} />
+
+<Controls of={DialogStories.Playground} />
+
+**On this page:** When to use · When not to use · Anatomy · Behaviour · Focus · Keyboard · Content · Responsive · Accessibility · HTML/CSS usage · Web Component usage · React usage · API · Styling hooks · Known limitations · Related · Open decisions · Resolved decisions
+
+## When to use
+
+- **A decision before going on:** **Discard draft?**, **Reset all settings?**, **Leave workspace?**
+- **A confirmation of a destructive or irreversible action**, as an alert dialog: **Delete 3 files permanently?**
+- **A short, focused task** that belongs to the current page and returns to it: rename a file, pick an option, enter a code.
+- **Information the user must acknowledge**, such as new terms, before the next step.
+
+## When not to use
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Instead of a dialog</th><th>Use</th><th>Because</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Telling the user something happened (<strong>Saved</strong>, <strong>Message sent</strong>)</td><td>A snackbar (not in KPZI yet) or an inline message</td><td>It needs no decision; a modal stops the user for nothing.</td></tr>
+    <tr><td>A reversible action (archive, move, remove from a list)</td><td>Do it at once and offer <strong>Undo</strong></td><td>A confirmation the user clicks through without reading protects nothing.</td></tr>
+    <tr><td>Validation errors in a form</td><td>Inline error text on the field (<code>error</code>)</td><td>The error belongs next to what needs fixing, and stays visible while fixing it.</td></tr>
+    <tr><td>Long or multi-step tasks, or content users compare with the page</td><td>A page or an inline section</td><td>A modal hides the page and cannot be bookmarked or opened in another tab.</td></tr>
+    <tr><td>Options for one control, a menu of actions</td><td>A menu or popover (not in KPZI yet)</td><td>Those are non-modal, light and anchored to the control.</td></tr>
+  </tbody>
+</table>
+</div>
+
+### Anti-patterns
+
+- **Opening a dialog on page load** or without a user action. It hides the page before the user knows what it is.
+- **Yes / No / OK buttons.** They force the user to reread the question. Label actions with the verb: **Discard**, **Reset**, **Delete files**.
+- **A dialog from a dialog.** Stacking modals loses the user. Change the content of the open dialog, or move the task to a page.
+- **A dialog as a page.** Scrolling forms, tabs or navigation inside a dialog are a page in disguise.
+- **Disabling the confirm action to explain.** Keep it enabled and explain what is missing in the content.
+
+## Anatomy
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Part</th><th>Element</th><th>Required</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Host</td><td><code>{'<kpzi-dialog>'}</code></td><td>Yes</td><td>Takes no space in the page (<code>display: contents</code>). The dialog renders in the browser's top layer.</td></tr>
+    <tr><td>Container</td><td>Native <code>{'<dialog class="kpzi-dialog">'}</code>, CSS part <code>dialog</code></td><td>Yes</td><td><code>surface-overlay</code> with elevation level 3, 12px corners, 24px padding. 280px to 560px wide, centred, never closer than 24px to the viewport edges.</td></tr>
+    <tr><td>Scrim</td><td><code>::backdrop</code></td><td>Yes</td><td><code>scrim</code>: black at 32% in light, 50% in dark. Fades with the dialog.</td></tr>
+    <tr><td>Headline</td><td><code>{'<h2 class="kpzi-dialog__headline">'}</code>, CSS part <code>headline</code></td><td>Yes, unless <code>label</code> is set</td><td>From the <code>headline</code> attribute, <code>heading-md</code> (24/32) in <code>text</code>. Names the dialog. Hidden when empty.</td></tr>
+    <tr><td>Content</td><td>Default slot in <code>{'<div class="kpzi-dialog__content">'}</code>, CSS part <code>content</code></td><td>Yes</td><td>Supporting text in <code>body</code> and <code>text-muted</code>, or a form. 16px below the headline. Scrolls when the dialog is tall.</td></tr>
+    <tr><td>Actions</td><td><code>actions</code> slot in <code>{'<div class="kpzi-dialog__actions">'}</code>, CSS part <code>actions</code></td><td>Usually</td><td>Buttons, 8px apart, aligned to the inline end, 24px below the content. They wrap when they do not fit. Hidden when empty.</td></tr>
+  </tbody>
+</table>
+</div>
+
+## Variants
+
+- **Basic dialog** (default): `role="dialog"`, light dismiss on.
+- **Alert dialog** (`alert`): `role="alertdialog"`, described by its content, light dismiss off. For confirmations and urgent messages that need a response.
+
+<Canvas of={DialogStories.Basic} />
+
+<Canvas of={DialogStories.AlertConfirmation} />
+
+There is no destructive button style yet ([#4](https://github.com/maikel-bakker/kpz-design-system/issues/4)). Until there is, a destructive confirmation relies on its words: a headline that names the action and its object (**Delete 3 files permanently?**), content that says what cannot be undone, and a confirm button that repeats the verb (**Delete files**). Do not style a button red yourself.
+
+## Behaviour
+
+### Opening and closing
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>How</th><th>Fires</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>open = true</code>, <code>show()</code>, <code>showModal()</code></td><td><code>open</code></td><td>Opens as a modal (<code>showModal()</code>) and resets <code>returnValue</code> to <code>''</code>. A dialog that is not in the page opens when it is connected.</td></tr>
+    <tr><td>An action calling <code>close(value)</code></td><td><code>close</code></td><td><code>value</code> becomes <code>returnValue</code>.</td></tr>
+    <tr><td>Submitting a <code>{'<form method="dialog">'}</code> inside it</td><td><code>close</code></td><td>The submit button's <code>value</code> becomes <code>returnValue</code>. A submit listener that calls <code>preventDefault()</code> keeps it open.</td></tr>
+    <tr><td><kbd>Escape</kbd></td><td><code>cancel</code>, then <code>close</code></td><td><code>preventDefault()</code> on <code>cancel</code> keeps it open, every time.</td></tr>
+    <tr><td>A click on the backdrop (light dismiss)</td><td><code>cancel</code>, then <code>close</code></td><td>Basic dialogs only; off with <code>no-light-dismiss</code> or <code>alert</code>. The press must start and end on the backdrop, so a text selection dragged out of the dialog does not close it.</td></tr>
+    <tr><td><code>requestClose(value?)</code></td><td><code>cancel</code>, then <code>close</code></td><td>As Escape. Returns whether it closed.</td></tr>
+    <tr><td><code>open = false</code>, <code>close()</code></td><td><code>close</code></td><td>No <code>cancel</code>: code that closes the dialog has decided already.</td></tr>
+  </tbody>
+</table>
+</div>
+
+`open` reflects: it is set while the dialog is open and removed however it closes, so `kpzi-dialog[open]` matches an open dialog. `close` arrives in a task after the dialog closed, as for a native `<dialog>`; read `returnValue` in it. It is not fired when the dialog was opened again before it arrived, or when the element was removed from the page: removing an open `<kpzi-dialog>` closes it quietly and keeps `open`, so putting it back opens it again.
+
+Light dismiss follows Material 3: a basic dialog can be dismissed by tapping outside it, and the scrim shows that. Turn it off with `no-light-dismiss` when an accidental tap would lose work (a form the user has typed into); Escape still closes it, so listen for `cancel` and ask before losing the input.
+
+<Canvas of={DialogStories.FormInside} />
+
+### Motion
+
+The dialog fades in and moves 8px down into place over `motion-duration-slow` (400ms) with `emphasized-enter`, and fades out moving up over `motion-duration-moderate` (300ms) with `emphasized-exit`; the scrim fades with it. Only `opacity` and `translate` animate (`@starting-style`, with `display` and `overlay` kept by `allow-discrete` until the exit ends). With `prefers-reduced-motion: reduce`, every duration token is 0ms, so the dialog appears and disappears at once with no extra code. Browsers without `@starting-style` show and hide it without a transition.
+
+## Focus
+
+- **On open**, focus moves into the dialog: to the element with `autofocus` if there is one, otherwise to the first focusable element in the content, then to the content area itself when it scrolls, then to the first action. With nothing focusable inside, the dialog itself takes focus. The browser does this for a native `<dialog>`; `<kpzi-dialog>` repeats the step across the shadow boundary for browsers that do not look into slotted content.
+- **Choose where focus starts.** For a form, the first field (the default). For a destructive confirmation, put `autofocus` on the least destructive action (**Cancel**), so a stray Enter does not delete. For long content, the content area: it takes focus when it scrolls.
+- **While open**, the page behind is inert: it cannot be clicked, focused or read by assistive technology. Tab moves through the dialog and the browser's own controls.
+- **On close**, focus returns to the element that had it before the dialog opened, usually the button that opened it. If that element is gone, move focus to a sensible place yourself in `close`.
+
+## Keyboard
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Key</th><th>Action</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Move through the focusable elements in the dialog. The page behind is skipped.</td></tr>
+    <tr><td><kbd>Escape</kbd></td><td>Cancels and closes the dialog (alert dialogs too). A control inside that handles Escape itself (calls <code>preventDefault()</code>) keeps the dialog open, and so do an open popover and a search field with text, as in a native dialog: the first Escape closes the popover or clears the field.</td></tr>
+    <tr><td><kbd>Enter</kbd>, <kbd>Space</kbd></td><td>Activate the focused button. <kbd>Enter</kbd> in a text field submits its form, as everywhere (see <a href="https://github.com/maikel-bakker/kpz-design-system/issues/87">#87</a>).</td></tr>
+  </tbody>
+</table>
+</div>
+
+## Content
+
+- **Headline: the question or the action, in sentence case.** **Discard draft?**, **Reset all settings?** Not **Are you sure?** or **Warning**.
+- **Content: the consequence, in one or two sentences.** What happens, and what does not: **Your files and account are not affected.**
+- **Actions: verbs that answer the headline.** The confirming action goes last, at the inline end; the dismissive one (**Cancel**, **Keep editing**) before it. Use tertiary (text) buttons, as Material 3 does; one primary button is fine for the main action of a form.
+- **At most two or three actions.** Long labels and a third action wrap to their own lines, still aligned to the end.
+
+<Canvas of={DialogStories.LongContent} />
+
+## Responsive
+
+- The dialog is 280px to 560px wide, as wide as its content needs, and centred in the viewport. It never comes closer than 24px to the viewport edges, so on a phone it is the width of the screen less 48px.
+- Tall content scrolls inside the content area; the headline and the actions stay in view. The content area then takes focus (and shows a focus ring) so keyboard users can scroll it.
+- Right-to-left, the text starts on the right and the actions align to the left, with no extra code.
+
+<Canvas of={DialogStories.ScrollableContent} />
+
+<Canvas of={DialogStories.RightToLeft} />
+
+## Accessibility
+
+- **Native semantics.** The container is a native `<dialog>` opened with `showModal()`: role `dialog` (or `alertdialog` with `alert`), modal, in the top layer, with the rest of the page inert. Do not add `role`, `aria-modal` or `tabindex` to the host.
+- **Accessible name.** `headline` renders the visible `<h2>` and names the dialog through `aria-labelledby`. Without a headline, `label` names it (`aria-label`). One of the two is required. Do not set `aria-label` on the host: it is not forwarded, and the element warns once.
+- **Description.** An alert dialog is described by its content (`aria-describedby`), so screen readers read the message with the name when it opens.
+- **Heading level.** The headline is always an `<h2>`.
+- **Focus.** See Focus above: it moves in on open and returns on close. The focus ring of the dialog itself and of the scrolling content is drawn inside their edge, on `surface-overlay`.
+- **Target size.** Use `<kpzi-button>` (44px tall) for actions.
+- **Forced colours.** The scrim colour and the shadow are removed in Windows High Contrast; the dialog keeps a 1px `CanvasText` border (transparent otherwise), and focus rings use `Highlight`.
+- **Reduced motion.** With `prefers-reduced-motion: reduce`, the dialog and scrim appear and disappear at once.
+
+### Contrast record
+
+The dialog introduces no new colour pairs: everything sits on `surface-overlay`, whose pairs are in the foundations contrast record, which `npm run test-unit` checks.
+
+<Canvas of={DialogStories.Themes} />
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Pair</th><th>Light</th><th>Dark</th><th>Requirement</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Headline: <code>text</code> on <code>surface-overlay</code></td><td>13.94:1</td><td>11.08:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Content: <code>text-muted</code> on <code>surface-overlay</code></td><td>7.63:1</td><td>8.42:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Tertiary action label: <code>action</code> on <code>surface-overlay</code></td><td>5.26:1</td><td>8.42:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Tertiary hover: <code>action-hover</code> on <code>surface-overlay</code> + hover state layer</td><td>6.85:1</td><td>9.29:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Tertiary pressed: <code>action-active</code> on <code>surface-overlay</code> + pressed state layer</td><td>9.15:1</td><td>9.56:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Focus ring (actions, content, the dialog itself): <code>focus</code> vs <code>surface-overlay</code></td><td>5.26:1</td><td>8.42:1</td><td>3:1 pass</td></tr>
+  </tbody>
+</table>
+</div>
+
+The scrim is not a text background. Outside the dialog, over the light scrim, the focus colour would fall below 3:1 (about 2.8:1), which is why the dialog's own focus ring is drawn inside its edge.
+
+## HTML/CSS usage
+
+The HTML/CSS layer is the dialog's visual styles as plain classes on a native `<dialog>`, for server-rendered HTML, other frameworks or prototypes. It lives in `src/components/dialog/dialog.css` (all components: `src/styles/components.css`) and needs the KPZI tokens loaded. `<kpzi-dialog>` adopts this exact stylesheet in its shadow root, so the two render the same.
+
+```html
+<button type="button" class="kpzi-button" id="open-discard">Discard draft</button>
+
+<dialog class="kpzi-dialog" id="discard" aria-labelledby="discard-title" closedby="any">
+  <h2 class="kpzi-dialog__headline" id="discard-title">Discard draft?</h2>
+  <div class="kpzi-dialog__content">
+    Your message to Ada has not been sent. If you discard it, the text and attachments are deleted.
+  </div>
+  <form class="kpzi-dialog__actions" method="dialog">
+    <button class="kpzi-button kpzi-button--tertiary" value="cancel">Keep editing</button>
+    <button class="kpzi-button kpzi-button--tertiary" value="discard">Discard</button>
+  </form>
+</dialog>
+
+<script type="module">
+  const dialog = document.getElementById('discard');
+  document.getElementById('open-discard').addEventListener('click', () => dialog.showModal());
+  dialog.addEventListener('close', () => {
+    if (dialog.returnValue === 'discard') discardDraft();
+  });
+</script>
+```
+
+<Canvas of={DialogStories.HtmlCss} />
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Class or state</th><th>Effect</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>.kpzi-dialog</code></td><td>On the native <code>{'<dialog>'}</code>: the container, its scrim (<code>::backdrop</code>) and the enter and exit motion. Open it with <code>showModal()</code>.</td></tr>
+    <tr><td><code>[open]</code></td><td>Set by the browser while open. The dialog is hidden without it.</td></tr>
+    <tr><td><code>.kpzi-dialog__headline</code></td><td>The heading. Point <code>aria-labelledby</code> on the dialog at its <code>id</code>.</td></tr>
+    <tr><td><code>.kpzi-dialog__content</code></td><td>Supporting text or a form. When it can scroll, add <code>tabindex="0"</code> so keyboard users can scroll it.</td></tr>
+    <tr><td><code>.kpzi-dialog__actions</code></td><td>The buttons, aligned to the inline end. Put it on a <code>{'<form method="dialog">'}</code> to close the dialog with the button's <code>value</code> as <code>returnValue</code>, without script.</td></tr>
+  </tbody>
+</table>
+</div>
+
+The HTML/CSS layer is styling only; the browser provides the rest. Escape closes a native modal dialog and fires `cancel`, but the browser may stop honouring `preventDefault()` on repeated presses. Light dismiss is the native `closedby="any"` attribute, in browsers that support it. For an alert dialog, add `role="alertdialog"` and `aria-describedby` pointing at the content, and leave out `closedby="any"`. Opening a modal needs one call to `showModal()` (or the `command="show-modal"` invoker attribute where supported).
+
+## Web Component usage
+
+Importing the dialog module registers `<kpzi-dialog>` (idempotent). Load `@kpzi/design-system/tokens.css` once per page; the dialog needs no page reset.
+
+```ts
+import '@kpzi/design-system/dialog';
+import '@kpzi/design-system/button';
+// or, for the class and the tag name
+import { KpziDialog, KPZI_DIALOG_TAG } from '@kpzi/design-system/dialog';
+```
+
+```html
+<kpzi-button id="open-reset">Reset settings</kpzi-button>
+
+<kpzi-dialog id="reset" headline="Reset all settings?">
+  Notifications, theme and language go back to their defaults. Your files and account are not
+  affected.
+  <kpzi-button slot="actions" variant="tertiary" value="cancel" autofocus>Cancel</kpzi-button>
+  <kpzi-button slot="actions" variant="tertiary" value="reset">Reset</kpzi-button>
+</kpzi-dialog>
+
+<script type="module">
+  const dialog = document.getElementById('reset');
+  document.getElementById('open-reset').addEventListener('click', () => dialog.show());
+  for (const button of dialog.querySelectorAll('[slot="actions"]')) {
+    button.addEventListener('click', () => dialog.close(button.value));
+  }
+  dialog.addEventListener('close', () => {
+    if (dialog.returnValue === 'reset') resetSettings();
+  });
+</script>
+```
+
+A form inside the dialog with `method="dialog"` closes it on submit, as in plain HTML. Put the form in the content; buttons in the `actions` slot join it with the `form` attribute (`<kpzi-button type="submit" form="rename" value="rename">`).
+
+## React usage
+
+The React adapter is a thin wrapper: it maps props to attributes, forwards `ref` to the `<kpzi-dialog>` host, and adds the dialog's `onOpen`, `onClose` and `onCancel` listeners (React attaches `onClose` and `onCancel` to native `<dialog>` elements only). Importing it also registers the element. Control it with `open` from state and set the state to false in `onClose`, which runs however the dialog closed.
+
+```tsx
+import { useState } from 'react';
+import { KpziButton } from '@kpzi/design-system/button/react';
+import { KpziDialog } from '@kpzi/design-system/dialog/react';
+
+export function ArchiveProject({ onArchive }: { onArchive: () => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <KpziButton onClick={() => setOpen(true)}>Archive project</KpziButton>
+      <KpziDialog
+        open={open}
+        headline="Archive project?"
+        onClose={(event) => {
+          setOpen(false);
+          if (event.currentTarget.returnValue === 'archive') onArchive();
+        }}
+      >
+        The project becomes read-only. You can restore it from the archive at any time.
+        <KpziButton slot="actions" variant="tertiary" onClick={() => setOpen(false)}>
+          Cancel
+        </KpziButton>
+        <KpziButton
+          slot="actions"
+          variant="tertiary"
+          onClick={(event) => event.currentTarget.closest('kpzi-dialog')?.close('archive')}
+        >
+          Archive
+        </KpziButton>
+      </KpziDialog>
+    </>
+  );
+}
+```
+
+<Canvas of={DialogStories.ReactAdapter} />
+
+If `onClose` does not set the state back, the next `open={true}` render does not reopen the dialog (the prop did not change). Using `<kpzi-dialog>` directly in TSX, `onClose` and `onCancel` are not typed: they would never fire. Use the adapter, or `addEventListener` on a ref. React sets `form` on a `<kpzi-button>` as a property, which is read-only; set the attribute in a ref callback (`ref={(el) => el?.setAttribute('form', 'rename')}`) to join a form from the `actions` slot.
+
+## API
+
+### Attributes and properties
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Attribute and property</th><th>Type</th><th>Default</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>open</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Opens (as a modal) and closes the dialog. Reflects: removed however the dialog closes.</td></tr>
+    <tr><td><code>headline</code></td><td><code>string</code></td><td><code>''</code></td><td>The visible <code>{'<h2>'}</code> and the accessible name.</td></tr>
+    <tr><td><code>label</code></td><td><code>string</code></td><td><code>''</code></td><td>Accessible name (<code>aria-label</code>) when there is no headline. Ignored while <code>headline</code> is set.</td></tr>
+    <tr><td><code>alert</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Alert dialog: <code>role="alertdialog"</code>, described by its content, no light dismiss.</td></tr>
+    <tr><td><code>no-light-dismiss</code> (<code>noLightDismiss</code>)</td><td><code>boolean</code></td><td><code>false</code></td><td>A backdrop click does not close the dialog. Escape still does.</td></tr>
+    <tr><td><code>aria-label</code> (host)</td><td><code>string</code></td><td>none</td><td>Not supported. Ignored, with a one-time console warning. Use <code>headline</code> or <code>label</code>.</td></tr>
+    <tr><td><code>returnValue</code> (property)</td><td><code>string</code></td><td><code>''</code></td><td>The submitter's <code>value</code> of a <code>{'<form method="dialog">'}</code>, or the argument of <code>close()</code>. Reset when the dialog opens.</td></tr>
+    <tr><td><code>show()</code>, <code>showModal()</code></td><td>methods</td><td>none</td><td>Open the dialog as a modal. Both are modal: KPZI has no non-modal dialog.</td></tr>
+    <tr><td><code>close(returnValue?)</code></td><td>method</td><td>none</td><td>Closes the dialog. Fires <code>close</code>.</td></tr>
+    <tr><td><code>requestClose(returnValue?)</code></td><td><code>{'(returnValue?: string) => boolean'}</code></td><td>none</td><td>Closes as Escape does: <code>cancel</code> first, which can keep it open. Returns whether it closed.</td></tr>
+  </tbody>
+</table>
+</div>
+
+### Slots, CSS parts and events
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Kind</th><th>Name</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Slot</td><td>(default)</td><td>Content: supporting text, or a form.</td></tr>
+    <tr><td>Slot</td><td><code>actions</code></td><td>Action buttons, aligned to the inline end. The confirming action goes last.</td></tr>
+    <tr><td>CSS part</td><td><code>dialog</code></td><td>The inner native <code>{'<dialog>'}</code>.</td></tr>
+    <tr><td>CSS part</td><td><code>headline</code>, <code>content</code>, <code>actions</code></td><td>The headline, the scrolling content wrapper and the actions row.</td></tr>
+    <tr><td>Event</td><td><code>open</code></td><td>After the dialog opens. Does not bubble.</td></tr>
+    <tr><td>Event</td><td><code>cancel</code></td><td>Before Escape, a backdrop click or <code>requestClose()</code> closes the dialog. Cancelable: <code>preventDefault()</code> keeps it open. Does not bubble.</td></tr>
+    <tr><td>Event</td><td><code>close</code></td><td>After the dialog closes, however it closed. Does not bubble.</td></tr>
+  </tbody>
+</table>
+</div>
+
+The events do not bubble, as on a native `<dialog>`, so a dialog's events never reach the listeners of a dialog around it. Listen on the element.
+
+### Exports
+
+HTML/CSS layer: `src/components/dialog/dialog.css` (also in `src/styles/components.css`).
+
+From `@kpzi/design-system/dialog` (and the package root): `KpziDialog` (class) and `KPZI_DIALOG_TAG` (`'kpzi-dialog'`). From `@kpzi/design-system/dialog/react`: `KpziDialog` (React component), `KpziDialogProps` and `KpziDialogEvent`.
+
+<ArgTypes of={DialogStories} />
+
+## Styling hooks
+
+Style the dialog by overriding component tokens, not by targeting the internals. They are declared at `:root` and alias semantic tokens.
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Group</th><th>Tokens</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Space</td><td><code>--kpzi-dialog-padding</code> (24px), <code>-gap</code> (16px, headline to content), <code>-actions-margin</code> (8px, added to the gap above the actions), <code>-actions-gap</code> (8px), <code>-viewport-margin</code> (24px)</td></tr>
+    <tr><td>Shape and elevation</td><td><code>--kpzi-dialog-radius</code> (<code>radius-lg</code>), <code>-border-width</code>, <code>-elevation</code> (level 3)</td></tr>
+    <tr><td>Type</td><td><code>--kpzi-dialog-headline</code> (<code>heading-md</code>), <code>-content</code> (<code>body</code>)</td></tr>
+    <tr><td>Colour</td><td><code>--kpzi-dialog-background</code> (<code>surface-overlay</code>), <code>-border</code> (transparent), <code>-headline-text</code> (<code>text</code>), <code>-content-text</code> (<code>text-muted</code>), <code>-scrim</code> (<code>scrim</code>)</td></tr>
+    <tr><td>Motion</td><td><code>--kpzi-dialog-enter-duration</code> (<code>slow</code>), <code>-enter-easing</code> (<code>emphasized-enter</code>), <code>-exit-duration</code> (<code>moderate</code>), <code>-exit-easing</code> (<code>emphasized-exit</code>), <code>-enter-offset</code> (8px)</td></tr>
+    <tr><td>Focus</td><td><code>--kpzi-dialog-focus-ring-color</code>, <code>-width</code>, <code>-offset</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+The 280px and 560px inline sizes are 7 and 14 times `space-10`; override `min-inline-size` and `max-inline-size` on `.kpzi-dialog` (or `::part(dialog)`) for a wider dialog. KPZI's cascade layers let app styles win without extra specificity.
+
+## Known limitations
+
+- **The page behind still scrolls** with the mouse wheel or touch while the dialog is open (it is inert, not fixed). Add `html:has(kpzi-dialog[open]) { overflow: hidden; }` in your app if that matters (for plain HTML, `html:has(dialog:modal)`). Whether KPZI should lock scrolling is open (see Open decisions).
+- **Always modal.** `show()` opens a modal, unlike a native `<dialog>`. Non-modal surfaces will be popovers.
+- **Text headline only.** `headline` is plain text; there is no headline slot, and no hero icon above the headline (M3 optional).
+- **A close (×) button** in the corner needs the icon button, which is not in KPZI yet.
+- **Margins of slotted content.** The first and last content elements lose their outer margins only when they are the first and last children of the host; put the `actions` buttons after the content.
+- **Escape is handled by the component.** It keeps `cancel` cancelable on every press, where browsers make it non-cancelable after repeated presses without other user activity to stop pages trapping users. Do not use `preventDefault()` on `cancel` to trap the user; ask, then close.
+- **Interaction tests run in Chromium only** ([#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)). `@starting-style`, `overlay` and `closedby` are not in every browser; without them the dialog shows and hides without motion, and the plain `<dialog>` has no light dismiss.
+
+## Related
+
+- [Button](?path=/docs/components-button--button): the dialog's actions.
+- [Text field](?path=/docs/components-text-field--textfield): forms in a dialog.
+- [Elevation and layering](?path=/docs/foundations-elevation-and-layering--docs): surface, scrim and top layer.
+- [Motion and focus](?path=/docs/foundations-motion-and-focus--docs): durations, easing and `@starting-style`.
+
+## Open decisions
+
+These are recorded, not settled. Do not build on them as conventions until they are resolved.
+
+1. **Destructive confirmations.** No danger button variant; confirmations rely on wording. [#4](https://github.com/maikel-bakker/kpz-design-system/issues/4)
+2. **Action order and alignment.** The dialog puts the confirming action last, at the inline end (M3); the general rule for action groups is open. [#2](https://github.com/maikel-bakker/kpz-design-system/issues/2)
+3. **Tertiary inline padding.** The dialog's text buttons have 24px inline padding, where M3 uses 12px, so the last label sits further from the edge. [#8](https://github.com/maikel-bakker/kpz-design-system/issues/8)
+4. **Extra-large corner radius.** M3 dialogs have 28px corners; KPZI's largest radius token is 12px (`radius-lg`), which the dialog uses. Proposed: add a `radius-xl` foundation token. [#105](https://github.com/maikel-bakker/kpz-design-system/issues/105).
+5. **Page scroll lock.** Whether an open modal should stop the page scrolling. Proposed: no, document the one-line app style. [#106](https://github.com/maikel-bakker/kpz-design-system/issues/106).
+6. **Overlay size tokens.** The 280px and 560px widths are composed from `space-10`; there are no size tokens for overlays. Proposed: keep the composition until a second overlay needs them. [#107](https://github.com/maikel-bakker/kpz-design-system/issues/107).
+7. **Browser support** for `@starting-style`, `overlay` and `closedby`. [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)
+
+## Resolved decisions
+
+- None yet.

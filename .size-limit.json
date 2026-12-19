@@ -125,5 +125,16 @@
     "path": "dist/select-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/dialog",
+    "path": "dist/dialog.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/dialog/react",
+    "path": "dist/dialog-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
   }
 ]

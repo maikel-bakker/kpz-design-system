@@ -3,6 +3,7 @@
 // component folders (for example `./components/button/react`) so the core entry has no React dependency.
 export * from './components/button';
 export * from './components/checkbox';
+export * from './components/dialog';
 export * from './components/icon';
 export * from './components/icon-button';
 export * from './components/radio';

@@ -1,0 +1,196 @@
+/*
+ * KPZI Dialog: HTML/CSS layer.
+ *
+ * Standalone, class-based styles for a native <dialog> opened with showModal(). No Web Component
+ * and no shadow DOM needed; the browser gives the top layer, the inert page, Escape and focus:
+ *
+ *   <dialog class="kpzi-dialog" aria-labelledby="discard-title">
+ *     <h2 class="kpzi-dialog__headline" id="discard-title">Discard draft?</h2>
+ *     <div class="kpzi-dialog__content">Your changes will be lost.</div>
+ *     <form class="kpzi-dialog__actions" method="dialog">
+ *       <button class="kpzi-button kpzi-button--tertiary" value="cancel">Cancel</button>
+ *       <button class="kpzi-button kpzi-button--tertiary" value="discard">Discard</button>
+ *     </form>
+ *   </dialog>
+ *
+ * The <kpzi-dialog> Web Component renders the same markup in its shadow root and adopts this exact
+ * stylesheet, so both look identical.
+ *
+ * Classes (BEM):
+ *   .kpzi-dialog              the modal container (M3 basic dialog), on the native <dialog>
+ *   .kpzi-dialog__headline    optional heading that names the dialog (aria-labelledby)
+ *   .kpzi-dialog__content     supporting text and other content; scrolls when the dialog is tall
+ *   .kpzi-dialog__actions     buttons, aligned to the inline end
+ * State comes from the native [open] attribute; the dialog is hidden while closed (UA style).
+ *
+ * Rules:
+ * - Only `--kpzi-dialog-*` component tokens and semantic `--kpzi-*` tokens. No palette primitives.
+ * - No shadow-only selectors (:host, ::slotted, :host-context). Those live in kpzi-dialog.css.ts.
+ * - No theme-specific CSS: both themes come from the tokens.
+ * - Logical properties and values only, so it works right-to-left.
+ * - Enter and exit animate opacity and a short translate only (foundations: Motion). Every
+ *   duration token is 0ms under prefers-reduced-motion, so the dialog then appears at once.
+ */
+
+.kpzi-dialog {
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: var(--kpzi-dialog-gap);
+
+  /* M3: 280px to 560px wide, never closer than the viewport margin to the edges. The sizes are
+     composed from the spacing scale (7 and 14 times space-10); there are no size tokens for them. */
+  min-inline-size: min(
+    calc(var(--kpzi-space-10) * 7),
+    100% - var(--kpzi-dialog-viewport-margin) * 2
+  );
+  max-inline-size: min(
+    calc(var(--kpzi-space-10) * 14),
+    100% - var(--kpzi-dialog-viewport-margin) * 2
+  );
+  max-block-size: calc(100% - var(--kpzi-dialog-viewport-margin) * 2);
+  margin: auto;
+  padding: var(--kpzi-dialog-padding);
+
+  /* Elevated surface: a transparent border keeps an edge in forced-colors mode, where shadows and
+     the scrim colour are removed (foundations: Elevation). */
+  border: var(--kpzi-dialog-border-width) solid var(--kpzi-dialog-border);
+  border-radius: var(--kpzi-dialog-radius);
+  background-color: var(--kpzi-dialog-background);
+  box-shadow: var(--kpzi-dialog-elevation);
+  color: var(--kpzi-dialog-content-text);
+  font: var(--kpzi-dialog-content);
+  text-align: start;
+  overflow-wrap: anywhere;
+
+  /* The content scrolls, not the dialog, so the headline and actions stay in view. The dialog
+     itself scrolls only when the headline and actions alone do not fit (very high zoom). */
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  /* Exit: closing removes [open]; allow-discrete keeps display and the top layer (overlay) until
+     the fade-out ends. */
+  opacity: 0;
+  translate: 0 calc(var(--kpzi-dialog-enter-offset) * -1);
+  transition-property: opacity, translate, display, overlay;
+  transition-duration: var(--kpzi-dialog-exit-duration);
+  transition-timing-function: var(--kpzi-dialog-exit-easing);
+  transition-behavior: allow-discrete;
+}
+
+/* Only while open: a display on the closed dialog would override the UA's display: none. */
+.kpzi-dialog[open] {
+  display: flex;
+  opacity: 1;
+  translate: 0 0;
+  transition-duration: var(--kpzi-dialog-enter-duration);
+  transition-timing-function: var(--kpzi-dialog-enter-easing);
+}
+
+@starting-style {
+  .kpzi-dialog[open] {
+    opacity: 0;
+    translate: 0 calc(var(--kpzi-dialog-enter-offset) * -1);
+  }
+}
+
+.kpzi-dialog:focus {
+  outline: none;
+}
+
+/* The dialog itself takes focus only when it has nothing focusable inside. The ring is drawn just
+   inside its edge, on surface-overlay: outside, over the scrim, it would fall below 3:1 in light. */
+.kpzi-dialog:focus-visible {
+  outline: var(--kpzi-dialog-focus-ring-width) solid var(--kpzi-dialog-focus-ring-color);
+  outline-offset: calc(var(--kpzi-dialog-focus-ring-width) * -1);
+}
+
+/* The scrim fades with the dialog. Only modal dialogs (showModal) get a ::backdrop. */
+.kpzi-dialog::backdrop {
+  background-color: var(--kpzi-color-transparent);
+  transition-property: background-color, display, overlay;
+  transition-duration: var(--kpzi-dialog-exit-duration);
+  transition-timing-function: var(--kpzi-dialog-exit-easing);
+  transition-behavior: allow-discrete;
+}
+
+.kpzi-dialog[open]::backdrop {
+  background-color: var(--kpzi-dialog-scrim);
+  transition-duration: var(--kpzi-dialog-enter-duration);
+  transition-timing-function: var(--kpzi-dialog-enter-easing);
+}
+
+@starting-style {
+  .kpzi-dialog[open]::backdrop {
+    background-color: var(--kpzi-color-transparent);
+  }
+}
+
+/* ---- Anatomy ---- */
+
+.kpzi-dialog__headline {
+  flex: none;
+  margin: 0;
+  color: var(--kpzi-dialog-headline-text);
+  font: var(--kpzi-dialog-headline);
+}
+
+.kpzi-dialog__content {
+  /* Grows to its content and shrinks to scroll when the dialog reaches its maximum height (a
+     scroll container's minimum height is 0). */
+  flex: 0 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  /* Room for the focus ring of controls at the edges of the scrolling area, which would otherwise
+     be clipped. The negative margin keeps the text aligned with the headline. */
+  margin: calc((var(--kpzi-dialog-focus-ring-width) + var(--kpzi-dialog-focus-ring-offset)) * -1);
+  padding: calc(var(--kpzi-dialog-focus-ring-width) + var(--kpzi-dialog-focus-ring-offset));
+}
+
+/* Content that scrolls takes focus (tabindex="0") so keyboard users can scroll it. The ring is
+   drawn inside the scrolling area, which would clip it outside. */
+.kpzi-dialog__content:focus {
+  outline: none;
+}
+
+.kpzi-dialog__content:focus-visible {
+  outline: var(--kpzi-dialog-focus-ring-width) solid var(--kpzi-dialog-focus-ring-color);
+  outline-offset: calc(var(--kpzi-dialog-focus-ring-width) * -1);
+}
+
+/* Paragraphs keep their own spacing between them, but not against the headline or actions. */
+.kpzi-dialog__content > :first-child {
+  margin-block-start: 0;
+}
+
+.kpzi-dialog__content > :last-child {
+  margin-block-end: 0;
+}
+
+.kpzi-dialog__actions {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--kpzi-dialog-actions-gap);
+  margin: 0;
+  margin-block-start: var(--kpzi-dialog-actions-margin);
+  padding: 0;
+}
+
+/* The display above would override the UA's [hidden] style and keep the empty row's spacing. */
+.kpzi-dialog__actions[hidden] {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .kpzi-dialog {
+    border-color: CanvasText;
+  }
+
+  .kpzi-dialog:focus-visible,
+  .kpzi-dialog__content:focus-visible {
+    outline-color: Highlight;
+  }
+}

@@ -16,3 +16,4 @@
 @import '../components/icon-button/icon-button.css' layer(kpzi.components);
 @import '../components/select/select.css' layer(kpzi.components);
 @import '../components/textarea/textarea.css' layer(kpzi.components);
+@import '../components/dialog/dialog.css' layer(kpzi.components);
