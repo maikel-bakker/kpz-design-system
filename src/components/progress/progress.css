@@ -1,0 +1,126 @@
+/* KPZI Progress HTML/CSS layer. Works on a native <progress> without JavaScript. */
+
+.kpzi-progress {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--kpzi-progress-linear-height);
+  margin: 0;
+  border: 0;
+  border-radius: var(--kpzi-radius-pill);
+  background: var(--kpzi-progress-track);
+  color: var(--kpzi-progress-indicator);
+  font: inherit;
+  overflow: hidden;
+}
+
+.kpzi-progress::-webkit-progress-bar {
+  background: var(--kpzi-progress-track);
+}
+
+.kpzi-progress::-webkit-progress-value,
+.kpzi-progress::-moz-progress-bar {
+  background: var(--kpzi-progress-indicator);
+  border-radius: inherit;
+  transition: inline-size var(--kpzi-progress-transition-duration)
+    var(--kpzi-progress-transition-easing);
+}
+
+.kpzi-progress:indeterminate::-webkit-progress-value,
+.kpzi-progress:indeterminate::-moz-progress-bar {
+  inline-size: 35%;
+  animation: kpzi-progress-linear-sweep var(--kpzi-motion-duration-slow)
+    var(--kpzi-motion-easing-standard) infinite alternate;
+}
+
+.kpzi-progress--circular {
+  width: var(--kpzi-progress-circular-size);
+  height: var(--kpzi-progress-circular-size);
+  border-radius: var(--kpzi-radius-pill);
+  background: conic-gradient(
+    from 0turn,
+    var(--kpzi-progress-indicator) calc(var(--kpzi-progress-value, 0) * 1turn),
+    var(--kpzi-progress-track) 0turn
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--kpzi-progress-thickness)),
+    CanvasText calc(100% - var(--kpzi-progress-thickness) + 1px)
+  );
+  appearance: none;
+}
+
+.kpzi-progress--circular::-webkit-progress-bar,
+.kpzi-progress--circular::-webkit-progress-value,
+.kpzi-progress--circular::-moz-progress-bar {
+  background: transparent;
+}
+
+.kpzi-progress--circular:indeterminate {
+  background: conic-gradient(
+    from 0turn,
+    var(--kpzi-progress-indicator) 0.1turn,
+    var(--kpzi-progress-track) 0.1turn 1turn
+  );
+  animation: kpzi-progress-circular-spin var(--kpzi-motion-duration-slow)
+    var(--kpzi-motion-easing-standard) infinite;
+}
+
+.kpzi-progress--sm {
+  width: var(--kpzi-progress-circular-size-sm);
+  height: var(--kpzi-progress-circular-size-sm);
+}
+
+@keyframes kpzi-progress-linear-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(300%);
+  }
+}
+
+@keyframes kpzi-progress-circular-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kpzi-progress:indeterminate::-webkit-progress-value,
+  .kpzi-progress:indeterminate::-moz-progress-bar {
+    animation: none;
+    opacity: 0.75;
+  }
+
+  .kpzi-progress--circular:indeterminate {
+    animation: none;
+    background: conic-gradient(
+      from 0turn,
+      var(--kpzi-progress-indicator) 0.25turn,
+      var(--kpzi-progress-track) 0.25turn 1turn
+    );
+  }
+}
+
+@media (forced-colors: active) {
+  .kpzi-progress {
+    border: var(--kpzi-border-width-thin) solid CanvasText;
+    background: Canvas;
+    forced-color-adjust: none;
+  }
+
+  .kpzi-progress::-webkit-progress-bar,
+  .kpzi-progress::-moz-progress-bar {
+    background: Canvas;
+  }
+
+  .kpzi-progress::-webkit-progress-value {
+    background: Highlight;
+  }
+
+  .kpzi-progress--circular {
+    background: conic-gradient(Highlight 0turn, Highlight 0.25turn, Canvas 0.25turn 1turn);
+  }
+}
