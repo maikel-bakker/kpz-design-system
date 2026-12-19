@@ -518,6 +518,72 @@
     --kpzi-checkbox-helper-text: var(--kpzi-color-text-muted);
 
     /*
+     * Switch (M3 switch). Component tokens alias semantic tokens only. The track width
+     * (track-height + track-travel), the 28px pressed handle (handle-size-selected + space.1) and
+     * the 2px track outline (border-width.thin x 2) are derived in switch.css.
+     */
+    --kpzi-switch-track-height: var(--kpzi-space-8);
+    --kpzi-switch-track-travel: var(--kpzi-space-5);
+    --kpzi-switch-handle-size: var(--kpzi-space-4);
+    --kpzi-switch-handle-size-selected: var(--kpzi-space-6);
+    --kpzi-switch-state-layer-size: var(--kpzi-space-10);
+    --kpzi-switch-min-height: var(--kpzi-control-height-md);
+    --kpzi-switch-gap: var(--kpzi-space-3);
+    --kpzi-switch-label: var(--kpzi-type-body);
+    --kpzi-switch-description: var(--kpzi-type-body-sm);
+    --kpzi-switch-transition-duration: var(--kpzi-motion-duration-fast);
+    --kpzi-switch-handle-transition-duration: var(--kpzi-motion-duration-normal);
+    --kpzi-switch-transition-easing: var(--kpzi-motion-easing-standard);
+    --kpzi-switch-focus-ring-color: var(--kpzi-focus-ring-color);
+    --kpzi-switch-focus-ring-width: var(--kpzi-focus-ring-width);
+    --kpzi-switch-focus-ring-offset: var(--kpzi-focus-ring-offset);
+    --kpzi-switch-track: var(--kpzi-color-surface-raised);
+    --kpzi-switch-outline: var(--kpzi-color-border-strong);
+    --kpzi-switch-handle: var(--kpzi-color-border-strong);
+    --kpzi-switch-handle-hover: var(--kpzi-color-text-muted);
+    --kpzi-switch-track-selected: var(--kpzi-color-action);
+    --kpzi-switch-handle-selected: var(--kpzi-color-on-action);
+    --kpzi-switch-state-layer: var(--kpzi-color-action);
+    --kpzi-switch-error: var(--kpzi-color-danger);
+    --kpzi-switch-handle-error-selected: var(--kpzi-color-on-danger);
+    --kpzi-switch-disabled: var(--kpzi-color-text-disabled);
+    --kpzi-switch-handle-disabled-selected: var(--kpzi-color-surface);
+    --kpzi-switch-text: var(--kpzi-color-text);
+    --kpzi-switch-helper-text: var(--kpzi-color-text-muted);
+
+    /*
+     * Radio button (M3 radio). Component tokens alias semantic tokens only. The 2px outline is
+     * derived in radio.css from border-width.thin, and the 10px dot from half the radio size.
+     */
+    --kpzi-radio-size: var(--kpzi-space-5);
+    --kpzi-radio-state-layer-size: var(--kpzi-space-10);
+    --kpzi-radio-min-height: var(--kpzi-control-height-md);
+    --kpzi-radio-gap: var(--kpzi-space-2);
+    --kpzi-radio-label: var(--kpzi-type-body);
+    --kpzi-radio-transition-duration: var(--kpzi-motion-duration-fast);
+    --kpzi-radio-transition-easing: var(--kpzi-motion-easing-standard);
+    --kpzi-radio-focus-ring-color: var(--kpzi-focus-ring-color);
+    --kpzi-radio-focus-ring-width: var(--kpzi-focus-ring-width);
+    --kpzi-radio-outline: var(--kpzi-color-border-strong);
+    --kpzi-radio-selected: var(--kpzi-color-action);
+    --kpzi-radio-state-layer: var(--kpzi-color-action);
+    --kpzi-radio-error: var(--kpzi-color-danger);
+    --kpzi-radio-disabled: var(--kpzi-color-text-disabled);
+    --kpzi-radio-text: var(--kpzi-color-text);
+
+    /*
+     * Radio group: the fieldset, legend and group-level helper and error text around radio buttons.
+     */
+    --kpzi-radio-group-legend: var(--kpzi-type-title);
+    --kpzi-radio-group-legend-text: var(--kpzi-color-text);
+    --kpzi-radio-group-legend-gap: var(--kpzi-space-1);
+    --kpzi-radio-group-column-gap: var(--kpzi-space-4);
+    --kpzi-radio-group-description: var(--kpzi-type-body-sm);
+    --kpzi-radio-group-helper-text: var(--kpzi-color-text-muted);
+    --kpzi-radio-group-error: var(--kpzi-color-danger);
+    --kpzi-radio-group-disabled: var(--kpzi-color-text-disabled);
+
+    /*
      * Text field (M3 outlined text field, with the label above the field). Component tokens alias
      * semantic tokens only. The 2px focus and error outline is the 1px border plus a 1px inset
      * outline.

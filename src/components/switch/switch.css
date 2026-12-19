@@ -1,0 +1,363 @@
+/*
+ * KPZI Switch: HTML/CSS layer.
+ *
+ * Standalone, class-based styles for a native checkbox with the switch role. No JavaScript and no
+ * shadow DOM needed:
+ *
+ *   <label class="kpzi-switch">
+ *     <input class="kpzi-switch__input" type="checkbox" role="switch" name="wifi" />
+ *     <span class="kpzi-switch__label">Wi-Fi</span>
+ *   </label>
+ *   <div class="kpzi-switch__helper" id="wifi-help">Optional helper text.</div>
+ *
+ * The <kpzi-switch> Web Component renders the same markup in its shadow root and adopts this exact
+ * stylesheet, so both look identical.
+ *
+ * Classes (BEM):
+ *   .kpzi-switch                the row: a <label> wrapping the input and its text (44px tall target)
+ *   .kpzi-switch--label-start   label first, switch at the inline end of a full-width row (lists)
+ *   .kpzi-switch__input         the native <input type="checkbox" role="switch">, drawn as the track
+ *   .kpzi-switch__label         the visible label text; must directly follow the input
+ *   .kpzi-switch__helper        helper text, after the row, linked with aria-describedby
+ *   .kpzi-switch__error         error text, after the row, linked with aria-describedby
+ * The helper and error elements sit after the <label>, not inside it, so they are not part of the
+ * accessible name and clicking them does not toggle the switch. They set no `display`, so the
+ * `hidden` attribute hides them.
+ *
+ * States come from native semantics: :checked, :disabled, :focus-visible and [aria-invalid='true']
+ * on the input. No state classes.
+ *
+ * Anatomy (M3 switch): the input is the 52x32px fully rounded track with a 2px outline. Its
+ * ::before is the 40px circular state layer (hover, pressed, focus) and its ::after is the handle.
+ * Both pseudo-elements are the same 40px square centred on the handle position; the handle is a
+ * circle drawn in that square's content box (`background-clip: content-box`), so its size (16px
+ * off, 24px on, 28px pressed) is only the square's padding and its centre never moves while it
+ * grows.
+ *
+ * Right-to-left: the square is positioned with `inset-inline-start`, so "off" is at the inline
+ * start and "on" at the inline end in either direction, inside the Web Component's shadow root
+ * too. The handle moves by transitioning that logical inset rather than with `transform`, because
+ * a translation's sign would have to come from the direction, which CSS can only read with
+ * direction selectors (`[dir]`, `:dir()`), which KPZI does not use. Animating an inset on a 40px
+ * pseudo-element is cheap.
+ *
+ * Derived values (no tokens exist for them): the track width is track-height + track-travel
+ * (52px), the pressed handle is handle-size-selected + space-1 (28px), and the 2px outline is
+ * border-width-thin x 2, as in checkbox.css. Stylelint enforces the HTML/CSS layer rules (AGENTS.md).
+ */
+
+.kpzi-switch {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--kpzi-switch-gap);
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  min-height: var(--kpzi-switch-min-height);
+  margin: 0;
+  padding: 0;
+  color: var(--kpzi-switch-text);
+  font: var(--kpzi-switch-label);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kpzi-switch:has(.kpzi-switch__input:disabled) {
+  cursor: default;
+}
+
+/* Label first and the switch at the end of a full-width row, as in M3 lists and settings. The
+   DOM order (input, then label) stays the same, so the `+` selectors below still apply. */
+.kpzi-switch--label-start {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  width: 100%;
+}
+
+/* ---- Track ---- */
+
+.kpzi-switch__input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: calc(var(--kpzi-switch-track-height) + var(--kpzi-switch-track-travel));
+  height: var(--kpzi-switch-track-height);
+
+  /* Centres the track on the first line of a 44px row, with room for the state layer that
+     overhangs the track's inline edges. */
+  margin-block: calc((var(--kpzi-switch-min-height) - var(--kpzi-switch-track-height)) / 2);
+  margin-inline: calc((var(--kpzi-switch-state-layer-size) - var(--kpzi-switch-track-height)) / 2);
+  padding: 0;
+  border: calc(var(--kpzi-border-width-thin) * 2) solid var(--kpzi-switch-outline);
+  border-radius: var(--kpzi-radius-pill);
+  background-color: var(--kpzi-switch-track);
+  color: var(--kpzi-switch-handle);
+  font: inherit;
+  cursor: inherit;
+  transition-property: background-color, border-color;
+  transition-duration: var(--kpzi-switch-transition-duration);
+  transition-timing-function: var(--kpzi-switch-transition-easing);
+}
+
+/*
+ * State layer (::before) and handle (::after): one 40px square each, centred on the handle
+ * position. Insets are measured from the padding box, inside the 2px outline. Off, the centre is
+ * half a track height from the inline start; on, it is track-travel further.
+ */
+.kpzi-switch__input::before,
+.kpzi-switch__input::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(
+    (
+        var(--kpzi-switch-track-height) - var(--kpzi-border-width-thin) * 4 -
+          var(--kpzi-switch-state-layer-size)
+      ) /
+      2
+  );
+  inset-inline-start: calc(
+    var(--kpzi-switch-track-height) / 2 - var(--kpzi-border-width-thin) * 2 -
+      var(--kpzi-switch-state-layer-size) / 2
+  );
+  box-sizing: border-box;
+  width: var(--kpzi-switch-state-layer-size);
+  height: var(--kpzi-switch-state-layer-size);
+  border-radius: var(--kpzi-radius-pill);
+  pointer-events: none;
+  transition-property: inset-inline-start, padding, background-color;
+  transition-duration:
+    var(--kpzi-switch-handle-transition-duration), var(--kpzi-switch-handle-transition-duration),
+    var(--kpzi-switch-transition-duration);
+  transition-timing-function: var(--kpzi-switch-transition-easing);
+}
+
+.kpzi-switch__input::before {
+  background-color: var(--kpzi-color-transparent);
+}
+
+/* The handle: a circle in the content box, filled with the input's `color`. */
+.kpzi-switch__input::after {
+  padding: calc((var(--kpzi-switch-state-layer-size) - var(--kpzi-switch-handle-size)) / 2);
+  background-color: currentColor;
+  background-clip: content-box;
+}
+
+/* ---- On ---- */
+
+.kpzi-switch__input:checked {
+  border-color: var(--kpzi-switch-track-selected);
+  background-color: var(--kpzi-switch-track-selected);
+  color: var(--kpzi-switch-handle-selected);
+}
+
+.kpzi-switch__input:checked::before,
+.kpzi-switch__input:checked::after {
+  inset-inline-start: calc(
+    var(--kpzi-switch-track-height) / 2 + var(--kpzi-switch-track-travel) -
+      var(--kpzi-border-width-thin) * 2 - var(--kpzi-switch-state-layer-size) / 2
+  );
+}
+
+.kpzi-switch__input:checked::after {
+  padding: calc(
+    (var(--kpzi-switch-state-layer-size) - var(--kpzi-switch-handle-size-selected)) / 2
+  );
+}
+
+/* ---- Hover, pressed and focus: the M3 state layer ---- */
+
+.kpzi-switch:hover > .kpzi-switch__input:not(:disabled)::before,
+.kpzi-switch__input:not(:disabled):focus-visible::before {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-switch-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
+.kpzi-switch:active > .kpzi-switch__input:not(:disabled)::before {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-switch-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
+    transparent
+  );
+}
+
+/* Off, the handle darkens while hovered, focused or pressed (M3 on-surface-variant). */
+.kpzi-switch:hover > .kpzi-switch__input:not(:disabled):not(:checked),
+.kpzi-switch__input:not(:disabled):not(:checked):focus-visible {
+  color: var(--kpzi-switch-handle-hover);
+}
+
+/* Pressed, the handle grows to 28px in either state. */
+.kpzi-switch:active > .kpzi-switch__input:not(:disabled)::after {
+  padding: calc(
+    (
+        var(--kpzi-switch-state-layer-size) - var(--kpzi-switch-handle-size-selected) -
+          var(--kpzi-space-1)
+      ) /
+      2
+  );
+}
+
+/*
+ * The focus ring goes around the whole track with the standard offset, so it sits on the parent
+ * surface. A ring around the handle's state layer would cross the filled track when on, where
+ * `focus` matches `action` (1:1) and nearly matches `danger` (1.01:1), and part of the ring would
+ * disappear. The 2px gap keeps the ring clear of the track fill in every state; the state layer's
+ * 4px overhang is covered by the ring.
+ */
+.kpzi-switch__input:focus-visible {
+  outline: var(--kpzi-switch-focus-ring-width) solid var(--kpzi-switch-focus-ring-color);
+  outline-offset: var(--kpzi-switch-focus-ring-offset);
+}
+
+/* ---- Error: an app-set error message, exposed as aria-invalid ---- */
+
+.kpzi-switch__input[aria-invalid='true'],
+.kpzi-switch:hover > .kpzi-switch__input[aria-invalid='true']:not(:disabled):not(:checked),
+.kpzi-switch__input[aria-invalid='true']:not(:disabled):not(:checked):focus-visible {
+  border-color: var(--kpzi-switch-error);
+  color: var(--kpzi-switch-error);
+}
+
+.kpzi-switch__input[aria-invalid='true']:checked {
+  border-color: var(--kpzi-switch-error);
+  background-color: var(--kpzi-switch-error);
+  color: var(--kpzi-switch-handle-error-selected);
+}
+
+.kpzi-switch:hover > .kpzi-switch__input[aria-invalid='true']:not(:disabled)::before,
+.kpzi-switch__input[aria-invalid='true']:not(:disabled):focus-visible::before {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-switch-error) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
+.kpzi-switch:active > .kpzi-switch__input[aria-invalid='true']:not(:disabled)::before {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-switch-error) calc(var(--kpzi-state-layer-pressed) * 100%),
+    transparent
+  );
+}
+
+/* ---- Disabled (after error, so it wins) ---- */
+
+.kpzi-switch__input:disabled {
+  border-color: var(--kpzi-switch-disabled);
+  background-color: var(--kpzi-color-transparent);
+  color: var(--kpzi-switch-disabled);
+}
+
+.kpzi-switch__input:disabled:checked {
+  border-color: var(--kpzi-switch-disabled);
+  background-color: var(--kpzi-switch-disabled);
+  color: var(--kpzi-switch-handle-disabled-selected);
+}
+
+/* ---- Text ---- */
+
+.kpzi-switch__label {
+  min-width: 0;
+
+  /*
+   * Centres the first line in the 44px row; further lines wrap below it. `1lh` is the label's own
+   * line height (the type token's line height is unitless).
+   */
+  padding-block: calc((var(--kpzi-switch-min-height) - 1lh) / 2);
+  overflow-wrap: anywhere;
+}
+
+.kpzi-switch__input:disabled + .kpzi-switch__label {
+  color: var(--kpzi-switch-disabled);
+}
+
+.kpzi-switch__helper,
+.kpzi-switch__error {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0;
+
+  /* Space after, so the text groups with its own row rather than the next one. */
+  padding-block: 0 var(--kpzi-space-2);
+
+  /* Aligned with the label text, past the track column (track, state-layer overhang and gap). */
+  padding-inline-start: calc(
+    var(--kpzi-switch-track-travel) + var(--kpzi-switch-state-layer-size) + var(--kpzi-switch-gap)
+  );
+  color: var(--kpzi-switch-helper-text);
+  font: var(--kpzi-switch-description);
+  overflow-wrap: anywhere;
+}
+
+/* Label first: the text starts at the inline start and stops short of the switch column. */
+.kpzi-switch--label-start + .kpzi-switch__helper,
+.kpzi-switch--label-start + .kpzi-switch__error,
+.kpzi-switch--label-start + .kpzi-switch__helper + .kpzi-switch__error {
+  padding-inline: 0
+    calc(
+      var(--kpzi-switch-track-travel) + var(--kpzi-switch-state-layer-size) + var(--kpzi-switch-gap)
+    );
+}
+
+.kpzi-switch__error {
+  color: var(--kpzi-switch-error);
+}
+
+@media (forced-colors: active) {
+  /* The track fill and the handle are backgrounds, which forced colours would erase: draw them
+     with system colours. */
+  .kpzi-switch__input,
+  .kpzi-switch:hover > .kpzi-switch__input:not(:disabled):not(:checked),
+  .kpzi-switch__input:not(:disabled):not(:checked):focus-visible,
+  .kpzi-switch__input[aria-invalid='true'],
+  .kpzi-switch:hover > .kpzi-switch__input[aria-invalid='true']:not(:disabled):not(:checked),
+  .kpzi-switch__input[aria-invalid='true']:not(:disabled):not(:checked):focus-visible {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background-color: Canvas;
+    color: CanvasText;
+  }
+
+  .kpzi-switch__input:checked,
+  .kpzi-switch__input[aria-invalid='true']:checked {
+    border-color: Highlight;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .kpzi-switch__input:disabled {
+    border-color: GrayText;
+    background-color: Canvas;
+    color: GrayText;
+  }
+
+  .kpzi-switch__input:disabled:checked {
+    border-color: GrayText;
+    background-color: GrayText;
+    color: Canvas;
+  }
+
+  .kpzi-switch__input::before,
+  .kpzi-switch:hover > .kpzi-switch__input:not(:disabled)::before,
+  .kpzi-switch:active > .kpzi-switch__input:not(:disabled)::before,
+  .kpzi-switch__input:not(:disabled):focus-visible::before,
+  .kpzi-switch:hover > .kpzi-switch__input[aria-invalid='true']:not(:disabled)::before,
+  .kpzi-switch:active > .kpzi-switch__input[aria-invalid='true']:not(:disabled)::before,
+  .kpzi-switch__input[aria-invalid='true']:not(:disabled):focus-visible::before {
+    background-color: transparent;
+  }
+
+  /* The input opts out of forced colours (above), so the ring colour has to be set here. */
+  .kpzi-switch__input:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .kpzi-switch__input:disabled + .kpzi-switch__label {
+    color: GrayText;
+  }
+}

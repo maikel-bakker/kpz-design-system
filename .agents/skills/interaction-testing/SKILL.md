@@ -17,7 +17,7 @@ Every KPZI component ships with:
 
 1. a **component object** `src/components/<name>/kpzi-<name>.object.ts`, extending `KpziComponentObject` from `src/testing/kpzi-component-object.ts`;
 2. an **interaction stories file** `src/components/<name>/Kpzi<Name>.interactions.stories.tsx` (title `Components/<Name>/Interaction tests`, `tags: ['!autodocs']`) whose play functions use only that object for the component;
-3. every behavior exported **twice**, pinned to each theme with the `inTheme('light' | 'dark', story)` helper (`globals.kpziTheme`), with a first step that asserts the instance resolved to that theme;
+3. every behavior exported **twice**, pinned to each theme with the `inTheme('light' | 'dark', story)` helper (`globals.kpziTheme`), with a first step that asserts the instance resolved to that theme; a behavior that depends on text direction (arrow keys where "next" flips) is also exported right-to-left with `inDirection('rtl', story)` (`globals.kpziDirection`, a first step asserts the canvas direction), combined with `inTheme`: `inTheme('dark', inDirection('rtl', arrowKeys))`;
 4. a passing `npm run test-storybook` run.
 
 A component change is not complete while its interaction tests are missing, skipped or failing.
@@ -38,7 +38,7 @@ A component change is not complete while its interaction tests are missing, skip
 - Disabled: not focusable, no activation, including a disabled ancestor `<fieldset>`.
 - Loading or busy: focus kept, activation suppressed by pointer and keyboard, announcement set and cleared.
 - Forms: submit with name and value, the host as `SubmitEvent.submitter`, reset, `type="button"` not submitting.
-- Keyboard: focus lands on the inner control and shows the focus ring (`:focus-visible`), plus any arrow-key or Escape behavior.
+- Keyboard: focus lands on the inner control and shows the focus ring (`:focus-visible`), plus any arrow-key or Escape behavior, in both directions when "next" depends on it (`inDirection`).
 - Announcements and accessible names (`label` overrides).
 - State changes over time: wait with the object's `waitFor*` helpers or Testing Library's `waitFor`, never with fixed sleeps longer than needed to prove that nothing happened.
 

@@ -19,7 +19,10 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     sourcemap: false,
+    // JS stays readable (apps minify their own bundles), but the component CSS is inlined into
+    // the JS as strings, which an app's minifier cannot shrink, so it is minified here.
     minify: false,
+    cssMinify: 'esbuild',
     target: 'es2022',
     lib: {
       formats: ['es'],
@@ -29,6 +32,10 @@ export default defineConfig({
         'button-react': 'src/components/button/react.tsx',
         checkbox: 'src/components/checkbox/index.ts',
         'checkbox-react': 'src/components/checkbox/react.tsx',
+        radio: 'src/components/radio/index.ts',
+        'radio-react': 'src/components/radio/react.tsx',
+        switch: 'src/components/switch/index.ts',
+        'switch-react': 'src/components/switch/react.tsx',
         icon: 'src/components/icon/index.ts',
         'icon-react': 'src/components/icon/react.tsx',
         'text-field': 'src/components/text-field/index.ts',

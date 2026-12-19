@@ -129,23 +129,38 @@ function namedTags(node, tagName) {
     });
 }
 
-/** The tag name, from `export const KPZI_<NAME>_TAG = '…'` in the component's index.ts. */
-function tagNameIn(directory) {
-  const index =
-    program.getSourceFile(`${directory}/index.ts`) ??
-    ts.createSourceFile(
-      `${directory}/index.ts`,
-      ts.sys.readFile(`${directory}/index.ts`) ?? '',
-      ts.ScriptTarget.ES2022,
-    );
-  for (const statement of index.statements) {
+/** The `KPZI_<NAME>_TAG` constant declared in a source file, if any. */
+function tagConstantIn(file, constant) {
+  const source =
+    program.getSourceFile(file) ??
+    ts.createSourceFile(file, ts.sys.readFile(file) ?? '', ts.ScriptTarget.ES2022);
+  for (const statement of source.statements) {
     if (!ts.isVariableStatement(statement)) continue;
     for (const declaration of statement.declarationList.declarations) {
-      if (/^KPZI_\w+_TAG$/.test(declaration.name.getText(index)) && declaration.initializer)
+      const name = declaration.name.getText(source);
+      if ((constant ? name === constant : /^KPZI_\w+_TAG$/.test(name)) && declaration.initializer)
         return stringValue(declaration.initializer) ?? declaration.initializer.text;
     }
   }
-  fail(`no KPZI_<NAME>_TAG constant in ${directory}/index.ts`);
+  return undefined;
+}
+
+/**
+ * The tag name of the element defined in `file`: the constant named after the file
+ * (`kpzi-radio-group.ts` -> `KPZI_RADIO_GROUP_TAG`) in any source file of the component folder,
+ * so a folder can register several elements; otherwise the one `KPZI_<NAME>_TAG` in index.ts.
+ */
+function tagNameFor(file) {
+  const directory = dirname(file);
+  const constant = `${basename(file, '.ts').replaceAll('-', '_').toUpperCase()}_TAG`;
+  for (const candidate of globSync(`${directory}/*.ts`)) {
+    if (/\.(object|test|stories)\./.test(candidate)) continue;
+    const tag = tagConstantIn(candidate, constant);
+    if (tag) return tag;
+  }
+  const tag = tagConstantIn(`${directory}/index.ts`);
+  if (tag) return tag;
+  fail(`no ${constant} or KPZI_<NAME>_TAG constant in ${directory}`);
 }
 
 const modules = [];
@@ -176,35 +191,35 @@ for (const file of files) {
     const name = basename(directory);
     const path = `dist/${name}.js`;
     if (!existsSync(path)) fail(`${path} does not exist; run the Vite build first`);
-    const tagName = tagNameIn(directory);
+    const tagName = tagNameFor(file);
     const className = node.name.text;
 
-    modules.push({
-      kind: 'javascript-module',
-      path,
-      declarations: [
-        {
-          kind: 'class',
-          name: className,
-          tagName,
-          customElement: true,
-          description: docOf(node).replace(/\n{2,}/g, '\n\n'),
-          attributes: props.map((p) => p.attribute),
-          members: props.map((p) => p.field),
-          slots: namedTags(node, 'slot'),
-          cssParts: namedTags(node, 'csspart'),
-          events: namedTags(node, 'fires'),
-        },
-      ],
-      exports: [
-        { kind: 'js', name: className, declaration: { name: className, module: path } },
-        {
-          kind: 'custom-element-definition',
-          name: tagName,
-          declaration: { name: className, module: path },
-        },
-      ],
+    // Several elements registered by one entry (radio group and radio) share one module.
+    let module = modules.find((m) => m.path === path);
+    if (!module) {
+      module = { kind: 'javascript-module', path, declarations: [], exports: [] };
+      modules.push(module);
+    }
+    module.declarations.push({
+      kind: 'class',
+      name: className,
+      tagName,
+      customElement: true,
+      description: docOf(node).replace(/\n{2,}/g, '\n\n'),
+      attributes: props.map((p) => p.attribute),
+      members: props.map((p) => p.field),
+      slots: namedTags(node, 'slot'),
+      cssParts: namedTags(node, 'csspart'),
+      events: namedTags(node, 'fires'),
     });
+    module.exports.push(
+      { kind: 'js', name: className, declaration: { name: className, module: path } },
+      {
+        kind: 'custom-element-definition',
+        name: tagName,
+        declaration: { name: className, module: path },
+      },
+    );
   }
 }
 
@@ -214,5 +229,5 @@ writeFileSync(
   `${JSON.stringify({ schemaVersion: '2.1.0', modules }, null, 2)}\n`,
 );
 console.log(
-  `built dist/custom-elements.json: ${modules.map((m) => `<${m.declarations[0].tagName}>`).join(', ')}`,
+  `built dist/custom-elements.json: ${modules.flatMap((m) => m.declarations.map((d) => `<${d.tagName}>`)).join(', ')}`,
 );
