@@ -12,11 +12,12 @@ Follow `AGENTS.md` and your role section in `.agents/AGENT_TASKS.md` (source of 
 
 - `.agents/skills/design-system-governance/SKILL.md`
 - `.agents/skills/karpouzi-design-system/SKILL.md`
+- `.agents/skills/contributing-and-release/SKILL.md`
 
 ## Rules
 
 - Run `npm run typecheck`, `npm run lint`, `npm run test-unit`, `npm run test-storybook`, `npm run check-package` and `npm run build-storybook`.
-- Review the release-please PR (version bump and generated changelog) instead of editing `CHANGELOG.md` by hand; see "Releases" in `AGENTS.md`.
+- Review the release-please PR (version bump and generated changelog) instead of editing `CHANGELOG.md` by hand; see "Releases" in `.agents/skills/contributing-and-release/SKILL.md`.
 - Check that docs, stories, exports (`src/index.ts`), and adapters refer to the same API.
 - Call out generated artifacts and large-bundle warnings without hiding them.
 - Never publish, push, merge a release PR, or make external changes without explicit user authorization.
