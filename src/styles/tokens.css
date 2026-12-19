@@ -81,6 +81,7 @@
     --kpzi-palette-red-40: #b3261e;
     --kpzi-palette-red-80: #f2b8b5;
     --kpzi-palette-red-90: #f9dedc;
+    --kpzi-palette-red-95: #fceeee;
     --kpzi-palette-green-10: #002113;
     --kpzi-palette-green-20: #003824;
     --kpzi-palette-green-30: #005236;
@@ -186,6 +187,8 @@
       var(--kpzi-palette-purple-40)
     );
     --kpzi-color-danger: light-dark(var(--kpzi-palette-red-40), var(--kpzi-palette-red-80));
+    --kpzi-color-danger-hover: light-dark(var(--kpzi-palette-red-30), var(--kpzi-palette-red-90));
+    --kpzi-color-danger-active: light-dark(var(--kpzi-palette-red-20), var(--kpzi-palette-red-95));
     --kpzi-color-on-danger: light-dark(var(--kpzi-palette-neutral-100), var(--kpzi-palette-red-20));
     --kpzi-color-danger-subtle: light-dark(var(--kpzi-palette-red-90), var(--kpzi-palette-red-30));
     --kpzi-color-on-danger-subtle: light-dark(
@@ -496,13 +499,16 @@
      * no danger button.
      */
     --kpzi-button-danger-background: var(--kpzi-color-danger);
-    --kpzi-button-danger-state-layer: var(--kpzi-color-on-danger);
+    --kpzi-button-danger-background-hover: var(--kpzi-color-danger-hover);
+    --kpzi-button-danger-background-active: var(--kpzi-color-danger-active);
     --kpzi-button-danger-background-disabled: var(--kpzi-color-surface-disabled);
     --kpzi-button-danger-text: var(--kpzi-color-on-danger);
     --kpzi-button-danger-text-hover: var(--kpzi-color-on-danger);
     --kpzi-button-danger-text-active: var(--kpzi-color-on-danger);
     --kpzi-button-danger-text-disabled: var(--kpzi-color-text-disabled);
     --kpzi-button-danger-border: var(--kpzi-color-danger);
+    --kpzi-button-danger-border-hover: var(--kpzi-color-danger-hover);
+    --kpzi-button-danger-border-active: var(--kpzi-color-danger-active);
     --kpzi-button-danger-border-disabled: var(--kpzi-color-surface-disabled);
 
     /* M3 outlined button. */
