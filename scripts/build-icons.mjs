@@ -7,7 +7,9 @@
 //   npm run icons -- --check    fail when a generated file is out of date (part of npm run lint)
 //
 // Source: Material Symbols Rounded (Apache-2.0, src/icons/svg/LICENSE), weight 400, fill 0,
-// grade 0, optical size 24: the M3 default. The npm packages only ship optical size 48, whose
+// grade 0, optical size 24: the M3 default. An entry with `"fill": true` is the fill 1 drawing of
+// another icon in the set, for selected and toggled states only: it is named `<name>-filled` and
+// fetched from the same release with the `fill1` style instead of `default`. The npm packages only ship optical size 48, whose
 // strokes are a third thinner at 24px, so the SVGs are vendored in src/icons/svg/ instead.
 // Each one is stored normalised to what plain-HTML users paste:
 //   <svg xmlns="…" viewBox="0 -960 960 960" class="kpzi-icon" aria-hidden="true" focusable="false"><path d="…"/></svg>
@@ -24,15 +26,33 @@ const check = process.argv.includes('--check');
 const fetchMissing = process.argv.includes('--fetch');
 
 const VIEW_BOX = '0 -960 960 960';
-const SOURCE_URL = (material) =>
-  `https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/${material}/default/24px.svg`;
+const SOURCE_URL = (material, filled) =>
+  `https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsrounded/${material}/${filled ? 'fill1' : 'default'}/24px.svg`;
+const FILLED_SUFFIX = '-filled';
 
 const { icons } = JSON.parse(readFileSync(path.join(iconsDir, 'icons.json'), 'utf8'));
 const names = Object.keys(icons).sort();
 
 for (const name of names) {
   if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name)) fail(`"${name}" is not kebab-case.`);
+  const filled = icons[name].fill === true;
+  if (filled !== name.endsWith(FILLED_SUFFIX))
+    fail(
+      `"${name}": a filled icon is named <name>${FILLED_SUFFIX} and has "fill": true, and only it.`,
+    );
+  if (filled && !icons[baseOf(name)])
+    fail(`"${name}" has no outlined "${baseOf(name)}" in the set. Add that first.`);
+  if (filled && (icons[name].mirror === true) !== (icons[baseOf(name)].mirror === true))
+    fail(`"${name}" must mirror right-to-left exactly when "${baseOf(name)}" does.`);
 }
+
+/** `favorite-filled` -> `favorite`: the outlined icon a filled one belongs to. */
+function baseOf(name) {
+  return icons[name].fill === true ? name.slice(0, -FILLED_SUFFIX.length) : name;
+}
+
+/** `check-circle-filled` -> `check_circle`, its Material Symbols name. */
+const materialOf = (name) => baseOf(name).replaceAll('-', '_');
 
 /** `arrow-back` -> `arrowBackIcon`, the module's export name (the suffix keeps `delete` legal). */
 const camel = (name) => `${name.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())}Icon`;
@@ -57,7 +77,7 @@ if (fetchMissing) {
   for (const name of names) {
     const file = path.join(svgDir, `${name}.svg`);
     if (existsSync(file)) continue;
-    const url = SOURCE_URL(name.replaceAll('-', '_'));
+    const url = SOURCE_URL(materialOf(name), icons[name].fill === true);
     const response = await fetch(url);
     if (!response.ok)
       fail(`could not fetch ${url} (${response.status}). Is "${name}" a Material Symbol?`);
@@ -86,12 +106,13 @@ for (const name of names) {
   if (svg !== normalisedSvg(d))
     fail(`src/icons/svg/${name}.svg is not normalised. Delete it and fetch it again.`);
   const mirror = icons[name].mirror === true;
+  const filled = icons[name].fill === true;
   outputs.set(
     `${name}.ts`,
     await pretty(`${header}import { registerIcon } from '../components/icon/registry';
 
 /**
- * \`${name}\` (Material Symbols Rounded \`${name.replaceAll('-', '_')}\`)${mirror ? ', directional: mirrors right-to-left' : ''}.
+ * \`${name}\` (Material Symbols Rounded \`${materialOf(name)}\`${filled ? ', fill 1' : ''})${mirror ? ', directional: mirrors right-to-left' : ''}.${filled ? `\n * For selected and toggled states only: the filled form of \`${baseOf(name)}\`.` : ''}
  * Importing this module registers it for \`<kpzi-icon name="${name}">\`.
  */
 export const ${camel(name)} = registerIcon('${name}', {
