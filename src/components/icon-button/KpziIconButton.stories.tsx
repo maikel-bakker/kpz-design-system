@@ -32,6 +32,19 @@ const M3_NAME: Record<KpziIconButtonVariant, string> = {
 };
 
 /** A pasted plain-HTML icon: the SVG from the package, with `.kpzi-icon--mirror` if directional. */
+/**
+ * A tertiary toggle has no container, so its on state is only an icon colour (WCAG 1.4.1). Every
+ * tertiary toggle in these stories therefore swaps its glyph; the other variants fill the container.
+ */
+function toggleGlyph(variant: KpziIconButtonVariant, selected: boolean): KpziIconName {
+  if (variant !== 'tertiary') return 'favorite';
+  return selected ? 'visibility-off' : 'visibility';
+}
+
+function toggleName(variant: KpziIconButtonVariant): string {
+  return variant === 'tertiary' ? 'Show password' : 'Favourite';
+}
+
 function PlainIcon({ name }: { name: KpziIconName }) {
   const icon: { path: string; mirror?: boolean } = KPZI_ICONS[name];
   return (
@@ -190,29 +203,33 @@ export const States: Story = {
                 </kpzi-icon-button>
               </td>
               <td style={{ padding: 'var(--kpzi-space-2)' }}>
-                <kpzi-icon-button variant={variant} label={`Favourite (${variant}, off)`} toggle>
-                  <kpzi-icon name="favorite"></kpzi-icon>
+                <kpzi-icon-button
+                  variant={variant}
+                  label={`${toggleName(variant)} (${variant}, off)`}
+                  toggle
+                >
+                  <kpzi-icon name={toggleGlyph(variant, false)}></kpzi-icon>
                 </kpzi-icon-button>
               </td>
               <td style={{ padding: 'var(--kpzi-space-2)' }}>
                 <kpzi-icon-button
                   variant={variant}
-                  label={`Favourite (${variant}, on)`}
+                  label={`${toggleName(variant)} (${variant}, on)`}
                   toggle
                   selected
                 >
-                  <kpzi-icon name="favorite"></kpzi-icon>
+                  <kpzi-icon name={toggleGlyph(variant, true)}></kpzi-icon>
                 </kpzi-icon-button>
               </td>
               <td style={{ padding: 'var(--kpzi-space-2)' }}>
                 <kpzi-icon-button
                   variant={variant}
-                  label={`Favourite (${variant}, on, disabled)`}
+                  label={`${toggleName(variant)} (${variant}, on, disabled)`}
                   toggle
                   selected
                   disabled
                 >
-                  <kpzi-icon name="favorite"></kpzi-icon>
+                  <kpzi-icon name={toggleGlyph(variant, true)}></kpzi-icon>
                 </kpzi-icon-button>
               </td>
             </tr>
@@ -397,26 +414,26 @@ export const HtmlCss: Story = {
           <button
             type="button"
             className={`kpzi-icon-button kpzi-icon-button--${variant}`}
-            aria-label={`Favourite (${variant}, HTML/CSS, off)`}
+            aria-label={`${toggleName(variant)} (${variant}, HTML/CSS, off)`}
             aria-pressed="false"
           >
-            <PlainIcon name="favorite" />
+            <PlainIcon name={toggleGlyph(variant, false)} />
           </button>
           <button
             type="button"
             className={`kpzi-icon-button kpzi-icon-button--${variant}`}
-            aria-label={`Favourite (${variant}, HTML/CSS, on)`}
+            aria-label={`${toggleName(variant)} (${variant}, HTML/CSS, on)`}
             aria-pressed="true"
           >
-            <PlainIcon name="favorite" />
+            <PlainIcon name={toggleGlyph(variant, true)} />
           </button>
           <kpzi-icon-button
             variant={variant}
-            label={`Favourite (${variant}, Web Component, on)`}
+            label={`${toggleName(variant)} (${variant}, Web Component, on)`}
             toggle
             selected
           >
-            <kpzi-icon name="favorite"></kpzi-icon>
+            <kpzi-icon name={toggleGlyph(variant, true)}></kpzi-icon>
           </kpzi-icon-button>
         </div>
       ))}
@@ -450,11 +467,11 @@ export const Themes: Story = {
               </kpzi-icon-button>
               <kpzi-icon-button
                 variant={variant}
-                label={`Favourite (${theme}, ${variant}, on)`}
+                label={`${toggleName(variant)} (${theme}, ${variant}, on)`}
                 toggle
                 selected
               >
-                <kpzi-icon name="favorite"></kpzi-icon>
+                <kpzi-icon name={toggleGlyph(variant, true)}></kpzi-icon>
               </kpzi-icon-button>
               <button
                 type="button"

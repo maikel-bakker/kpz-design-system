@@ -121,7 +121,7 @@ With `toggle`, the button has an on and an off state, exposed as `aria-pressed`.
 </table>
 </div>
 
-- **Prefer `primary`, `tonal` or `secondary` for toggles.** Their on state fills the container, a change in shape as well as colour. A `tertiary` toggle only changes the icon colour, which is hard to see for many users (WCAG 1.4.1); give it a different glyph per state.
+- **Prefer `primary`, `tonal` or `secondary` for toggles.** Their on state fills the container, a change in shape as well as colour. A `tertiary` toggle only changes the icon colour, which is hard to see for many users (WCAG 1.4.1); so a `tertiary` toggle **must** use a different glyph per state, for example `visibility` and `visibility-off` ([#108](https://github.com/maikel-bakker/kpz-design-system/issues/108)).
 - **A different glyph per state.** The element shows whatever is in its slot. Swap the slotted icon, or its `name`, on `change`: `visibility` while the password is hidden, `visibility-off` while it is shown. The set has no filled icon variants yet ([Foundations/Icons](?path=/docs/foundations-icons--docs)), so a filled heart for "on" is not available.
 - **One name for both states.** "Favourite", not "Favourite" / "Unfavourite".
 - **`selected` without `toggle` is ignored**: no `aria-pressed`, no selected styling, no flipping.
@@ -412,7 +412,7 @@ Style the icon button by overriding component tokens, not by targeting the inter
 
 ## Known limitations
 
-- A `tertiary` toggle shows its state by icon colour alone (`text-muted` off, `action` on: 1.45:1 between them in light, 1.00:1 in dark, a hue change only), which does not meet WCAG 1.4.1 with the same glyph in both states. Use another variant, or a different glyph per state. In forced colours the selected state fills with `Highlight`, so it is visible there.
+- A `tertiary` toggle shows its state by icon colour alone (`text-muted` off, `action` on: 1.45:1 between them in light, 1.00:1 in dark, a hue change only), which does not meet WCAG 1.4.1 with the same glyph in both states. So a tertiary toggle must change its glyph, or use another variant; every story here does ([#108](https://github.com/maikel-bakker/kpz-design-system/issues/108)). In forced colours the selected state fills with `Highlight`, so it is visible there.
 - No filled icon variants for a selected state (a filled heart); swap to another glyph instead.
 - The tonal container uses `surface-raised`, not a purple-tinted secondary container, and disappears on `surface-raised` cards.
 - One size only; no small or large icon button, and no wide or narrow widths (M3 expressive).
@@ -435,6 +435,7 @@ Style the icon button by overriding component tokens, not by targeting the inter
 - **Secondary-container colour.** Tonal uses `surface-raised` until a purple-tinted container semantic (for example `action-subtle` / `on-action-subtle`) exists. [#100](https://github.com/maikel-bakker/kpz-design-system/issues/100)
 - **Tooltip and positioning.** Icon-only controls should get a tooltip with the same text as `label`. [#98](https://github.com/maikel-bakker/kpz-design-system/issues/98)
 - **Focus state layer.** Whether focus adds an M3 state layer (0.10) to the ring, here and on Button. [#83](https://github.com/maikel-bakker/kpz-design-system/issues/83)
+- **Selected tertiary toggle, disabled selected, 200% text size.** A non-colour cue for a selected tertiary toggle (glyph rule for now), a distinct disabled selected state, and pinning the icon size at large text sizes. [#108](https://github.com/maikel-bakker/kpz-design-system/issues/108)
 - **Filled icons for selected toggles.** Whether the icon set gains fill-1 variants for selected states. [#101](https://github.com/maikel-bakker/kpz-design-system/issues/101)
 
 ## Resolved decisions

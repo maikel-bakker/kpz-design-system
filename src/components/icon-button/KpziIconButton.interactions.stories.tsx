@@ -5,6 +5,8 @@ import '../../icons/delete';
 import '../../icons/favorite';
 import '../../icons/search';
 import '../../icons/send';
+import '../../icons/visibility';
+import '../../icons/visibility-off';
 import '../icon/index';
 import type {} from '../icon/jsx';
 import { inTheme } from '../../testing';
@@ -100,7 +102,16 @@ const iconOnContainer: Story = {
               toggle={state.toggle || undefined}
               selected={state.selected || undefined}
             >
-              <kpzi-icon name="favorite"></kpzi-icon>
+              {/* A tertiary toggle changes its glyph too: colour alone fails WCAG 1.4.1. */}
+              <kpzi-icon
+                name={
+                  variant === 'tertiary' && state.toggle
+                    ? state.selected
+                      ? 'visibility-off'
+                      : 'visibility'
+                    : 'favorite'
+                }
+              ></kpzi-icon>
             </kpzi-icon-button>
           ))}
         </div>
