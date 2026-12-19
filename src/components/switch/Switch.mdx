@@ -1,0 +1,470 @@
+import { Meta, Canvas, Controls, ArgTypes } from '@storybook/addon-docs/blocks';
+import * as SwitchStories from './KpziSwitch.stories';
+
+<Meta of={SwitchStories} />
+
+# Switch
+
+**Status:** Draft, in review. The Web Component contract is implemented; the open decisions at the end of this page must be resolved before the status changes to Stable.
+
+`<kpzi-switch>` turns one setting on or off, with an effect that applies at once. It comes in three layers: an HTML/CSS layer (`.kpzi-switch` classes on a native `<label>` and `<input type="checkbox" role="switch">`, no JavaScript), the form-associated `<kpzi-switch>` Web Component built on those same styles, and a thin React adapter. It has on and off states, helper and error text, and disabled behaviour. The visual reference is the Material 3 switch; KPZI rules win where they differ.
+
+<Canvas of={SwitchStories.Playground} />
+
+<Controls of={SwitchStories.Playground} />
+
+In the Playground, the **slot (text)** control sets the visible label text in the default slot. The **label** control is the accessible-name override described under Accessibility, not the visible text.
+
+**On this page:** When to use · Switch or checkbox · When not to use · Anatomy · States · Behaviour · Content · Responsive · Settings lists · Accessibility · HTML/CSS usage · Web Component usage · React usage · API · Styling hooks · Known limitations · Related · Open decisions · Resolved decisions
+
+## When to use
+
+- A setting that takes effect the moment it changes: **Wi-Fi**, **Dark mode**, **Notifications**, **Location services**.
+- A list of independent settings, each applied on its own, with no Save button.
+- Turning a feature or rule on and off in place: **Enable** next to a mail rule.
+
+## Switch or checkbox
+
+The two look different because they promise different things.
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th></th><th>Switch</th><th>Checkbox</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Effect</td><td>Immediate: the setting changes as soon as the user flips it</td><td>Deferred: the choice is submitted with the form</td></tr>
+    <tr><td>Typical container</td><td>A settings page or list</td><td>A form with a submit button</td></tr>
+    <tr><td>Groups</td><td>Each switch stands alone</td><td>Several options from one list, select-all with indeterminate</td></tr>
+    <tr><td>Mixed state</td><td>None</td><td><code>indeterminate</code></td></tr>
+    <tr><td>Consent</td><td>Never</td><td><strong>I accept the terms</strong>, with <code>required</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+If the change only happens after the user presses **Save** or **Submit**, use a checkbox. If the switch does sit in a form (for example to keep the page usable without JavaScript), it submits like a checkbox; see Form association.
+
+## When not to use
+
+- **A choice that is submitted later.** Use a [checkbox](?path=/docs/components-checkbox--docs).
+- **Exactly one option from several.** Use a radio group, or a segmented control for two or three short options.
+- **Triggering an action** (**Restart now**, **Clear history**). Use a button: a switch describes a state, not a command.
+- **A choice whose two states are not on and off.** **Monthly / Yearly** is not a switch; use a radio group or segmented control with both options visible.
+
+### Anti-patterns
+
+- **Labels that describe the action or change with the state.** The label names the setting (**Wi-Fi**), not what flipping does (**Turn on Wi-Fi**), and stays the same in both states. Put the current status in helper text if it helps (**Connected to Home**).
+- **Negative labels.** **Disable sounds** makes "on" mean "off". Write the positive: **Sounds**.
+- **Asking for confirmation in a Save button.** If a switch needs a Save, it should be a checkbox.
+- **A slow or failing effect without feedback.** If applying the setting can fail, show an `error` and put the switch back; if it takes time, say so in helper text.
+- **Colour as the only error cue.** Always set `error` with a message.
+- **Disabling to explain.** A disabled switch cannot be focused. Prefer helper text that explains the dependency.
+
+## Anatomy
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Part</th><th>Element</th><th>Required</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Host</td><td><code>{'<kpzi-switch>'}</code></td><td>Yes</td><td>Form-associated custom element, block by default. Focus is delegated to the inner input.</td></tr>
+    <tr><td>Row</td><td><code>{'<label class="kpzi-switch">'}</code>, CSS part <code>container</code></td><td>Yes</td><td>Wraps the switch and the label text, so clicking either toggles it. At least 44px tall (the touch target), sized to its content; full width with <code>label-position="start"</code>.</td></tr>
+    <tr><td>Track</td><td>Native <code>{'<input type="checkbox" role="switch" class="kpzi-switch__input">'}</code>, CSS part <code>input</code></td><td>Yes</td><td>52×32px, fully rounded, 2px outline. Carries the role, focus, state and validity.</td></tr>
+    <tr><td>Handle</td><td>The input's <code>::after</code></td><td>Yes</td><td>16px off, 24px on, 28px while pressed. At the inline start when off and the inline end when on.</td></tr>
+    <tr><td>State layer</td><td>The input's <code>::before</code></td><td>Yes</td><td>40px circle centred on the handle for hover, pressed and focus.</td></tr>
+    <tr><td>Label text</td><td>Default slot inside <code>{'<span class="kpzi-switch__label">'}</code>, CSS part <code>label</code></td><td>Yes</td><td>Text only. Provides the accessible name unless <code>label</code> is set. Wraps on long content.</td></tr>
+    <tr><td>Helper text</td><td><code>{'<div class="kpzi-switch__helper">'}</code>, CSS part <code>helper</code></td><td>No</td><td>From the <code>helper</code> attribute. After the row, aligned with the label text, linked with <code>aria-describedby</code>. Hidden while an error is shown.</td></tr>
+    <tr><td>Error text</td><td><code>{'<div class="kpzi-switch__error">'}</code>, CSS part <code>error</code></td><td>No</td><td>From the <code>error</code> attribute. Replaces the helper text and is linked with <code>aria-describedby</code> instead.</td></tr>
+  </tbody>
+</table>
+</div>
+
+The helper and error text sit after the `<label>`, not inside it: they are not part of the accessible name, and clicking them does not toggle the switch. The switch has no icons in the handle (an M3 option); see Open decisions.
+
+## States
+
+<Canvas of={SwitchStories.States} />
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>State</th><th>Track</th><th>Handle</th><th>Label</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Off</td><td><code>surface-raised</code> fill, 2px <code>border-strong</code> outline</td><td>16px <code>border-strong</code>, inline start</td><td><code>text</code></td></tr>
+    <tr><td>On</td><td><code>action</code> fill and outline</td><td>24px <code>on-action</code>, inline end</td><td><code>text</code></td></tr>
+    <tr><td>Hover</td><td>unchanged</td><td>40px circle of <code>action</code> at 8% (<code>state-layer-hover</code>) around the handle; off, the handle turns <code>text-muted</code>. Hovering the label text counts.</td><td>unchanged</td></tr>
+    <tr><td>Pressed</td><td>unchanged</td><td>The circle at 12% (<code>state-layer-pressed</code>); the handle grows to 28px</td><td>unchanged</td></tr>
+    <tr><td>Focus visible</td><td>unchanged</td><td>The circle at 8%, plus a 3px <code>focus-ring-color</code> ring around the whole track with a 2px offset, on <code>:focus-visible</code> only; off, the handle turns <code>text-muted</code></td><td>unchanged</td></tr>
+    <tr><td>Error</td><td>Off: <code>danger</code> outline. On: <code>danger</code> fill and outline.</td><td>Off: <code>danger</code>. On: <code>on-danger</code>. The circles use <code>danger</code>.</td><td><code>text</code>; the error message below is <code>danger</code></td></tr>
+    <tr><td>Disabled</td><td>Off: no fill, <code>text-disabled</code> outline. On: <code>text-disabled</code> fill.</td><td>Off: <code>text-disabled</code>. On: <code>surface</code>. No state layer.</td><td><code>text-disabled</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+Disabled wins over error. The handle moves and resizes over `motion-duration-normal` (200ms) and colours change over `motion-duration-fast` (100ms), both with `motion-easing-standard`; under reduced motion everything changes at once.
+
+<Canvas of={SwitchStories.HelperAndError} />
+
+## Behaviour
+
+### Toggling
+
+- Click or tap the track or the label text, or press <kbd>Space</kbd> while it has focus. The inner element is a native checkbox with `role="switch"`, so this is the platform's behaviour.
+- <kbd>Enter</kbd> does **not** toggle the switch, as for a native checkbox. The WAI-ARIA switch pattern makes <kbd>Enter</kbd> optional; KPZI keeps native behaviour rather than adding a key handler.
+- Toggling updates the `checked` property and attribute, and fires `input` and then `change` from the host, once each. Your listeners already see the new `checked` value. Apply the setting in the `change` listener.
+- Setting `checked` from code fires no events, as for a native checkbox.
+
+### Form association
+
+A switch usually applies its setting at once and needs no form. When it does sit in a `<form>`, `<kpzi-switch>` takes part like a native checkbox.
+
+- **Value.** While on, the form data has `name=value` (`value` defaults to `on`). While off, nothing is submitted. Without a `name`, nothing is submitted.
+- **Reset.** `form.reset()` restores the `checked` state the element had when it was first connected (its `checked` attribute in the original markup). The `defaultChecked` property reads and changes that default.
+- **Disabled.** `disabled`, or an ancestor `<fieldset disabled>`, disables the switch, removes it from the tab order and from the form data, and bars it from validation. The fieldset does not change the attribute.
+- **Required.** With `required`, a switch that is off is invalid (`validity.valueMissing`). This is rarely right for a switch: a choice the user must make before continuing is a checkbox.
+- **No automatic error display.** A required switch that is off does not turn red on its own: when to show native validation errors is open ([#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)). Show an error by setting `error` with a message.
+- **Error.** A non-empty `error` shows the message, applies the error style, sets `aria-invalid="true"` on the input and makes the element invalid with that message (`customError`). Remove it (empty or absent) when the problem is fixed.
+- **Browser restore.** Back/forward navigation and autofill restore the state through `formStateRestoreCallback`.
+
+## Content
+
+- **Name the setting, in sentence case, without a full stop:** **Wi-Fi**, **Sync bookmarks**, **Autoplay videos**. Not **Turn on Wi-Fi**, and not a question.
+- **Keep the label the same in both states.** The switch shows on or off; the label does not.
+- **Keep it short.** One line is best. Put details, consequences or the current status in `helper`.
+- **Make the error say how to fix it:** **Connect to Wi-Fi to turn on backup.**, not **Error**.
+- Long labels wrap; the switch stays aligned with the first line. Long single words break anywhere to fit.
+- Label text is plain text in the default slot. Do not put links, buttons or rich formatting in it.
+
+<Canvas of={SwitchStories.LongLabel} />
+
+## Responsive
+
+- The row sizes to its content and never grows wider than its container; the host is a block, so switches stack. With `label-position="start"` the row fills its container.
+- The whole row (switch and text) is the click target, at least 44px tall. The visible track is 52×32px.
+- Right-to-left, the switch moves to the start (right) side, off is on the right, on is on the left, and the text, helper and error follow, with no extra code.
+
+<Canvas of={SwitchStories.RightToLeft} />
+
+## Settings lists
+
+In a list of settings, put the label first and the switch at the end of each row with `label-position="start"` (`.kpzi-switch--label-start` in HTML/CSS). The default, switch first, suits a switch on its own in a page or a form. Group related settings under a heading; there is no list component yet, so dividers and row padding are up to the page.
+
+<Canvas of={SwitchStories.SettingsList} />
+
+<Canvas of={SwitchStories.LabelPosition} />
+
+## Accessibility
+
+- **Native semantics.** The switch is a real `<input type="checkbox">` with `role="switch"`: screen readers announce "switch, on" or "switch, off", the browser maps the checked state to `aria-checked`, <kbd>Space</kbd> toggles, and disabled behaves as on any native control. Do not add `role`, `aria-checked` or `tabindex` to the host.
+- **Accessible name.** The slotted label text is the name, through the wrapping `<label>`. Prefer that.
+- **`label` override.** When the visible text is not enough on its own, for example several **Enable** switches in a list of rules, set `label`. It becomes the input's `aria-label`. **Start it with the visible text** (WCAG 2.5.3): a visible **Enable** can become `label="Enable rule Archive newsletters"`.
+- **Do not set `aria-label` on the host.** It is not forwarded, and the element logs a console warning once per page pointing you to `label`.
+- **Descriptions.** Helper or error text is linked with `aria-describedby` on the input, so screen readers read it after the name and state. Only the visible one is linked.
+- **Errors.** `error` sets `aria-invalid="true"` on the input and is also exposed as the element's validation message. The message is not announced when it appears; it is read on focus (announcing on change is part of [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)). Errors never rely on colour alone: the message is text.
+- **State not by colour alone.** On and off differ in handle position and size, and in track fill, not only in colour.
+
+<Canvas of={SwitchStories.AccessibleNameOverride} />
+
+- **Focus.** Focus is delegated through the shadow root, so `element.focus()` focuses the switch. The focus ring is a 3px `focus` outline around the whole track with the standard 2px offset, on `:focus-visible` only, as for every KPZI control. It sits on the parent surface, never on the track fill, so it keeps at least 3:1 contrast on every validated surface whether the switch is on or off. (A ring around the handle would cross the filled track when on, where `focus` matches `action` at 1:1 and `danger` at 1.01:1.)
+- **Target size.** The whole row is at least 44px tall and includes the label text. Stacked switches have no gap between rows, but each row is its own 44px target.
+- **Disabled.** Removed from the tab order and exempt from contrast requirements.
+- **Forced colours.** In Windows High Contrast and other forced-colours modes, the track uses a `CanvasText` outline with a `CanvasText` handle when off, and a `Highlight` fill with a `HighlightText` handle when on; disabled uses `GrayText`; the focus ring uses `Highlight`. The state layer is not drawn.
+- **Reduced motion.** With `prefers-reduced-motion: reduce`, the handle jumps and colours change at once.
+
+### Contrast record
+
+From the foundations contrast record (WCAG 2.x relative luminance), which `npm run test-unit` checks. The switch has no theme code: it follows the page or the nearest `data-kpzi-theme`.
+
+<Canvas of={SwitchStories.Themes} />
+
+Light theme:
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Pair</th><th>Ratio</th><th>Requirement</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Off track outline: <code>border-strong</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>4.44 / 4.55 / 3.96:1</td><td>3:1 pass</td></tr>
+    <tr><td>Off handle on its track: <code>border-strong</code> vs <code>surface-raised</code></td><td>3.96:1</td><td>3:1 pass</td></tr>
+    <tr><td>Off handle while hovered, focused or pressed: <code>text-muted</code> vs <code>surface-raised+hover</code> / <code>surface-raised+pressed</code></td><td>7.28 / 6.89:1</td><td>3:1 pass</td></tr>
+    <tr><td>On track: <code>action</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.28 / 6.44 / 5.60:1</td><td>3:1 pass</td></tr>
+    <tr><td>On handle: <code>on-action</code> on <code>action</code></td><td>6.44:1</td><td>3:1 pass</td></tr>
+    <tr><td>Error outline, off handle and message: <code>danger</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.38 / 6.54 / 5.69:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Error on handle: <code>on-danger</code> on <code>danger</code></td><td>6.54:1</td><td>3:1 pass</td></tr>
+    <tr><td>Error off handle on its own <code>danger</code> layer, hover / pressed, over <code>surface-raised</code> (computed, not in the automated record)</td><td>5.02 / 4.70:1</td><td>3:1 pass</td></tr>
+    <tr><td>Focus ring: <code>focus</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.28 / 6.44 / 5.60:1</td><td>3:1 pass</td></tr>
+    <tr><td>Label: <code>text</code> on <code>canvas</code> / <code>surface-raised</code></td><td>16.65 / 14.85:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Helper: <code>text-muted</code> on <code>canvas</code> / <code>surface-raised</code></td><td>9.11 / 8.13:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Disabled: <code>text-disabled</code> on <code>canvas</code></td><td>3.09:1</td><td>Exempt (disabled)</td></tr>
+  </tbody>
+</table>
+</div>
+
+Dark theme:
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Pair</th><th>Ratio</th><th>Requirement</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Off track outline: <code>border-strong</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>5.87 / 6.10 / 5.14:1</td><td>3:1 pass</td></tr>
+    <tr><td>Off handle on its track: <code>border-strong</code> vs <code>surface-raised</code></td><td>5.14:1</td><td>3:1 pass</td></tr>
+    <tr><td>Off handle while hovered, focused or pressed: <code>text-muted</code> vs <code>surface-raised+hover</code> / <code>surface-raised+pressed</code></td><td>8.02 / 7.30:1</td><td>3:1 pass</td></tr>
+    <tr><td>On track: <code>action</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.91 / 11.33 / 9.56:1</td><td>3:1 pass</td></tr>
+    <tr><td>On handle: <code>on-action</code> on <code>action</code></td><td>7.71:1</td><td>3:1 pass</td></tr>
+    <tr><td>Error outline, off handle and message: <code>danger</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.89 / 11.31 / 9.54:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Error on handle: <code>on-danger</code> on <code>danger</code></td><td>7.66:1</td><td>3:1 pass</td></tr>
+    <tr><td>Error off handle on its own <code>danger</code> layer, hover / pressed, over <code>surface-raised</code> (computed, not in the automated record)</td><td>8.06 / 7.35:1</td><td>3:1 pass</td></tr>
+    <tr><td>Focus ring: <code>focus</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.91 / 11.33 / 9.56:1</td><td>3:1 pass</td></tr>
+    <tr><td>Label: <code>text</code> on <code>canvas</code> / <code>surface-raised</code></td><td>14.35 / 12.57:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Helper: <code>text-muted</code> on <code>canvas</code> / <code>surface-raised</code></td><td>10.91 / 9.56:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Disabled: <code>text-disabled</code> on <code>canvas</code></td><td>4.08:1</td><td>Exempt (disabled)</td></tr>
+  </tbody>
+</table>
+</div>
+
+`surface-overlay` ratios are in the foundations record; all pass. The on handle sits on the `action` track under an `action` state layer, which leaves the track colour unchanged. The error state layer is tinted with `danger`, which the automated record cannot express yet (it composites `action` layers only), so those rows are computed by hand.
+
+## HTML/CSS usage
+
+The HTML/CSS layer is the switch's visual styles as plain classes on native elements, for server-rendered HTML, other frameworks or prototypes. It lives in `src/components/switch/switch.css` (all components: `src/styles/components.css`) and needs the KPZI tokens loaded. `<kpzi-switch>` adopts this exact stylesheet in its shadow root, so the two render the same.
+
+```html
+<label class="kpzi-switch">
+  <input
+    class="kpzi-switch__input"
+    type="checkbox"
+    role="switch"
+    name="sync"
+    aria-describedby="sync-help"
+  />
+  <span class="kpzi-switch__label">Sync bookmarks</span>
+</label>
+<div class="kpzi-switch__helper" id="sync-help">Keeps your bookmarks the same on every device.</div>
+
+<!-- Label first, switch at the end of the row (settings lists) -->
+<label class="kpzi-switch kpzi-switch--label-start">
+  <input class="kpzi-switch__input" type="checkbox" role="switch" name="wifi" checked />
+  <span class="kpzi-switch__label">Wi-Fi</span>
+</label>
+
+<!-- Error: aria-invalid on the input, the message linked with aria-describedby -->
+<label class="kpzi-switch">
+  <input
+    class="kpzi-switch__input"
+    type="checkbox"
+    role="switch"
+    name="backup"
+    aria-invalid="true"
+    aria-describedby="backup-error"
+  />
+  <span class="kpzi-switch__label">Photo backup</span>
+</label>
+<div class="kpzi-switch__error" id="backup-error">Connect to Wi-Fi to turn on backup.</div>
+```
+
+<Canvas of={SwitchStories.HtmlCss} />
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Class or state</th><th>Effect</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>.kpzi-switch</code></td><td>On the <code>{'<label>'}</code> that wraps the input and its text: the 44px row, switch first.</td></tr>
+    <tr><td><code>.kpzi-switch--label-start</code></td><td>Label first, switch at the inline end of a full-width row.</td></tr>
+    <tr><td><code>.kpzi-switch__input</code></td><td>On the native <code>{'<input type="checkbox" role="switch">'}</code>: draws the track, handle and state layer. Always add <code>role="switch"</code>; the class does not add it.</td></tr>
+    <tr><td><code>.kpzi-switch__label</code></td><td>The label text. Must directly follow the input (the disabled text colour uses <code>input:disabled + .kpzi-switch__label</code>).</td></tr>
+    <tr><td><code>.kpzi-switch__helper</code>, <code>.kpzi-switch__error</code></td><td>Description after the label, aligned with the text. They set no <code>display</code>, so <code>hidden</code> hides them.</td></tr>
+    <tr><td><code>:checked</code></td><td>On: filled track, larger handle at the inline end.</td></tr>
+    <tr><td><code>:disabled</code></td><td>Disabled styling, switch and text.</td></tr>
+    <tr><td><code>[aria-invalid="true"]</code></td><td>Error styling. Pair it with a <code>.kpzi-switch__error</code> message linked by <code>aria-describedby</code>.</td></tr>
+  </tbody>
+</table>
+</div>
+
+The HTML/CSS layer is styling only. A native checkbox already toggles, submits, resets and validates; you own `role="switch"`, the description wiring and `aria-invalid`.
+
+<Canvas of={SwitchStories.HtmlCssParity} />
+
+## Web Component usage
+
+Importing the switch module registers `<kpzi-switch>` (idempotent). Load `@kpzi/design-system/tokens.css` once per page; the switch needs no page reset.
+
+```ts
+import '@kpzi/design-system/switch';
+// or, for the class and constants
+import { KpziSwitch, KPZI_SWITCH_TAG } from '@kpzi/design-system/switch';
+```
+
+```html
+<kpzi-switch id="sync" helper="Keeps your bookmarks the same on every device.">
+  Sync bookmarks
+</kpzi-switch>
+
+<script type="module">
+  const sync = document.getElementById('sync');
+  sync.addEventListener('change', async () => {
+    sync.error = '';
+    try {
+      await saveSetting('sync', sync.checked);
+    } catch {
+      sync.checked = !sync.checked; // put it back: the setting did not change
+      sync.error = 'Sync could not be turned on. Try again.';
+    }
+  });
+</script>
+```
+
+## React usage
+
+The React adapter is a thin wrapper: it maps camelCase props to attributes and forwards `ref` to the `<kpzi-switch>` host. Importing it also registers the element. Because `checked` reflects, the adapter works controlled: pass `checked` from state and update it in `onChange` (React attaches it to the host, which re-dispatches the native `change`).
+
+```tsx
+import { useState } from 'react';
+import { KpziSwitch } from '@kpzi/design-system/switch/react';
+
+export function LocationSetting() {
+  const [checked, setChecked] = useState(false);
+  return (
+    <KpziSwitch checked={checked} onChange={(event) => setChecked(event.currentTarget.checked)}>
+      Location services
+    </KpziSwitch>
+  );
+}
+```
+
+<Canvas of={SwitchStories.ReactAdapter} />
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Prop</th><th>Type</th><th>Default</th><th>Maps to</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>checked</code></td><td><code>boolean</code></td><td><code>false</code></td><td><code>checked</code> (omitted when false)</td></tr>
+    <tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td><code>disabled</code> (omitted when false)</td></tr>
+    <tr><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td><code>required</code> (omitted when false)</td></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td>none</td><td><code>name</code></td></tr>
+    <tr><td><code>value</code></td><td><code>string</code></td><td><code>'on'</code> (from the element)</td><td><code>value</code></td></tr>
+    <tr><td><code>helper</code></td><td><code>string</code></td><td>none</td><td><code>helper</code></td></tr>
+    <tr><td><code>error</code></td><td><code>string</code></td><td>none</td><td><code>error</code></td></tr>
+    <tr><td><code>label</code></td><td><code>string</code></td><td>none</td><td><code>label</code>: accessible-name override, must start with the visible text</td></tr>
+    <tr><td><code>labelPosition</code></td><td><code>{"'end' | 'start'"}</code></td><td><code>'end'</code></td><td><code>label-position</code></td></tr>
+    <tr><td><code>children</code></td><td><code>ReactNode</code></td><td>none</td><td>Default slot (use plain text)</td></tr>
+    <tr><td><code>onChange</code>, <code>onInput</code></td><td><code>{'FormEventHandler<KpziSwitch>'}</code></td><td>none</td><td>The host's <code>change</code> and <code>input</code> events</td></tr>
+    <tr><td><code>ref</code></td><td><code>{'Ref<KpziSwitch>'}</code></td><td>none</td><td>The <code>{'<kpzi-switch>'}</code> element</td></tr>
+  </tbody>
+</table>
+</div>
+
+`aria-label` is not a prop; use `label`. Other HTML attributes and event handlers go to the host.
+
+## API
+
+### Attributes and properties
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Attribute</th><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>checked</code></td><td><code>checked</code></td><td><code>boolean</code></td><td><code>false</code></td><td>On when true. Reflects: toggling updates the attribute. Its value when first connected is the reset default.</td></tr>
+    <tr><td><code>disabled</code></td><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Disables the switch. An ancestor <code>{'<fieldset disabled>'}</code> has the same effect without setting the attribute.</td></tr>
+    <tr><td><code>required</code></td><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Must be on for the form to be valid. Not shown visually (see #80). Rarely right for a switch.</td></tr>
+    <tr><td><code>name</code></td><td><code>name</code></td><td><code>string</code></td><td><code>''</code></td><td>Form field name.</td></tr>
+    <tr><td><code>value</code></td><td><code>value</code></td><td><code>string</code></td><td><code>'on'</code></td><td>Submitted with <code>name</code> while on. An empty value reads as <code>'on'</code>.</td></tr>
+    <tr><td><code>helper</code></td><td><code>helper</code></td><td><code>string</code></td><td><code>''</code></td><td>Helper text, linked with <code>aria-describedby</code>. Hidden while <code>error</code> is set.</td></tr>
+    <tr><td><code>error</code></td><td><code>error</code></td><td><code>string</code></td><td><code>''</code></td><td>Error message: error style, <code>aria-invalid="true"</code>, linked with <code>aria-describedby</code>, <code>customError</code> validity with this message.</td></tr>
+    <tr><td><code>label</code></td><td><code>label</code></td><td><code>string</code></td><td><code>''</code></td><td>Accessible-name override, applied as the input's <code>aria-label</code>. Must start with the visible text (WCAG 2.5.3).</td></tr>
+    <tr><td><code>label-position</code></td><td><code>labelPosition</code></td><td><code>{"'end' | 'start'"}</code></td><td><code>'end'</code></td><td><code>end</code>: switch first, label after it. <code>start</code>: label first, switch at the inline end of a full-width row. Invalid values fall back to <code>end</code>.</td></tr>
+    <tr><td><code>aria-label</code> (host)</td><td>none</td><td><code>string</code></td><td>none</td><td>Not supported. Ignored, with a one-time console warning. Use <code>label</code>.</td></tr>
+    <tr><td>none</td><td><code>defaultChecked</code></td><td><code>boolean</code></td><td>the first <code>checked</code></td><td>What a form reset restores. Setting it does not change the current state.</td></tr>
+    <tr><td>none</td><td><code>form</code>, <code>labels</code> (read-only)</td><td><code>{'HTMLFormElement | null'}</code>, <code>NodeList</code></td><td>none</td><td>The form owner and the associated <code>{'<label>'}</code> elements.</td></tr>
+    <tr><td>none</td><td><code>validity</code>, <code>validationMessage</code>, <code>willValidate</code> (read-only)</td><td><code>ValidityState</code>, <code>string</code>, <code>boolean</code></td><td>none</td><td>Constraint validation state, as for native controls.</td></tr>
+    <tr><td>none</td><td><code>checkValidity()</code>, <code>reportValidity()</code></td><td><code>{'() => boolean'}</code></td><td>none</td><td>Check validity; <code>reportValidity()</code> also shows the browser's message on the switch.</td></tr>
+  </tbody>
+</table>
+</div>
+
+### Slots, CSS parts and events
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Kind</th><th>Name</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Slot</td><td>default</td><td>Visible label text. Provides the accessible name unless <code>label</code> is set.</td></tr>
+    <tr><td>CSS part</td><td><code>container</code></td><td>The inner <code>{'<label class="kpzi-switch">'}</code> row.</td></tr>
+    <tr><td>CSS part</td><td><code>input</code></td><td>The inner native <code>{'<input type="checkbox" role="switch">'}</code> (track and handle).</td></tr>
+    <tr><td>CSS part</td><td><code>label</code></td><td>Wrapper around the default slot.</td></tr>
+    <tr><td>CSS part</td><td><code>helper</code>, <code>error</code></td><td>Helper and error text.</td></tr>
+    <tr><td>Event</td><td><code>input</code></td><td>Native, composed: bubbles from the host when the user toggles the switch.</td></tr>
+    <tr><td>Event</td><td><code>change</code></td><td>Re-dispatched from the host (bubbles, composed) when the user toggles the switch. Not fired for changes made from code.</td></tr>
+  </tbody>
+</table>
+</div>
+
+### Exports
+
+HTML/CSS layer: `src/components/switch/switch.css` (also in `src/styles/components.css`).
+
+From `@kpzi/design-system/switch` (and the package root): `KpziSwitch` (class), `KPZI_SWITCH_TAG` (`'kpzi-switch'`), `KPZI_SWITCH_DEFAULT_VALUE` (`'on'`), `KPZI_SWITCH_DEFAULT_LABEL_POSITION` (`'end'`) and the `KpziSwitchLabelPosition` type. From `@kpzi/design-system/switch/react`: `KpziSwitch` (React component) and `KpziSwitchProps`.
+
+The form plumbing is the shared `FormControlController` in `src/core/form-control.ts`.
+
+<ArgTypes of={SwitchStories} />
+
+## Styling hooks
+
+Style the switch by overriding component tokens, not by targeting the internals. They are declared at `:root` and alias semantic tokens.
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Group</th><th>Tokens</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Size and layout</td><td><code>--kpzi-switch-track-height</code> (<code>space-8</code>, 32px), <code>--kpzi-switch-track-travel</code> (<code>space-5</code>, 20px), <code>--kpzi-switch-handle-size</code> (<code>space-4</code>, 16px), <code>--kpzi-switch-handle-size-selected</code> (<code>space-6</code>, 24px), <code>--kpzi-switch-state-layer-size</code> (<code>space-10</code>, 40px), <code>--kpzi-switch-min-height</code> (<code>control-height-md</code>, 44px), <code>--kpzi-switch-gap</code> (<code>space-3</code>)</td></tr>
+    <tr><td>Type</td><td><code>--kpzi-switch-label</code> (<code>type-body</code>), <code>--kpzi-switch-description</code> (<code>type-body-sm</code>)</td></tr>
+    <tr><td>Colour</td><td><code>--kpzi-switch-track</code>, <code>-outline</code>, <code>-handle</code>, <code>-handle-hover</code>, <code>-track-selected</code>, <code>-handle-selected</code>, <code>-state-layer</code>, <code>-error</code>, <code>-handle-error-selected</code>, <code>-disabled</code>, <code>-handle-disabled-selected</code>, <code>-text</code>, <code>-helper-text</code></td></tr>
+    <tr><td>Focus and motion</td><td><code>--kpzi-switch-focus-ring-color</code>, <code>-focus-ring-width</code>, <code>-focus-ring-offset</code>, <code>-transition-duration</code> (colours), <code>-handle-transition-duration</code> (handle), <code>-transition-easing</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+The track width (track height + travel, 52px), the pressed handle (selected handle + `space-1`, 28px) and the 2px outline (`border-width-thin` × 2) are derived in `switch.css`, because KPZI has no tokens for those values.
+
+## Known limitations
+
+- Native constraint errors (a required switch that is off) are not shown or announced automatically; only an app-set `error` is. See [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80).
+- An error message that appears is read when the switch gets focus, not announced at once.
+- <kbd>Enter</kbd> does not toggle the switch (native checkbox behaviour), and it does not submit the form either, unlike a native checkbox in Chromium (implicit submission). [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
+- An external `<label for="…">` that points at the host neither names nor toggles the switch: clicking it only moves focus to the switch, and the switch gets no accessible name from it. Put the label text in the default slot, or use `label`. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
+- No icons in the handle, and no busy state for a setting that takes time to apply.
+- Hover and pressed states are reviewed by eye; synthetic events in tests cannot trigger them.
+- The `defaultChecked` snapshot is taken on first connection. A `checked` attribute changed later is the current state, not a new default; set `defaultChecked` to change the default.
+
+## Related
+
+- [Checkbox](?path=/docs/components-checkbox--docs): for choices submitted with a form, and for groups.
+- [Button](?path=/docs/components-button--docs): for actions.
+- Radio group and Text field: the other KPZI form controls, built on the same form-control helper (in progress).
+
+## Open decisions
+
+- **Validation error timing.** When form controls show native constraint errors (on submit, on blur, after the first interaction) and whether new errors are announced. [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)
+- **2px outline token.** The track's 2px outline uses `calc()` on `border-width-thin`. [#82](https://github.com/maikel-bakker/kpz-design-system/issues/82)
+- **Focus state layer.** Focus reuses the hover opacity (0.08); M3 uses 0.10. [#83](https://github.com/maikel-bakker/kpz-design-system/issues/83)
+- **External labels.** [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
+- **Enter submits the form.** [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
+
+## Resolved decisions
+
+- None yet.
