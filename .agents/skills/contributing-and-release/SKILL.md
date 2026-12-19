@@ -21,7 +21,10 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `<t
 
 - Branch from `main` with a name that matches the change: `<type>/<short-description>`, for example `feat/button-danger-variant`.
 - Open the PR with `gh pr create`. Its title is a Conventional Commit, because the PR is squash-merged and the title becomes the commit on `main`. CI lints the title.
-- Fill in the PR template's checklist and evidence. When the change is visible, add screenshots (before and after, light and dark) or a video for behaviour, under "Screenshots / video"; otherwise delete that section. A PR that settles a decision says `Closes #N`.
+- Fill in the PR template's checklist and evidence.
+- Every PR that adds or changes visible UI must include rendered Storybook evidence under `Screenshots / video`: screenshots in both the light and dark themes, covering the changed states. For a visual modification, include before and after captures when both states exist; for a new component, the rendered light and dark captures are sufficient. Capture after the specimen has finished rendering, and verify that the images show the component rather than a loading screen or Storybook chrome.
+- Store screenshots in a reviewable location (for example, `docs/screenshots/`) and link or embed the exact files in the PR description. Do not write `Not applicable` for a visible component change. Use a video instead only when motion or interaction is the evidence that matters, and still include light/dark screenshots when they communicate the visual result.
+- If the change is not visible, remove the `Screenshots / video` section. A PR that settles a decision says `Closes #N`.
 - Merge with squash only. The branch is deleted after merging.
 
 ## Releases
