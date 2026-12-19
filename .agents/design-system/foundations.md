@@ -222,6 +222,8 @@ Light theme:
 | `on-danger-subtle` on `danger-subtle`                                                                                    | 12.77:1                       | 4.5:1 pass        |
 | `danger` on `danger-subtle`                                                                                              | 5.14:1                        | 4.5:1 pass        |
 | `text-disabled` on `surface-disabled` / `canvas`                                                                         | 2.44 / 3.09:1                 | exempt (disabled) |
+| `text` (text field value, label, hover outline) on `surface`                                                             | 17.07:1                       | 4.5:1 pass        |
+| `text-muted` (text field placeholder, helper, icons) on `surface`                                                        | 9.34:1                        | 4.5:1 pass        |
 
 Dark theme:
 
@@ -259,6 +261,8 @@ Dark theme:
 | `on-danger-subtle` on `danger-subtle`                                                                                    | 7.17:1                         | 4.5:1 pass        |
 | `danger` on `danger-subtle`                                                                                              | 5.34:1                         | 4.5:1 pass        |
 | `text-disabled` on `surface-disabled` / `canvas`                                                                         | 2.70 / 4.08:1                  | exempt (disabled) |
+| `text` (text field value, label, hover outline) on `surface`                                                             | 14.90:1                        | 4.5:1 pass        |
+| `text-muted` (text field placeholder, helper, icons) on `surface`                                                        | 11.33:1                        | 4.5:1 pass        |
 
 ## Component acceptance criteria
 

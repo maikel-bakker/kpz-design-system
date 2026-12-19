@@ -114,6 +114,12 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   ...pairs('text-disabled', ['surface-disabled', 'canvas'], 'exempt', {
     note: 'Disabled controls are exempt (WCAG 1.4.3)',
   }),
+  ...pairs('text', ['surface'], 'text', {
+    note: 'Text field value, label and hover outline on surface',
+  }),
+  ...pairs('text-muted', ['surface'], 'text', {
+    note: 'Text field placeholder, helper text and icons on surface',
+  }),
 ];
 
 /** The pair's contrast ratio in one theme. */

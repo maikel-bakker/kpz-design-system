@@ -1,0 +1,269 @@
+/*
+ * KPZI Text field: HTML/CSS layer.
+ *
+ * Standalone, class-based styles for a single-line native <input> with its label and helper text.
+ * No JavaScript and no shadow DOM needed:
+ *
+ *   <div class="kpzi-text-field">
+ *     <label class="kpzi-text-field__label" for="email">Email</label>
+ *     <div class="kpzi-text-field__control">
+ *       <input class="kpzi-text-field__input" id="email" type="email" aria-describedby="email-help" />
+ *     </div>
+ *     <div class="kpzi-text-field__helper" id="email-help">We send the receipt here.</div>
+ *   </div>
+ *
+ * The <kpzi-text-field> Web Component renders the same markup in its shadow root and adopts this
+ * exact stylesheet, so both look identical.
+ *
+ * Classes (BEM):
+ *   .kpzi-text-field              the field: label, control and description, stacked
+ *   .kpzi-text-field__label       the visible <label>, above the outline (always visible)
+ *   .kpzi-text-field__control     wraps the input and its optional icons; positions the icons
+ *   .kpzi-text-field__input       the native <input>, drawn as the M3 outlined field
+ *   .kpzi-text-field__leading     optional icon before the text (inside the outline)
+ *   .kpzi-text-field__trailing    optional icon after the text (inside the outline)
+ *   .kpzi-text-field__helper      helper text, linked with aria-describedby
+ *   .kpzi-text-field__error       error text, linked with aria-describedby
+ * The helper and error elements set no `display`, so the `hidden` attribute hides them. The icon
+ * elements are decorative: they sit over the input with `pointer-events: none`, so a click on an
+ * icon reaches the input, and the input carries the whole outline and hit area.
+ *
+ * States come from native semantics on the input: :hover, :focus-visible, :disabled, :read-only,
+ * :required, :placeholder-shown and [aria-invalid='true']. No state classes. A required input
+ * adds a visible asterisk to the label, hidden from assistive technology because `required`
+ * already announces it.
+ *
+ * The outline is the input's own 1px border. Focus and error add a 1px outline inset just inside
+ * the border (`outline-offset` of minus two border widths), so the outline reads as 2px without
+ * moving the text, and forced-colours mode still draws it.
+ *
+ * Rules:
+ * - Only `--kpzi-text-field-*` component tokens and semantic `--kpzi-*` tokens. No palette primitives.
+ * - No shadow-only selectors (:host, ::slotted, :host-context). Those live in kpzi-text-field.css.ts.
+ * - No theme-specific CSS: both themes come from the tokens.
+ * - Logical properties and values only, so icons and text move to the other side right-to-left.
+ */
+
+.kpzi-text-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kpzi-text-field-gap);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--kpzi-text-field-text);
+  font: var(--kpzi-text-field-input);
+}
+
+/* ---- Label ---- */
+
+.kpzi-text-field__label {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  color: var(--kpzi-text-field-label-text);
+  font: var(--kpzi-text-field-label);
+  overflow-wrap: anywhere;
+  cursor: default;
+  transition: color var(--kpzi-text-field-transition-duration)
+    var(--kpzi-text-field-transition-easing);
+}
+
+/*
+ * Required: a visible asterisk after the label text (M3). The alternative text after the slash is
+ * empty, so screen readers do not read "star": the input's `required` already says it.
+ */
+.kpzi-text-field:has(.kpzi-text-field__input:required) > .kpzi-text-field__label::after {
+  content: ' *' / '';
+}
+
+/* ---- Control and input ---- */
+
+.kpzi-text-field__control {
+  position: relative;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.kpzi-text-field__input {
+  appearance: none;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--kpzi-text-field-min-height);
+  margin: 0;
+  padding-block: var(--kpzi-text-field-padding-block);
+  padding-inline: var(--kpzi-text-field-padding-inline);
+  border: var(--kpzi-text-field-border-width) solid var(--kpzi-text-field-outline);
+  border-radius: var(--kpzi-text-field-radius);
+  outline: var(--kpzi-text-field-border-width) solid var(--kpzi-color-transparent);
+  outline-offset: calc(var(--kpzi-text-field-border-width) * -2);
+  background-color: var(--kpzi-text-field-background);
+  color: var(--kpzi-text-field-text);
+  font: var(--kpzi-text-field-input);
+  text-align: start;
+  transition-property: border-color, outline-color, color;
+  transition-duration: var(--kpzi-text-field-transition-duration);
+  transition-timing-function: var(--kpzi-text-field-transition-easing);
+}
+
+.kpzi-text-field__input::placeholder {
+  color: var(--kpzi-text-field-placeholder);
+  opacity: 1;
+}
+
+/* Room for the icons, when present. */
+.kpzi-text-field__control:has(> .kpzi-text-field__leading:not([hidden])) > .kpzi-text-field__input {
+  padding-inline-start: calc(
+    var(--kpzi-text-field-icon-inset) + var(--kpzi-text-field-icon-size) +
+      var(--kpzi-text-field-icon-gap)
+  );
+}
+
+.kpzi-text-field__control:has(> .kpzi-text-field__trailing:not([hidden]))
+  > .kpzi-text-field__input {
+  padding-inline-end: calc(
+    var(--kpzi-text-field-icon-inset) + var(--kpzi-text-field-icon-size) +
+      var(--kpzi-text-field-icon-gap)
+  );
+}
+
+/* ---- Icons ---- */
+
+.kpzi-text-field__leading,
+.kpzi-text-field__trailing {
+  position: absolute;
+  inset-block: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--kpzi-text-field-icon-size);
+  color: var(--kpzi-text-field-icon);
+  pointer-events: none;
+}
+
+.kpzi-text-field__leading {
+  inset-inline-start: var(--kpzi-text-field-icon-inset);
+}
+
+.kpzi-text-field__trailing {
+  inset-inline-end: var(--kpzi-text-field-icon-inset);
+}
+
+/* `display: flex` above would override the `hidden` attribute; keep it hiding. */
+.kpzi-text-field__leading[hidden],
+.kpzi-text-field__trailing[hidden] {
+  display: none;
+}
+
+/* ---- Hover (not while focused, read-only or disabled) ---- */
+
+.kpzi-text-field__input:hover:not(:focus-visible):not(:read-only) {
+  border-color: var(--kpzi-text-field-outline-hover);
+}
+
+/* ---- Focus: a 2px outline and the label in the action colour ---- */
+
+.kpzi-text-field__input:focus {
+  outline-color: var(--kpzi-color-transparent);
+}
+
+.kpzi-text-field__input:focus-visible {
+  border-color: var(--kpzi-text-field-outline-focus);
+  outline-color: var(--kpzi-text-field-outline-focus);
+}
+
+.kpzi-text-field:has(.kpzi-text-field__input:focus-visible) > .kpzi-text-field__label {
+  color: var(--kpzi-text-field-label-focus);
+}
+
+/*
+ * ---- Read-only: focusable and selectable, but not editable ----
+ * A dashed outline and no hover tell it apart from an editable field; the value keeps full
+ * contrast, unlike disabled.
+ */
+.kpzi-text-field__input:read-only {
+  border-style: dashed;
+}
+
+/* ---- Error: an app-set error message, exposed as aria-invalid ---- */
+
+/* 1px at rest and on hover, 2px with focus (M3), so focus stays visible on an invalid field. */
+.kpzi-text-field__input[aria-invalid='true'],
+.kpzi-text-field__input[aria-invalid='true']:hover {
+  border-color: var(--kpzi-text-field-outline-error);
+}
+
+.kpzi-text-field__input[aria-invalid='true']:focus-visible {
+  border-color: var(--kpzi-text-field-outline-error);
+  outline-color: var(--kpzi-text-field-outline-error);
+}
+
+.kpzi-text-field:has(.kpzi-text-field__input[aria-invalid='true']) > .kpzi-text-field__label {
+  color: var(--kpzi-text-field-error);
+}
+
+/* ---- Disabled (after error, so it wins) ---- */
+
+.kpzi-text-field__input:disabled {
+  border-style: solid;
+  border-color: var(--kpzi-text-field-outline-disabled);
+  outline-color: var(--kpzi-color-transparent);
+  color: var(--kpzi-text-field-disabled);
+  cursor: default;
+}
+
+.kpzi-text-field__input:disabled::placeholder {
+  color: var(--kpzi-text-field-disabled);
+}
+
+.kpzi-text-field:has(.kpzi-text-field__input:disabled) > .kpzi-text-field__label,
+.kpzi-text-field:has(.kpzi-text-field__input:disabled) .kpzi-text-field__leading,
+.kpzi-text-field:has(.kpzi-text-field__input:disabled) .kpzi-text-field__trailing {
+  color: var(--kpzi-text-field-disabled);
+}
+
+/*
+ * ---- Helper and error text ----
+ * The helper keeps its colour while the field is disabled: it may be what explains why, and it is
+ * not exempt from contrast the way the disabled control and its label are.
+ */
+
+.kpzi-text-field__helper,
+.kpzi-text-field__error {
+  box-sizing: border-box;
+  margin: 0;
+
+  /* Aligned with the value inside the outline (M3). */
+  padding-block: 0;
+  padding-inline: var(--kpzi-text-field-padding-inline);
+  color: var(--kpzi-text-field-helper-text);
+  font: var(--kpzi-text-field-description);
+  overflow-wrap: anywhere;
+}
+
+.kpzi-text-field__error {
+  color: var(--kpzi-text-field-error);
+}
+
+@media (forced-colors: active) {
+  .kpzi-text-field__input:hover:not(:focus-visible):not(:read-only) {
+    border-color: CanvasText;
+  }
+
+  .kpzi-text-field__input:focus-visible {
+    border-color: Highlight;
+    outline-color: Highlight;
+  }
+
+  .kpzi-text-field__input:disabled,
+  .kpzi-text-field__input:disabled::placeholder,
+  .kpzi-text-field:has(.kpzi-text-field__input:disabled) > .kpzi-text-field__label {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}

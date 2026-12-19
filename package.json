@@ -51,6 +51,14 @@
       "types": "./dist/types/components/icon/react.d.ts",
       "default": "./dist/icon-react.js"
     },
+    "./text-field": {
+      "types": "./dist/types/components/text-field/index.d.ts",
+      "default": "./dist/text-field.js"
+    },
+    "./text-field/react": {
+      "types": "./dist/types/components/text-field/react.d.ts",
+      "default": "./dist/text-field-react.js"
+    },
     "./icons/*.svg": "./dist/icons/*.svg",
     "./icons/*": {
       "types": "./dist/types/icons/*.d.ts",
@@ -81,6 +89,8 @@
     "./dist/checkbox-react.js",
     "./dist/icon.js",
     "./dist/icon-react.js",
+    "./dist/text-field.js",
+    "./dist/text-field-react.js",
     "./dist/icons/*.js",
     "./dist/chunks/*.js",
     "./src/index.ts",

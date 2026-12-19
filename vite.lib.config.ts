@@ -31,6 +31,8 @@ export default defineConfig({
         'checkbox-react': 'src/components/checkbox/react.tsx',
         icon: 'src/components/icon/index.ts',
         'icon-react': 'src/components/icon/react.tsx',
+        'text-field': 'src/components/text-field/index.ts',
+        'text-field-react': 'src/components/text-field/react.tsx',
         ...iconEntries,
       },
     },

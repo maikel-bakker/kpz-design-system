@@ -38,6 +38,17 @@
     "limit": "2.5 kB"
   },
   {
+    "name": "@kpzi/design-system/text-field",
+    "path": "dist/text-field.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/text-field/react",
+    "path": "dist/text-field-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
+  },
+  {
     "name": "@kpzi/design-system/icons/<name> (largest icon, settings)",
     "path": "dist/icons/settings.js",
     "limit": "1 kB"
