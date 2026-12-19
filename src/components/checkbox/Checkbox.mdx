@@ -444,6 +444,8 @@ The 2px outline and 2px corners are derived from `border-width-thin` and `radius
 - No group component: group-level validation ("select at least one") and a group error are up to the page.
 - Hover and pressed states are reviewed by eye; synthetic events in tests cannot trigger them.
 - The defaultChecked snapshot is taken on first connection. A `checked` attribute changed later is the current state, not a new default (unlike the native `checked` attribute); set `defaultChecked` to change the default.
+- An external `<label for="…">` that points at the host neither names nor toggles the box: clicking it only moves focus to the box, and the box has no accessible name from it. Put the label text in the default slot, or use `label`.
+- <kbd>Enter</kbd> on the box does not submit its form, unlike a native checkbox in Chromium (implicit submission). <kbd>Enter</kbd> never toggles it, as native.
 
 ## Related
 
