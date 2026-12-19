@@ -19,7 +19,10 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     sourcemap: false,
+    // JS stays readable (apps minify their own bundles), but the component CSS is inlined into
+    // the JS as strings, which an app's minifier cannot shrink, so it is minified here.
     minify: false,
+    cssMinify: 'esbuild',
     target: 'es2022',
     lib: {
       formats: ['es'],
