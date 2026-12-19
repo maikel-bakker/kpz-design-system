@@ -2,7 +2,7 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "11 kB"
+    "limit": "10 kB"
   },
   {
     "name": "@kpzi/design-system/button",
@@ -27,15 +27,15 @@
     "limit": "5 kB"
   },
   {
-    "name": "@kpzi/design-system/radio",
-    "path": "dist/radio.js",
-    "limit": "6 kB"
+    "name": "@kpzi/design-system/switch",
+    "path": "dist/switch.js",
+    "limit": "5 kB"
   },
   {
-    "name": "@kpzi/design-system/radio/react",
-    "path": "dist/radio-react.js",
+    "name": "@kpzi/design-system/switch/react",
+    "path": "dist/switch-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "6 kB"
+    "limit": "5 kB"
   },
   {
     "name": "@kpzi/design-system/icon",
@@ -70,5 +70,16 @@
     "path": "dist/css/components.css",
     "rolldown": false,
     "limit": "3 kB"
+  },
+  {
+    "name": "@kpzi/design-system/radio",
+    "path": "dist/radio.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/radio/react",
+    "path": "dist/radio-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
   }
 ]

@@ -94,6 +94,9 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   ...pairs('border-strong', layered('pressed'), 'non-text', {
     note: 'Unselected checkbox outline on its pressed state layer',
   }),
+  ...pairs('text-muted', ['surface-raised+hover', 'surface-raised+pressed'], 'non-text', {
+    note: 'Switch handle while off, on its track under the hover, focus and pressed state layer',
+  }),
   ...pairs('focus', SURFACES, 'non-text', { note: 'Focus ring' }),
   ...pairs('info', SURFACES, 'text', { note: 'Info text and icons' }),
   ...pairs('on-info', ['info'], 'text', { note: 'Filled info mark' }),

@@ -51,6 +51,14 @@
       "types": "./dist/types/components/radio/react.d.ts",
       "default": "./dist/radio-react.js"
     },
+    "./switch": {
+      "types": "./dist/types/components/switch/index.d.ts",
+      "default": "./dist/switch.js"
+    },
+    "./switch/react": {
+      "types": "./dist/types/components/switch/react.d.ts",
+      "default": "./dist/switch-react.js"
+    },
     "./icon": {
       "types": "./dist/types/components/icon/index.d.ts",
       "default": "./dist/icon.js"
@@ -87,15 +95,17 @@
     "./dist/button-react.js",
     "./dist/checkbox.js",
     "./dist/checkbox-react.js",
-    "./dist/radio.js",
-    "./dist/radio-react.js",
+    "./dist/switch.js",
+    "./dist/switch-react.js",
     "./dist/icon.js",
     "./dist/icon-react.js",
     "./dist/icons/*.js",
     "./dist/chunks/*.js",
     "./src/index.ts",
     "./src/components/*/index.ts",
-    "./src/icons/*.ts"
+    "./src/icons/*.ts",
+    "./dist/radio.js",
+    "./dist/radio-react.js"
   ],
   "engines": {
     "node": ">=20"
