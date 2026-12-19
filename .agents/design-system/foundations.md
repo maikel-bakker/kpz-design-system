@@ -181,7 +181,7 @@ Full rules: Storybook Foundations/Icons (`src/foundations/Icons.mdx`); component
   - **primary** = M3 filled: `action` fill, `on-action` text.
   - **secondary** = M3 outlined: no fill, `action` text, 1px `border-strong` (M3 outline) border.
   - **tertiary** = M3 text: no fill or border, `action` text.
-- Secondary is outlined rather than tonal because the outline gives a non-colour boundary (3:1 against every validated surface), keeps a clear visual step between the three weights, and needs no additional secondary-container palette. A tonal fill (`primary-container`) reads close to a hovered filled button and weakens the hierarchy.
+- Secondary is outlined rather than tonal because the outline gives a non-colour boundary (3:1 against every validated surface) and keeps a clear visual step between the three weights. The tonal container (`action-subtle`) is below 3:1 against the page, so it could not carry the button's boundary. A tonal fill (`primary-container`) reads close to a hovered filled button and weakens the hierarchy.
 - States: primary hover and pressed step the fill darker (`action-hover`, `action-active`). Secondary and tertiary hover add an 8% `action` state layer with `action-hover` text; pressed uses a 12% layer with `action-active` text. The secondary border becomes `action` when pressed, a stronger cue than `border-strong`.
 - Shape and type: fully rounded (`radius-pill`), label `type.label` 14px / 500 / 20px (M3 label-large) for both sizes.
 - Sizes: **md** (default) uses `control-height-md` 44px min height and `space-6` (24px) inline padding. **sm** uses `control-height-sm` 32px and `space-3` (12px) inline padding. Both define `padding-block` so wrapped labels do not touch the edge.

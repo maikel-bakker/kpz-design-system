@@ -99,7 +99,7 @@ Four variants, named like Button's action weights where they map, plus `tonal`. 
 
 **Why Button's names.** Button calls M3 filled `primary`, M3 outlined `secondary` and M3 text `tertiary`. Using the same names for the matching icon button looks keeps one vocabulary of emphasis across both components, so `variant="primary"` means the same thing on both. `tonal` has no Button counterpart yet and keeps its M3 name. The choice is open for review: [Open decisions](#open-decisions).
 
-The tonal container is `action-subtle`, the M3 secondary-container tone, a quiet purple tint that reads on the canvas and on every surface. Like M3's, it is below 3:1 against the page, so the icon identifies the control; where the button needs a visible boundary, use `secondary`. An unknown `variant` value falls back to `tertiary` without a warning.
+The tonal container is `action-subtle`, the M3 secondary-container tone, a quiet purple tint that sets it apart from the canvas and surfaces more by hue than by lightness (faintest on `surface-overlay` in the light theme). Like M3's, it is below 3:1 against the page, so the icon identifies the control; where the button needs a visible boundary, use `secondary`. An unknown `variant` value falls back to `tertiary` without a warning.
 
 ## Toggles
 
@@ -189,7 +189,7 @@ Filled containers step to solid tones, so their hover and pressed colours are ex
 
 ### Contrast record
 
-From the foundations contrast record (WCAG 2.x relative luminance), which `npm run test-unit` checks. Icons are non-text graphics: the requirement is 3:1. The icon button has no theme code: it follows the page or the nearest `data-kpzi-theme`. `surface-overlay` ratios are in the foundations record; all pass.
+From the foundations contrast record (WCAG 2.x relative luminance), which `npm run test-unit` checks. Icons are non-text graphics: the requirement is 3:1. The icon button has no theme code: it follows the page or the nearest `data-kpzi-theme`. `surface-overlay` ratios are in the foundations record; all pass except the tonal container edge, which is below 3:1 on every surface by design.
 
 <Canvas of={IconButtonStories.Themes} />
 
@@ -206,7 +206,7 @@ Light theme:
     <tr><td>Primary toggle off, rest / hover / pressed</td><td><code>action</code> on <code>surface-raised</code> / <code>surface-raised+hover</code> / <code>surface-raised+pressed</code></td><td>5.60 / 5.02 / 4.75:1</td><td>3:1 pass</td></tr>
     <tr><td>Tonal rest / hover / pressed</td><td><code>on-action-subtle</code> on <code>action-subtle</code> / <code>action-subtle+hover</code> / <code>action-subtle+pressed</code></td><td>13.24 / 11.98 / 11.35:1</td><td>3:1 pass</td></tr>
     <tr><td>Tonal toggle, selected vs unselected container</td><td><code>action</code> vs <code>action-subtle</code></td><td>4.98:1</td><td>3:1 pass</td></tr>
-    <tr><td>Tonal container edge</td><td><code>action-subtle</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>1.26 / 1.29 / 1.13:1</td><td>Below 3:1 by design (the icon identifies the control)</td></tr>
+    <tr><td>Tonal container edge</td><td><code>action-subtle</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>1.26 / 1.29 / 1.13 / 1.06:1</td><td>Below 3:1 by design (the icon identifies the control)</td></tr>
     <tr><td>Secondary and tertiary icon at rest</td><td><code>text-muted</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>9.11 / 9.34 / 8.13:1</td><td>3:1 pass</td></tr>
     <tr><td>Secondary and tertiary icon on hover</td><td><code>text-muted</code> vs <code>canvas+hover</code> / <code>surface+hover</code> / <code>surface-raised+hover</code></td><td>8.13 / 8.34 / 7.28:1</td><td>3:1 pass</td></tr>
     <tr><td>Secondary and tertiary icon pressed</td><td><code>text-muted</code> vs <code>canvas+pressed</code> / <code>surface+pressed</code> / <code>surface-raised+pressed</code></td><td>7.66 / 7.87 / 6.89:1</td><td>3:1 pass</td></tr>
@@ -234,7 +234,7 @@ Dark theme:
     <tr><td>Primary toggle off, rest / hover / pressed</td><td><code>action</code> on <code>surface-raised</code> / <code>surface-raised+hover</code> / <code>surface-raised+pressed</code></td><td>9.56 / 8.02 / 7.30:1</td><td>3:1 pass</td></tr>
     <tr><td>Tonal rest / hover / pressed</td><td><code>on-action-subtle</code> on <code>action-subtle</code> / <code>action-subtle+hover</code> / <code>action-subtle+pressed</code></td><td>7.19 / 6.09 / 5.68:1</td><td>3:1 pass</td></tr>
     <tr><td>Tonal toggle, selected vs unselected container</td><td><code>action</code> vs <code>action-subtle</code></td><td>5.45:1</td><td>3:1 pass</td></tr>
-    <tr><td>Tonal container edge</td><td><code>action-subtle</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>2.00 / 2.08 / 1.75:1</td><td>Below 3:1 by design (the icon identifies the control)</td></tr>
+    <tr><td>Tonal container edge</td><td><code>action-subtle</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>2.00 / 2.08 / 1.75 / 1.54:1</td><td>Below 3:1 by design (the icon identifies the control)</td></tr>
     <tr><td>Secondary and tertiary icon at rest</td><td><code>text-muted</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.91 / 11.33 / 9.56:1</td><td>3:1 pass</td></tr>
     <tr><td>Secondary and tertiary icon on hover</td><td><code>text-muted</code> vs <code>canvas+hover</code> / <code>surface+hover</code> / <code>surface-raised+hover</code></td><td>9.39 / 9.93 / 8.02:1</td><td>3:1 pass</td></tr>
     <tr><td>Secondary and tertiary icon pressed</td><td><code>text-muted</code> vs <code>canvas+pressed</code> / <code>surface+pressed</code> / <code>surface-raised+pressed</code></td><td>8.62 / 9.11 / 7.30:1</td><td>3:1 pass</td></tr>

@@ -130,7 +130,8 @@ export const Playground: Story = {
 
 /**
  * The four variants, highest emphasis first, on each surface they are meant for. The tonal
- * container is `action-subtle`, a quiet purple tint that shows on every surface.
+ * container is `action-subtle`, a quiet purple tint, below 3:1 against every surface (faintest on
+ * `surface-overlay`): the icon, not the container, identifies the button.
  */
 export const Variants: Story = {
   parameters: { controls: { disable: true }, layout: 'padded' },
