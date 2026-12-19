@@ -1,0 +1,300 @@
+/*
+ * KPZI Checkbox: HTML/CSS layer.
+ *
+ * Standalone, class-based styles for a native checkbox. No JavaScript and no shadow DOM needed:
+ *
+ *   <label class="kpzi-checkbox">
+ *     <input class="kpzi-checkbox__input" type="checkbox" name="terms" />
+ *     <span class="kpzi-checkbox__label">I accept the terms</span>
+ *   </label>
+ *   <div class="kpzi-checkbox__helper" id="terms-help">Optional helper text.</div>
+ *
+ * The <kpzi-checkbox> Web Component renders the same markup in its shadow root and adopts this
+ * exact stylesheet, so both look identical.
+ *
+ * Classes (BEM):
+ *   .kpzi-checkbox            the row: a <label> wrapping the input and its text (44px tall target)
+ *   .kpzi-checkbox__input     the native <input type="checkbox">, drawn as the M3 box
+ *   .kpzi-checkbox__label     the visible label text; must directly follow the input
+ *   .kpzi-checkbox__helper    helper text, after the row, linked with aria-describedby
+ *   .kpzi-checkbox__error     error text, after the row, linked with aria-describedby
+ * The helper and error elements sit after the <label>, not inside it, so they are not part of
+ * the accessible name and clicking them does not toggle the box. They set no `display`, so the
+ * `hidden` attribute hides them.
+ *
+ * States come from native semantics: :checked, :indeterminate, :disabled, :focus-visible and
+ * [aria-invalid='true'] on the input. No state classes.
+ *
+ * Anatomy of the box (M3 checkbox): an 18px box with a 2px outline and 2px corners. The input's
+ * ::before is the 40px circular state layer (hover, pressed, focus) and its ::after is the check
+ * mark or dash, a mask filled with the input's `color`, so it follows the tokens in both themes
+ * and system colours in forced-colours mode. The masks are physical on purpose: a check mark does
+ * not mirror right-to-left. The 2px outline and corners are derived from `border-width-thin` and
+ * `radius-sm`, as there is no 2px token.
+ *
+ * Rules:
+ * - Only `--kpzi-checkbox-*` component tokens and semantic `--kpzi-*` tokens. No palette primitives.
+ * - No shadow-only selectors (:host, ::slotted, :host-context). Those live in kpzi-checkbox.css.ts.
+ * - No theme-specific CSS: both themes come from the tokens.
+ * - Logical properties and values only, so the label moves to the other side right-to-left.
+ */
+
+.kpzi-checkbox {
+  /* Stacking context, so the state layer (z-index -1) sits behind the box but above the row. */
+  isolation: isolate;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--kpzi-checkbox-gap);
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  min-height: var(--kpzi-checkbox-min-height);
+  margin: 0;
+  padding: 0;
+  color: var(--kpzi-checkbox-text);
+  font: var(--kpzi-checkbox-label);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kpzi-checkbox:has(.kpzi-checkbox__input:disabled) {
+  cursor: default;
+}
+
+/* ---- Box ---- */
+
+.kpzi-checkbox__input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--kpzi-checkbox-size);
+  height: var(--kpzi-checkbox-size);
+
+  /* Centres the box in a state-layer-wide column and the first line of a 44px row. */
+  margin-block: calc((var(--kpzi-checkbox-min-height) - var(--kpzi-checkbox-size)) / 2);
+  margin-inline: calc((var(--kpzi-checkbox-state-layer-size) - var(--kpzi-checkbox-size)) / 2);
+  padding: 0;
+  border: calc(var(--kpzi-border-width-thin) * 2) solid var(--kpzi-checkbox-outline);
+  border-radius: calc(var(--kpzi-radius-sm) / 2);
+  background-color: var(--kpzi-color-transparent);
+  color: var(--kpzi-checkbox-mark);
+  font: inherit;
+  cursor: inherit;
+  transition-property: background-color, border-color;
+  transition-duration: var(--kpzi-checkbox-transition-duration);
+  transition-timing-function: var(--kpzi-checkbox-transition-easing);
+}
+
+/* State layer: a circle centred on the box, behind it. */
+.kpzi-checkbox__input::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+
+  /* Insets are measured from the padding box, inside the 2px outline. */
+  inset: calc(
+    (
+        var(--kpzi-checkbox-size) - var(--kpzi-border-width-thin) * 4 -
+          var(--kpzi-checkbox-state-layer-size)
+      ) /
+      2
+  );
+  border-radius: var(--kpzi-radius-pill);
+  background-color: var(--kpzi-color-transparent);
+  pointer-events: none;
+  transition: background-color var(--kpzi-checkbox-transition-duration)
+    var(--kpzi-checkbox-transition-easing);
+}
+
+/* Check mark or dash, covering the whole box including the outline. */
+.kpzi-checkbox__input::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--kpzi-border-width-thin) * -2);
+  background-color: currentColor;
+  opacity: 0;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4.5 9.4l3 3L13.8 6' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  pointer-events: none;
+  transition: opacity var(--kpzi-checkbox-transition-duration)
+    var(--kpzi-checkbox-transition-easing);
+}
+
+.kpzi-checkbox__input:checked,
+.kpzi-checkbox__input:indeterminate {
+  border-color: var(--kpzi-checkbox-selected);
+  background-color: var(--kpzi-checkbox-selected);
+}
+
+.kpzi-checkbox__input:checked::after,
+.kpzi-checkbox__input:indeterminate::after {
+  opacity: 1;
+}
+
+/* Indeterminate shows a dash, whether or not the input is also checked (as native). */
+.kpzi-checkbox__input:indeterminate::after {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9h10' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E");
+}
+
+/* ---- Hover, pressed and focus: the M3 state layer ---- */
+
+.kpzi-checkbox:hover > .kpzi-checkbox__input:not(:disabled)::before,
+.kpzi-checkbox__input:not(:disabled):focus-visible::before {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-checkbox-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
+.kpzi-checkbox:active > .kpzi-checkbox__input:not(:disabled)::before {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-checkbox-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
+    transparent
+  );
+}
+
+/* The focus ring hugs the state layer circle, not the small box. */
+.kpzi-checkbox__input:focus-visible {
+  outline: none;
+}
+
+.kpzi-checkbox__input:focus-visible::before {
+  outline: var(--kpzi-checkbox-focus-ring-width) solid var(--kpzi-checkbox-focus-ring-color);
+}
+
+/* ---- Error: an app-set error message, exposed as aria-invalid ---- */
+
+.kpzi-checkbox__input[aria-invalid='true'] {
+  border-color: var(--kpzi-checkbox-error);
+  color: var(--kpzi-checkbox-mark-error);
+}
+
+.kpzi-checkbox__input[aria-invalid='true']:checked,
+.kpzi-checkbox__input[aria-invalid='true']:indeterminate {
+  border-color: var(--kpzi-checkbox-error);
+  background-color: var(--kpzi-checkbox-error);
+}
+
+.kpzi-checkbox:hover > .kpzi-checkbox__input[aria-invalid='true']:not(:disabled)::before,
+.kpzi-checkbox__input[aria-invalid='true']:not(:disabled):focus-visible::before {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-checkbox-error) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
+.kpzi-checkbox:active > .kpzi-checkbox__input[aria-invalid='true']:not(:disabled)::before {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-checkbox-error) calc(var(--kpzi-state-layer-pressed) * 100%),
+    transparent
+  );
+}
+
+/* ---- Disabled (after error, so it wins) ---- */
+
+.kpzi-checkbox__input:disabled {
+  border-color: var(--kpzi-checkbox-disabled);
+  color: var(--kpzi-checkbox-mark-disabled);
+}
+
+.kpzi-checkbox__input:disabled:checked,
+.kpzi-checkbox__input:disabled:indeterminate {
+  border-color: var(--kpzi-checkbox-disabled);
+  background-color: var(--kpzi-checkbox-disabled);
+}
+
+/* ---- Text ---- */
+
+.kpzi-checkbox__label {
+  min-width: 0;
+
+  /*
+   * Centres the first line in the 44px row; further lines wrap below it. `1lh` is the label's own
+   * line height (the type token's line height is unitless).
+   */
+  padding-block: calc((var(--kpzi-checkbox-min-height) - 1lh) / 2);
+  overflow-wrap: anywhere;
+}
+
+.kpzi-checkbox__input:disabled + .kpzi-checkbox__label {
+  color: var(--kpzi-checkbox-disabled);
+}
+
+.kpzi-checkbox__helper,
+.kpzi-checkbox__error {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0;
+
+  /* Space after, so the text groups with its own row rather than the next one. */
+  padding-block: 0 var(--kpzi-space-2);
+
+  /* Aligned with the label text, past the box column. */
+  padding-inline-start: calc(var(--kpzi-checkbox-state-layer-size) + var(--kpzi-checkbox-gap));
+  color: var(--kpzi-checkbox-helper-text);
+  font: var(--kpzi-checkbox-description);
+  overflow-wrap: anywhere;
+}
+
+.kpzi-checkbox__error {
+  color: var(--kpzi-checkbox-error);
+}
+
+@media (forced-colors: active) {
+  /*
+   * Fills and masks are backgrounds, which forced colours would erase: draw with system colours.
+   * The error selector is listed so its author `danger` outline does not outrank this rule; the
+   * error message carries the error in forced colours.
+   */
+  .kpzi-checkbox__input,
+  .kpzi-checkbox__input[aria-invalid='true'] {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background-color: Canvas;
+    color: HighlightText;
+  }
+
+  .kpzi-checkbox__input:checked,
+  .kpzi-checkbox__input:indeterminate,
+  .kpzi-checkbox__input[aria-invalid='true']:checked,
+  .kpzi-checkbox__input[aria-invalid='true']:indeterminate {
+    border-color: Highlight;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .kpzi-checkbox__input:disabled {
+    border-color: GrayText;
+    color: Canvas;
+  }
+
+  .kpzi-checkbox__input:disabled:checked,
+  .kpzi-checkbox__input:disabled:indeterminate {
+    border-color: GrayText;
+    background-color: GrayText;
+    color: Canvas;
+  }
+
+  .kpzi-checkbox__input::before,
+  .kpzi-checkbox:hover > .kpzi-checkbox__input:not(:disabled)::before,
+  .kpzi-checkbox:active > .kpzi-checkbox__input:not(:disabled)::before,
+  .kpzi-checkbox__input:not(:disabled):focus-visible::before,
+  .kpzi-checkbox:hover > .kpzi-checkbox__input[aria-invalid='true']:not(:disabled)::before,
+  .kpzi-checkbox:active > .kpzi-checkbox__input[aria-invalid='true']:not(:disabled)::before,
+  .kpzi-checkbox__input[aria-invalid='true']:not(:disabled):focus-visible::before {
+    background-color: transparent;
+  }
+
+  .kpzi-checkbox__input:focus-visible::before {
+    outline-color: Highlight;
+  }
+
+  .kpzi-checkbox__input:disabled + .kpzi-checkbox__label {
+    color: GrayText;
+  }
+}

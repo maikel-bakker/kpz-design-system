@@ -27,6 +27,8 @@ export default defineConfig({
         index: 'src/index.ts',
         button: 'src/components/button/index.ts',
         'button-react': 'src/components/button/react.tsx',
+        checkbox: 'src/components/checkbox/index.ts',
+        'checkbox-react': 'src/components/checkbox/react.tsx',
         icon: 'src/components/icon/index.ts',
         'icon-react': 'src/components/icon/react.tsx',
         ...iconEntries,
