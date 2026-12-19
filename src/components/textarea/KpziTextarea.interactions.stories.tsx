@@ -102,7 +102,9 @@ function EnterDemo({ onSubmit }: Pick<InteractionArgs, 'onSubmit'>) {
     <form className="sb-column" style={column} onSubmit={handleSubmit}>
       <kpzi-textarea label="Feedback" name="feedback" />
       <div className="sb-row">
-        <button type="submit">Send</button>
+        <button className="kpzi-button kpzi-button--primary" type="submit">
+          Send
+        </button>
       </div>
     </form>
   );

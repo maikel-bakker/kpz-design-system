@@ -203,7 +203,12 @@ function ImplicitSubmissionDemo({ onSubmit }: { onSubmit: (record: SubmitRecord)
     <div className="sb-column" style={{ width: 'min(100%, 360px)' }}>
       <form aria-label="Native button" className="sb-column" onSubmit={handleSubmit}>
         <kpzi-text-field label="Search the docs" name="q" type="search" />
-        <button type="submit" name="action" value="search">
+        <button
+          className="kpzi-button kpzi-button--primary"
+          type="submit"
+          name="action"
+          value="search"
+        >
           Search
         </button>
       </form>
@@ -218,7 +223,7 @@ function ImplicitSubmissionDemo({ onSubmit }: { onSubmit: (record: SubmitRecord)
       </form>
       <form aria-label="Disabled button" className="sb-column" onSubmit={handleSubmit}>
         <kpzi-text-field label="Nickname" name="nickname" />
-        <button type="submit" disabled>
+        <button className="kpzi-button kpzi-button--primary" type="submit" disabled>
           Save nickname
         </button>
       </form>
