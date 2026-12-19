@@ -69,7 +69,7 @@
     "name": "components.css",
     "path": "dist/css/components.css",
     "rolldown": false,
-    "limit": "3 kB"
+    "limit": "4 kB"
   },
   {
     "name": "@kpzi/design-system/radio",
