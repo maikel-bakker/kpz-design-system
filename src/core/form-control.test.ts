@@ -171,7 +171,7 @@ describe('FormControlController', () => {
     expect(host.form.checkValidity()).toBe(false);
     expect(form.checkValidity()).toBe(false);
     // Native constraint errors are not shown or marked invalid by the controller (#80).
-    expect(host.input.hasAttribute('aria-invalid')).toBe(false);
+    expect(host.input.getAttribute('aria-invalid')).toBe('false');
 
     host.input.click();
     expect(host.form.validity.valid).toBe(true);
@@ -202,7 +202,7 @@ describe('FormControlController', () => {
 
     host.error = '';
     expect(host.form.validity.valid).toBe(true);
-    expect(host.input.hasAttribute('aria-invalid')).toBe(false);
+    expect(host.input.getAttribute('aria-invalid')).toBe('false');
     expect(host.input.getAttribute('aria-describedby')).toBe(host.helperElement.id);
 
     host.helper = '';

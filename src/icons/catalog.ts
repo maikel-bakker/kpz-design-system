@@ -10,6 +10,7 @@ import { arrowForwardIcon } from './arrow-forward';
 import { arrowUpwardIcon } from './arrow-upward';
 import { checkIcon } from './check';
 import { checkCircleIcon } from './check-circle';
+import { checkCircleFilledIcon } from './check-circle-filled';
 import { chevronBackwardIcon } from './chevron-backward';
 import { chevronForwardIcon } from './chevron-forward';
 import { closeIcon } from './close';
@@ -18,9 +19,12 @@ import { downloadIcon } from './download';
 import { editIcon } from './edit';
 import { errorIcon } from './error';
 import { favoriteIcon } from './favorite';
+import { favoriteFilledIcon } from './favorite-filled';
 import { helpIcon } from './help';
 import { homeIcon } from './home';
+import { homeFilledIcon } from './home-filled';
 import { infoIcon } from './info';
+import { infoFilledIcon } from './info-filled';
 import { keyboardArrowDownIcon } from './keyboard-arrow-down';
 import { keyboardArrowUpIcon } from './keyboard-arrow-up';
 import { logoutIcon } from './logout';
@@ -28,9 +32,11 @@ import { menuIcon } from './menu';
 import { moreVertIcon } from './more-vert';
 import { openInNewIcon } from './open-in-new';
 import { personIcon } from './person';
+import { personFilledIcon } from './person-filled';
 import { searchIcon } from './search';
 import { sendIcon } from './send';
 import { settingsIcon } from './settings';
+import { settingsFilledIcon } from './settings-filled';
 import { uploadIcon } from './upload';
 import { visibilityIcon } from './visibility';
 import { visibilityOffIcon } from './visibility-off';
@@ -44,6 +50,7 @@ export const KPZI_ICONS = {
   'arrow-upward': arrowUpwardIcon,
   check: checkIcon,
   'check-circle': checkCircleIcon,
+  'check-circle-filled': checkCircleFilledIcon,
   'chevron-backward': chevronBackwardIcon,
   'chevron-forward': chevronForwardIcon,
   close: closeIcon,
@@ -52,9 +59,12 @@ export const KPZI_ICONS = {
   edit: editIcon,
   error: errorIcon,
   favorite: favoriteIcon,
+  'favorite-filled': favoriteFilledIcon,
   help: helpIcon,
   home: homeIcon,
+  'home-filled': homeFilledIcon,
   info: infoIcon,
+  'info-filled': infoFilledIcon,
   'keyboard-arrow-down': keyboardArrowDownIcon,
   'keyboard-arrow-up': keyboardArrowUpIcon,
   logout: logoutIcon,
@@ -62,9 +72,11 @@ export const KPZI_ICONS = {
   'more-vert': moreVertIcon,
   'open-in-new': openInNewIcon,
   person: personIcon,
+  'person-filled': personFilledIcon,
   search: searchIcon,
   send: sendIcon,
   settings: settingsIcon,
+  'settings-filled': settingsFilledIcon,
   upload: uploadIcon,
   visibility: visibilityIcon,
   'visibility-off': visibilityOffIcon,

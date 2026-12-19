@@ -110,9 +110,48 @@ Icons are decorative: put a `<kpzi-icon size="sm">` in the `leading` or `trailin
 - **Disabled.** `disabled`, or an ancestor `<fieldset disabled>`, disables the field, removes it from the tab order and the form data, and bars it from validation.
 - **Read-only.** `readonly` keeps the field focusable, selectable and submitted, but not editable, and bars it from validation (as native).
 - **Validation.** `required`, `type="email"`/`"url"`, `pattern`, `minlength`, `maxlength`, `min`, `max` and `step` work as on a native input. The element's `validity`, `validationMessage`, `checkValidity()` and `reportValidity()` mirror the input, and `form.requestSubmit()` stops on an invalid field with the browser's message.
-- **No automatic error display.** An empty required field or a malformed email does not turn red on its own: when to show native validation errors is open ([#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)). Show an error by setting `error` with a message, for example on submit, as the sign-up story does.
+- **Errors come from the app.** An empty required field or a malformed email blocks submission and sets `validity`, but does not turn red or announce on its own: the field shows an error only when you set `error` ([#80](https://github.com/maikel-bakker/kpz-design-system/issues/80), decided). See the validation pattern below.
 - **Error.** A non-empty `error` shows the message, applies the error style, sets `aria-invalid="true"` on the input and makes the element invalid with that message (`customError`). Clear it when the problem is fixed.
 - **Browser restore.** Back/forward navigation restores the value through `formStateRestoreCallback`.
+
+### Validation pattern
+
+This pattern applies to every KPZI form control: Text field, [Textarea](?path=/docs/components-textarea--textarea), [Select](?path=/docs/components-select--select), [Checkbox](?path=/docs/components-checkbox--checkbox), [Switch](?path=/docs/components-switch--switch) and [Radio](?path=/docs/components-radio--radio).
+
+**The rule.** A KPZI form control shows an error only when the app sets its `error` text ([#80](https://github.com/maikel-bakker/kpz-design-system/issues/80), decided). Native constraints (`required`, `minlength`, `pattern`, the input type) still block submission and set `validity`, but never turn the field red or announce on their own, and the field is not marked invalid (`aria-invalid`) until `error` is set. Your app decides when an error shows and what it says.
+
+**The recommended pattern:**
+
+1. **Validate on submit.** Put `novalidate` on the form, so the browser does not show its own message and your `submit` handler runs, and check every control there (`checkValidity()`, plus your own rules). Do not show errors while someone is still filling in the form for the first time.
+2. **Show the errors and move focus to the first invalid field.** Set `error` on each invalid control with a message that says how to fix it, cancel the submission and call `focus()` on the first one, so its name and message are read together. How focus looks on an invalid field is still open ([#96](https://github.com/maikel-bakker/kpz-design-system/issues/96)).
+3. **Update errors live as the user fixes each field.** Re-check a field that shows an error on every edit (`input`, or `change` for a checkbox, switch, radio or select) and clear its `error` as soon as it is valid, or update the message. Leave fields without an error alone until the next submit.
+
+```js
+const controls = 'kpzi-text-field, kpzi-textarea, kpzi-select, kpzi-checkbox, kpzi-switch, kpzi-radio-group';
+const form = document.getElementById('signup'); // <form id="signup" novalidate>
+const messages = { email: 'Enter an email address, like name@example.com.' };
+
+function check(field) {
+  field.error = ''; // an app-set error makes the field invalid on its own
+  if (!field.checkValidity()) field.error = messages[field.name] ?? field.validationMessage;
+  return !field.error;
+}
+
+form.addEventListener('submit', (event) => {
+  const invalid = [...form.querySelectorAll(controls)].filter((field) => !check(field));
+  if (invalid.length > 0) {
+    event.preventDefault();
+    invalid[0].focus();
+  }
+});
+
+for (const type of ['input', 'change']) {
+  form.addEventListener(type, (event) => {
+    const field = event.target.closest(controls);
+    if (field?.error) check(field);
+  });
+}
+```
 
 ## Content
 
@@ -141,7 +180,7 @@ Icons are decorative: put a `<kpzi-icon size="sm">` in the `leading` or `trailin
 - **Label above, not floating.** The label stays visible above the field while the user types, never overlaps the value or the placeholder, needs no JavaScript and fits any language. See Resolved decisions.
 - **Required.** `required` sets `required` on the input, which screen readers announce. The visible asterisk is CSS generated content with empty alternative text (`content: ' *' / ''`), so it is not read as "star" and not part of the name.
 - **Descriptions.** Helper or error text is linked with `aria-describedby`, so it is read after the name when the field gets focus. Only the visible one is linked.
-- **Errors.** `error` sets `aria-invalid="true"` and is the element's validation message. A new message is not announced when it appears; it is read on focus (part of [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)). Move focus to the first invalid field on submit.
+- **Errors.** `error` sets `aria-invalid="true"` on the input and is the element's validation message. Without an error the input has no `aria-invalid` attribute, also when a native constraint fails ([#80](https://github.com/maikel-bakker/kpz-design-system/issues/80), decided). A new message is not announced when it appears; it is read on focus, so move focus to the first invalid field on submit (see the validation pattern).
 - **Focus.** `element.focus()` focuses the input; clicking the label does too. The 2px `focus` outline has at least 3:1 contrast on every validated surface, and the label turns `action`, so focus is not shown by colour alone.
 - **Target size.** The input is at least 44px tall and as wide as the field; icons do not take clicks, so the whole outline is the target.
 - **Disabled and read-only.** Disabled is removed from the tab order and exempt from contrast; read-only keeps full contrast and stays in the tab order, so its value can be read and copied.
@@ -413,7 +452,7 @@ Style the text field by overriding component tokens, not by targeting the intern
 
 ## Known limitations
 
-- Native constraint errors are not shown or announced automatically; only an app-set `error` is. See [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80).
+- An error message that appears is read when the field gets focus, not announced at once.
 - A `<label for>` outside the element does not name the input; use `label`. See [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86).
 - Browser autofill and password managers can be less reliable for inputs inside a shadow root than for plain inputs. Use the HTML/CSS layer where autofill is critical (sign-in forms), and always set `autocomplete`.
 - Chrome's autofill background is the browser's own and is not themed.
@@ -430,7 +469,6 @@ Style the text field by overriding component tokens, not by targeting the intern
 
 ## Open decisions
 
-- **Validation error timing.** When form controls show native constraint errors and whether new errors are announced. [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)
 - **Filled variant.** Whether KPZI adds the M3 filled text field next to the outlined one. [#81](https://github.com/maikel-bakker/kpz-design-system/issues/81)
 - **External labels.** Whether a page `<label for>` pointing at a KPZI control should name its inner control. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
 - **Implicit submission.** Whether the shared form-control helper should submit the form on Enter for every control, as this text field does. [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
@@ -443,3 +481,4 @@ Style the text field by overriding component tokens, not by targeting the intern
 
 - **2026-12-18, label above the field.** The label sits above the outline instead of floating inside it (M3). It is always visible, never overlaps the value or the placeholder, works without JavaScript and fits long labels in any language. If a floating label is wanted later, it gets a decision issue.
 - **2026-12-18, `value` does not reflect.** Typing updates the `value` property, not the attribute, so a password never appears in the DOM. Checkbox's `checked` reflects; a text value is different because it can be secret.
+- **2026-12-19, errors come from the app.** A KPZI form control shows an error only when the app sets `error`. Native constraints (`required`, `minlength`, the input type) still block submission and set `validity`, but never turn the field red or announce on their own, and the field is not marked invalid until `error` is set. Recommended: validate on submit, move focus to the first invalid field, then update errors live as each field is fixed (see the validation pattern). [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)

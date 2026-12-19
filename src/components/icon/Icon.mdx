@@ -165,10 +165,14 @@ import '@kpzi/design-system/icons/search';
 
 <Canvas of={IconStories.Themes} />
 
+Outlined and filled pairs, for selected states:
+
+<Canvas of={IconStories.Filled} />
+
 ## Known limitations
 
 - The glyphs are drawn at optical size 24 for every size, so `sm` strokes are slightly lighter than M3's 20px optical size.
-- No filled variant (fill 1) for selected states yet; it is added with the first component that needs it.
+- Filled (fill 1) forms exist only for the icons that need one for a selected state (`<name>-filled`, see [Filled icons](?path=/docs/foundations-icons--docs#filled-icons)). `<kpzi-icon>` does not swap glyphs itself; the component or app sets the other `name`.
 - A misspelt or never-imported `name` draws nothing, without a warning, because the module may still be loading.
 
 ## Related
@@ -183,3 +187,4 @@ import '@kpzi/design-system/icons/search';
 ## Resolved decisions
 
 - **2026-12-18: Icon system.** Material Symbols Rounded (weight 400, fill 0, optical size 24) as a curated set of per-icon modules registered for `<kpzi-icon>`, chosen over an SVG sprite (ships the whole set, and `<use>` does not cross shadow roots well) and a lighter stroke set (strays from the M3 direction). Sizes `sm` 18, `md` 24 and `lg` 36px as tokens; `currentColor`; directional icons mirror right-to-left. [#3](https://github.com/maikel-bakker/kpz-design-system/issues/3)
+- **2026-12-19: Filled icons on demand.** `<name>-filled` icons (Material Symbols fill 1) for selected and toggled states, only for icons that need them: `favorite`, `home`, `person`, `settings`, `info`, `check-circle`. No new `<kpzi-icon>` API: a filled icon is another `name`. [#101](https://github.com/maikel-bakker/kpz-design-system/issues/101)

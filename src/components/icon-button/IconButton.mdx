@@ -122,7 +122,7 @@ With `toggle`, the button has an on and an off state, exposed as `aria-pressed`.
 </div>
 
 - **Prefer `primary`, `tonal` or `secondary` for toggles.** Their on state fills the container, a change in shape as well as colour. A `tertiary` toggle only changes the icon colour, which is hard to see for many users (WCAG 1.4.1); so a `tertiary` toggle **must** use a different glyph per state, for example `visibility` and `visibility-off` ([#108](https://github.com/maikel-bakker/kpz-design-system/issues/108)).
-- **A different glyph per state.** The element shows whatever is in its slot. Swap the slotted icon, or its `name`, on `change`: `visibility` while the password is hidden, `visibility-off` while it is shown. The set has no filled icon variants yet ([Foundations/Icons](?path=/docs/foundations-icons--docs)), so a filled heart for "on" is not available.
+- **A different glyph per state.** The element shows whatever is in its slot. Swap the slotted icon, or its `name`, on `change`: `visibility` while the password is hidden, `visibility-off` while it is shown. For a toggle, swap to the filled form when on: `favorite` off, `favorite-filled` on ([Foundations/Icons](?path=/docs/foundations-icons--docs), filled icons). Whether the icon button swaps it for you is open in [#108](https://github.com/maikel-bakker/kpz-design-system/issues/108).
 - **One name for both states.** "Favourite", not "Favourite" / "Unfavourite".
 - **`selected` without `toggle` is ignored**: no `aria-pressed`, no selected styling, no flipping.
 - A toggle's state is UI state, not a form value: it is not submitted, and a form reset leaves it alone.
@@ -180,7 +180,7 @@ Filled containers step to solid tones, so their hover and pressed colours are ex
 - **Focus.** A 3px ring around the circle with a 2px offset, on `:focus-visible` only.
 - **Target size.** 44 × 44px, which meets WCAG 2.2 SC 2.5.8 (24px) and SC 2.5.5 (44px, AAA).
 - **Non-text contrast.** The icon is the information, so it meets 3:1 against its container in every state (WCAG 1.4.11); the records below. The tonal `action-subtle` container is quieter than 3:1 against the canvas and surfaces (light 1.06 to 1.29:1, dark 1.54 to 2.08:1); the icon identifies the control, as in M3. A selected tonal toggle switches to the `action` fill, 4.98:1 (light) and 5.45:1 (dark) against the unselected container, and changes the icon colour too.
-- **Tooltips.** Sighted users can't always tell what an icon does. A tooltip with the same text as `label` will be recommended once KPZI has one (positioning: [#98](https://github.com/maikel-bakker/kpz-design-system/issues/98)); until then prefer icons everyone knows, or a Button with text.
+- **Tooltips.** Sighted users can't always tell what an icon does. A tooltip with the same text as `label` will be recommended once KPZI has one (tooltips will use CSS anchor positioning: [#98](https://github.com/maikel-bakker/kpz-design-system/issues/98), decided; not built yet); until then prefer icons everyone knows, or a Button with text.
 - **Reduced motion.** Only short colour transitions; nothing moves.
 - **Forced colours.** The circle gets a `ButtonText` outline on `ButtonFace` (hover: `Highlight` outline), a selected toggle fills with `Highlight` and draws its icon in `HighlightText`, disabled uses `GrayText`, and the focus ring uses `Highlight`. State layers are not drawn.
 - **Right-to-left.** Nothing in the button is direction-specific. Directional icons mirror through the icon system.
@@ -417,9 +417,9 @@ Style the icon button by overriding component tokens, not by targeting the inter
 ## Known limitations
 
 - A `tertiary` toggle shows its state by icon colour alone (`text-muted` off, `action` on: 1.45:1 between them in light, 1.00:1 in dark, a hue change only), which does not meet WCAG 1.4.1 with the same glyph in both states. So a tertiary toggle must change its glyph, or use another variant; every story here does ([#108](https://github.com/maikel-bakker/kpz-design-system/issues/108)). In forced colours the selected state fills with `Highlight`, so it is visible there.
-- No filled icon variants for a selected state (a filled heart); swap to another glyph instead.
+- The icon button does not swap to a filled glyph by itself when selected; the app swaps the slotted icon on `change` ([#108](https://github.com/maikel-bakker/kpz-design-system/issues/108)).
 - One size only; no small or large icon button, and no wide or narrow widths (M3 expressive).
-- No tooltip: KPZI has no tooltip component yet ([#98](https://github.com/maikel-bakker/kpz-design-system/issues/98)).
+- No tooltip: KPZI has no tooltip component yet. How it will be positioned is decided (CSS anchor positioning with the Popover API, [#98](https://github.com/maikel-bakker/kpz-design-system/issues/98)); the component is not built.
 - No focus state layer: focus shows the ring only, like Button ([#83](https://github.com/maikel-bakker/kpz-design-system/issues/83)).
 - Hover and pressed states are reviewed by eye; synthetic events in tests cannot trigger them.
 - The container and target are pixel sizes while the icon is rem, so at 200% text size the 48px icon overflows the 40px circle, and the parts outside a filled circle lose their contrast.
@@ -435,10 +435,9 @@ Style the icon button by overriding component tokens, not by targeting the inter
 ## Open decisions
 
 - **Variant names.** Button's weight names (`primary`, `secondary`, `tertiary`) plus `tonal`, chosen over the M3 names (`filled`, `outlined`, `standard`). [#99](https://github.com/maikel-bakker/kpz-design-system/issues/99)
-- **Tooltip and positioning.** Icon-only controls should get a tooltip with the same text as `label`. [#98](https://github.com/maikel-bakker/kpz-design-system/issues/98)
 - **Focus state layer.** Whether focus adds an M3 state layer (0.10) to the ring, here and on Button. [#83](https://github.com/maikel-bakker/kpz-design-system/issues/83)
 - **Selected tertiary toggle, disabled selected, 200% text size.** A non-colour cue for a selected tertiary toggle (glyph rule for now), a distinct disabled selected state, and pinning the icon size at large text sizes. [#108](https://github.com/maikel-bakker/kpz-design-system/issues/108)
-- **Filled icons for selected toggles.** Whether the icon set gains fill-1 variants for selected states. [#101](https://github.com/maikel-bakker/kpz-design-system/issues/101)
+- **Selected icon for toggles.** Filled icons now exist for selected states (`<name>-filled`, [Foundations/Icons](?path=/docs/foundations-icons--docs#filled-icons)); whether Icon button takes a selected icon of its own (a `selected-icon` slot) and swaps to it is open. [#108](https://github.com/maikel-bakker/kpz-design-system/issues/108)
 
 ## Resolved decisions
 

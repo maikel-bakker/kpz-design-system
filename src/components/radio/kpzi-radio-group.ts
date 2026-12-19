@@ -388,8 +388,8 @@ export class KpziRadioGroup
     const description = error ? this.#error : helper ? this.#helper : null;
     if (description) fieldset.setAttribute('aria-describedby', description.id);
     else fieldset.removeAttribute('aria-describedby');
-    if (error) fieldset.setAttribute('aria-invalid', 'true');
-    else fieldset.removeAttribute('aria-invalid');
+    // "false", not absent, until the app sets an error (#80), as in the shared form controls.
+    fieldset.setAttribute('aria-invalid', error ? 'true' : 'false');
 
     // Form value: the selected value, unless the group or that radio is disabled (as native).
     const submitted = selected && !disabled && isEnabled(selected) ? this.value : null;
