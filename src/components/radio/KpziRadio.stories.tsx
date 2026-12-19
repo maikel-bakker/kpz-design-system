@@ -290,7 +290,7 @@ export const RightToLeft: Story = {
         </kpzi-radio-group>
       </div>
       <div dir="rtl" lang="ar" style={{ width: 'min(100%, 300px)' }}>
-        <fieldset className="kpzi-radio-group">
+        <fieldset className="kpzi-radio-group" role="radiogroup">
           <legend className="kpzi-radio-group__legend">الحجم (HTML/CSS)</legend>
           <label className="kpzi-radio">
             <input className="kpzi-radio__input" type="radio" name="rtl-size" value="s" />
@@ -366,7 +366,7 @@ export const HtmlCss: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
     <div className="sb-row" style={{ alignItems: 'flex-start' }}>
-      <fieldset className="kpzi-radio-group" aria-describedby="html-size-help">
+      <fieldset className="kpzi-radio-group" role="radiogroup" aria-describedby="html-size-help">
         <legend className="kpzi-radio-group__legend">Size</legend>
         <label className="kpzi-radio">
           <input className="kpzi-radio__input" type="radio" name="html-size" value="s" />
@@ -434,7 +434,7 @@ export const HtmlCssParity: Story = {
         <kpzi-radio value="a">Option A</kpzi-radio>
         <kpzi-radio value="b">Option B</kpzi-radio>
       </kpzi-radio-group>
-      <fieldset className="kpzi-radio-group" aria-describedby="parity-help">
+      <fieldset className="kpzi-radio-group" role="radiogroup" aria-describedby="parity-help">
         <legend className="kpzi-radio-group__legend">HTML/CSS layer</legend>
         <label className="kpzi-radio">
           <input className="kpzi-radio__input" type="radio" name="parity" value="a" />
