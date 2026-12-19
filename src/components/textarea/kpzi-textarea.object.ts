@@ -164,9 +164,16 @@ export class KpziTextareaObject extends KpziComponentObject<KpziTextarea> {
     return [this.textarea.selectionStart, this.textarea.selectionEnd];
   }
 
-  /** The computed `resize` of the textarea: `block` (vertical) or `none`. */
+  /**
+   * The computed `resize` of the textarea as a logical value: `block` (the height), `inline`,
+   * `both` or `none`. Firefox computes `resize: block` to the physical `vertical` (and `inline` to
+   * `horizontal`), Chromium and WebKit keep the logical value; KPZI supports horizontal writing
+   * modes only, so the two map one to one.
+   */
   get resize(): string {
-    return getComputedStyle(this.textarea).resize;
+    const value = getComputedStyle(this.textarea).resize;
+    const logical: Record<string, string> = { vertical: 'block', horizontal: 'inline' };
+    return logical[value] ?? value;
   }
 
   /** Whether the textarea sizes to its content (`field-sizing: content`). */

@@ -447,8 +447,8 @@ const sizing: Story = {
       },
     );
 
-    // The test browser (Chromium) supports `field-sizing`; the fallback is a fixed, resizable
-    // height, reviewed by hand in other browsers.
+    // All three test browsers (Chromium, Firefox, WebKit) support `field-sizing`; the fallback for
+    // older browsers is a fixed, resizable height, reviewed by hand.
     await step('auto-grow starts at rows, grows with the text, stops at max-rows', async () => {
       await expect(growing.growsWithContent).toBe(true);
       await expect(growing.resize).toBe('none');
