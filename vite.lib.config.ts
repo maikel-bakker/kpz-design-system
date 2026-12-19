@@ -51,6 +51,8 @@ export default defineConfig({
         'textarea-react': 'src/components/textarea/react.tsx',
         dialog: 'src/components/dialog/index.ts',
         'dialog-react': 'src/components/dialog/react.tsx',
+        progress: 'src/components/progress/index.ts',
+        'progress-react': 'src/components/progress/react.tsx',
         ...iconEntries,
       },
     },
