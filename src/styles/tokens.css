@@ -53,10 +53,12 @@
     --kpzi-palette-neutral-10: #1d1b20;
     --kpzi-palette-neutral-12: #211f26;
     --kpzi-palette-neutral-17: #2b2930;
+    --kpzi-palette-neutral-20: #322f35;
     --kpzi-palette-neutral-22: #36343b;
     --kpzi-palette-neutral-90: #e6e0e9;
     --kpzi-palette-neutral-92: #ece6f0;
     --kpzi-palette-neutral-94: #f3edf7;
+    --kpzi-palette-neutral-95: #f5eff7;
     --kpzi-palette-neutral-99: #fffbfe;
     --kpzi-palette-neutral-100: #fff;
     --kpzi-palette-neutral-variant-30: #49454f;
@@ -70,6 +72,9 @@
     --kpzi-palette-purple-80: #d0bcff;
     --kpzi-palette-purple-90: #eaddff;
     --kpzi-palette-purple-95: #f6edff;
+    --kpzi-palette-purple-variant-10: #1d192b;
+    --kpzi-palette-purple-variant-30: #4a4458;
+    --kpzi-palette-purple-variant-90: #e8def8;
     --kpzi-palette-red-10: #410e0b;
     --kpzi-palette-red-20: #601410;
     --kpzi-palette-red-30: #8c1d18;
@@ -159,7 +164,27 @@
       var(--kpzi-palette-neutral-100),
       var(--kpzi-palette-purple-20)
     );
+    --kpzi-color-action-subtle: light-dark(
+      var(--kpzi-palette-purple-variant-90),
+      var(--kpzi-palette-purple-variant-30)
+    );
+    --kpzi-color-on-action-subtle: light-dark(
+      var(--kpzi-palette-purple-variant-10),
+      var(--kpzi-palette-purple-variant-90)
+    );
     --kpzi-color-focus: light-dark(var(--kpzi-palette-purple-40), var(--kpzi-palette-purple-80));
+    --kpzi-color-surface-inverse: light-dark(
+      var(--kpzi-palette-neutral-20),
+      var(--kpzi-palette-neutral-90)
+    );
+    --kpzi-color-text-inverse: light-dark(
+      var(--kpzi-palette-neutral-95),
+      var(--kpzi-palette-neutral-20)
+    );
+    --kpzi-color-action-inverse: light-dark(
+      var(--kpzi-palette-purple-80),
+      var(--kpzi-palette-purple-40)
+    );
     --kpzi-color-danger: light-dark(var(--kpzi-palette-red-40), var(--kpzi-palette-red-80));
     --kpzi-color-on-danger: light-dark(var(--kpzi-palette-neutral-100), var(--kpzi-palette-red-20));
     --kpzi-color-danger-subtle: light-dark(var(--kpzi-palette-red-90), var(--kpzi-palette-red-30));
@@ -683,11 +708,11 @@
     --kpzi-icon-button-primary-icon-unselected: var(--kpzi-color-action);
 
     /*
-     * M3 filled tonal icon button. Uses surface-raised until a secondary-container semantic colour
-     * exists.
+     * M3 filled tonal icon button: an action-subtle (M3 secondary-container) container at rest, the
+     * action fill when selected.
      */
-    --kpzi-icon-button-tonal-background: var(--kpzi-color-surface-raised);
-    --kpzi-icon-button-tonal-icon: var(--kpzi-color-text);
+    --kpzi-icon-button-tonal-background: var(--kpzi-color-action-subtle);
+    --kpzi-icon-button-tonal-icon: var(--kpzi-color-on-action-subtle);
     --kpzi-icon-button-tonal-background-selected: var(--kpzi-color-action);
     --kpzi-icon-button-tonal-background-selected-hover: var(--kpzi-color-action-hover);
     --kpzi-icon-button-tonal-background-selected-active: var(--kpzi-color-action-active);

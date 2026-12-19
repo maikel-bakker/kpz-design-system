@@ -40,6 +40,43 @@ Four statuses: `info`, `success`, `warning` and `danger`. `danger` is the M3 err
 </table>
 Every pairing meets 4.5:1 in both themes (see the contrast record). Because the colours are harmonized, `info` is close to the action colour, so an info message always has its icon and wording, and never looks like a button. A status is never shown by colour alone.
 
+## Subtle action colours
+
+`action-subtle` is a quiet, purple-tinted container for **tonal** controls: the tonal [icon button](?path=/docs/components-icon-button--iconbutton) at rest, a selected filter chip, the navigation indicator. Text and icons on it use `on-action-subtle`. It is the Material 3 secondary container.
+
+<table>
+  <thead>
+    <tr><th>Role</th><th>Use</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>action-subtle</code></td><td>Container of a tonal control: more presence than an outline, less than the <code>action</code> fill</td></tr>
+    <tr><td><code>on-action-subtle</code></td><td>Text and icons on <code>action-subtle</code>, at rest, on hover and when pressed</td></tr>
+  </tbody>
+</table>
+
+- The container is quieter than 3:1 against the page, as in M3. The icon or label identifies the control, so never let the container alone show where the control is or whether it is on. A selected tonal toggle switches to the `action` fill; where `action-subtle` itself marks the selection (a selected filter chip, the navigation indicator), add a non-colour cue such as a check mark, a filled icon or a bolder label.
+- Hover and pressed lay the `action` state layer over the container (see State layers).
+- Not a card or panel background (use the surface colours) and not a status (use `<status>-subtle`).
+
+## Inverse colours
+
+Inverse colours flip the page: a dark container in the light theme and a light one in the dark theme, so a small element stands out from whatever content it sits over. They are the Material 3 inverse surface, inverse on-surface and inverse primary.
+
+<table>
+  <thead>
+    <tr><th>Role</th><th>Use</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>surface-inverse</code></td><td>Container of a snackbar or plain tooltip</td></tr>
+    <tr><td><code>text-inverse</code></td><td>Text and icons on <code>surface-inverse</code>, such as a snackbar message and its close icon</td></tr>
+    <tr><td><code>action-inverse</code></td><td>An action on <code>surface-inverse</code>, such as a snackbar's action</td></tr>
+  </tbody>
+</table>
+
+- Use them only for small, transient elements over content. Never for large areas, cards or page chrome: a dark block in the light theme pulls more attention than any primary action.
+- Components alias them through their own component tokens (the snackbar's action and close button), not through a Button or Icon button variant.
+- The focus ring colour is not checked against `surface-inverse` (it is below 3:1 there). A focusable control on an inverse surface sets its own ring colour.
+
 ## State layers
 
 Hover and pressed work differently for filled and transparent controls:
@@ -57,13 +94,13 @@ Hover and pressed work differently for filled and transparent controls:
 }
 ```
 
-In the contrast record, a background written `surface+hover` or `surface+pressed` is that surface under an `action` state layer.
+In the contrast record, a background written `surface+hover` or `surface+pressed` (or `action-subtle+hover`) is that colour under an `action` state layer.
 
 <TokenTable prefix="state-layer" />
 
 ## Contrast record
 
-Computed from the token values on this page, so it always matches the tokens. Ratios use WCAG 2.x relative luminance.
+Computed from the token values on this page, so it always matches the tokens. Ratios use WCAG 2.x relative luminance. The `action-subtle` rows against the canvas and surfaces are below 3:1 by design: the tonal container is never the only cue.
 
 <ContrastRecord />
 
