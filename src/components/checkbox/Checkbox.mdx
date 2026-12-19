@@ -107,7 +107,7 @@ Disabled wins over error. Only colours and the mark's opacity transition, with `
 - **Reset.** `form.reset()` restores the `checked` state the element had when it was first connected (its `checked` attribute in the original markup). The `defaultChecked` property reads and changes that default.
 - **Disabled.** `disabled`, or an ancestor `<fieldset disabled>`, disables the box, removes it from the tab order and from the form data, and bars it from validation. The fieldset does not change the attribute.
 - **Required.** With `required`, an unchecked box is invalid (`validity.valueMissing`), so `form.checkValidity()` is false and `form.requestSubmit()` stops with the browser's message on the box. `checkValidity()` and `reportValidity()` work on the host too.
-- **No automatic error display.** A required, unchecked box does not turn red on its own: when to show native validation errors is open ([#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)). Show an error by setting `error` with a message.
+- **Errors come from the app.** A required, unchecked box blocks submission and sets `validity`, but does not turn red or announce on its own: the box shows an error only when you set `error` ([#80](https://github.com/maikel-bakker/kpz-design-system/issues/80), decided). See the [validation pattern](?path=/docs/components-text-field--textfield) on the Text field page.
 - **Error.** A non-empty `error` shows the message, applies the error style, sets `aria-invalid="true"` on the box and makes the element invalid with that message (`customError`). Remove it (empty or absent) when the problem is fixed.
 - **Browser restore.** Back/forward navigation and autofill restore the checked state through `formStateRestoreCallback`.
 
@@ -153,7 +153,7 @@ There is no group component yet, so "select at least one" validation and a group
 - **`label` override.** When the visible text is not enough on its own, for example several **Select** checkboxes in table rows, set `label` (property `label`, React prop `label`). It becomes the box's `aria-label`. **Start it with the visible text** (WCAG 2.5.3): a visible **Select** can become `label="Select invoice INV-1042"`.
 - **Do not set `aria-label` on the host.** It is not forwarded, and the element logs a console warning once per page pointing you to `label`.
 - **Descriptions.** Helper or error text is linked with `aria-describedby` on the box, so screen readers read it after the name and state when the box gets focus. Only the visible one is linked.
-- **Errors.** `error` sets `aria-invalid="true"` on the box and is also exposed as the element's validation message. The message is not announced when it appears; it is read on focus (announcing on change is part of [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)). Errors never rely on colour alone: the message is text.
+- **Errors.** `error` sets `aria-invalid="true"` on the box and is also exposed as the element's validation message. Without an error the box has no `aria-invalid` attribute, also when it is required and unchecked ([#80](https://github.com/maikel-bakker/kpz-design-system/issues/80), decided). The message is not announced when it appears; it is read on focus, so move focus to the first invalid field on submit (see the [validation pattern](?path=/docs/components-text-field--textfield)). Errors never rely on colour alone: the message is text.
 
 <Canvas of={CheckboxStories.AccessibleNameOverride} />
 
@@ -369,7 +369,7 @@ export function UpdatesOption() {
     <tr><td><code>checked</code></td><td><code>checked</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Current state. Reflects: toggling updates the attribute. Its value when first connected is the reset default.</td></tr>
     <tr><td><code>indeterminate</code></td><td><code>indeterminate</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Mixed state (dash). Reflects. Cleared when the user toggles the box; not changed by reset.</td></tr>
     <tr><td><code>disabled</code></td><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Disables the checkbox. An ancestor <code>{'<fieldset disabled>'}</code> has the same effect without setting the attribute.</td></tr>
-    <tr><td><code>required</code></td><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Must be checked for the form to be valid. Not shown visually (see #80).</td></tr>
+    <tr><td><code>required</code></td><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Must be checked for the form to be valid. Not shown until you set <code>error</code> (see #80).</td></tr>
     <tr><td><code>name</code></td><td><code>name</code></td><td><code>string</code></td><td><code>''</code></td><td>Form field name.</td></tr>
     <tr><td><code>value</code></td><td><code>value</code></td><td><code>string</code></td><td><code>'on'</code></td><td>Submitted with <code>name</code> while checked. An empty value reads as <code>'on'</code>.</td></tr>
     <tr><td><code>helper</code></td><td><code>helper</code></td><td><code>string</code></td><td><code>''</code></td><td>Helper text, linked with <code>aria-describedby</code>. Hidden while <code>error</code> is set.</td></tr>
@@ -439,7 +439,6 @@ The 2px outline and 2px corners are derived from `border-width-thin` and `radius
 
 ## Known limitations
 
-- Native constraint errors (an unchecked `required` box) are not shown or announced automatically; only an app-set `error` is. See [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80).
 - An error message that appears is read when the box gets focus, not announced at once.
 - No group component: group-level validation ("select at least one") and a group error are up to the page. [#84](https://github.com/maikel-bakker/kpz-design-system/issues/84)
 - Hover and pressed states are reviewed by eye; synthetic events in tests cannot trigger them.
@@ -454,7 +453,6 @@ The 2px outline and 2px corners are derived from `border-width-thin` and `radius
 
 ## Open decisions
 
-- **Validation error timing.** When form controls show native constraint errors (on submit, on blur, after the first interaction) and whether new errors are announced. [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)
 - **2px outline and corner tokens.** The box's 2px outline and corners use `calc()` on `border-width-thin` and `radius-sm`. [#82](https://github.com/maikel-bakker/kpz-design-system/issues/82)
 - **Focus state layer.** Focus reuses the hover opacity (0.08); M3 uses 0.10. [#83](https://github.com/maikel-bakker/kpz-design-system/issues/83)
 - **Checkbox group.** [#84](https://github.com/maikel-bakker/kpz-design-system/issues/84)
@@ -463,4 +461,4 @@ The 2px outline and 2px corners are derived from `border-width-thin` and `radius
 
 ## Resolved decisions
 
-- None yet.
+- **2026-12-19, errors come from the app.** A KPZI form control shows an error only when the app sets `error`. Native constraints (`required`, `minlength`, the input type) still block submission and set `validity`, but never turn the field red or announce on their own, and the field is not marked invalid until `error` is set. Recommended: validate on submit, move focus to the first invalid field, then update errors live as each field is fixed (see the [validation pattern](?path=/docs/components-text-field--textfield)). [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)

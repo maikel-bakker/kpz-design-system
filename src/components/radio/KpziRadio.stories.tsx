@@ -46,7 +46,7 @@ const meta: Meta<RadioGroupArgs> = {
     },
     required: {
       control: 'boolean',
-      description: 'A radio must be selected. Not shown visually (see #80).',
+      description: 'A radio must be selected. Not shown until you set `error` (see #80).',
       table: { defaultValue: { summary: 'false' } },
     },
     disabled: { control: 'boolean', table: { defaultValue: { summary: 'false' } } },

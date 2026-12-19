@@ -51,7 +51,8 @@ const meta: Meta<SwitchArgs> = {
     disabled: { control: 'boolean', table: { defaultValue: { summary: 'false' } } },
     required: {
       control: 'boolean',
-      description: 'Must be on for the form to be valid. Not shown visually (see #80).',
+      description:
+        'Must be on for the form to be valid. Not shown until you set `error` (see #80).',
       table: { defaultValue: { summary: 'false' } },
     },
     name: { control: 'text', description: 'Form field name. Submitted only while on.' },

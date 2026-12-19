@@ -226,3 +226,74 @@ export const Themes: Story = {
     </div>
   ),
 };
+
+/** The outlined icons that have a filled (fill 1) form, beside it, in both themes. */
+const FILLED_PAIRS = ICON_NAMES.filter((name) =>
+  ICON_NAMES.includes(`${name}-filled` as KpziIconName),
+);
+
+/**
+ * Outlined and filled pairs in both themes. The filled form (`<name>-filled`) is only for a
+ * selected or toggled state: the component swaps to it when the item is selected.
+ */
+export const Filled: Story = {
+  name: 'Filled icons',
+  parameters: { controls: { include: ['size'] }, layout: 'padded' },
+  render: ({ size }) => (
+    <div className="sb-row" style={{ alignItems: 'stretch' }}>
+      {(['light', 'dark'] as const).map((theme) => (
+        <section
+          key={theme}
+          data-kpzi-theme={theme}
+          aria-label={`${theme} theme`}
+          style={{
+            padding: 'var(--kpzi-space-6)',
+            borderRadius: 'var(--kpzi-radius-lg)',
+            border: 'var(--kpzi-border-width-thin) solid var(--kpzi-color-border)',
+            background: 'var(--kpzi-color-canvas)',
+            color: 'var(--kpzi-color-text)',
+          }}
+        >
+          <table style={{ borderCollapse: 'collapse' }}>
+            <thead>
+              <tr>
+                <th
+                  scope="col"
+                  style={{ paddingInlineEnd: 'var(--kpzi-space-4)', textAlign: 'start' }}
+                >
+                  Outlined (default)
+                </th>
+                <th scope="col" style={{ textAlign: 'start' }}>
+                  Filled (selected)
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {FILLED_PAIRS.map((name) => (
+                <tr key={name}>
+                  <td
+                    style={{
+                      paddingBlock: 'var(--kpzi-space-2)',
+                      paddingInlineEnd: 'var(--kpzi-space-4)',
+                    }}
+                  >
+                    <span className="sb-row">
+                      <kpzi-icon name={name} size={size}></kpzi-icon>
+                      <code>{name}</code>
+                    </span>
+                  </td>
+                  <td style={{ paddingBlock: 'var(--kpzi-space-2)' }}>
+                    <span className="sb-row">
+                      <kpzi-icon name={`${name}-filled` as KpziIconName} size={size}></kpzi-icon>
+                      <code>{name}-filled</code>
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ))}
+    </div>
+  ),
+};

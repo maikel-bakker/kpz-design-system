@@ -29,8 +29,8 @@ Use the `<kpzi-icon>` Web Component, or paste the icon's SVG with the `.kpzi-ico
 
 ## Style
 
-- One style: Rounded, outlined (fill 0), weight 400. Don't mix in filled, sharp or other icon families.
-- A filled variant (fill 1) for selected states, such as an active navigation item, is not part of the set yet. It will be added with the first component that needs it.
+- One style: Rounded, outlined (fill 0), weight 400. Don't mix in sharp or other icon families.
+- The only exception is the filled form (fill 1) of a few icons, for selected and toggled states: see [Filled icons](#filled-icons).
 - Icons are a single path in the Material 960-unit box (`viewBox="0 -960 960 960"`) with no colour of their own.
 
 ## Naming
@@ -39,6 +39,20 @@ Use the `<kpzi-icon>` Web Component, or paste the icon's SVG with the `.kpzi-ico
 - The module and SVG use the same name: `@kpzi/design-system/icons/arrow-back` and `@kpzi/design-system/icons/arrow-back.svg`. The module's export is the camelCase name plus `Icon` (`arrowBackIcon`), because some names (`delete`) are reserved words.
 - Name icons after what they show, not what they do here. The control around the icon names the action: an icon called `delete` can label "Remove from list".
 - Directional icons use the logical names Material provides (`arrow-back`, `arrow-forward`, `chevron-backward`, `chevron-forward`), never left and right, because they flip right-to-left.
+
+## Filled icons
+
+A few icons also come filled (Material Symbols fill 1): `favorite`, `home`, `person`, `settings`, `info` and `check-circle`. The filled form shows that something is selected or switched on; the outlined form is everything else.
+
+<Canvas of={IconStories.Filled} />
+
+- **Only for selected or toggled states.** A selected tab or navigation item, or a toggle that is on (a favourite heart). Never use a filled icon for emphasis, decoration or a primary action, and never mix filled and outlined icons in one group at rest: a filled icon reads as "selected" wherever it appears.
+- **A shape cue, not only a colour one.** Swapping outlined for filled changes the glyph, so the state is visible without colour (WCAG 1.4.1). Keep the other cues too (`aria-pressed`, `aria-selected` or `aria-current`, and the component's selected colour).
+- **Naming.** The filled form is the outlined name plus `-filled`: `favorite-filled`, `check-circle-filled`. It is a separate icon, imported one by one like the others (`@kpzi/design-system/icons/favorite-filled`, `favorite-filled.svg`); importing `favorite` does not bring the filled form along.
+- **Components swap the glyph.** A component that shows selection (toggle icon buttons, tabs with icons, navigation) draws the outlined icon unselected and the `-filled` one selected, and imports both. Until a component does that for you, swap it yourself on the state change: set `name="favorite-filled"` on `<kpzi-icon>`, or paste the other SVG. How Icon button takes a selected icon is open in [#108](https://github.com/maikel-bakker/kpz-design-system/issues/108).
+- **On demand.** The set ships a filled form only for icons that need one to show selection, not for every icon. Directional icons keep their mirroring in both forms.
+
+To request a filled icon, open an issue that names the icon and the component and selected state it is for. Adding it follows [Adding an icon](#adding-an-icon), with an entry `"<name>-filled": { "fill": true }` next to the outlined icon, which must already be in the set.
 
 ## Colour and themes
 
@@ -101,8 +115,8 @@ Icon-only actions use [Icon button](?path=/docs/components-icon-button--iconbutt
 ## Adding an icon
 
 1. Find the icon in [Material Symbols](https://fonts.google.com/icons?icon.style=Rounded). Check that no icon in the set already covers the meaning.
-2. Add its kebab-case name to `src/icons/icons.json`, with `"mirror": true` if it points in the reading direction.
-3. Run `npm run icons -- --fetch`. It downloads the Rounded, 24px SVG into `src/icons/svg/` and generates the module `src/icons/<name>.ts`.
+2. Add its kebab-case name to `src/icons/icons.json`, with `"mirror": true` if it points in the reading direction. A filled form for a selected state is `"<name>-filled": { "fill": true }` ([Filled icons](#filled-icons)).
+3. Run `npm run icons -- --fetch`. It downloads the Rounded, 24px SVG (fill 1 for a filled form) into `src/icons/svg/` and generates the module `src/icons/<name>.ts`.
 4. Commit the SVG and the module. `npm run lint` fails when a generated module is out of date.
 
 Apps register icons of their own with `registerIcon('name', { path, mirror })` from `@kpzi/design-system/icon`. Custom icons follow the same rules: one path in the 960-unit box, drawn for 24px, no colour of their own.
@@ -110,3 +124,7 @@ Apps register icons of their own with `registerIcon('name', { path, mirror })` f
 ## Licence
 
 Material Symbols are © Google, licensed under the Apache License 2.0. The licence ships with the SVGs in `src/icons/svg/LICENSE` and `dist/icons/LICENSE`.
+
+## Resolved decisions
+
+- **2026-12-19: Filled icons on demand.** Filled (fill 1) forms ship only for icons used to show selection or a toggled state, starting with `favorite`, `home`, `person`, `settings`, `info` and `check-circle`, as separate icons named `<name>-filled` from the same Material Symbols Rounded source, imported one by one. Components that show selection swap to the filled glyph when selected, which gives a toggle a non-colour cue. Chosen over a filled form of every icon (a larger set nobody uses) and none at all. Whether Icon button gets a selected-icon slot is open in [#108](https://github.com/maikel-bakker/kpz-design-system/issues/108). [#101](https://github.com/maikel-bakker/kpz-design-system/issues/101)

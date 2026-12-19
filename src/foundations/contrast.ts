@@ -153,8 +153,25 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
     'non-text',
     { note: 'Tertiary and secondary icon button icon on its hover and pressed state layer' },
   ),
-  ...pairs('text', ['surface-raised+hover', 'surface-raised+pressed'], 'non-text', {
-    note: 'Tonal icon button icon on its container under the hover and pressed state layer',
+  ...pairs('on-action-subtle', ['action-subtle'], 'text', {
+    note: 'Text and icons on a tonal container (tonal icon button, selected filter chip)',
+  }),
+  ...pairs('on-action-subtle', ['action-subtle+hover', 'action-subtle+pressed'], 'text', {
+    note: 'Text and icons on a tonal container under the hover and pressed state layer',
+  }),
+  ...pairs('action', ['action-subtle'], 'non-text', {
+    note: 'Selected tonal toggle (action fill) against the unselected tonal container',
+  }),
+  // The tonal container is quieter than 3:1 against the page, as in M3: the icon or label
+  // identifies the control. Recorded so the gap stays visible; never rely on the container alone.
+  ...pairs('action-subtle', SURFACES, 'non-text', {
+    note: 'Tonal container edge: below 3:1 by design; its content identifies the control',
+  }).map((pair) => ({ ...pair, knownFailure: true })),
+  ...pairs('text-inverse', ['surface-inverse'], 'text', {
+    note: 'Text and icons on an inverse surface (snackbar, plain tooltip)',
+  }),
+  ...pairs('action-inverse', ['surface-inverse'], 'text', {
+    note: 'Action text and icons on an inverse surface (snackbar action)',
   }),
 ];
 
