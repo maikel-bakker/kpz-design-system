@@ -10,7 +10,7 @@
 //
 // Usage: npm run build-storybook && npm run check-storybook
 /* global document, customElements -- used only in callbacks that Playwright runs in the page */
-import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright';
@@ -29,6 +29,27 @@ if (!existsSync(join(ROOT, 'index.json'))) {
 }
 
 const { entries } = JSON.parse(readFileSync(join(ROOT, 'index.json'), 'utf8'));
+
+// Every in-Storybook link (`?path=/docs/<id>` or `?path=/story/<id>`) in the docs and stories must
+// name an entry that exists. Component docs pages are named after their MDX file
+// (`components-checkbox--checkbox`), not `--docs`, so a guessed id is an easy mistake.
+const LINK = /\?path=\/(?:docs|story)\/([a-z0-9-]+--[a-z0-9-]+)/g;
+const linkSources = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return linkSources(path);
+    return /\.(mdx|tsx?|md)$/.test(entry.name) ? [path] : [];
+  });
+const brokenLinks = [...linkSources('src'), ...linkSources('.storybook'), 'README.md']
+  .filter((file) => existsSync(file))
+  .flatMap((file) =>
+    [...readFileSync(file, 'utf8').matchAll(LINK)]
+      .filter(([, id]) => !(id in entries))
+      .map(([, id]) => `${file}: ?path=…/${id} is not a Storybook entry`),
+  );
+if (brokenLinks.length) {
+  fail(`${brokenLinks.length} broken Storybook link(s):\n  ${brokenLinks.join('\n  ')}`);
+}
 const stories = Object.values(entries).filter(
   (entry) => entry.type === 'story' && entry.importPath.startsWith('./src/components/'),
 );

@@ -42,6 +42,8 @@ export default defineConfig({
         'text-field-react': 'src/components/text-field/react.tsx',
         select: 'src/components/select/index.ts',
         'select-react': 'src/components/select/react.tsx',
+        textarea: 'src/components/textarea/index.ts',
+        'textarea-react': 'src/components/textarea/react.tsx',
         ...iconEntries,
       },
     },

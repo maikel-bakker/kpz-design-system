@@ -83,6 +83,14 @@
       "types": "./dist/types/components/select/react.d.ts",
       "default": "./dist/select-react.js"
     },
+    "./textarea": {
+      "types": "./dist/types/components/textarea/index.d.ts",
+      "default": "./dist/textarea.js"
+    },
+    "./textarea/react": {
+      "types": "./dist/types/components/textarea/react.d.ts",
+      "default": "./dist/textarea-react.js"
+    },
     "./icons/*.svg": "./dist/icons/*.svg",
     "./icons/*": {
       "types": "./dist/types/icons/*.d.ts",
@@ -117,6 +125,8 @@
     "./dist/icon-react.js",
     "./dist/text-field.js",
     "./dist/text-field-react.js",
+    "./dist/textarea.js",
+    "./dist/textarea-react.js",
     "./dist/icons/*.js",
     "./dist/chunks/*.js",
     "./src/index.ts",
