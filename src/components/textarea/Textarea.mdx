@@ -92,7 +92,7 @@ import * as TextareaStories from './KpziTextarea.stories';
 
 <Canvas of={TextareaStories.AutoGrow} />
 
-**Auto-grow fallback.** `field-sizing: content` is supported in Chromium browsers (Chrome and Edge 123 and later) and Safari 26, not yet in Firefox. Where it is missing, an `auto-grow` field behaves like a default one: `rows` lines tall, with the resize handle and a scroll bar for longer text, so nothing is lost. KPZI does not size the field with JavaScript. Which browsers KPZI tests in is open ([#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)).
+**Auto-grow fallback.** `field-sizing: content` became Baseline newly available in 2026 (Chrome and Edge 123 and later, Safari 26, current Firefox), so it is not yet widely available, and the browser support policy treats it as a progressive enhancement ([#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)). Where it is missing, an `auto-grow` field behaves like a default one: `rows` lines tall, with the resize handle and a scroll bar for longer text, so nothing is lost. KPZI does not size the field with JavaScript.
 
 <Canvas of={TextareaStories.ResizeNone} />
 
@@ -450,12 +450,12 @@ Per field, set `rows` and `max-rows` (or, in the HTML/CSS layer, `--kpzi-textare
 
 - Native constraint errors are not shown or announced automatically; only an app-set `error` is. See [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80).
 - A `<label for>` outside the element does not name the textarea; use `label`. See [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86).
-- `auto-grow` needs `field-sizing: content` (Chromium 123+, Safari 26); elsewhere the field keeps its `rows` height with the resize handle. See [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35).
+- `auto-grow` needs `field-sizing: content` (Chrome and Edge 123+, Safari 26, current Firefox); in older browsers the field keeps its `rows` height with the resize handle. See [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35).
 - In the HTML/CSS layer, the row minimum is the `--kpzi-textarea-rows` custom property, not the `rows` attribute: CSS cannot read `rows` in every browser yet. Set both.
 - No character counter yet ([#90](https://github.com/maikel-bakker/kpz-design-system/issues/90)).
 - The element's text content is not its value, unlike a native `<textarea>`: use the `value` attribute.
 - React, controlled: when `onInput` maps the typed text back to the value already in state (for example, rejecting a character), React does not re-render, so the rejected character stays until the next accepted edit. Native React textareas reset it; custom elements do not get that. The same holds for the text field.
-- Tests: `change`, `tooShort` and `tooLong` follow trusted user edits only, which the interaction tests cannot produce; they are checked by hand. Hover, dragging the resize handle and the auto-grow fallback in Firefox are reviewed by eye.
+- Tests: `change`, `tooShort` and `tooLong` follow trusted user edits only, which the interaction tests cannot produce; they are checked by hand. Hover, dragging the resize handle and the auto-grow fallback in older browsers are reviewed by eye; the tests run auto-grow in Chromium, Firefox and WebKit.
 
 ## Related
 
@@ -468,8 +468,7 @@ Per field, set `rows` and `max-rows` (or, in the HTML/CSS layer, `--kpzi-textare
 - **External labels.** Whether a page `<label for>` pointing at a KPZI control should name its inner control. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
 - **Character counter.** A live counter for `maxlength`, shared with the text field. [#90](https://github.com/maikel-bakker/kpz-design-system/issues/90)
 - **Placeholder colour.** Whether placeholders get their own colour, distinct from a typed value in dark. [#95](https://github.com/maikel-bakker/kpz-design-system/issues/95)
-- **Browser support.** Which browsers KPZI tests in, and so how far the auto-grow fallback must go. [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)
 
 ## Resolved decisions
 
-- None yet.
+- **2026-12-19: Browser support.** KPZI supports Baseline widely available browsers, so auto-grow (`field-sizing`) stays a progressive enhancement with the fixed `rows` height as its fallback, and the tests run in Chromium, Firefox and WebKit. [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)

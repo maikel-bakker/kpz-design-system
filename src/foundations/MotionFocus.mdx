@@ -49,7 +49,7 @@ Motion is short and quiet: it confirms a state change or shows where something c
 
 ### Enter and exit with `@starting-style`
 
-Components animate elements that enter and leave the top layer or `display: none` with CSS alone: `@starting-style` gives the values to transition from, and `transition-behavior: allow-discrete` keeps `display` and `overlay` in place until the exit finishes. In browsers without `@starting-style`, the element appears and disappears without a transition, which is the same as reduced motion. Which browsers KPZI supports is decided in [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35).
+Components animate elements that enter and leave the top layer or `display: none` with CSS alone: `@starting-style` gives the values to transition from, and `transition-behavior: allow-discrete` keeps `display` and `overlay` in place until the exit finishes. In browsers without `@starting-style`, the element appears and disappears without a transition, which is the same as reduced motion. `@starting-style` and `transition-behavior` are not yet Baseline widely available, so under the browser support policy they are progressive enhancements: a transition never carries meaning ([#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)).
 
 ```css
 .kpzi-menu {

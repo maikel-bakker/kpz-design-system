@@ -17,7 +17,7 @@ npm install
 npm run storybook
 ```
 
-`npm install` also downloads Playwright's Chromium for the browser tests and installs the git hooks.
+`npm install` also downloads Playwright's Chromium, Firefox and WebKit for the browser tests (the tests run in all three) and installs the git hooks.
 
 ## How a change is built
 

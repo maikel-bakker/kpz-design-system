@@ -67,6 +67,17 @@ import { KpziButton } from '@kpzi/design-system/button/react';
 
 **Themes.** The page follows the operating system's light or dark setting. To force one, set `data-kpzi-theme="light"` or `"dark"` on `<html>` or on a section.
 
+## Browser support
+
+KPZI supports browsers that Baseline calls [widely available](https://web.dev/baseline): the browserslist query `baseline widely available`, which in December 2026 means Chrome and Edge 125, Firefox 127 and Safari 17.5 (macOS and iOS) or later. The package is built for those browsers.
+
+- Core behaviour uses only widely available web platform features. That includes `light-dark()` for the themes, so older browsers without it get no colours.
+- Newer features are progressive enhancements: without them a component still works, with less polish (for example no enter and exit transitions).
+- One exception: menus, tooltips and popovers will use CSS anchor positioning, which is not widely available yet. Until a fallback lands ([#118](https://github.com/maikel-bakker/kpz-design-system/issues/118)), they can open in the wrong place in Safari 18 and older, Firefox before 147 and Chromium before 125.
+- Every component is tested in Chromium, Firefox and WebKit, in both themes.
+
+The full policy, and how a new feature is checked, is in [foundations](.agents/design-system/foundations.md#browser-support).
+
 ## Package entry points
 
 | Import                                     | Contents                                                                                                      |

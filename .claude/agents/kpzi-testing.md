@@ -23,7 +23,7 @@ Follow `AGENTS.md` and your role section in `.agents/AGENT_TASKS.md` (source of 
 - Cover pointer, Enter and Space activation, disabled (including a disabled fieldset), loading or busy blocking, focus and `:focus-visible`, form submit and reset, announcements and accessible names, where relevant.
 - Your files are the component objects, `src/testing/` and the `*.interactions.stories.tsx` files. Do not change component source to make a test pass: report the gap to the coordinator and `kpzi-component`.
 - Never skip, delete or loosen a failing test to get a green run.
-- Run `npm run test-storybook`, `npm run typecheck` and `npm run lint`. If Playwright's Chromium is missing, say so and give `npx playwright install chromium`.
+- Run `npm run test-storybook`, `npm run typecheck` and `npm run lint`. The tests run in Chromium, Firefox and WebKit; if a Playwright browser is missing, say so and give `npx playwright install chromium firefox webkit`.
 
 ## Handoff
 
