@@ -191,7 +191,7 @@ export class FormControlController {
    * the control has the current props (`required`, `checked`, `value`, `disabled`).
    *
    * Native constraint errors are mirrored to the host's validity but never shown or marked
-   * `aria-invalid` here: when to show them is open (#80). Only an app-set `error` is shown.
+   * invalid: `aria-invalid` stays "false" until the app sets `error` (#80, decided).
    */
   sync(descriptions: FormControlDescriptions = {}): void {
     const error = descriptions.error ?? '';
@@ -210,8 +210,9 @@ export class FormControlController {
     if (shown) this.control.setAttribute('aria-describedby', shown.id);
     else this.control.removeAttribute('aria-describedby');
 
-    if (error) this.control.setAttribute('aria-invalid', 'true');
-    else this.control.removeAttribute('aria-invalid');
+    // "false" rather than absent: Chromium exposes a failed native constraint on some controls
+    // (a required <select>) as invalid when the attribute is missing, and other engines may too.
+    this.control.setAttribute('aria-invalid', error ? 'true' : 'false');
 
     this.#syncValidity(error);
   }
