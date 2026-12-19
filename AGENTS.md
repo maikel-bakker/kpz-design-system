@@ -65,18 +65,11 @@ Every component works right-to-left (Arabic, Hebrew, Persian, Urdu) without over
 
 ## Interaction tests
 
-Every component has interaction tests written with the Component Object Model. The rules are in `.agents/skills/interaction-testing/SKILL.md`. In short:
-
-- A component object per component, `src/components/<name>/kpzi-<name>.object.ts`, extending `KpziComponentObject` from `src/testing/`. It wraps queries (state getters) and actions (click, keyboard) and holds no assertions. Testing Library role queries do not reach into shadow roots, so tests use the object instead of querying the shadow DOM.
-- Play functions in `Kpzi<Name>.interactions.stories.tsx` (title `Components/<Name>/Interaction tests`) use only the object for the component, and every behavior is exported once per theme with `inTheme('light' | 'dark', story)`.
-- Tests run in headless Chromium, Firefox and WebKit through the Storybook Vitest addon: `npm run test-storybook` (`KPZI_TEST_BROWSERS=firefox` runs a subset). Every story runs twice per browser, with the OS in light and in dark mode, and the a11y addon (axe) fails a test on any violation (`test: 'error'`), so accessibility regressions block CI in both themes.
-- Write tests that hold in every engine: no assumptions that only Chromium meets (computed values, event order, focus quirks). A test is skipped in one browser only for a real browser limitation, with a comment naming it and an issue link, never by weakening the assertion. The browser support policy is in `.agents/design-system/foundations.md` ("Browser support").
-- A story that needs an exception turns off one axe rule in `parameters.a11y.config.rules` (`{ id: '<rule>', enabled: false }`), with the reason on the line above and a link to an issue if it can be fixed, like a lint disable comment. A story still in progress may use `parameters.a11y.test: 'todo'` (reported, not failing) and must not be merged that way.
-- When a component's internals change, update its object, not every test.
+Every component has interaction tests written with the Component Object Model; the full rules are in `.agents/skills/interaction-testing/SKILL.md`, which must be read before writing or changing tests. In short: a component object `src/components/<name>/kpzi-<name>.object.ts` (extending `KpziComponentObject` from `src/testing/`) wraps queries and actions and holds no assertions; play functions in `Kpzi<Name>.interactions.stories.tsx` use only that object, and export every behavior once per theme with `inTheme('light' | 'dark', story)`. Tests run in headless Chromium, Firefox and WebKit, each with the OS in light and in dark mode, and axe fails a story on any violation.
 
 ## Unit tests
 
-Non-visual code (`src/core/`, and any future utils) has Vitest unit tests next to it: `<file>.test.ts` or `<file>.test.tsx`. They run in the same headless Chromium, Firefox and WebKit as the Storybook tests (Vitest project `unit`), so custom elements, shadow DOM and constructable stylesheets behave as in a real browser. Import `describe`, `it` and `expect` from `vitest` explicitly. Give every test element a unique tag, because custom element registrations cannot be undone. Component behavior is tested through component objects and interaction stories, not unit tests.
+Non-visual code (`src/core/`, and any future utils) has Vitest unit tests next to it (`<file>.test.ts` or `.test.tsx`), run in the same three browsers (Vitest project `unit`). See "Unit tests" in `.agents/skills/interaction-testing/SKILL.md`. Component behavior is tested through component objects, not unit tests.
 
 ## Completion rule
 
@@ -100,36 +93,14 @@ Prettier (`prettier.config.js`) owns formatting for code, CSS, JSON, YAML and Ma
 - Fix the code rather than disabling a rule. A disable comment names the rule and says why on the line above it; unused disable comments are errors.
 - Change a project-wide rule in the config, with the reason next to it.
 
-## Commits
+## Commits, pull requests and releases
 
-Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<scope>): <subject>`, for example `feat(button): add destructive variant`. A husky `commit-msg` hook runs commitlint (`commitlint.config.js`), and the `pre-commit` hook runs the type check and the linters. CI lints the commits again.
+Read `.agents/skills/contributing-and-release/SKILL.md` before committing, opening a pull request, adding a package entry point or preparing a release. In short:
 
-- Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
-- Scope: the component name (`button`) or the area (`core`, `tokens`, `testing`, `storybook`, `docs`, `ci`, `deps`), in kebab-case.
-- A breaking change uses `!` after the type or scope (`feat(button)!: …`) and a `BREAKING CHANGE:` footer that says what to change. That footer becomes the migration note in the changelog; a longer migration guide goes in the component docs.
-
-## Branches and pull requests
-
-`main` is protected: every change lands through a pull request, and the CI jobs must pass first. Nobody pushes to `main` directly, agents included.
-
-- Branch from `main` with a name that matches the change: `<type>/<short-description>`, for example `feat/button-danger-variant`.
-- Open the PR with `gh pr create`. Its title is a Conventional Commit, because the PR is squash-merged and the title becomes the commit on `main`. CI lints the title.
-- Fill in the PR template's checklist and evidence. When the change is visible, add screenshots (before and after, light and dark) or a video for behaviour, under "Screenshots / video"; otherwise delete that section. A PR that settles a decision says `Closes #N`.
-- Merge with squash only. The branch is deleted after merging.
-
-## Releases
-
-The package is `@kpzi/design-system` on npm. Releases are automated with release-please (`.github/workflows/release.yml`, `release-please-config.json`):
-
-- On every push to `main`, release-please updates a release PR that bumps the version in `package.json` and writes the `CHANGELOG.md` entry from the Conventional Commits since the last release. `feat` and `fix` bump the version; before 1.0 a breaking change bumps the minor version.
-- Merging the release PR tags a GitHub release and publishes to npm through trusted publishing (OIDC, with provenance). No npm token is stored.
-- Do not edit `CHANGELOG.md` or the version by hand in feature PRs. The changelog is only as good as the commit messages, so write titles and `BREAKING CHANGE:` footers for the people who use the package.
-- `npm run build` builds the package into `dist/`; `npm run check-package` builds it and lints it with publint. `npm run size` checks each entry point against its brotli budget in `.size-limit.json`; a new entry point gets a budget, and raising one is a deliberate change explained in the PR. A new component adds an entry in `vite.lib.config.ts` and matching subpaths in `package.json` "exports". `package.json` "sideEffects" applies to this package's own `src/` files too, so a module that registers an element (a component's `index.ts`, which calls `defineElement`) must match an entry there; otherwise the production bundler drops the side-effect-only `import './index'` in its stories and the built Storybook shows unregistered elements. `src/components/*/index.ts` is listed for that reason, and `npm run check-storybook` (in CI) catches a regression. The build also writes `dist/custom-elements.json` (`scripts/build-manifest.mjs`) from each component's prop schema, the JSDoc on its keys and the class JSDoc (`@slot`, `@csspart`, `@fires`), so document the API there.
-- Merging a release PR publishes publicly, so it needs the user's explicit go-ahead.
-
-## CI and hosting
-
-`.github/workflows/ci.yml` runs on every pull request and push to `main`: commitlint, type check, linting, unit and interaction tests (one job per browser: Chromium, Firefox, WebKit), the package build with publint, bundle-size budgets, and the Storybook build. After the Storybook build, `npm run check-storybook` loads every component story from `storybook-static/` and fails if an element is not registered. A push to `main` that passes deploys `storybook-static` to GitHub Pages. Storybook is served from a sub-path, so links and assets in `.storybook/` must be relative (`./brand/…`, not `/brand/…`).
+- Commits follow Conventional Commits, `<type>(<scope>): <subject>` (scope: the component or the area, in kebab-case); a breaking change uses `!` and a `BREAKING CHANGE:` footer. Hooks run commitlint, the type check and the linters.
+- `main` is protected: branch as `<type>/<short-description>`, open the PR with `gh pr create` with a Conventional Commit title, fill in the template, squash-merge. Nobody pushes to `main`, agents included.
+- Releases are automated by release-please. Do not edit `CHANGELOG.md` or the version by hand. Merging a release PR publishes publicly and needs the user's explicit go-ahead.
+- A new component also needs a package entry point, `exports` and `sideEffects` entries and a size budget; `npm run new-component` prints them.
 
 ## Commands
 
@@ -147,3 +118,11 @@ The package is `@kpzi/design-system` on npm. Releases are automated with release
 - `npm run check-package` (build and lint the package with publint)
 - `npm run size` (bundle sizes against the budgets in `.size-limit.json`; run after `npm run build`)
 - `npm run new-component -- <name>` (scaffold a new component)
+
+### Running checks
+
+Run checks narrowly while iterating and fully once before calling work complete; long output costs time and context.
+
+- While iterating on one component: `KPZI_TEST_BROWSERS=chromium npx vitest run --project=storybook --bail=1 src/components/<name>`. A failure is printed once instead of once per browser and theme.
+- Before completion: the full `npm run test-storybook` (all browsers, both themes) and `npm run test-unit`.
+- Read the end of long output first (`2>&1 | tail -40`), and open the rest of the log only when the summary says something failed. `npm run build-storybook` and `npm run build` print a line per chunk; their tail is enough unless they fail.
