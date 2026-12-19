@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import '../button/index';
+import type {} from '../button/jsx';
 import './index';
 import type {} from './jsx';
 import { KpziCheckbox as KpziCheckboxReact } from './react';
