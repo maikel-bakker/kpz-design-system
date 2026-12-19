@@ -90,7 +90,7 @@ Four variants, named like Button's action weights where they map, plus `tonal`. 
   </thead>
   <tbody>
     <tr><td><code>primary</code></td><td>Filled</td><td><code>action</code> container, <code>on-action</code> icon</td><td>The one most important icon action in a context, such as <strong>Add</strong> or <strong>Send</strong>. Same look as a primary Button.</td></tr>
-    <tr><td><code>tonal</code></td><td>Filled tonal</td><td><code>surface-raised</code> container, <code>text</code> icon</td><td>A secondary action that needs more presence than an outline, such as a group of media controls on the canvas. No Button equivalent.</td></tr>
+    <tr><td><code>tonal</code></td><td>Filled tonal</td><td><code>action-subtle</code> container, <code>on-action-subtle</code> icon</td><td>A secondary action that needs more presence than an outline, such as a group of media controls on the canvas. No Button equivalent.</td></tr>
     <tr><td><code>secondary</code></td><td>Outlined</td><td>No fill, 1px <code>border-strong</code> outline, <code>text-muted</code> icon</td><td>Actions next to a primary, or where an icon alone needs a visible boundary. Same weight as a secondary Button.</td></tr>
     <tr><td><code>tertiary</code> (default)</td><td>Standard</td><td>No container, <code>text-muted</code> icon; the state layer shows on hover and press</td><td>App bars, toolbars, list rows, dialog close buttons. The quietest option, like a tertiary (text) Button.</td></tr>
   </tbody>
@@ -99,7 +99,7 @@ Four variants, named like Button's action weights where they map, plus `tonal`. 
 
 **Why Button's names.** Button calls M3 filled `primary`, M3 outlined `secondary` and M3 text `tertiary`. Using the same names for the matching icon button looks keeps one vocabulary of emphasis across both components, so `variant="primary"` means the same thing on both. `tonal` has no Button counterpart yet and keeps its M3 name. The choice is open for review: [Open decisions](#open-decisions).
 
-The tonal container is `surface-raised`, the M3 surface-container tone, because KPZI has no secondary-container colour yet. On a `surface-raised` card it blends into the card and only the icon shows; use `secondary` there. An unknown `variant` value falls back to `tertiary` without a warning.
+The tonal container is `action-subtle`, the M3 secondary-container tone, a quiet purple tint that reads on the canvas and on every surface. Like M3's, it is below 3:1 against the page, so the icon identifies the control; where the button needs a visible boundary, use `secondary`. An unknown `variant` value falls back to `tertiary` without a warning.
 
 ## Toggles
 
@@ -114,7 +114,7 @@ With `toggle`, the button has an on and an off state, exposed as `aria-pressed`.
   </thead>
   <tbody>
     <tr><td><code>primary</code></td><td><code>surface-raised</code> container, <code>action</code> icon</td><td><code>action</code> container, <code>on-action</code> icon</td></tr>
-    <tr><td><code>tonal</code></td><td><code>surface-raised</code> container, <code>text</code> icon</td><td><code>action</code> container, <code>on-action</code> icon</td></tr>
+    <tr><td><code>tonal</code></td><td><code>action-subtle</code> container, <code>on-action-subtle</code> icon</td><td><code>action</code> container, <code>on-action</code> icon</td></tr>
     <tr><td><code>secondary</code></td><td>Outline, <code>text-muted</code> icon</td><td><code>action</code> container without outline, <code>on-action</code> icon</td></tr>
     <tr><td><code>tertiary</code></td><td><code>text-muted</code> icon</td><td><code>action</code> icon</td></tr>
   </tbody>
@@ -137,7 +137,7 @@ With `toggle`, the button has an on and an off state, exposed as `aria-pressed`.
     <tr><th>State</th><th>Primary</th><th>Tonal</th><th>Secondary</th><th>Tertiary</th></tr>
   </thead>
   <tbody>
-    <tr><td>Rest</td><td><code>action</code> container</td><td><code>surface-raised</code> container</td><td>Outline</td><td>Icon only</td></tr>
+    <tr><td>Rest</td><td><code>action</code> container</td><td><code>action-subtle</code> container</td><td>Outline</td><td>Icon only</td></tr>
     <tr><td>Hover</td><td>Container steps to <code>action-hover</code></td><td>8% <code>action</code> layer over the container</td><td colSpan="2">8% <code>action</code> state layer in the circle</td></tr>
     <tr><td>Pressed</td><td>Container steps to <code>action-active</code></td><td>12% <code>action</code> layer over the container</td><td colSpan="2">12% <code>action</code> state layer in the circle</td></tr>
     <tr><td>Focus visible</td><td colSpan="4">3px <code>focus-ring-color</code> ring around the 40px circle with a 2px offset, on <code>:focus-visible</code> only. It appears immediately and sits on the surface around the button, never on a fill of its own colour.</td></tr>
@@ -179,7 +179,7 @@ Filled containers step to solid tones, so their hover and pressed colours are ex
 - **Keyboard.** Tab reaches the inner button (focus delegation); <kbd>Enter</kbd> and <kbd>Space</kbd> activate. A disabled icon button is skipped.
 - **Focus.** A 3px ring around the circle with a 2px offset, on `:focus-visible` only.
 - **Target size.** 44 × 44px, which meets WCAG 2.2 SC 2.5.8 (24px) and SC 2.5.5 (44px, AAA).
-- **Non-text contrast.** The icon is the information, so it meets 3:1 against its container in every state (WCAG 1.4.11); the records below. The tonal container is quieter than 3:1 against the canvas; the icon identifies the control, as in M3.
+- **Non-text contrast.** The icon is the information, so it meets 3:1 against its container in every state (WCAG 1.4.11); the records below. The tonal `action-subtle` container is quieter than 3:1 against the canvas and surfaces (light 1.06 to 1.29:1, dark 1.54 to 2.08:1); the icon identifies the control, as in M3. A selected tonal toggle switches to the `action` fill, 4.98:1 (light) and 5.45:1 (dark) against the unselected container, and changes the icon colour too.
 - **Tooltips.** Sighted users can't always tell what an icon does. A tooltip with the same text as `label` will be recommended once KPZI has one (positioning: [#98](https://github.com/maikel-bakker/kpz-design-system/issues/98)); until then prefer icons everyone knows, or a Button with text.
 - **Reduced motion.** Only short colour transitions; nothing moves.
 - **Forced colours.** The circle gets a `ButtonText` outline on `ButtonFace` (hover: `Highlight` outline), a selected toggle fills with `Highlight` and draws its icon in `HighlightText`, disabled uses `GrayText`, and the focus ring uses `Highlight`. State layers are not drawn.
@@ -204,7 +204,9 @@ Light theme:
     <tr><td>Primary rest / hover / pressed, any selected toggle</td><td><code>on-action</code> on <code>action</code> / <code>action-hover</code> / <code>action-active</code></td><td>6.44 / 9.33 / 13.15:1</td><td>3:1 pass</td></tr>
     <tr><td>Primary container boundary</td><td><code>action</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.28 / 6.44 / 5.60:1</td><td>3:1 pass</td></tr>
     <tr><td>Primary toggle off, rest / hover / pressed</td><td><code>action</code> on <code>surface-raised</code> / <code>surface-raised+hover</code> / <code>surface-raised+pressed</code></td><td>5.60 / 5.02 / 4.75:1</td><td>3:1 pass</td></tr>
-    <tr><td>Tonal rest / hover / pressed</td><td><code>text</code> on <code>surface-raised</code> / <code>surface-raised+hover</code> / <code>surface-raised+pressed</code></td><td>14.85 / 13.30 / 12.59:1</td><td>3:1 pass</td></tr>
+    <tr><td>Tonal rest / hover / pressed</td><td><code>on-action-subtle</code> on <code>action-subtle</code> / <code>action-subtle+hover</code> / <code>action-subtle+pressed</code></td><td>13.24 / 11.98 / 11.35:1</td><td>3:1 pass</td></tr>
+    <tr><td>Tonal toggle, selected vs unselected container</td><td><code>action</code> vs <code>action-subtle</code></td><td>4.98:1</td><td>3:1 pass</td></tr>
+    <tr><td>Tonal container edge</td><td><code>action-subtle</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>1.26 / 1.29 / 1.13:1</td><td>Below 3:1 by design (the icon identifies the control)</td></tr>
     <tr><td>Secondary and tertiary icon at rest</td><td><code>text-muted</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>9.11 / 9.34 / 8.13:1</td><td>3:1 pass</td></tr>
     <tr><td>Secondary and tertiary icon on hover</td><td><code>text-muted</code> vs <code>canvas+hover</code> / <code>surface+hover</code> / <code>surface-raised+hover</code></td><td>8.13 / 8.34 / 7.28:1</td><td>3:1 pass</td></tr>
     <tr><td>Secondary and tertiary icon pressed</td><td><code>text-muted</code> vs <code>canvas+pressed</code> / <code>surface+pressed</code> / <code>surface-raised+pressed</code></td><td>7.66 / 7.87 / 6.89:1</td><td>3:1 pass</td></tr>
@@ -230,7 +232,9 @@ Dark theme:
     <tr><td>Primary rest / hover / pressed, any selected toggle</td><td><code>on-action</code> on <code>action</code> / <code>action-hover</code> / <code>action-active</code></td><td>7.71 / 10.20 / 11.57:1</td><td>3:1 pass</td></tr>
     <tr><td>Primary container boundary</td><td><code>action</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.91 / 11.33 / 9.56:1</td><td>3:1 pass</td></tr>
     <tr><td>Primary toggle off, rest / hover / pressed</td><td><code>action</code> on <code>surface-raised</code> / <code>surface-raised+hover</code> / <code>surface-raised+pressed</code></td><td>9.56 / 8.02 / 7.30:1</td><td>3:1 pass</td></tr>
-    <tr><td>Tonal rest / hover / pressed</td><td><code>text</code> on <code>surface-raised</code> / <code>surface-raised+hover</code> / <code>surface-raised+pressed</code></td><td>12.57 / 10.55 / 9.60:1</td><td>3:1 pass</td></tr>
+    <tr><td>Tonal rest / hover / pressed</td><td><code>on-action-subtle</code> on <code>action-subtle</code> / <code>action-subtle+hover</code> / <code>action-subtle+pressed</code></td><td>7.19 / 6.09 / 5.68:1</td><td>3:1 pass</td></tr>
+    <tr><td>Tonal toggle, selected vs unselected container</td><td><code>action</code> vs <code>action-subtle</code></td><td>5.45:1</td><td>3:1 pass</td></tr>
+    <tr><td>Tonal container edge</td><td><code>action-subtle</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>2.00 / 2.08 / 1.75:1</td><td>Below 3:1 by design (the icon identifies the control)</td></tr>
     <tr><td>Secondary and tertiary icon at rest</td><td><code>text-muted</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.91 / 11.33 / 9.56:1</td><td>3:1 pass</td></tr>
     <tr><td>Secondary and tertiary icon on hover</td><td><code>text-muted</code> vs <code>canvas+hover</code> / <code>surface+hover</code> / <code>surface-raised+hover</code></td><td>9.39 / 9.93 / 8.02:1</td><td>3:1 pass</td></tr>
     <tr><td>Secondary and tertiary icon pressed</td><td><code>text-muted</code> vs <code>canvas+pressed</code> / <code>surface+pressed</code> / <code>surface-raised+pressed</code></td><td>8.62 / 9.11 / 7.30:1</td><td>3:1 pass</td></tr>
@@ -245,7 +249,7 @@ Dark theme:
 </table>
 </div>
 
-New pairs in the foundations record for this component: `text-muted` on the hover and pressed state layer over `canvas`, `surface` and `surface-overlay`, and `text` on `surface-raised+hover` and `surface-raised+pressed`.
+New pairs in the foundations record for this component: `text-muted` on the hover and pressed state layer over `canvas`, `surface` and `surface-overlay`. The tonal pairs (`on-action-subtle` on `action-subtle` and its hover and pressed state layers, `action` vs `action-subtle`, and the container edge) are shared with other tonal controls.
 
 ## HTML/CSS usage
 
@@ -414,7 +418,6 @@ Style the icon button by overriding component tokens, not by targeting the inter
 
 - A `tertiary` toggle shows its state by icon colour alone (`text-muted` off, `action` on: 1.45:1 between them in light, 1.00:1 in dark, a hue change only), which does not meet WCAG 1.4.1 with the same glyph in both states. So a tertiary toggle must change its glyph, or use another variant; every story here does ([#108](https://github.com/maikel-bakker/kpz-design-system/issues/108)). In forced colours the selected state fills with `Highlight`, so it is visible there.
 - No filled icon variants for a selected state (a filled heart); swap to another glyph instead.
-- The tonal container uses `surface-raised`, not a purple-tinted secondary container, and disappears on `surface-raised` cards.
 - One size only; no small or large icon button, and no wide or narrow widths (M3 expressive).
 - No tooltip: KPZI has no tooltip component yet ([#98](https://github.com/maikel-bakker/kpz-design-system/issues/98)).
 - No focus state layer: focus shows the ring only, like Button ([#83](https://github.com/maikel-bakker/kpz-design-system/issues/83)).
@@ -432,7 +435,6 @@ Style the icon button by overriding component tokens, not by targeting the inter
 ## Open decisions
 
 - **Variant names.** Button's weight names (`primary`, `secondary`, `tertiary`) plus `tonal`, chosen over the M3 names (`filled`, `outlined`, `standard`). [#99](https://github.com/maikel-bakker/kpz-design-system/issues/99)
-- **Secondary-container colour.** Tonal uses `surface-raised` until a purple-tinted container semantic (for example `action-subtle` / `on-action-subtle`) exists. [#100](https://github.com/maikel-bakker/kpz-design-system/issues/100)
 - **Tooltip and positioning.** Icon-only controls should get a tooltip with the same text as `label`. [#98](https://github.com/maikel-bakker/kpz-design-system/issues/98)
 - **Focus state layer.** Whether focus adds an M3 state layer (0.10) to the ring, here and on Button. [#83](https://github.com/maikel-bakker/kpz-design-system/issues/83)
 - **Selected tertiary toggle, disabled selected, 200% text size.** A non-colour cue for a selected tertiary toggle (glyph rule for now), a distinct disabled selected state, and pinning the icon size at large text sizes. [#108](https://github.com/maikel-bakker/kpz-design-system/issues/108)
@@ -440,4 +442,4 @@ Style the icon button by overriding component tokens, not by targeting the inter
 
 ## Resolved decisions
 
-- None yet.
+- **2026-12-19: Secondary-container colour.** The tonal variant uses the new `action-subtle` / `on-action-subtle` semantic colours (M3 secondary container and on-secondary-container) instead of `surface-raised` / `text`. The selected tonal toggle keeps the `action` fill. [#100](https://github.com/maikel-bakker/kpz-design-system/issues/100)

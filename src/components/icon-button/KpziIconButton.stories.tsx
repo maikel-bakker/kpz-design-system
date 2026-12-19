@@ -129,8 +129,8 @@ export const Playground: Story = {
 };
 
 /**
- * The four variants, highest emphasis first, on each surface they are meant for. Tonal sits on
- * `surface-raised`, so on a raised card its container blends in and only the icon shows.
+ * The four variants, highest emphasis first, on each surface they are meant for. The tonal
+ * container is `action-subtle`, a quiet purple tint that shows on every surface.
  */
 export const Variants: Story = {
   parameters: { controls: { disable: true }, layout: 'padded' },
