@@ -88,6 +88,15 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   ...pairs('border-strong', SURFACES, 'non-text', { note: 'Control boundaries' }),
   ...pairs('border-strong', layered('hover'), 'non-text', { note: 'Secondary hover border' }),
   ...pairs('action', layered('pressed'), 'non-text', { note: 'Secondary pressed border' }),
+  ...pairs('action', layered('hover'), 'non-text', {
+    note: 'Selected checkbox box on its hover and focus state layer',
+  }),
+  ...pairs('border-strong', layered('pressed'), 'non-text', {
+    note: 'Unselected checkbox outline on its pressed state layer',
+  }),
+  ...pairs('text-muted', ['surface-raised+hover', 'surface-raised+pressed'], 'non-text', {
+    note: 'Switch handle while off, on its track under the hover, focus and pressed state layer',
+  }),
   ...pairs('focus', SURFACES, 'non-text', { note: 'Focus ring' }),
   ...pairs('info', SURFACES, 'text', { note: 'Info text and icons' }),
   ...pairs('on-info', ['info'], 'text', { note: 'Filled info mark' }),
@@ -107,6 +116,12 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   ...pairs('danger', ['danger-subtle'], 'text', { note: 'Icon or link in a danger message' }),
   ...pairs('text-disabled', ['surface-disabled', 'canvas'], 'exempt', {
     note: 'Disabled controls are exempt (WCAG 1.4.3)',
+  }),
+  ...pairs('text', ['surface'], 'text', {
+    note: 'Text field value, label and hover outline on surface',
+  }),
+  ...pairs('text-muted', ['surface'], 'text', {
+    note: 'Text field placeholder, helper text and icons on surface',
   }),
 ];
 

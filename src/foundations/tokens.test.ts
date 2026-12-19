@@ -135,3 +135,34 @@ describe('breakpoints and the page grid', () => {
     expect(offBreakpoint).toEqual([]);
   });
 });
+
+describe('motion', () => {
+  it('has durations from fast to slow, in increasing order', () => {
+    const durations = tokensIn('motion.duration');
+    expect(durations.map((t) => t.path.replace('motion.duration.', ''))).toEqual([
+      'fast',
+      'normal',
+      'moderate',
+      'slow',
+    ]);
+    const ms = durations.map((t) => parseFloat(String(t.value)));
+    expect(ms).toEqual([...ms].sort((a, b) => a - b));
+  });
+
+  it('turns every duration to 0ms under reduced motion', () => {
+    const reduced = tokensCss.slice(tokensCss.indexOf('prefers-reduced-motion: reduce'));
+    for (const t of tokensIn('motion.duration')) {
+      expect(reduced).toContain(`${cssVarFor(t.path)}: 0ms;`);
+    }
+  });
+
+  it('has a standard curve and an enter and exit curve for each emphasis', () => {
+    expect(tokensIn('motion.easing').map((t) => t.path.replace('motion.easing.', ''))).toEqual([
+      'standard',
+      'standard-enter',
+      'standard-exit',
+      'emphasized-enter',
+      'emphasized-exit',
+    ]);
+  });
+});

@@ -1,0 +1,476 @@
+import { Meta, Canvas, Controls, ArgTypes } from '@storybook/addon-docs/blocks';
+import * as RadioStories from './KpziRadio.stories';
+
+<Meta of={RadioStories} />
+
+# Radio group
+
+**Status:** Draft, in review. The Web Component contract is implemented; the open decisions at the end of this page must be resolved before the status changes to Stable.
+
+`<kpzi-radio-group>` lets the user pick exactly one option from a short list, with each option a `<kpzi-radio>`. It comes in three layers: an HTML/CSS layer (`.kpzi-radio-group` and `.kpzi-radio` classes on a native `<fieldset>`, `<legend>`, `<label>` and `<input type="radio">`, no JavaScript), the `<kpzi-radio-group>` and `<kpzi-radio>` Web Components built on those same styles, and thin React adapters. The group is the form control: it holds the value, the keyboard behaviour, validity and the helper and error text. The visual reference is the Material 3 radio button; KPZI rules win where they differ.
+
+<Canvas of={RadioStories.Playground} />
+
+<Controls of={RadioStories.Playground} />
+
+**On this page:** When to use · Radio, checkbox or select · Anatomy · States · Behaviour · Keyboard · Content · Responsive · Accessibility · HTML/CSS usage · Web Component usage · React usage · API · Styling hooks · Known limitations · Related · Open decisions · Resolved decisions
+
+## When to use
+
+- Exactly one choice from two to about seven options, where seeing every option at once helps the user compare them: **Delivery: Standard / Express**, **Size: Small / Medium / Large**.
+- A choice with a sensible default you can preselect, so the user only acts to change it.
+- Options that need a short explanation each (the label wraps, the helper text explains the group).
+
+## When not to use
+
+- **Several options may be selected, or none.** Use checkboxes.
+- **One yes/no option.** Use a single checkbox (saved with the form) or a switch (applies at once). A two-radio **Yes / No** group is fine when both answers need to be explicit, for example in a survey.
+- **More than about seven options, or options the user knows by name** (country, time zone). Use a select or a searchable picker.
+- **Triggering an action or navigating.** Use buttons or links; selecting a radio should never submit or leave the page.
+
+### Radio, checkbox or select
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th></th><th>Radio group</th><th>Checkbox(es)</th><th>Select</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>How many can be chosen</td><td>Exactly one (none until the user picks)</td><td>Any number, including none</td><td>One (or several, as a multi-select)</td></tr>
+    <tr><td>Options visible</td><td>All, always</td><td>All, always</td><td>Only the selected one until opened</td></tr>
+    <tr><td>Good for</td><td>2 to about 7 options to compare</td><td>Independent options, consent</td><td>Long or familiar lists</td></tr>
+    <tr><td>Keyboard</td><td>One Tab stop; arrow keys move and select</td><td>One Tab stop per box; Space toggles</td><td>One Tab stop; arrows or typing</td></tr>
+  </tbody>
+</table>
+</div>
+
+### Anti-patterns
+
+- **A single radio.** It cannot be unselected. Use a checkbox.
+- **No label (legend).** Without the question, "Small, Medium, Large" means nothing to a screen reader user. Always set `label`.
+- **Selecting a radio to run an action** (filtering, submitting, navigating). Users expect to change their mind before anything happens.
+- **Colour as the only error cue.** The red outlines are backed by error text; always set `error` with a message.
+- **Interactive content in a label.** A link inside the label selects the radio as well as following the link. Put links in the helper text.
+
+## Anatomy
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Part</th><th>Element</th><th>Required</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Group host</td><td><code>{'<kpzi-radio-group>'}</code></td><td>Yes</td><td>Form-associated custom element, block by default. Owns the value, keyboard, validity and descriptions.</td></tr>
+    <tr><td>Group</td><td><code>{'<fieldset class="kpzi-radio-group" role="radiogroup">'}</code>, CSS part <code>group</code></td><td>Yes</td><td>No border, padding or margin. Labelled by the legend (<code>aria-labelledby</code>), described by the helper or error.</td></tr>
+    <tr><td>Legend</td><td><code>{'<legend class="kpzi-radio-group__legend">'}</code>, CSS part <code>legend</code></td><td>Yes</td><td>The <code>label</code> text: the question the radios answer. <code>type-title</code>. The group's accessible name.</td></tr>
+    <tr><td>Radio host</td><td><code>{'<kpzi-radio>'}</code>, in the default slot</td><td>Yes, 2 or more</td><td>Not form-associated. Focus is delegated to the inner input.</td></tr>
+    <tr><td>Row</td><td><code>{'<label class="kpzi-radio">'}</code>, CSS part <code>container</code></td><td>Yes</td><td>Wraps the circle and the text, so clicking either selects. At least 44px tall.</td></tr>
+    <tr><td>Circle</td><td>Native <code>{'<input type="radio" class="kpzi-radio__input">'}</code>, CSS part <code>input</code></td><td>Yes</td><td>20px, 2px outline; selected adds a 10px dot. Its <code>::before</code> is the 40px state layer and focus ring, its <code>::after</code> the dot.</td></tr>
+    <tr><td>Label text</td><td>Default slot of <code>{'<kpzi-radio>'}</code> inside <code>{'<span class="kpzi-radio__label">'}</code>, CSS part <code>label</code></td><td>Yes</td><td>Plain text. The radio's accessible name. Wraps on long content.</td></tr>
+    <tr><td>Helper text</td><td><code>{'<div class="kpzi-radio-group__helper">'}</code>, CSS part <code>helper</code></td><td>No</td><td>From <code>helper</code>. After the radios, linked to the group. Hidden while an error is shown.</td></tr>
+    <tr><td>Error text</td><td><code>{'<div class="kpzi-radio-group__error">'}</code>, CSS part <code>error</code></td><td>No</td><td>From <code>error</code>. Replaces the helper text.</td></tr>
+  </tbody>
+</table>
+</div>
+
+## States
+
+<Canvas of={RadioStories.States} />
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>State</th><th>Circle</th><th>Label</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Unselected</td><td>2px <code>border-strong</code> outline</td><td><code>text</code></td></tr>
+    <tr><td>Selected</td><td><code>action</code> outline and 10px <code>action</code> dot (scales in)</td><td><code>text</code></td></tr>
+    <tr><td>Hover</td><td>40px circle of <code>action</code> at 8% (<code>state-layer-hover</code>) behind the radio. Hovering the label counts.</td><td>unchanged</td></tr>
+    <tr><td>Pressed</td><td>The circle at 12% (<code>state-layer-pressed</code>)</td><td>unchanged</td></tr>
+    <tr><td>Focus visible</td><td>The circle at 8% plus a 3px <code>focus-ring-color</code> ring around it, no offset, on <code>:focus-visible</code> only</td><td>unchanged</td></tr>
+    <tr><td>Error (group)</td><td><code>danger</code> outline and dot; hover, pressed and focus circles use <code>danger</code></td><td><code>text</code>; the message is <code>danger</code></td></tr>
+    <tr><td>Disabled radio</td><td><code>text-disabled</code> outline and dot, no state layer</td><td><code>text-disabled</code></td></tr>
+    <tr><td>Disabled group</td><td>Every radio disabled</td><td>Legend and labels <code>text-disabled</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+Disabled wins over error. Only colours and the dot's scale transition, with `motion-duration-fast`; under reduced motion they change at once.
+
+<Canvas of={RadioStories.HelperAndError} />
+
+## Behaviour
+
+### Selection
+
+- Click or tap a circle or its label, press <kbd>Space</kbd> on the focused radio, or move with the arrow keys. Selecting one radio unselects the others. A selected radio cannot be unselected by the user, as native.
+- The group's `value` becomes the radio's `value` and reflects to the attribute; each radio's `checked` attribute follows. The group then fires `input` and `change`, once each, from its host. Radios fire no events of their own.
+- Changes from code fire no events: setting the group's `value`, or a radio's `checked`. Setting `value` to a value no radio has selects none.
+- Initial selection: the group's `value` attribute; without it, a `<kpzi-radio checked>` (the last one, as native markup). When both are present, the group's `value` wins.
+
+<Canvas of={RadioStories.Preselected} />
+
+### Form association
+
+`<kpzi-radio-group>` takes part in the nearest ancestor `<form>`, like a native radio group. The radios are not form-associated.
+
+<Canvas of={RadioStories.InForm} />
+
+- **Value.** The form data has `name=value` for the selected radio. With nothing selected, without a `name`, or when the selected radio is disabled, nothing is submitted.
+- **Reset.** `form.reset()` restores the value the group had when it was first connected. The `defaultValue` property reads and changes that default.
+- **Disabled.** `disabled` on the group, or an ancestor `<fieldset disabled>`, disables every radio, removes the group from the tab order and the form data, and bars it from validation. `disabled` on a radio disables only that radio; the arrow keys skip it.
+- **Required.** With `required` and nothing selected, the group is invalid (`validity.valueMissing`, with the browser's own message), so `form.checkValidity()` is false and `requestSubmit()` stops with the message on the focusable radio. `checkValidity()` and `reportValidity()` work on the host too.
+- **No automatic error display.** A required group with nothing selected does not turn red on its own: when to show native validation errors is open ([#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)). Show an error by setting `error`.
+- **Error.** A non-empty `error` shows the message, applies the error style to every radio, sets `aria-invalid="true"` on the group (and each radio) and makes the group invalid with that message (`customError`).
+- **Browser restore.** Back/forward navigation and autofill restore the selection through `formStateRestoreCallback`.
+
+## Keyboard
+
+The group is one Tab stop (roving tabindex): the selected radio, or the first enabled radio when none is selected.
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Key</th><th>Left-to-right</th><th>Right-to-left</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td colSpan={2}>Moves into and out of the group, to its one Tab stop.</td></tr>
+    <tr><td><kbd>ArrowDown</kbd></td><td colSpan={2}>Focuses and selects the next enabled radio; wraps from the last to the first.</td></tr>
+    <tr><td><kbd>ArrowUp</kbd></td><td colSpan={2}>Focuses and selects the previous enabled radio; wraps from the first to the last.</td></tr>
+    <tr><td><kbd>ArrowRight</kbd></td><td>Next, as <kbd>ArrowDown</kbd></td><td>Previous, as <kbd>ArrowUp</kbd></td></tr>
+    <tr><td><kbd>ArrowLeft</kbd></td><td>Previous, as <kbd>ArrowUp</kbd></td><td>Next, as <kbd>ArrowDown</kbd></td></tr>
+    <tr><td><kbd>Space</kbd></td><td colSpan={2}>Selects the focused radio if it is not selected.</td></tr>
+  </tbody>
+</table>
+</div>
+
+The arrow keys work the same in vertical and horizontal groups, as native radios do. Disabled and hidden radios are skipped; in a disabled group nothing is focusable. <kbd>Home</kbd> and <kbd>End</kbd> do nothing, as for native radios. Direction comes from the computed `direction` (the `dir` attribute on the page or an ancestor).
+
+## Content
+
+- **Legend: ask the question, short, in sentence case, without a full stop:** **Delivery**, **How often should we email you?**.
+- **Options: parallel, short, mutually exclusive.** Order them logically (size, frequency, price) rather than alphabetically, and start with the most common or safest choice.
+- **Preselect a default when one is sensible and harmless.** Do not preselect consent or a choice with cost.
+- **Make the error say how to fix it:** **Choose how you want to pay.**, not **Required**.
+- Long labels and legends wrap; the circle stays aligned with the first line. Long single words break anywhere to fit.
+
+<Canvas of={RadioStories.LongLabels} />
+
+## Responsive
+
+- Vertical (default) puts each radio on its own 44px row. Prefer it: it scans fastest and survives long labels and translation.
+- Horizontal (`orientation="horizontal"`) suits two to four short options. The radios wrap onto new lines when they do not fit, and the helper and error stay on their own line.
+- Right-to-left, the circle moves to the start (right) side, horizontal groups run right to left, and <kbd>ArrowLeft</kbd>/<kbd>ArrowRight</kbd> swap, with no extra code.
+
+<Canvas of={RadioStories.Horizontal} />
+
+<Canvas of={RadioStories.RightToLeft} />
+
+## Accessibility
+
+- **Group semantics.** The inner `<fieldset>` has `role="radiogroup"` and is labelled by its legend, so screen readers announce the question when focus enters the group. The helper or error is linked with `aria-describedby` on the group. `required` sets `aria-required="true"`, and `error` sets `aria-invalid="true"`, on the group.
+- **Radio semantics.** Each radio is a native `<input type="radio">` in its own shadow root: role radio, checked state, name from the slotted label text. Native radios in separate shadow roots do not group, so the group sets the roving tabindex and `aria-posinset` / `aria-setsize` on each ("2 of 3"), and `aria-invalid` on each while the group has an error (the error style cannot cross the shadow boundary otherwise).
+- **Why native inputs and not ARIA on the host.** A native input keeps the HTML/CSS layer identical (`:checked`, `:disabled`, `:focus-visible`), gives the label association and <kbd>Space</kbd> for free, and is what axe and screen readers understand best. `role="radio"` through `ElementInternals` on the host would need its own focus, state and styling hooks and would diverge from the plain-HTML layer.
+- **Do not set `aria-label` on the group host.** It is not forwarded, and the element logs a console warning once per page pointing you to `label`.
+- **Focus.** `group.focus()` focuses its Tab stop; `radio.focus()` focuses that radio. The focus ring is a 3px ring around the 40px state-layer circle, on `:focus-visible` only, with at least 3:1 contrast on every validated surface.
+- **Errors.** The message is text and is exposed as the group's validation message. It is not announced when it appears; it is read when focus enters the group (announcing is part of [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)).
+- **Target size.** Each row is at least 44px tall and includes the label text.
+- **Forced colours.** The circle uses a `CanvasText` outline; selected uses a `Highlight` outline and dot; disabled uses `GrayText`; the focus ring uses `Highlight`. The state layer is not drawn. In an error group the circles look the same, and the error message carries the error.
+- **Manual checks.** How screen readers announce the shadow-DOM radiogroup (group name and description on entry, "2 of 3") needs a manual check with NVDA, JAWS and VoiceOver; automated tests cannot cover it. The Chromium accessibility tree and real <kbd>Tab</kbd> order have been reviewed.
+
+### Contrast record
+
+The radio uses the same colour pairs as the checkbox, all in the foundations contrast record (WCAG 2.x relative luminance), which `npm run test-unit` checks. It has no theme code: it follows the page or the nearest `data-kpzi-theme`.
+
+<Canvas of={RadioStories.Themes} />
+
+Light theme:
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Pair</th><th>Ratio</th><th>Requirement</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Unselected outline: <code>border-strong</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>4.44 / 4.55 / 3.96:1</td><td>3:1 pass</td></tr>
+    <tr><td>Unselected outline on the hover and focus layer: <code>border-strong</code> vs <code>canvas+hover</code> / <code>surface+hover</code> / <code>surface-raised+hover</code></td><td>3.96 / 4.06 / 3.55:1</td><td>3:1 pass</td></tr>
+    <tr><td>Unselected outline on the pressed layer: <code>border-strong</code> vs <code>canvas+pressed</code> / <code>surface+pressed</code> / <code>surface-raised+pressed</code></td><td>3.73 / 3.83 / 3.36:1</td><td>3:1 pass</td></tr>
+    <tr><td>Selected outline and dot: <code>action</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.28 / 6.44 / 5.60:1</td><td>3:1 pass</td></tr>
+    <tr><td>Selected on the hover and focus layer: <code>action</code> vs <code>canvas+hover</code> / <code>surface+hover</code> / <code>surface-raised+hover</code></td><td>5.60 / 5.75 / 5.02:1</td><td>3:1 pass</td></tr>
+    <tr><td>Selected on the pressed layer: <code>action</code> vs <code>canvas+pressed</code> / <code>surface+pressed</code> / <code>surface-raised+pressed</code></td><td>5.28 / 5.42 / 4.75:1</td><td>3:1 pass</td></tr>
+    <tr><td>Error outline, dot and message: <code>danger</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.38 / 6.54 / 5.69:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Error radio on its own <code>danger</code> layer, hover / pressed, over <code>canvas</code> (computed, not in the automated record)</td><td>5.61 / 5.23:1</td><td>3:1 pass</td></tr>
+    <tr><td>Focus ring: <code>focus</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.28 / 6.44 / 5.60:1</td><td>3:1 pass</td></tr>
+    <tr><td>Legend and labels: <code>text</code> on <code>canvas</code> / <code>surface-raised</code></td><td>16.65 / 14.85:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Helper: <code>text-muted</code> on <code>canvas</code> / <code>surface-raised</code></td><td>9.11 / 8.13:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Disabled: <code>text-disabled</code> on <code>canvas</code></td><td>3.09:1</td><td>Exempt (disabled)</td></tr>
+  </tbody>
+</table>
+</div>
+
+Dark theme:
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Pair</th><th>Ratio</th><th>Requirement</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Unselected outline: <code>border-strong</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>5.87 / 6.10 / 5.14:1</td><td>3:1 pass</td></tr>
+    <tr><td>Unselected outline on the hover and focus layer: <code>border-strong</code> vs <code>canvas+hover</code> / <code>surface+hover</code> / <code>surface-raised+hover</code></td><td>5.05 / 5.35 / 4.32:1</td><td>3:1 pass</td></tr>
+    <tr><td>Unselected outline on the pressed layer: <code>border-strong</code> vs <code>canvas+pressed</code> / <code>surface+pressed</code> / <code>surface-raised+pressed</code></td><td>4.64 / 4.90 / 3.93:1</td><td>3:1 pass</td></tr>
+    <tr><td>Selected outline and dot: <code>action</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.91 / 11.33 / 9.56:1</td><td>3:1 pass</td></tr>
+    <tr><td>Selected on the hover and focus layer: <code>action</code> vs <code>canvas+hover</code> / <code>surface+hover</code> / <code>surface-raised+hover</code></td><td>9.39 / 9.94 / 8.02:1</td><td>3:1 pass</td></tr>
+    <tr><td>Selected on the pressed layer: <code>action</code> vs <code>canvas+pressed</code> / <code>surface+pressed</code> / <code>surface-raised+pressed</code></td><td>8.62 / 9.11 / 7.30:1</td><td>3:1 pass</td></tr>
+    <tr><td>Error outline, dot and message: <code>danger</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.89 / 11.31 / 9.54:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Error radio on its own <code>danger</code> layer, hover / pressed, over <code>canvas</code> (computed, not in the automated record)</td><td>9.42 / 8.58:1</td><td>3:1 pass</td></tr>
+    <tr><td>Focus ring: <code>focus</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.91 / 11.33 / 9.56:1</td><td>3:1 pass</td></tr>
+    <tr><td>Legend and labels: <code>text</code> on <code>canvas</code> / <code>surface-raised</code></td><td>14.35 / 12.57:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Helper: <code>text-muted</code> on <code>canvas</code> / <code>surface-raised</code></td><td>10.91 / 9.56:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Disabled: <code>text-disabled</code> on <code>canvas</code></td><td>4.08:1</td><td>Exempt (disabled)</td></tr>
+  </tbody>
+</table>
+</div>
+
+`surface-overlay` ratios are in the foundations record; all pass. The error state layer is tinted with `danger`, which the automated record cannot express yet, so those rows are computed by hand (the same values as the checkbox).
+
+## HTML/CSS usage
+
+The HTML/CSS layer is the radio group's visual styles as plain classes on native elements, for server-rendered HTML, other frameworks or prototypes. It lives in `src/components/radio/radio.css` (all components: `src/styles/components.css`) and needs the KPZI tokens loaded. Both Web Components adopt this exact stylesheet. Native radios with the same `name` group themselves, so the browser supplies the arrow keys, the single Tab stop, submission and reset.
+
+```html
+<fieldset class="kpzi-radio-group" aria-describedby="size-help">
+  <legend class="kpzi-radio-group__legend">Size</legend>
+  <label class="kpzi-radio">
+    <input class="kpzi-radio__input" type="radio" name="size" value="s" />
+    <span class="kpzi-radio__label">Small</span>
+  </label>
+  <label class="kpzi-radio">
+    <input class="kpzi-radio__input" type="radio" name="size" value="m" checked />
+    <span class="kpzi-radio__label">Medium</span>
+  </label>
+  <div class="kpzi-radio-group__helper" id="size-help">Sizes run small.</div>
+</fieldset>
+
+<!-- Error: on the group. role="radiogroup" makes aria-invalid valid on the fieldset. -->
+<fieldset
+  class="kpzi-radio-group kpzi-radio-group--horizontal"
+  role="radiogroup"
+  aria-invalid="true"
+  aria-describedby="pay-error"
+>
+  <legend class="kpzi-radio-group__legend">Payment method</legend>
+  <label class="kpzi-radio">
+    <input class="kpzi-radio__input" type="radio" name="pay" value="card" required />
+    <span class="kpzi-radio__label">Card</span>
+  </label>
+  <label class="kpzi-radio">
+    <input class="kpzi-radio__input" type="radio" name="pay" value="paypal" />
+    <span class="kpzi-radio__label">PayPal</span>
+  </label>
+  <div class="kpzi-radio-group__error" id="pay-error">Choose how you want to pay.</div>
+</fieldset>
+```
+
+<Canvas of={RadioStories.HtmlCss} />
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Class or state</th><th>Effect</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>.kpzi-radio-group</code></td><td>On the <code>{'<fieldset>'}</code>: removes the native border, padding, margin and min-content width; stacks the rows.</td></tr>
+    <tr><td><code>.kpzi-radio-group--horizontal</code></td><td>Rows side by side, wrapping. (<code>--vertical</code> is accepted and is the default.)</td></tr>
+    <tr><td><code>.kpzi-radio-group__legend</code></td><td>On the <code>{'<legend>'}</code>: the group label.</td></tr>
+    <tr><td><code>.kpzi-radio-group__helper</code>, <code>.kpzi-radio-group__error</code></td><td>Group description after the radios. They set no <code>display</code>, so <code>hidden</code> hides them. Link the visible one with <code>aria-describedby</code> on the fieldset.</td></tr>
+    <tr><td><code>.kpzi-radio</code></td><td>On the <code>{'<label>'}</code> that wraps the input and its text: the 44px row.</td></tr>
+    <tr><td><code>.kpzi-radio__input</code></td><td>On the native <code>{'<input type="radio">'}</code>: draws the circle, state layer and dot.</td></tr>
+    <tr><td><code>.kpzi-radio__label</code></td><td>The label text. Must directly follow the input.</td></tr>
+    <tr><td><code>:checked</code>, <code>:disabled</code>, <code>:focus-visible</code></td><td>Selected, disabled and focus styles on the input. <code>{'<fieldset disabled>'}</code> disables every radio and greys the legend.</td></tr>
+    <tr><td><code>[aria-invalid="true"]</code> on the fieldset</td><td>Error style on every radio. Use <code>role="radiogroup"</code> on the fieldset and link the error message. (<code>aria-invalid</code> on an input is also styled; the Web Component uses that inside its shadow roots.)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<Canvas of={RadioStories.HtmlCssParity} />
+
+## Web Component usage
+
+Importing the radio module registers both `<kpzi-radio-group>` and `<kpzi-radio>` (idempotent). Load `@kpzi/design-system/tokens.css` once per page; no page reset is needed.
+
+```ts
+import '@kpzi/design-system/radio';
+// or, for the classes and constants
+import { KpziRadioGroup, KpziRadio, KPZI_RADIO_GROUP_TAG } from '@kpzi/design-system/radio';
+```
+
+```html
+<form id="order">
+  <kpzi-radio-group name="delivery" label="Delivery" value="standard" helper="Express orders placed before 2 pm arrive the next working day.">
+    <kpzi-radio value="standard">Standard, 3 to 5 working days</kpzi-radio>
+    <kpzi-radio value="express">Express, next working day</kpzi-radio>
+  </kpzi-radio-group>
+  <kpzi-radio-group name="pay" label="Payment method" required>
+    <kpzi-radio value="card">Card</kpzi-radio>
+    <kpzi-radio value="paypal">PayPal</kpzi-radio>
+  </kpzi-radio-group>
+  <kpzi-button variant="primary" type="submit">Place order</kpzi-button>
+</form>
+
+<script type="module">
+  const pay = document.querySelector('kpzi-radio-group[name="pay"]');
+  document.getElementById('order').addEventListener('submit', (event) => {
+    if (!pay.value) {
+      event.preventDefault();
+      pay.error = 'Choose how you want to pay.';
+      pay.focus();
+    }
+  });
+  pay.addEventListener('change', () => (pay.error = ''));
+</script>
+```
+
+## React usage
+
+The React adapters are thin wrappers: they map camelCase props to attributes and forward `ref` to the host. Importing them registers both elements. Because `value` reflects, the group works controlled: pass `value` from state and update it in `onChange`.
+
+```tsx
+import { useState } from 'react';
+import { KpziRadio, KpziRadioGroup } from '@kpzi/design-system/radio/react';
+
+export function SizePicker() {
+  const [size, setSize] = useState('m');
+  return (
+    <KpziRadioGroup
+      label="Size"
+      name="size"
+      value={size}
+      orientation="horizontal"
+      onChange={(event) => setSize(event.currentTarget.value)}
+    >
+      <KpziRadio value="s">Small</KpziRadio>
+      <KpziRadio value="m">Medium</KpziRadio>
+      <KpziRadio value="l">Large</KpziRadio>
+    </KpziRadioGroup>
+  );
+}
+```
+
+<Canvas of={RadioStories.ReactAdapter} />
+
+`KpziRadioGroup` takes every group attribute below as a prop (`value`, `name`, `required`, `disabled`, `label`, `helper`, `error`, `orientation`) plus `onChange`, `onInput`, `children` and `ref`. `KpziRadio` takes `value`, `checked`, `disabled`, `children` and `ref`. Falsy values remove the attribute. `aria-label` is not a prop of either; use `label` on the group.
+
+## API
+
+### `<kpzi-radio-group>` attributes and properties
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Attribute</th><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>value</code></td><td><code>value</code></td><td><code>string</code></td><td><code>''</code></td><td>The selected radio's value. Reflects. Selects the radio with that value, or none.</td></tr>
+    <tr><td><code>name</code></td><td><code>name</code></td><td><code>string</code></td><td><code>''</code></td><td>Form field name.</td></tr>
+    <tr><td><code>required</code></td><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>A radio must be selected (<code>valueMissing</code>). Not shown visually (see #80).</td></tr>
+    <tr><td><code>disabled</code></td><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Disables every radio. An ancestor <code>{'<fieldset disabled>'}</code> has the same effect without setting the attribute.</td></tr>
+    <tr><td><code>label</code></td><td><code>label</code></td><td><code>string</code></td><td><code>''</code></td><td>Visible legend text and the group's accessible name. Required.</td></tr>
+    <tr><td><code>helper</code></td><td><code>helper</code></td><td><code>string</code></td><td><code>''</code></td><td>Helper text after the radios. Hidden while <code>error</code> is set.</td></tr>
+    <tr><td><code>error</code></td><td><code>error</code></td><td><code>string</code></td><td><code>''</code></td><td>Error message: error style, <code>aria-invalid="true"</code>, <code>customError</code> validity with this message.</td></tr>
+    <tr><td><code>orientation</code></td><td><code>orientation</code></td><td><code>'vertical' | 'horizontal'</code></td><td><code>'vertical'</code></td><td>Stacked rows or side by side, wrapping. Invalid values fall back to vertical.</td></tr>
+    <tr><td><code>aria-label</code> (host)</td><td>none</td><td><code>string</code></td><td>none</td><td>Not supported. Ignored, with a one-time console warning. Use <code>label</code>.</td></tr>
+    <tr><td>none</td><td><code>defaultValue</code></td><td><code>string</code></td><td>the first <code>value</code></td><td>What a form reset restores.</td></tr>
+    <tr><td>none</td><td><code>radios</code> (read-only)</td><td><code>HTMLElement[]</code></td><td>none</td><td>The group's <code>{'<kpzi-radio>'}</code> elements, in order (not those of a nested group).</td></tr>
+    <tr><td>none</td><td><code>form</code>, <code>labels</code>, <code>validity</code>, <code>validationMessage</code>, <code>willValidate</code> (read-only)</td><td></td><td>none</td><td>As for native controls.</td></tr>
+    <tr><td>none</td><td><code>checkValidity()</code>, <code>reportValidity()</code>, <code>focus()</code></td><td></td><td>none</td><td>Validity checks; <code>focus()</code> focuses the group's Tab stop.</td></tr>
+  </tbody>
+</table>
+</div>
+
+### `<kpzi-radio>` attributes and properties
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Attribute</th><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>value</code></td><td><code>value</code></td><td><code>string</code></td><td><code>'on'</code></td><td>The group's value while this radio is selected. Keep it unique in the group.</td></tr>
+    <tr><td><code>checked</code></td><td><code>checked</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Selected. Reflects and follows the group's <code>value</code>. Setting it from code selects this radio (no events); prefer the group's <code>value</code>.</td></tr>
+    <tr><td><code>disabled</code></td><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Disables this radio only; arrow keys skip it.</td></tr>
+  </tbody>
+</table>
+</div>
+
+### Slots, CSS parts and events
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Element</th><th>Kind</th><th>Name</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Group</td><td>Slot</td><td>default</td><td>The <code>{'<kpzi-radio>'}</code> options (wrappers allowed).</td></tr>
+    <tr><td>Group</td><td>CSS part</td><td><code>group</code>, <code>legend</code>, <code>helper</code>, <code>error</code></td><td>The fieldset, legend, helper and error text.</td></tr>
+    <tr><td>Group</td><td>Event</td><td><code>input</code>, <code>change</code></td><td>Bubble and composed, from the group host, in that order, when the user selects a radio (click, Space, arrows). Not for changes from code.</td></tr>
+    <tr><td>Radio</td><td>Slot</td><td>default</td><td>Visible label text; the accessible name.</td></tr>
+    <tr><td>Radio</td><td>CSS part</td><td><code>container</code>, <code>input</code>, <code>label</code></td><td>The row, the native input, the label wrapper.</td></tr>
+  </tbody>
+</table>
+</div>
+
+### Exports
+
+HTML/CSS layer: `src/components/radio/radio.css` (also in `src/styles/components.css`).
+
+From `@kpzi/design-system/radio` (and the package root): `KpziRadioGroup`, `KpziRadio` (classes), `KPZI_RADIO_GROUP_TAG`, `KPZI_RADIO_TAG`, `KPZI_RADIO_GROUP_DEFAULT_ORIENTATION`, `KPZI_RADIO_DEFAULT_VALUE` and the type `KpziRadioGroupOrientation`. From `@kpzi/design-system/radio/react`: `KpziRadioGroup`, `KpziRadio` (React components), `KpziRadioGroupProps` and `KpziRadioProps`.
+
+<ArgTypes of={RadioStories} />
+
+## Styling hooks
+
+Style the radios by overriding component tokens, not by targeting the internals. They are declared at `:root` and alias semantic tokens.
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Group</th><th>Tokens</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Radio size and layout</td><td><code>--kpzi-radio-size</code> (<code>space-5</code>, 20px), <code>--kpzi-radio-state-layer-size</code> (<code>space-10</code>, 40px), <code>--kpzi-radio-min-height</code> (<code>control-height-md</code>, 44px), <code>--kpzi-radio-gap</code> (<code>space-2</code>)</td></tr>
+    <tr><td>Radio type and colour</td><td><code>--kpzi-radio-label</code>, <code>-outline</code>, <code>-selected</code>, <code>-state-layer</code>, <code>-error</code>, <code>-disabled</code>, <code>-text</code></td></tr>
+    <tr><td>Radio focus and motion</td><td><code>--kpzi-radio-focus-ring-color</code>, <code>-focus-ring-width</code>, <code>-transition-duration</code>, <code>-transition-easing</code></td></tr>
+    <tr><td>Group</td><td><code>--kpzi-radio-group-legend</code> (<code>type-title</code>), <code>-legend-text</code>, <code>-legend-gap</code> (<code>space-1</code>), <code>-column-gap</code> (<code>space-4</code>), <code>-description</code> (<code>type-body-sm</code>), <code>-helper-text</code>, <code>-error</code>, <code>-disabled</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+The 2px outline is derived from `border-width-thin` and the 10px dot is half the radio size, because KPZI has no 2px border-width or 10px size token.
+
+## Known limitations
+
+- Native constraint errors (a required group with nothing selected) are not shown or announced automatically; only an app-set `error` is. See [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80).
+- An error message that appears is read when focus enters the group, not announced at once.
+- `<kpzi-radio>` works only inside a `<kpzi-radio-group>`. On its own it can be selected but never unselected, and is not submitted.
+- The group description (`aria-describedby` on the radiogroup) is read on entering the group by most screen readers but not on every radio; real screen reader output across shadow roots is a manual check.
+- The default selection is taken on first connection. A `checked` radio added later selects itself only if the group has no value; it does not change `defaultValue`.
+- If a selected radio's `value` changes, the group keeps its `value`, so that radio becomes unselected.
+- Hide an option with the `hidden` attribute on its `<kpzi-radio>`, or remove it. A radio hidden another way (CSS, a hidden wrapper) is skipped by the arrow keys but still counted in "2 of 3", and can be the group's Tab stop, which takes the group out of the Tab order.
+- <kbd>Enter</kbd> on a radio does not submit its form, unlike a native radio in Chromium (implicit submission). [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
+- Hover and pressed states are reviewed by eye; synthetic events in tests cannot trigger them.
+
+## Related
+
+- [Checkbox](?path=/docs/components-checkbox--checkbox): any number of options, or a single yes/no.
+- [Button](?path=/docs/components-button--button): submit the form the radio group is in.
+- Switch, Select and Text field: the other KPZI form controls (in progress).
+
+## Open decisions
+
+- **Validation error timing.** When form controls show native constraint errors (on submit, on blur, after the first interaction) and whether new errors are announced. [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)
+- **Enter submits the form.** Whether KPZI form controls implement implicit submission. [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
+
+## Resolved decisions
+
+- None yet.

@@ -393,10 +393,10 @@ type Story = StoryObj;
 const renders: Story = {
   render: () => <${tag}>${sample}</${tag}>,
   play: async ({ canvasElement, userEvent, step }) => {
-    const ${camel} = await ${Class}Object.find(canvasElement, '${sample}', { user: userEvent });
+    const component = await ${Class}Object.find(canvasElement, '${sample}', { user: userEvent });
     await step('Renders the HTML/CSS layer class with the default variant', async () => {
-      await expect(${camel}.inner.classList.contains('${cls}')).toBe(true);
-      await expect(${camel}.variant).toBe('default');
+      await expect(component.inner.classList.contains('${cls}')).toBe(true);
+      await expect(component.variant).toBe('default');
     });
   },
 };

@@ -2,4 +2,10 @@
 // Importing this module registers the custom elements. React adapters are exported from their
 // component folders (for example `./components/button/react`) so the core entry has no React dependency.
 export * from './components/button';
+export * from './components/checkbox';
 export * from './components/icon';
+export * from './components/radio';
+export * from './components/select';
+export * from './components/switch';
+export * from './components/text-field';
+export * from './components/textarea';

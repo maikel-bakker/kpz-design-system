@@ -60,7 +60,7 @@ Every component works right-to-left (Arabic, Hebrew, Persian, Urdu) without over
 - Use logical properties and values: `margin-inline-start`, `padding-block`, `inset-inline-end`, `border-start-start-radius`, `text-align: start`. Stylelint rejects left/right properties and values and 4-value shorthands in `src/**/*.css`. `width`, `height`, `top` and `bottom` stay allowed: they only change in vertical writing modes, which KPZI does not support.
 - Never write direction-specific CSS (`[dir='rtl']`, `:dir()`) in components; logical properties flip on their own, including inside shadow roots.
 - Review every story right-to-left too (Storybook toolbar: Direction).
-- Components whose behaviour depends on direction (arrow-key navigation in tabs, menus and sliders, where "next" flips) also run their interaction tests right-to-left. The test helper for that is added with the first such component.
+- Components whose behaviour depends on direction (arrow-key navigation in radio groups, tabs, menus and sliders, where "next" flips) also run their interaction tests right-to-left: wrap the story in `inDirection('rtl', story)` from `src/testing/` (it sets the Storybook Direction global and asserts the canvas is right-to-left), combined with `inTheme`, so each such behaviour runs in both themes in both directions. The radio group is the reference (`KpziRadio.interactions.stories.tsx`).
 - Directional icons (arrows, chevrons, send) mirror right-to-left; other icons do not. Mark them `"mirror": true` in `src/icons/icons.json`; `.kpzi-icon--mirror:dir(rtl)` in `icon.css` is the one sanctioned direction selector (Storybook: Foundations/Icons).
 
 ## Interaction tests

@@ -1,6 +1,6 @@
 {
   "name": "@kpzi/design-system",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Karpouzi (KPZI): a code-first design system of Web Components, semantic tokens and CSS, with React adapters.",
   "license": "MIT",
   "author": "Maikel Bakker",
@@ -35,6 +35,30 @@
       "types": "./dist/types/components/button/react.d.ts",
       "default": "./dist/button-react.js"
     },
+    "./checkbox": {
+      "types": "./dist/types/components/checkbox/index.d.ts",
+      "default": "./dist/checkbox.js"
+    },
+    "./checkbox/react": {
+      "types": "./dist/types/components/checkbox/react.d.ts",
+      "default": "./dist/checkbox-react.js"
+    },
+    "./radio": {
+      "types": "./dist/types/components/radio/index.d.ts",
+      "default": "./dist/radio.js"
+    },
+    "./radio/react": {
+      "types": "./dist/types/components/radio/react.d.ts",
+      "default": "./dist/radio-react.js"
+    },
+    "./switch": {
+      "types": "./dist/types/components/switch/index.d.ts",
+      "default": "./dist/switch.js"
+    },
+    "./switch/react": {
+      "types": "./dist/types/components/switch/react.d.ts",
+      "default": "./dist/switch-react.js"
+    },
     "./icon": {
       "types": "./dist/types/components/icon/index.d.ts",
       "default": "./dist/icon.js"
@@ -42,6 +66,30 @@
     "./icon/react": {
       "types": "./dist/types/components/icon/react.d.ts",
       "default": "./dist/icon-react.js"
+    },
+    "./text-field": {
+      "types": "./dist/types/components/text-field/index.d.ts",
+      "default": "./dist/text-field.js"
+    },
+    "./text-field/react": {
+      "types": "./dist/types/components/text-field/react.d.ts",
+      "default": "./dist/text-field-react.js"
+    },
+    "./select": {
+      "types": "./dist/types/components/select/index.d.ts",
+      "default": "./dist/select.js"
+    },
+    "./select/react": {
+      "types": "./dist/types/components/select/react.d.ts",
+      "default": "./dist/select-react.js"
+    },
+    "./textarea": {
+      "types": "./dist/types/components/textarea/index.d.ts",
+      "default": "./dist/textarea.js"
+    },
+    "./textarea/react": {
+      "types": "./dist/types/components/textarea/react.d.ts",
+      "default": "./dist/textarea-react.js"
     },
     "./icons/*.svg": "./dist/icons/*.svg",
     "./icons/*": {
@@ -69,13 +117,25 @@
     "./dist/index.js",
     "./dist/button.js",
     "./dist/button-react.js",
+    "./dist/checkbox.js",
+    "./dist/checkbox-react.js",
+    "./dist/switch.js",
+    "./dist/switch-react.js",
     "./dist/icon.js",
     "./dist/icon-react.js",
+    "./dist/text-field.js",
+    "./dist/text-field-react.js",
+    "./dist/textarea.js",
+    "./dist/textarea-react.js",
     "./dist/icons/*.js",
     "./dist/chunks/*.js",
     "./src/index.ts",
     "./src/components/*/index.ts",
-    "./src/icons/*.ts"
+    "./src/icons/*.ts",
+    "./dist/radio.js",
+    "./dist/radio-react.js",
+    "./dist/select.js",
+    "./dist/select-react.js"
   ],
   "engines": {
     "node": ">=20"

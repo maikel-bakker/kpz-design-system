@@ -149,8 +149,10 @@ Elevation is a shadow and a surface tone together ([#30](https://github.com/maik
 
 ## Motion
 
-- Durations: `--kpzi-motion-duration-fast` 100ms for control state changes (hover, pressed, colour), `--kpzi-motion-duration-normal` 200ms for small reveals. Easing: `--kpzi-motion-easing-standard` `cubic-bezier(0.2, 0, 0, 1)` (M3 standard).
-- Under `prefers-reduced-motion: reduce` every duration token resolves to 0ms at `:root`. Components must use the duration tokens rather than literal durations so the override applies automatically.
+- Durations: `fast` 100ms (control state changes, small exits), `normal` 200ms (small reveals, exits of menus and snackbars), `moderate` 300ms (enters of menus, popovers, snackbars and expanding sections; exits of dialogs), `slow` 400ms (enters of dialogs, sheets and drawers). An exit is shorter than its enter.
+- Easing (Material 3): `standard` `cubic-bezier(0.2, 0, 0, 1)` for state changes in place; `standard-enter` `(0, 0, 0, 1)` and `standard-exit` `(0.3, 0, 1, 1)` for small elements; `emphasized-enter` `(0.05, 0.7, 0.1, 1)` and `emphasized-exit` `(0.3, 0, 0.8, 0.15)` for large surfaces.
+- Enter and exit transitions animate `opacity` and at most a short `transform`, never layout properties. Elements entering the top layer or leaving `display: none` use `@starting-style` and `transition-behavior: allow-discrete`; without support they appear at once, like reduced motion.
+- Under `prefers-reduced-motion: reduce` every duration token resolves to 0ms at `:root`, enter and exit included. Components must use the duration tokens rather than literal durations so the override applies automatically.
 - Do not animate layout (size, position) for control state changes; transition colour, background and border only. Focus rings appear immediately. No ripple effect.
 
 ## Icons
@@ -197,6 +199,8 @@ Light theme:
 | `action-active` on `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed`           | 10.78 / 11.07 / 9.70 / 9.15:1 | 4.5:1 pass        |
 | `border-strong` vs `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`                   | 3.96 / 4.06 / 3.55 / 3.34:1   | 3:1 pass          |
 | `action` (pressed border) vs `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed` | 5.28 / 5.42 / 4.75 / 4.48:1   | 3:1 pass          |
+| `action` (checkbox) vs `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`               | 5.60 / 5.75 / 5.02 / 4.73:1   | 3:1 pass          |
+| `border-strong` vs `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed`           | 3.73 / 3.83 / 3.36 / 3.17:1   | 3:1 pass          |
 | `border-strong` vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                           | 4.44 / 4.55 / 3.96 / 3.72:1   | 3:1 pass          |
 | `focus` ring vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                              | 6.28 / 6.44 / 5.60 / 5.26:1   | 3:1 pass          |
 | `text` on `canvas` / `surface-raised` / `surface-overlay`                                                                | 16.65 / 14.85 / 13.94:1       | 4.5:1 pass        |
@@ -218,6 +222,9 @@ Light theme:
 | `on-danger-subtle` on `danger-subtle`                                                                                    | 12.77:1                       | 4.5:1 pass        |
 | `danger` on `danger-subtle`                                                                                              | 5.14:1                        | 4.5:1 pass        |
 | `text-disabled` on `surface-disabled` / `canvas`                                                                         | 2.44 / 3.09:1                 | exempt (disabled) |
+| `text-muted` (switch handle) vs `surface-raised+hover` / `surface-raised+pressed`                                        | 7.28 / 6.89:1                 | 3:1 pass          |
+| `text` (text field value, label, hover outline) on `surface`                                                             | 17.07:1                       | 4.5:1 pass        |
+| `text-muted` (text field placeholder, helper, icons) on `surface`                                                        | 9.34:1                        | 4.5:1 pass        |
 
 Dark theme:
 
@@ -232,6 +239,8 @@ Dark theme:
 | `action-active` on `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed`           | 12.92 / 13.66 / 10.95 / 9.56:1 | 4.5:1 pass        |
 | `border-strong` vs `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`                   | 5.05 / 5.35 / 4.32 / 3.78:1    | 3:1 pass          |
 | `action` (pressed border) vs `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed` | 8.62 / 9.11 / 7.30 / 6.37:1    | 3:1 pass          |
+| `action` (checkbox) vs `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`               | 9.39 / 9.94 / 8.02 / 7.02:1    | 3:1 pass          |
+| `border-strong` vs `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed`           | 4.64 / 4.90 / 3.93 / 3.43:1    | 3:1 pass          |
 | `border-strong` vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                           | 5.87 / 6.10 / 5.14 / 4.53:1    | 3:1 pass          |
 | `focus` ring vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                              | 10.91 / 11.33 / 9.56 / 8.42:1  | 3:1 pass          |
 | `text` on `canvas` / `surface-raised` / `surface-overlay`                                                                | 14.35 / 12.57 / 11.08:1        | 4.5:1 pass        |
@@ -253,6 +262,9 @@ Dark theme:
 | `on-danger-subtle` on `danger-subtle`                                                                                    | 7.17:1                         | 4.5:1 pass        |
 | `danger` on `danger-subtle`                                                                                              | 5.34:1                         | 4.5:1 pass        |
 | `text-disabled` on `surface-disabled` / `canvas`                                                                         | 2.70 / 4.08:1                  | exempt (disabled) |
+| `text-muted` (switch handle) vs `surface-raised+hover` / `surface-raised+pressed`                                        | 8.02 / 7.30:1                  | 3:1 pass          |
+| `text` (text field value, label, hover outline) on `surface`                                                             | 14.90:1                        | 4.5:1 pass        |
+| `text-muted` (text field placeholder, helper, icons) on `surface`                                                        | 11.33:1                        | 4.5:1 pass        |
 
 ## Component acceptance criteria
 
@@ -289,7 +301,6 @@ Each item is tracked in a GitHub issue labelled `decision`, where it is discusse
 - **High contrast.** Light and dark exist; a high-contrast theme does not. Forced-colors behaviour is relied on (outline focus, real borders) but not yet tested in Windows High Contrast. [#5](https://github.com/maikel-bakker/kpz-design-system/issues/5)
 - **Fonts for other scripts.** Noto Sans does not cover Arabic, Hebrew or CJK, which fall back to the system face. [#61](https://github.com/maikel-bakker/kpz-design-system/issues/61)
 - **Tertiary affordance.** Tertiary (M3 text) relies on colour and position to read as interactive at rest. Decide whether context is sufficient or whether a non-colour cue (underline) is needed in some placements. [#9](https://github.com/maikel-bakker/kpz-design-system/issues/9)
-- **Motion for enter and exit.** Motion has two durations and one easing, enough for control state changes but not for menus, dialogs and toasts. [#32](https://github.com/maikel-bakker/kpz-design-system/issues/32)
 - **Visual regression testing.** Nothing catches a rendering regression in either theme; only behaviour is tested. [#34](https://github.com/maikel-bakker/kpz-design-system/issues/34)
 - **Browser support.** No written support policy, and all tests run in Chromium only. [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)
 - **Server rendering.** The Web Components render in the browser only; server-rendered use is undocumented. [#37](https://github.com/maikel-bakker/kpz-design-system/issues/37)
@@ -308,3 +319,4 @@ Each item is tracked in a GitHub issue labelled `decision`, where it is discusse
 - **2026-12-18: Accessibility checks fail tests.** The a11y addon runs with `test: 'error'`, so an axe violation fails `npm run test-storybook` and CI. Every story runs in a light and a dark Chromium (`vitest.config.ts`), so the checks cover both themes. An exception turns off one axe rule per story, with the reason next to it. Right-to-left is not run through axe: its checks do not depend on direction. [#33](https://github.com/maikel-bakker/kpz-design-system/issues/33)
 - **2026-12-18: Right-to-left.** All source CSS uses logical properties and values, enforced by Stylelint (left/right properties and values and 4-value shorthands are rejected; width, height, top and bottom stay allowed). Storybook has a Direction toolbar, and every story is reviewed right-to-left. Interaction tests run right-to-left only for components whose behaviour depends on direction; icon mirroring is part of the icon system ([#3](https://github.com/maikel-bakker/kpz-design-system/issues/3)). Rules: "Right-to-left" in AGENTS.md. [#36](https://github.com/maikel-bakker/kpz-design-system/issues/36)
 - **2026-12-18: Token build pipeline.** `src/tokens/tokens.json` (moved from `.agents/design-system/`, converted to the DTCG `$`-keys) is the only source; `scripts/build-tokens.mjs` generates `src/styles/tokens.css`, and `npm run lint` fails on drift. A small script rather than Style Dictionary, because CSS is the only output and its `light-dark()` and typography rules need custom code either way; revisit if more outputs are needed. [#15](https://github.com/maikel-bakker/kpz-design-system/issues/15)
+- **2026-12-18: Motion scale.** Durations `fast` 100ms, `normal` 200ms, `moderate` 300ms and `slow` 400ms (t-shirt names kept, so existing tokens stay); Material 3's `standard`, `standard-enter`, `standard-exit`, `emphasized-enter` and `emphasized-exit` curves; reduced motion keeps every duration at 0ms rather than an opacity-only fade; `@starting-style` and `transition-behavior: allow-discrete` are allowed for enter and exit, degrading to an instant change. [#32](https://github.com/maikel-bakker/kpz-design-system/issues/32)

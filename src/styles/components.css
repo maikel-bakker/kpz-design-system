@@ -9,3 +9,9 @@
  */
 @import '../components/button/button.css' layer(kpzi.components);
 @import '../components/icon/icon.css' layer(kpzi.components);
+@import '../components/checkbox/checkbox.css' layer(kpzi.components);
+@import '../components/radio/radio.css' layer(kpzi.components);
+@import '../components/switch/switch.css' layer(kpzi.components);
+@import '../components/text-field/text-field.css' layer(kpzi.components);
+@import '../components/select/select.css' layer(kpzi.components);
+@import '../components/textarea/textarea.css' layer(kpzi.components);
