@@ -1,0 +1,378 @@
+/*
+ * KPZI Icon button: HTML/CSS layer.
+ *
+ * Standalone, class-based styles for a native <button> that holds one icon. No JavaScript and no
+ * shadow DOM needed. Name the button, hide the icon:
+ *
+ *   <button type="button" class="kpzi-icon-button" aria-label="Search">
+ *     <svg class="kpzi-icon" viewBox="0 -960 960 960" aria-hidden="true" focusable="false">…</svg>
+ *   </button>
+ *
+ * A toggle adds aria-pressed ("false" or "true"); the page flips it on click:
+ *
+ *   <button type="button" class="kpzi-icon-button kpzi-icon-button--primary"
+ *     aria-label="Favourite" aria-pressed="false">…</button>
+ *
+ * The <kpzi-icon-button> Web Component renders the same markup in its shadow root and adopts this
+ * exact stylesheet, so both look identical.
+ *
+ * Classes (BEM):
+ *   .kpzi-icon-button          block; on its own it is the default: tertiary (M3 standard)
+ *   .kpzi-icon-button--tertiary | --secondary | --tonal | --primary    emphasis, lowest first
+ *     tertiary  = M3 standard (no container), secondary = M3 outlined,
+ *     tonal     = M3 filled tonal, primary = M3 filled. The weight names match Button.
+ * States come from native semantics, not classes: :disabled, :focus-visible and aria-pressed
+ * ("true" selected, "false" unselected toggle; no aria-pressed is a plain action).
+ *
+ * Anatomy and target size: the native button is the 44px target (`target-size`, the KPZI minimum
+ * control height), with no paint of its own. Its ::before draws the 40px M3 container
+ * (`container-size`) centred in it: fill, outline, the hover and pressed state layer, and the focus
+ * ring, offset 2px from the circle. Adjacent icon buttons therefore never overlap their targets.
+ * The icon (24px, the default size of `.kpzi-icon`) sits above the circle and takes the button's
+ * `color` through currentColor.
+ *
+ * Rules:
+ * - Only `--kpzi-icon-button-*` component tokens and semantic `--kpzi-*` tokens. No palette primitives.
+ * - No shadow-only selectors (:host, ::slotted, :host-context). Those live in kpzi-icon-button.css.ts.
+ * - No theme-specific CSS: both themes come from the tokens.
+ * - No direction-specific CSS: directional icons mirror through `.kpzi-icon--mirror` (icon.css).
+ * - Modifiers come after the block and rely on source order at equal specificity, as in button.css.
+ * - Hover and pressed: filled containers (primary, a selected tonal or secondary toggle) step to
+ *   solid tones; other containers mix a state layer of `state-layer` over their fill, or over
+ *   whatever is behind them when they have none.
+ */
+
+.kpzi-icon-button {
+  position: relative;
+
+  /* Stacking context, so the container (z-index -1) paints behind the icon but inside the button. */
+  isolation: isolate;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--kpzi-icon-button-target-size);
+  height: var(--kpzi-icon-button-target-size);
+  margin: 0;
+  padding: 0;
+  vertical-align: middle;
+  border: 0;
+  background-color: var(--kpzi-color-transparent);
+  color: var(--kpzi-icon-button-tertiary-icon);
+  font: inherit;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--kpzi-icon-button-transition-duration)
+    var(--kpzi-icon-button-transition-easing);
+}
+
+/* The 40px container, centred in the 44px target. */
+.kpzi-icon-button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc((var(--kpzi-icon-button-target-size) - var(--kpzi-icon-button-container-size)) / 2);
+  box-sizing: border-box;
+  border: var(--kpzi-icon-button-border-width) solid var(--kpzi-color-transparent);
+  border-radius: var(--kpzi-icon-button-radius);
+  background-color: var(--kpzi-color-transparent);
+  pointer-events: none;
+  transition-property: background-color, border-color;
+  transition-duration: var(--kpzi-icon-button-transition-duration);
+  transition-timing-function: var(--kpzi-icon-button-transition-easing);
+}
+
+/* A pasted SVG never takes pointer events of its own, so the button is the event target. */
+.kpzi-icon-button svg {
+  pointer-events: none;
+}
+
+.kpzi-icon-button:focus {
+  outline: none;
+}
+
+/*
+ * The ring hugs the 40px circle, 2px away from it, on the surface around the button. It reaches
+ * 1px past the 44px target, so the focused button is raised: otherwise an adjacent button later in
+ * the source (gap 0) paints its container over the ring's outer edge.
+ */
+.kpzi-icon-button:focus-visible {
+  z-index: 1;
+}
+
+.kpzi-icon-button:focus-visible::before {
+  outline: var(--kpzi-icon-button-focus-ring-width) solid var(--kpzi-icon-button-focus-ring-color);
+  outline-offset: var(--kpzi-icon-button-focus-ring-offset);
+}
+
+.kpzi-icon-button:disabled {
+  cursor: default;
+}
+
+/* ---- Tertiary (M3 standard): the default. No container; a state layer on hover and press. ---- */
+
+.kpzi-icon-button,
+.kpzi-icon-button--tertiary {
+  color: var(--kpzi-icon-button-tertiary-icon);
+}
+
+.kpzi-icon-button:not(:disabled):hover::before,
+.kpzi-icon-button--tertiary:not(:disabled):hover::before {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-icon-button-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
+.kpzi-icon-button:not(:disabled):active::before,
+.kpzi-icon-button--tertiary:not(:disabled):active::before {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-icon-button-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
+    transparent
+  );
+}
+
+.kpzi-icon-button[aria-pressed='true'],
+.kpzi-icon-button--tertiary[aria-pressed='true'] {
+  color: var(--kpzi-icon-button-tertiary-icon-selected);
+}
+
+/* ---- Secondary (M3 outlined) ---- */
+
+.kpzi-icon-button--secondary {
+  color: var(--kpzi-icon-button-secondary-icon);
+}
+
+.kpzi-icon-button--secondary::before {
+  border-color: var(--kpzi-icon-button-secondary-border);
+}
+
+.kpzi-icon-button--secondary:not(:disabled):hover::before {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-icon-button-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
+.kpzi-icon-button--secondary:not(:disabled):active::before {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-icon-button-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
+    transparent
+  );
+}
+
+/* Selected toggle: a filled container without the outline (M3 outlined toggle, selected). */
+.kpzi-icon-button--secondary[aria-pressed='true'] {
+  color: var(--kpzi-icon-button-secondary-icon-selected);
+}
+
+.kpzi-icon-button--secondary[aria-pressed='true']::before {
+  border-color: var(--kpzi-icon-button-secondary-background-selected);
+  background-color: var(--kpzi-icon-button-secondary-background-selected);
+}
+
+.kpzi-icon-button--secondary[aria-pressed='true']:not(:disabled):hover::before {
+  border-color: var(--kpzi-icon-button-secondary-background-selected-hover);
+  background-color: var(--kpzi-icon-button-secondary-background-selected-hover);
+}
+
+.kpzi-icon-button--secondary[aria-pressed='true']:not(:disabled):active::before {
+  border-color: var(--kpzi-icon-button-secondary-background-selected-active);
+  background-color: var(--kpzi-icon-button-secondary-background-selected-active);
+}
+
+/* ---- Tonal (M3 filled tonal) ---- */
+
+.kpzi-icon-button--tonal {
+  color: var(--kpzi-icon-button-tonal-icon);
+}
+
+.kpzi-icon-button--tonal::before {
+  border-color: var(--kpzi-icon-button-tonal-background);
+  background-color: var(--kpzi-icon-button-tonal-background);
+}
+
+.kpzi-icon-button--tonal:not(:disabled):hover::before {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-icon-button-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    var(--kpzi-icon-button-tonal-background)
+  );
+}
+
+.kpzi-icon-button--tonal:not(:disabled):active::before {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-icon-button-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
+    var(--kpzi-icon-button-tonal-background)
+  );
+}
+
+.kpzi-icon-button--tonal[aria-pressed='true'] {
+  color: var(--kpzi-icon-button-tonal-icon-selected);
+}
+
+.kpzi-icon-button--tonal[aria-pressed='true']::before {
+  border-color: var(--kpzi-icon-button-tonal-background-selected);
+  background-color: var(--kpzi-icon-button-tonal-background-selected);
+}
+
+.kpzi-icon-button--tonal[aria-pressed='true']:not(:disabled):hover::before {
+  border-color: var(--kpzi-icon-button-tonal-background-selected-hover);
+  background-color: var(--kpzi-icon-button-tonal-background-selected-hover);
+}
+
+.kpzi-icon-button--tonal[aria-pressed='true']:not(:disabled):active::before {
+  border-color: var(--kpzi-icon-button-tonal-background-selected-active);
+  background-color: var(--kpzi-icon-button-tonal-background-selected-active);
+}
+
+/* ---- Primary (M3 filled) ---- */
+
+.kpzi-icon-button--primary {
+  color: var(--kpzi-icon-button-primary-icon);
+}
+
+.kpzi-icon-button--primary::before {
+  border-color: var(--kpzi-icon-button-primary-background);
+  background-color: var(--kpzi-icon-button-primary-background);
+}
+
+.kpzi-icon-button--primary:not(:disabled):hover::before {
+  border-color: var(--kpzi-icon-button-primary-background-hover);
+  background-color: var(--kpzi-icon-button-primary-background-hover);
+}
+
+.kpzi-icon-button--primary:not(:disabled):active::before {
+  border-color: var(--kpzi-icon-button-primary-background-active);
+  background-color: var(--kpzi-icon-button-primary-background-active);
+}
+
+/* Selected toggle: the plain filled look. Restated to outrank the bare block's selected rule. */
+.kpzi-icon-button--primary[aria-pressed='true'] {
+  color: var(--kpzi-icon-button-primary-icon);
+}
+
+/* Unselected toggle: a quiet container with an action icon (M3 filled toggle, unselected). */
+.kpzi-icon-button--primary[aria-pressed='false'] {
+  color: var(--kpzi-icon-button-primary-icon-unselected);
+}
+
+.kpzi-icon-button--primary[aria-pressed='false']::before {
+  border-color: var(--kpzi-icon-button-primary-background-unselected);
+  background-color: var(--kpzi-icon-button-primary-background-unselected);
+}
+
+.kpzi-icon-button--primary[aria-pressed='false']:not(:disabled):hover::before {
+  border-color: var(--kpzi-icon-button-primary-background-unselected);
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-icon-button-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    var(--kpzi-icon-button-primary-background-unselected)
+  );
+}
+
+.kpzi-icon-button--primary[aria-pressed='false']:not(:disabled):active::before {
+  border-color: var(--kpzi-icon-button-primary-background-unselected);
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-icon-button-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
+    var(--kpzi-icon-button-primary-background-unselected)
+  );
+}
+
+/* ---- Disabled: after every variant, so it wins at equal specificity ---- */
+
+.kpzi-icon-button:disabled,
+.kpzi-icon-button--tertiary:disabled,
+.kpzi-icon-button--secondary:disabled,
+.kpzi-icon-button--tonal:disabled,
+.kpzi-icon-button--primary:disabled {
+  color: var(--kpzi-icon-button-icon-disabled);
+}
+
+.kpzi-icon-button--secondary:disabled::before {
+  border-color: var(--kpzi-icon-button-border-disabled);
+  background-color: var(--kpzi-color-transparent);
+}
+
+.kpzi-icon-button--secondary[aria-pressed='true']:disabled::before,
+.kpzi-icon-button--tonal:disabled::before,
+.kpzi-icon-button--primary:disabled::before {
+  border-color: var(--kpzi-icon-button-background-disabled);
+  background-color: var(--kpzi-icon-button-background-disabled);
+}
+
+/* ---- Forced colours (Windows high contrast) ---- */
+
+@media (forced-colors: active) {
+  /*
+   * The container is a background, which forced colours would erase: draw every variant with
+   * system colours. The circle gets a ButtonText outline so its boundary stays visible, a
+   * selected toggle fills with Highlight, and the state layers are dropped.
+   */
+  .kpzi-icon-button,
+  .kpzi-icon-button--tertiary,
+  .kpzi-icon-button--secondary,
+  .kpzi-icon-button--tonal,
+  .kpzi-icon-button--primary,
+  .kpzi-icon-button[aria-pressed='false'] {
+    forced-color-adjust: none;
+    color: ButtonText;
+  }
+
+  /* The aria-pressed='false' selectors outrank the unselected primary toggle above. */
+  .kpzi-icon-button::before,
+  .kpzi-icon-button:not(:disabled):active::before,
+  .kpzi-icon-button[aria-pressed='false']::before,
+  .kpzi-icon-button[aria-pressed='false']:not(:disabled):active::before {
+    border-color: ButtonText;
+    background-color: ButtonFace;
+  }
+
+  .kpzi-icon-button:not(:disabled):hover::before,
+  .kpzi-icon-button[aria-pressed='false']:not(:disabled):hover::before {
+    border-color: Highlight;
+    background-color: ButtonFace;
+  }
+
+  .kpzi-icon-button[aria-pressed='true'] {
+    color: HighlightText;
+  }
+
+  .kpzi-icon-button[aria-pressed='true']::before,
+  .kpzi-icon-button[aria-pressed='true']:not(:disabled):hover::before,
+  .kpzi-icon-button[aria-pressed='true']:not(:disabled):active::before {
+    border-color: Highlight;
+    background-color: Highlight;
+  }
+
+  .kpzi-icon-button:disabled {
+    color: GrayText;
+  }
+
+  .kpzi-icon-button:disabled::before {
+    border-color: GrayText;
+    background-color: ButtonFace;
+  }
+
+  .kpzi-icon-button[aria-pressed='true']:disabled {
+    color: ButtonFace;
+  }
+
+  .kpzi-icon-button[aria-pressed='true']:disabled::before {
+    border-color: GrayText;
+    background-color: GrayText;
+  }
+
+  /* The button opts out of forced colours (above), so the ring colour has to be set here. */
+  .kpzi-icon-button:focus-visible::before {
+    outline-color: Highlight;
+  }
+}

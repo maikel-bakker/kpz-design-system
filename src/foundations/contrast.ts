@@ -123,6 +123,22 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   ...pairs('text-muted', ['surface'], 'text', {
     note: 'Text field placeholder, helper text and icons on surface',
   }),
+  ...pairs(
+    'text-muted',
+    [
+      'canvas+hover',
+      'surface+hover',
+      'surface-overlay+hover',
+      'canvas+pressed',
+      'surface+pressed',
+      'surface-overlay+pressed',
+    ],
+    'non-text',
+    { note: 'Tertiary and secondary icon button icon on its hover and pressed state layer' },
+  ),
+  ...pairs('text', ['surface-raised+hover', 'surface-raised+pressed'], 'non-text', {
+    note: 'Tonal icon button icon on its container under the hover and pressed state layer',
+  }),
 ];
 
 /** The pair's contrast ratio in one theme. */

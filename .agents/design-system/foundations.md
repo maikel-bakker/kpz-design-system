@@ -188,83 +188,87 @@ The pairs and their requirements are data in `src/foundations/contrast.ts`, whic
 
 Light theme:
 
-| Pair                                                                                                                     | Ratio                         | Requirement       |
-| ------------------------------------------------------------------------------------------------------------------------ | ----------------------------- | ----------------- |
-| `on-action` on `action` (primary rest)                                                                                   | 6.44:1                        | 4.5:1 pass        |
-| `on-action` on `action-hover`                                                                                            | 9.33:1                        | 4.5:1 pass        |
-| `on-action` on `action-active`                                                                                           | 13.15:1                       | 4.5:1 pass        |
-| `action` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                             | 6.28 / 6.44 / 5.60 / 5.26:1   | 4.5:1 pass        |
-| `action` fill boundary vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                    | 6.28 / 6.44 / 5.60 / 5.26:1   | 3:1 pass          |
-| `action-hover` on `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`                    | 8.11 / 8.33 / 7.26 / 6.85:1   | 4.5:1 pass        |
-| `action-active` on `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed`           | 10.78 / 11.07 / 9.70 / 9.15:1 | 4.5:1 pass        |
-| `border-strong` vs `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`                   | 3.96 / 4.06 / 3.55 / 3.34:1   | 3:1 pass          |
-| `action` (pressed border) vs `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed` | 5.28 / 5.42 / 4.75 / 4.48:1   | 3:1 pass          |
-| `action` (checkbox) vs `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`               | 5.60 / 5.75 / 5.02 / 4.73:1   | 3:1 pass          |
-| `border-strong` vs `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed`           | 3.73 / 3.83 / 3.36 / 3.17:1   | 3:1 pass          |
-| `border-strong` vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                           | 4.44 / 4.55 / 3.96 / 3.72:1   | 3:1 pass          |
-| `focus` ring vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                              | 6.28 / 6.44 / 5.60 / 5.26:1   | 3:1 pass          |
-| `text` on `canvas` / `surface-raised` / `surface-overlay`                                                                | 16.65 / 14.85 / 13.94:1       | 4.5:1 pass        |
-| `text-muted` on `canvas` / `surface-raised` / `surface-overlay`                                                          | 9.11 / 8.13 / 7.63:1          | 4.5:1 pass        |
-| `info` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                               | 6.29 / 6.45 / 5.61 / 5.27:1   | 4.5:1 pass        |
-| `on-info` on `info`                                                                                                      | 6.45:1                        | 4.5:1 pass        |
-| `on-info-subtle` on `info-subtle`                                                                                        | 13.32:1                       | 4.5:1 pass        |
-| `info` on `info-subtle`                                                                                                  | 5.01:1                        | 4.5:1 pass        |
-| `success` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                            | 6.32 / 6.48 / 5.64 / 5.29:1   | 4.5:1 pass        |
-| `on-success` on `success`                                                                                                | 6.48:1                        | 4.5:1 pass        |
-| `on-success-subtle` on `success-subtle`                                                                                  | 13.27:1                       | 4.5:1 pass        |
-| `success` on `success-subtle`                                                                                            | 5.02:1                        | 4.5:1 pass        |
-| `warning` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                            | 6.33 / 6.49 / 5.64 / 5.29:1   | 4.5:1 pass        |
-| `on-warning` on `warning`                                                                                                | 6.49:1                        | 4.5:1 pass        |
-| `on-warning-subtle` on `warning-subtle`                                                                                  | 13.25:1                       | 4.5:1 pass        |
-| `warning` on `warning-subtle`                                                                                            | 5.03:1                        | 4.5:1 pass        |
-| `danger` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                             | 6.38 / 6.54 / 5.69 / 5.34:1   | 4.5:1 pass        |
-| `on-danger` on `danger`                                                                                                  | 6.54:1                        | 4.5:1 pass        |
-| `on-danger-subtle` on `danger-subtle`                                                                                    | 12.77:1                       | 4.5:1 pass        |
-| `danger` on `danger-subtle`                                                                                              | 5.14:1                        | 4.5:1 pass        |
-| `text-disabled` on `surface-disabled` / `canvas`                                                                         | 2.44 / 3.09:1                 | exempt (disabled) |
-| `text-muted` (switch handle) vs `surface-raised+hover` / `surface-raised+pressed`                                        | 7.28 / 6.89:1                 | 3:1 pass          |
-| `text` (text field value, label, hover outline) on `surface`                                                             | 17.07:1                       | 4.5:1 pass        |
-| `text-muted` (text field placeholder, helper, icons) on `surface`                                                        | 9.34:1                        | 4.5:1 pass        |
+| Pair                                                                                                                                                             | Ratio                                     | Requirement       |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ----------------- |
+| `on-action` on `action` (primary rest)                                                                                                                           | 6.44:1                                    | 4.5:1 pass        |
+| `on-action` on `action-hover`                                                                                                                                    | 9.33:1                                    | 4.5:1 pass        |
+| `on-action` on `action-active`                                                                                                                                   | 13.15:1                                   | 4.5:1 pass        |
+| `action` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                                                                     | 6.28 / 6.44 / 5.60 / 5.26:1               | 4.5:1 pass        |
+| `action` fill boundary vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                                                            | 6.28 / 6.44 / 5.60 / 5.26:1               | 3:1 pass          |
+| `action-hover` on `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`                                                            | 8.11 / 8.33 / 7.26 / 6.85:1               | 4.5:1 pass        |
+| `action-active` on `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed`                                                   | 10.78 / 11.07 / 9.70 / 9.15:1             | 4.5:1 pass        |
+| `border-strong` vs `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`                                                           | 3.96 / 4.06 / 3.55 / 3.34:1               | 3:1 pass          |
+| `action` (pressed border) vs `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed`                                         | 5.28 / 5.42 / 4.75 / 4.48:1               | 3:1 pass          |
+| `action` (checkbox) vs `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`                                                       | 5.60 / 5.75 / 5.02 / 4.73:1               | 3:1 pass          |
+| `border-strong` vs `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed`                                                   | 3.73 / 3.83 / 3.36 / 3.17:1               | 3:1 pass          |
+| `border-strong` vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                                                                   | 4.44 / 4.55 / 3.96 / 3.72:1               | 3:1 pass          |
+| `focus` ring vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                                                                      | 6.28 / 6.44 / 5.60 / 5.26:1               | 3:1 pass          |
+| `text` on `canvas` / `surface-raised` / `surface-overlay`                                                                                                        | 16.65 / 14.85 / 13.94:1                   | 4.5:1 pass        |
+| `text-muted` on `canvas` / `surface-raised` / `surface-overlay`                                                                                                  | 9.11 / 8.13 / 7.63:1                      | 4.5:1 pass        |
+| `info` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                                                                       | 6.29 / 6.45 / 5.61 / 5.27:1               | 4.5:1 pass        |
+| `on-info` on `info`                                                                                                                                              | 6.45:1                                    | 4.5:1 pass        |
+| `on-info-subtle` on `info-subtle`                                                                                                                                | 13.32:1                                   | 4.5:1 pass        |
+| `info` on `info-subtle`                                                                                                                                          | 5.01:1                                    | 4.5:1 pass        |
+| `success` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                                                                    | 6.32 / 6.48 / 5.64 / 5.29:1               | 4.5:1 pass        |
+| `on-success` on `success`                                                                                                                                        | 6.48:1                                    | 4.5:1 pass        |
+| `on-success-subtle` on `success-subtle`                                                                                                                          | 13.27:1                                   | 4.5:1 pass        |
+| `success` on `success-subtle`                                                                                                                                    | 5.02:1                                    | 4.5:1 pass        |
+| `warning` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                                                                    | 6.33 / 6.49 / 5.64 / 5.29:1               | 4.5:1 pass        |
+| `on-warning` on `warning`                                                                                                                                        | 6.49:1                                    | 4.5:1 pass        |
+| `on-warning-subtle` on `warning-subtle`                                                                                                                          | 13.25:1                                   | 4.5:1 pass        |
+| `warning` on `warning-subtle`                                                                                                                                    | 5.03:1                                    | 4.5:1 pass        |
+| `danger` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                                                                     | 6.38 / 6.54 / 5.69 / 5.34:1               | 4.5:1 pass        |
+| `on-danger` on `danger`                                                                                                                                          | 6.54:1                                    | 4.5:1 pass        |
+| `on-danger-subtle` on `danger-subtle`                                                                                                                            | 12.77:1                                   | 4.5:1 pass        |
+| `danger` on `danger-subtle`                                                                                                                                      | 5.14:1                                    | 4.5:1 pass        |
+| `text-disabled` on `surface-disabled` / `canvas`                                                                                                                 | 2.44 / 3.09:1                             | exempt (disabled) |
+| `text-muted` (switch handle) vs `surface-raised+hover` / `surface-raised+pressed`                                                                                | 7.28 / 6.89:1                             | 3:1 pass          |
+| `text` (text field value, label, hover outline) on `surface`                                                                                                     | 17.07:1                                   | 4.5:1 pass        |
+| `text-muted` (text field placeholder, helper, icons) on `surface`                                                                                                | 9.34:1                                    | 4.5:1 pass        |
+| `text-muted` (icon button icon) vs `canvas+hover` / `surface+hover` / `surface-overlay+hover` / `canvas+pressed` / `surface+pressed` / `surface-overlay+pressed` | 8.13 / 8.34 / 6.86 / 7.66 / 7.87 / 6.50:1 | 3:1 pass          |
+| `text` (tonal icon button icon) vs `surface-raised+hover` / `surface-raised+pressed`                                                                             | 13.30 / 12.59:1                           | 3:1 pass          |
 
 Dark theme:
 
-| Pair                                                                                                                     | Ratio                          | Requirement       |
-| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------ | ----------------- |
-| `on-action` on `action` (primary rest)                                                                                   | 7.71:1                         | 4.5:1 pass        |
-| `on-action` on `action-hover`                                                                                            | 10.20:1                        | 4.5:1 pass        |
-| `on-action` on `action-active`                                                                                           | 11.57:1                        | 4.5:1 pass        |
-| `action` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                             | 10.91 / 11.33 / 9.56 / 8.42:1  | 4.5:1 pass        |
-| `action` fill boundary vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                    | 10.91 / 11.33 / 9.56 / 8.42:1  | 3:1 pass          |
-| `action-hover` on `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`                    | 12.42 / 13.13 / 10.60 / 9.29:1 | 4.5:1 pass        |
-| `action-active` on `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed`           | 12.92 / 13.66 / 10.95 / 9.56:1 | 4.5:1 pass        |
-| `border-strong` vs `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`                   | 5.05 / 5.35 / 4.32 / 3.78:1    | 3:1 pass          |
-| `action` (pressed border) vs `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed` | 8.62 / 9.11 / 7.30 / 6.37:1    | 3:1 pass          |
-| `action` (checkbox) vs `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`               | 9.39 / 9.94 / 8.02 / 7.02:1    | 3:1 pass          |
-| `border-strong` vs `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed`           | 4.64 / 4.90 / 3.93 / 3.43:1    | 3:1 pass          |
-| `border-strong` vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                           | 5.87 / 6.10 / 5.14 / 4.53:1    | 3:1 pass          |
-| `focus` ring vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                              | 10.91 / 11.33 / 9.56 / 8.42:1  | 3:1 pass          |
-| `text` on `canvas` / `surface-raised` / `surface-overlay`                                                                | 14.35 / 12.57 / 11.08:1        | 4.5:1 pass        |
-| `text-muted` on `canvas` / `surface-raised` / `surface-overlay`                                                          | 10.91 / 9.56 / 8.42:1          | 4.5:1 pass        |
-| `info` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                               | 10.90 / 11.32 / 9.56 / 8.42:1  | 4.5:1 pass        |
-| `on-info` on `info`                                                                                                      | 7.71:1                         | 4.5:1 pass        |
-| `on-info-subtle` on `info-subtle`                                                                                        | 7.25:1                         | 4.5:1 pass        |
-| `info` on `info-subtle`                                                                                                  | 5.48:1                         | 4.5:1 pass        |
-| `success` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                            | 10.93 / 11.35 / 9.58 / 8.44:1  | 4.5:1 pass        |
-| `on-success` on `success`                                                                                                | 7.76:1                         | 4.5:1 pass        |
-| `on-success-subtle` on `success-subtle`                                                                                  | 7.21:1                         | 4.5:1 pass        |
-| `success` on `success-subtle`                                                                                            | 5.46:1                         | 4.5:1 pass        |
-| `warning` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                            | 10.92 / 11.34 / 9.57 / 8.43:1  | 4.5:1 pass        |
-| `on-warning` on `warning`                                                                                                | 7.70:1                         | 4.5:1 pass        |
-| `on-warning-subtle` on `warning-subtle`                                                                                  | 7.24:1                         | 4.5:1 pass        |
-| `warning` on `warning-subtle`                                                                                            | 5.49:1                         | 4.5:1 pass        |
-| `danger` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                             | 10.89 / 11.31 / 9.54 / 8.41:1  | 4.5:1 pass        |
-| `on-danger` on `danger`                                                                                                  | 7.66:1                         | 4.5:1 pass        |
-| `on-danger-subtle` on `danger-subtle`                                                                                    | 7.17:1                         | 4.5:1 pass        |
-| `danger` on `danger-subtle`                                                                                              | 5.34:1                         | 4.5:1 pass        |
-| `text-disabled` on `surface-disabled` / `canvas`                                                                         | 2.70 / 4.08:1                  | exempt (disabled) |
-| `text-muted` (switch handle) vs `surface-raised+hover` / `surface-raised+pressed`                                        | 8.02 / 7.30:1                  | 3:1 pass          |
-| `text` (text field value, label, hover outline) on `surface`                                                             | 14.90:1                        | 4.5:1 pass        |
-| `text-muted` (text field placeholder, helper, icons) on `surface`                                                        | 11.33:1                        | 4.5:1 pass        |
+| Pair                                                                                                                                                             | Ratio                                     | Requirement       |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ----------------- |
+| `on-action` on `action` (primary rest)                                                                                                                           | 7.71:1                                    | 4.5:1 pass        |
+| `on-action` on `action-hover`                                                                                                                                    | 10.20:1                                   | 4.5:1 pass        |
+| `on-action` on `action-active`                                                                                                                                   | 11.57:1                                   | 4.5:1 pass        |
+| `action` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                                                                     | 10.91 / 11.33 / 9.56 / 8.42:1             | 4.5:1 pass        |
+| `action` fill boundary vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                                                            | 10.91 / 11.33 / 9.56 / 8.42:1             | 3:1 pass          |
+| `action-hover` on `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`                                                            | 12.42 / 13.13 / 10.60 / 9.29:1            | 4.5:1 pass        |
+| `action-active` on `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed`                                                   | 12.92 / 13.66 / 10.95 / 9.56:1            | 4.5:1 pass        |
+| `border-strong` vs `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`                                                           | 5.05 / 5.35 / 4.32 / 3.78:1               | 3:1 pass          |
+| `action` (pressed border) vs `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed`                                         | 8.62 / 9.11 / 7.30 / 6.37:1               | 3:1 pass          |
+| `action` (checkbox) vs `canvas+hover` / `surface+hover` / `surface-raised+hover` / `surface-overlay+hover`                                                       | 9.39 / 9.94 / 8.02 / 7.02:1               | 3:1 pass          |
+| `border-strong` vs `canvas+pressed` / `surface+pressed` / `surface-raised+pressed` / `surface-overlay+pressed`                                                   | 4.64 / 4.90 / 3.93 / 3.43:1               | 3:1 pass          |
+| `border-strong` vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                                                                   | 5.87 / 6.10 / 5.14 / 4.53:1               | 3:1 pass          |
+| `focus` ring vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                                                                      | 10.91 / 11.33 / 9.56 / 8.42:1             | 3:1 pass          |
+| `text` on `canvas` / `surface-raised` / `surface-overlay`                                                                                                        | 14.35 / 12.57 / 11.08:1                   | 4.5:1 pass        |
+| `text-muted` on `canvas` / `surface-raised` / `surface-overlay`                                                                                                  | 10.91 / 9.56 / 8.42:1                     | 4.5:1 pass        |
+| `info` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                                                                       | 10.90 / 11.32 / 9.56 / 8.42:1             | 4.5:1 pass        |
+| `on-info` on `info`                                                                                                                                              | 7.71:1                                    | 4.5:1 pass        |
+| `on-info-subtle` on `info-subtle`                                                                                                                                | 7.25:1                                    | 4.5:1 pass        |
+| `info` on `info-subtle`                                                                                                                                          | 5.48:1                                    | 4.5:1 pass        |
+| `success` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                                                                    | 10.93 / 11.35 / 9.58 / 8.44:1             | 4.5:1 pass        |
+| `on-success` on `success`                                                                                                                                        | 7.76:1                                    | 4.5:1 pass        |
+| `on-success-subtle` on `success-subtle`                                                                                                                          | 7.21:1                                    | 4.5:1 pass        |
+| `success` on `success-subtle`                                                                                                                                    | 5.46:1                                    | 4.5:1 pass        |
+| `warning` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                                                                    | 10.92 / 11.34 / 9.57 / 8.43:1             | 4.5:1 pass        |
+| `on-warning` on `warning`                                                                                                                                        | 7.70:1                                    | 4.5:1 pass        |
+| `on-warning-subtle` on `warning-subtle`                                                                                                                          | 7.24:1                                    | 4.5:1 pass        |
+| `warning` on `warning-subtle`                                                                                                                                    | 5.49:1                                    | 4.5:1 pass        |
+| `danger` text on `canvas` / `surface` / `surface-raised` / `surface-overlay`                                                                                     | 10.89 / 11.31 / 9.54 / 8.41:1             | 4.5:1 pass        |
+| `on-danger` on `danger`                                                                                                                                          | 7.66:1                                    | 4.5:1 pass        |
+| `on-danger-subtle` on `danger-subtle`                                                                                                                            | 7.17:1                                    | 4.5:1 pass        |
+| `danger` on `danger-subtle`                                                                                                                                      | 5.34:1                                    | 4.5:1 pass        |
+| `text-disabled` on `surface-disabled` / `canvas`                                                                                                                 | 2.70 / 4.08:1                             | exempt (disabled) |
+| `text-muted` (switch handle) vs `surface-raised+hover` / `surface-raised+pressed`                                                                                | 8.02 / 7.30:1                             | 3:1 pass          |
+| `text` (text field value, label, hover outline) on `surface`                                                                                                     | 14.90:1                                   | 4.5:1 pass        |
+| `text-muted` (text field placeholder, helper, icons) on `surface`                                                                                                | 11.33:1                                   | 4.5:1 pass        |
+| `text-muted` (icon button icon) vs `canvas+hover` / `surface+hover` / `surface-overlay+hover` / `canvas+pressed` / `surface+pressed` / `surface-overlay+pressed` | 9.39 / 9.93 / 7.02 / 8.62 / 9.11 / 6.37:1 | 3:1 pass          |
+| `text` (tonal icon button icon) vs `surface-raised+hover` / `surface-raised+pressed`                                                                             | 10.55 / 9.60:1                            | 3:1 pass          |
 
 ## Component acceptance criteria
 

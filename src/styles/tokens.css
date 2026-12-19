@@ -654,6 +654,57 @@
     --kpzi-select-option-background: var(--kpzi-color-surface-overlay);
     --kpzi-select-option-text: var(--kpzi-color-text);
 
+    /*
+     * Icon button (M3 icon button). Component tokens alias semantic tokens only. The 40px container
+     * is drawn by the button's ::before inside a 44px target. Variant names follow Button's action
+     * weights: primary = M3 filled, secondary = M3 outlined, tertiary = M3 standard; tonal = M3
+     * filled tonal.
+     */
+    --kpzi-icon-button-target-size: var(--kpzi-control-height-md);
+    --kpzi-icon-button-container-size: var(--kpzi-space-10);
+    --kpzi-icon-button-radius: var(--kpzi-radius-pill);
+    --kpzi-icon-button-border-width: var(--kpzi-border-width-thin);
+    --kpzi-icon-button-transition-duration: var(--kpzi-motion-duration-fast);
+    --kpzi-icon-button-transition-easing: var(--kpzi-motion-easing-standard);
+    --kpzi-icon-button-focus-ring-color: var(--kpzi-focus-ring-color);
+    --kpzi-icon-button-focus-ring-width: var(--kpzi-focus-ring-width);
+    --kpzi-icon-button-focus-ring-offset: var(--kpzi-focus-ring-offset);
+    --kpzi-icon-button-state-layer: var(--kpzi-color-action);
+    --kpzi-icon-button-icon-disabled: var(--kpzi-color-text-disabled);
+    --kpzi-icon-button-background-disabled: var(--kpzi-color-surface-disabled);
+    --kpzi-icon-button-border-disabled: var(--kpzi-color-border);
+
+    /* M3 filled icon button. */
+    --kpzi-icon-button-primary-background: var(--kpzi-color-action);
+    --kpzi-icon-button-primary-background-hover: var(--kpzi-color-action-hover);
+    --kpzi-icon-button-primary-background-active: var(--kpzi-color-action-active);
+    --kpzi-icon-button-primary-icon: var(--kpzi-color-on-action);
+    --kpzi-icon-button-primary-background-unselected: var(--kpzi-color-surface-raised);
+    --kpzi-icon-button-primary-icon-unselected: var(--kpzi-color-action);
+
+    /*
+     * M3 filled tonal icon button. Uses surface-raised until a secondary-container semantic colour
+     * exists.
+     */
+    --kpzi-icon-button-tonal-background: var(--kpzi-color-surface-raised);
+    --kpzi-icon-button-tonal-icon: var(--kpzi-color-text);
+    --kpzi-icon-button-tonal-background-selected: var(--kpzi-color-action);
+    --kpzi-icon-button-tonal-background-selected-hover: var(--kpzi-color-action-hover);
+    --kpzi-icon-button-tonal-background-selected-active: var(--kpzi-color-action-active);
+    --kpzi-icon-button-tonal-icon-selected: var(--kpzi-color-on-action);
+
+    /* M3 outlined icon button. */
+    --kpzi-icon-button-secondary-border: var(--kpzi-color-border-strong);
+    --kpzi-icon-button-secondary-icon: var(--kpzi-color-text-muted);
+    --kpzi-icon-button-secondary-background-selected: var(--kpzi-color-action);
+    --kpzi-icon-button-secondary-background-selected-hover: var(--kpzi-color-action-hover);
+    --kpzi-icon-button-secondary-background-selected-active: var(--kpzi-color-action-active);
+    --kpzi-icon-button-secondary-icon-selected: var(--kpzi-color-on-action);
+
+    /* M3 standard icon button: no container, a state layer on hover and press. */
+    --kpzi-icon-button-tertiary-icon: var(--kpzi-color-text-muted);
+    --kpzi-icon-button-tertiary-icon-selected: var(--kpzi-color-action);
+
     /* grid: the current window size class's values. */
     --kpzi-grid-columns: var(--kpzi-grid-compact-columns);
     --kpzi-grid-margin: var(--kpzi-grid-compact-margin);

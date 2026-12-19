@@ -67,6 +67,14 @@
       "types": "./dist/types/components/icon/react.d.ts",
       "default": "./dist/icon-react.js"
     },
+    "./icon-button": {
+      "types": "./dist/types/components/icon-button/index.d.ts",
+      "default": "./dist/icon-button.js"
+    },
+    "./icon-button/react": {
+      "types": "./dist/types/components/icon-button/react.d.ts",
+      "default": "./dist/icon-button-react.js"
+    },
     "./text-field": {
       "types": "./dist/types/components/text-field/index.d.ts",
       "default": "./dist/text-field.js"
@@ -123,6 +131,8 @@
     "./dist/switch-react.js",
     "./dist/icon.js",
     "./dist/icon-react.js",
+    "./dist/icon-button.js",
+    "./dist/icon-button-react.js",
     "./dist/text-field.js",
     "./dist/text-field-react.js",
     "./dist/textarea.js",
