@@ -1,0 +1,478 @@
+import { Meta, Canvas, Controls, ArgTypes } from '@storybook/addon-docs/blocks';
+import * as SelectStories from './KpziSelect.stories';
+
+<Meta of={SelectStories} />
+
+# Select
+
+**Status:** Draft, in review. The Web Component contract is implemented; the open decisions at the end of this page must be resolved before the status changes to Stable.
+
+`<kpzi-select>` lets the user pick one option from a list: a country, a delivery method, a size. It comes in three layers: an HTML/CSS layer (`.kpzi-select` classes on a native `<label>` and `<select>`, no JavaScript), the form-associated `<kpzi-select>` Web Component built on those same styles, and a thin React adapter. The closed field is drawn exactly like the [text field](?path=/docs/components-text-field--textfield): label above the outline, same height, outline, focus, error and disabled styles, helper and error text, required asterisk. The open list is the browser's own picker, so keyboard, touch, screen reader and mobile support are the platform's. Choosing several options (`multiple`) is not part of this component.
+
+<Canvas of={SelectStories.Playground} />
+
+<Controls of={SelectStories.Playground} />
+
+**On this page:** When to use · When not to use · Anatomy · States · Behaviour · Content · Responsive · Accessibility · HTML/CSS usage · Web Component usage · React usage · API · Styling hooks · Known limitations · Related · Open decisions · Resolved decisions
+
+## When to use
+
+- One choice from a list of known options, where the list is long enough that showing every option would take too much room: **Country**, **Province**, **Delivery method**.
+- A choice that most people leave at its default, so the options do not need to be visible: **Sort by**, **Language**.
+- Forms where the choice sits next to text fields and should look like them.
+
+### Select, radio group or combobox
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Use</th><th>When</th><th>Why</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><a href="?path=/docs/components-radio--radio">Radio group</a></td><td>2 to about 6 options, and the choice matters</td><td>Every option is visible without opening anything, so people can compare them; one click picks.</td></tr>
+    <tr><td><strong>Select</strong></td><td>About 7 to a few dozen options, or a choice with a sensible default</td><td>Compact; the browser's picker handles long lists, type-ahead and mobile wheels.</td></tr>
+    <tr><td>Combobox (not in KPZI yet)</td><td>Hundreds of options, or people know what they want to type</td><td>Filtering by typing beats scrolling. A select with 200 countries still works (type-ahead), but a combobox is faster.</td></tr>
+  </tbody>
+</table>
+</div>
+
+## When not to use
+
+- **Two to six options that people should compare.** Use a radio group: hidden options are easy to miss.
+- **Yes/no or on/off.** Use a checkbox or a switch.
+- **Several choices.** A multiple select is hard to use with a mouse and on touch; use a group of checkboxes.
+- **Navigation or actions.** A select is a form value. To go somewhere or do something, use links, buttons or a menu.
+- **Free text.** If the answer can be anything, use a text field.
+
+### Anti-patterns
+
+- **A select with one or two options.** Show the value as text, or use a radio group.
+- **The placeholder option as the label.** **Choose a country** in the field is not a name: always set `label`, and let the placeholder option ask for a choice.
+- **Options that change other parts of the form without warning.** If picking an option shows or hides fields, say so in the helper text.
+- **Colour as the only error cue.** The red outline is backed by error text; always set `error` with a message.
+- **Sorting that does not help.** Sort alphabetically unless a different order (most common first, size order) is clearly more useful.
+
+## Anatomy
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Part</th><th>Element</th><th>Required</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Host</td><td><code>{'<kpzi-select>'}</code></td><td>Yes</td><td>Form-associated custom element, block by default, as wide as its container. Focus is delegated to the inner select.</td></tr>
+    <tr><td>Options</td><td>Light-DOM <code>{'<option>'}</code>, <code>{'<optgroup>'}</code> (and <code>{'<hr>'}</code>) children of the host</td><td>Yes</td><td>Not rendered themselves: mirrored into the inner select (see Behaviour).</td></tr>
+    <tr><td>Field</td><td><code>{'<div class="kpzi-select">'}</code>, CSS part <code>container</code></td><td>Yes</td><td>Stacks the label, the control and the description with a 4px gap.</td></tr>
+    <tr><td>Label</td><td><code>{'<label class="kpzi-select__label">'}</code>, CSS part <code>label</code></td><td>Yes</td><td>From the <code>label</code> attribute. Above the outline, always visible. Names the select. A required select adds an asterisk.</td></tr>
+    <tr><td>Control</td><td><code>{'<div class="kpzi-select__control">'}</code>, CSS part <code>control</code></td><td>Yes</td><td>Wraps the select and draws the chevron.</td></tr>
+    <tr><td>Select</td><td>Native <code>{'<select class="kpzi-select__input">'}</code>, CSS part <code>select</code></td><td>Yes</td><td>The outlined field: at least 44px tall, 1px outline, 4px corners, 16px text padding, room for the chevron at the end. Carries the role, focus, value and validity, and the whole hit area.</td></tr>
+    <tr><td>Chevron</td><td><code>.kpzi-select__control::after</code></td><td>Yes</td><td>The <code>keyboard-arrow-down</code> icon, 24px, 12px from the end edge, in <code>text-muted</code>. Decorative; a click on it opens the picker. Not mirrored right-to-left.</td></tr>
+    <tr><td>Helper text</td><td><code>{'<div class="kpzi-select__helper">'}</code>, CSS part <code>helper</code></td><td>No</td><td>From <code>helper</code>. Under the field, aligned with the text inside it, linked with <code>aria-describedby</code>. Hidden while an error is shown.</td></tr>
+    <tr><td>Error text</td><td><code>{'<div class="kpzi-select__error">'}</code>, CSS part <code>error</code></td><td>No</td><td>From <code>error</code>. Replaces the helper text and is linked instead.</td></tr>
+  </tbody>
+</table>
+</div>
+
+The class names mirror the text field's, with `__input` on the `<select>` so the two read the same. The one structural difference: the text field's control holds optional icon slots, the select's control always draws the chevron. The control wrapper is required in the HTML/CSS layer because a `<select>` cannot carry `::after`.
+
+## States
+
+<Canvas of={SelectStories.States} />
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>State</th><th>Outline</th><th>Label</th><th>Selected text and chevron</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Rest</td><td>1px <code>border-strong</code></td><td><code>text</code></td><td><code>text</code>; an empty-value placeholder option <code>text-muted</code>; chevron <code>text-muted</code></td></tr>
+    <tr><td>Hover</td><td>1px <code>text</code> (M3 on-surface)</td><td>unchanged</td><td>unchanged</td></tr>
+    <tr><td>Focus (keyboard)</td><td>2px <code>focus</code> (the 1px border plus a 1px inset outline: the text does not move)</td><td><code>action</code></td><td>unchanged</td></tr>
+    <tr><td>Error</td><td>1px <code>danger</code> at rest and on hover, 2px with focus</td><td><code>danger</code></td><td>unchanged; the message below is <code>danger</code></td></tr>
+    <tr><td>Disabled</td><td>1px <code>border</code></td><td><code>text-disabled</code></td><td><code>text-disabled</code>, chevron too. Helper text keeps <code>text-muted</code>.</td></tr>
+    <tr><td>Required</td><td>unchanged</td><td>Followed by an asterisk, hidden from screen readers</td><td>unchanged</td></tr>
+    <tr><td>Disabled option</td><td colSpan={3}>Greyed out in the picker and cannot be picked, by the browser.</td></tr>
+  </tbody>
+</table>
+</div>
+
+Disabled wins over error. There is no read-only state: a native select has none. Only colours transition, with `motion-duration-fast` (100ms); with reduced motion they change at once. The field has no fill, so it sits on `canvas`, `surface`, `surface-raised` and `surface-overlay`. A pointer click focuses the select without the focus outline (the picker opens instead), as for buttons; keyboard focus shows it.
+
+<Canvas of={SelectStories.HelperAndError} />
+
+### Option groups
+
+<Canvas of={SelectStories.Optgroups} />
+
+Group related options with `<optgroup label="…">`. The browser shows the group label as a heading in the picker; a disabled group disables its options.
+
+## Behaviour
+
+### Options
+
+- Write the options as children of the host, as for a native select: `<option value="nl">Netherlands</option>`, optionally in `<optgroup label>`s, with `<hr>` separators where the browser supports them.
+- **Why they are mirrored.** An `<option>` only works as a direct child of a `<select>` (or its `<optgroup>`); it cannot be slotted into a `<select>` in a shadow root. So the element clones its `<option>`, `<optgroup>` and `<hr>` children into the inner select and keeps the copy in step with a `MutationObserver`: options added, removed or reordered, attribute changes (`value`, `disabled`, `selected`, `label`) and text changes all show up, batched per microtask. Reading `value`, `selectedIndex` or `validity` right after a change applies pending changes first, so code sees them at once.
+- **The selection is kept.** Re-mirroring keeps the selected value. If the selected option is removed, the default option is selected (see Form association).
+- **The light-DOM options follow the selection.** Each host option's `selected` property is updated when the selection changes, so `host.options` and `host.selectedOptions` read like a native select's.
+- Other children (text, `<div>`) are ignored. See Known limitations for what the mirror does not carry over.
+
+### Choosing and value
+
+- The inner element is a native `<select>`, so opening the picker, arrow keys, type-ahead, Home/End and the mobile picker are the platform's.
+- When the user picks an option, the host fires `input` and then `change`, once each. Listeners read `event.currentTarget.value`.
+- The `value` property is live: it is the selected option's value, and setting it selects the first option with that value. `selectedIndex` reads and sets the position. Changes made from code fire no events, as native.
+- The `value` attribute selects too, but a choice by the user does **not** write it back (as for the text field). Read the property.
+- **A value whose option does not exist yet waits.** Set `value` before the options load and the option is selected as soon as it is added. Until then the default option stays selected (unlike a native select, which shows nothing).
+
+### Placeholder option
+
+To ask for a choice with nothing chosen yet, start with an empty-value option: `<option value="">Choose a country</option>`. While it is selected, the field shows it in the placeholder colour (`text-muted`), and with `required` the select is invalid (`valueMissing`), because the HTML spec treats an empty-value first option of a required select as a placeholder. There is no `placeholder` attribute: the option is real content that needs translating with the others, and keeping it in the markup works the same in the HTML/CSS layer. Leave the placeholder option enabled, so a non-required choice can be undone.
+
+### Form association
+
+`<kpzi-select>` takes part in the nearest ancestor `<form>`, like a native select.
+
+<Canvas of={SelectStories.InAForm} />
+
+- **Value.** The form data has `name=value` for the selected option, also when the value is empty. With no option selected (no options), nothing is submitted. Without a `name`, nothing is submitted.
+- **Reset.** `form.reset()` restores the selection the element had when it was first connected: its `value` attribute (or the property React set before inserting it), otherwise the native default: the last option with a `selected` attribute, or the first enabled option. The `defaultValue` property reads and changes the value reset restores.
+- **Disabled.** `disabled`, or an ancestor `<fieldset disabled>`, disables the select, removes it from the tab order and the form data, and bars it from validation.
+- **Validation.** `required` works as on a native select: the empty placeholder option, or no option at all, is `valueMissing`. The element's `validity`, `validationMessage`, `checkValidity()` and `reportValidity()` mirror the select.
+- **No automatic error display.** An empty required select does not turn red on its own: when to show native validation errors is open ([#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)). Set `error` with a message, for example on submit, as the form story does.
+- **Error.** A non-empty `error` shows the message, applies the error style, sets `aria-invalid="true"` on the select and makes the element invalid with that message (`customError`).
+- **Enter.** Enter in a focused select does not submit the form, in KPZI or natively (on some platforms it opens the picker). Implicit submission for every control is [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87).
+- **Browser restore.** Back/forward navigation restores the value through `formStateRestoreCallback`.
+
+## Content
+
+- **Label: a short noun phrase in sentence case, without a colon:** **Country**, **Delivery**, **Size**.
+- **Options: short, parallel, front-loaded.** Put the distinguishing word first (**Express, next working day**, not **Next working day, express**), so type-ahead and scanning work. Sentence case, no full stops.
+- **Placeholder option: ask, do not label.** **Choose a country**, not **Country** or **Select…**.
+- **Helper text: what helps the choice:** **We ship to these countries.**, **Greece is sold out.**
+- **Error text: what to do:** **Choose the country we ship your order to.**, not **Invalid selection**.
+- **Long option text** is cut off with an ellipsis in the closed field; the picker shows it in full. Keep options short enough to read in the closed field at the width you give it.
+
+<Canvas of={SelectStories.LongContent} />
+
+<Canvas of={SelectStories.ManyOptions} />
+
+## Responsive
+
+- The host is a block as wide as its container. Set a `width` or `max-width` on the host (or a wrapper) that fits the longest common option.
+- The field is at least 44px tall (the touch target) and grows when the text size grows; the text is 16px, so mobile browsers do not zoom in on focus.
+- On phones and tablets the browser shows its own picker (a wheel or a sheet).
+- Right-to-left, the label, selected text, chevron and descriptions move to the other side with no extra code. The chevron points down in both directions.
+
+<Canvas of={SelectStories.RightToLeft} />
+
+## Accessibility
+
+- **Native semantics.** The inner element is a real `<select>`: role combobox (collapsed) with its listbox, the platform's keyboard and announcements. Do not add `role` or `tabindex` to the host.
+- **Accessible name.** The `label` attribute is rendered as a visible `<label for>` the select, which is its name. It is required: without it the select has no name, and the element warns once in the console. Do not set `aria-label` on the host: it is not forwarded, and the element warns once.
+- **External labels are not supported.** A `<label for="…">` in the page pointing at the host does not name the inner select. Use `label` ([#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)).
+- **Keyboard.** Tab focuses the select. Space, Enter or Alt+Down open the picker (depending on the platform); arrow keys, Home, End and typing the start of an option move through the options; Enter picks; Escape closes. On Windows and Linux the arrow keys also change the selection without opening the picker. All of this is the browser's.
+- **Required.** `required` sets `required` on the select, which screen readers announce. The visible asterisk is CSS generated content with empty alternative text (`content: ' *' / ''`), so it is not read as "star".
+- **Descriptions.** Helper or error text is linked with `aria-describedby`, so it is read after the name and value when the select gets focus. Only the visible one is linked.
+- **Errors.** `error` sets `aria-invalid="true"` and is the element's validation message. A new message is not announced when it appears; it is read on focus (part of [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)). Move focus to the first invalid field on submit.
+- **Focus.** `element.focus()` focuses the select; clicking the label does too. The 2px `focus` outline has at least 3:1 contrast on every validated surface, and the label turns `action`, so focus is not shown by colour alone.
+- **Target size.** The select is at least 44px tall and as wide as the field; the chevron does not take clicks, so the whole outline is the target.
+- **Disabled.** Removed from the tab order and exempt from contrast. Disabled options stay in the picker, greyed out, so people can see what exists; say why in the option text or helper text.
+- **Forced colours.** The outline is a real border, drawn 1px in `CanvasText`; focus draws it 2px in `Highlight`. The chevron is drawn in `CanvasText` (`GrayText` while disabled), because forced colours would otherwise erase it.
+- **Reduced motion.** With `prefers-reduced-motion: reduce`, the colour transitions drop to 0ms.
+
+### Contrast record
+
+The select uses the text field's colours and adds no new colour pair; every pair below is already in the foundations contrast record (WCAG 2.x relative luminance), which `npm run test-unit` checks. The option list, where the browser lets the page style it, is `text` on `surface-overlay`. The select has no theme code: it follows the page or the nearest `data-kpzi-theme`.
+
+<Canvas of={SelectStories.Themes} />
+
+Light theme:
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Pair</th><th>Ratio</th><th>Requirement</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Outline at rest: <code>border-strong</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>4.44 / 4.55 / 3.96 / 3.72:1</td><td>3:1 pass</td></tr>
+    <tr><td>Hover outline, selected text and label: <code>text</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>16.65 / 17.07 / 14.85 / 13.94:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Focus outline: <code>focus</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>6.28 / 6.44 / 5.60 / 5.26:1</td><td>3:1 pass</td></tr>
+    <tr><td>Focused label: <code>action</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>6.28 / 6.44 / 5.60 / 5.26:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Placeholder option, chevron and helper: <code>text-muted</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>9.11 / 9.34 / 8.13 / 7.63:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Error outline, label and message: <code>danger</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>6.38 / 6.54 / 5.69 / 5.34:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Disabled text, label and chevron: <code>text-disabled</code> on <code>canvas</code></td><td>3.09:1</td><td>Exempt (disabled)</td></tr>
+  </tbody>
+</table>
+</div>
+
+Dark theme:
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Pair</th><th>Ratio</th><th>Requirement</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Outline at rest: <code>border-strong</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>5.87 / 6.10 / 5.14 / 4.53:1</td><td>3:1 pass</td></tr>
+    <tr><td>Hover outline, selected text and label: <code>text</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>14.35 / 14.90 / 12.57 / 11.08:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Focus outline: <code>focus</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>10.91 / 11.33 / 9.56 / 8.42:1</td><td>3:1 pass</td></tr>
+    <tr><td>Focused label: <code>action</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>10.91 / 11.33 / 9.56 / 8.42:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Placeholder option, chevron and helper: <code>text-muted</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>10.91 / 11.33 / 9.56 / 8.42:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Error outline, label and message: <code>danger</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>10.89 / 11.31 / 9.54 / 8.41:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Disabled text, label and chevron: <code>text-disabled</code> on <code>canvas</code></td><td>4.08:1</td><td>Exempt (disabled)</td></tr>
+  </tbody>
+</table>
+</div>
+
+The disabled outline (`border`) is decorative and exempt with the disabled control. As in the text field, the placeholder option (`text-muted`) is close in lightness to a chosen option in the dark theme; its wording (**Choose a country**) is what tells them apart ([#95](https://github.com/maikel-bakker/kpz-design-system/issues/95)).
+
+## HTML/CSS usage
+
+The HTML/CSS layer is the select's visual styles as plain classes on native elements, for server-rendered HTML, other frameworks or prototypes. It lives in `src/components/select/select.css` (all components: `src/styles/components.css`) and needs the KPZI tokens loaded. `<kpzi-select>` adopts this exact stylesheet in its shadow root, so the two render the same.
+
+```html
+<div class="kpzi-select">
+  <label class="kpzi-select__label" for="country">Country</label>
+  <div class="kpzi-select__control">
+    <select
+      class="kpzi-select__input"
+      id="country"
+      name="country"
+      autocomplete="country"
+      required
+      aria-describedby="country-help"
+    >
+      <option value="">Choose a country</option>
+      <option value="be">Belgium</option>
+      <option value="nl">Netherlands</option>
+    </select>
+  </div>
+  <div class="kpzi-select__helper" id="country-help">We ship to these countries.</div>
+</div>
+
+<!-- Error -->
+<div class="kpzi-select">
+  <label class="kpzi-select__label" for="delivery">Delivery</label>
+  <div class="kpzi-select__control">
+    <select
+      class="kpzi-select__input"
+      id="delivery"
+      name="delivery"
+      aria-invalid="true"
+      aria-describedby="delivery-error"
+    >
+      <option value="standard">Standard, 3 to 5 working days</option>
+      <option value="express" selected>Express, next working day</option>
+    </select>
+  </div>
+  <div class="kpzi-select__error" id="delivery-error">
+    Express delivery is not available for this address.
+  </div>
+</div>
+```
+
+<Canvas of={SelectStories.HtmlCss} />
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Class or state</th><th>Effect</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>.kpzi-select</code></td><td>The field: stacks label, control and description.</td></tr>
+    <tr><td><code>.kpzi-select__label</code></td><td>The <code>{'<label for>'}</code> above the field.</td></tr>
+    <tr><td><code>.kpzi-select__control</code></td><td>Required wrapper around the select: draws the chevron.</td></tr>
+    <tr><td><code>.kpzi-select__input</code></td><td>On the native <code>{'<select>'}</code>: draws the outlined field (<code>appearance: none</code>) and styles the options where the browser allows.</td></tr>
+    <tr><td><code>.kpzi-select__helper</code>, <code>__error</code></td><td>Description under the field. They set no <code>display</code>, so <code>hidden</code> hides them.</td></tr>
+    <tr><td><code>:required</code></td><td>Asterisk after the label, hidden from screen readers.</td></tr>
+    <tr><td><code>option[value=""]:checked</code></td><td>A selected empty-value placeholder option shows in the placeholder colour.</td></tr>
+    <tr><td><code>:disabled</code></td><td>Disabled styling, label and chevron included.</td></tr>
+    <tr><td><code>[aria-invalid="true"]</code></td><td>Error styling, label included. Pair it with a <code>.kpzi-select__error</code> message linked by <code>aria-describedby</code>.</td></tr>
+  </tbody>
+</table>
+</div>
+
+The HTML/CSS layer is styling only. A native select in a form already submits, resets and validates; you own the description wiring and `aria-invalid`. Use only single selects (no `multiple`, no `size`).
+
+<Canvas of={SelectStories.HtmlCssParity} />
+
+## Web Component usage
+
+Importing the select module registers `<kpzi-select>` (idempotent). Load `@kpzi/design-system/tokens.css` once per page; the select needs no page reset.
+
+```ts
+import '@kpzi/design-system/select';
+// or, for the class and the tag name
+import { KpziSelect, KPZI_SELECT_TAG } from '@kpzi/design-system/select';
+```
+
+```html
+<form id="shipping" novalidate>
+  <kpzi-select
+    label="Country"
+    name="country"
+    autocomplete="country"
+    required
+    helper="We ship to these countries."
+  >
+    <option value="">Choose a country</option>
+    <option value="be">Belgium</option>
+    <option value="nl">Netherlands</option>
+  </kpzi-select>
+  <kpzi-button variant="primary" type="submit">Continue</kpzi-button>
+</form>
+
+<script type="module">
+  const form = document.getElementById('shipping');
+  const country = form.querySelector('kpzi-select[name="country"]');
+  form.addEventListener('submit', (event) => {
+    country.error = '';
+    if (!country.checkValidity()) {
+      event.preventDefault();
+      country.error = 'Choose the country we ship your order to.';
+      country.focus();
+    }
+  });
+</script>
+```
+
+## React usage
+
+The React adapter is a thin wrapper: it maps props to attributes and forwards `ref` to the `<kpzi-select>` host; the options are its children. Importing it also registers the element. Controlled use works: pass `value` from state and update it in `onChange`, reading `event.currentTarget.value`. React 19 sets `value` as the live property; React 18 sets the attribute, which selects too.
+
+```tsx
+import { useState } from 'react';
+import { KpziSelect } from '@kpzi/design-system/select/react';
+
+export function ShipTo() {
+  const [country, setCountry] = useState('');
+  return (
+    <KpziSelect
+      label="Ship to"
+      name="ship-to"
+      value={country}
+      onChange={(event) => setCountry(event.currentTarget.value)}
+    >
+      <option value="">Choose a country</option>
+      <option value="be">Belgium</option>
+      <option value="nl">Netherlands</option>
+    </KpziSelect>
+  );
+}
+```
+
+<Canvas of={SelectStories.ReactAdapter} />
+
+`aria-label` is not a prop; use `label`. Other HTML attributes and event handlers go to the host. Do not put `selected` on a React `<option>` (React warns); set `value` on the select.
+
+## API
+
+### Attributes and properties
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Attribute and property</th><th>Type</th><th>Default</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>label</code></td><td><code>string</code></td><td><code>''</code></td><td>Visible label and accessible name. Required.</td></tr>
+    <tr><td><code>value</code></td><td><code>string</code></td><td>the default option's value</td><td>Selected option's value. The property is live and does not reflect; the attribute selects. A value no option has waits for its option. The value when first connected is the reset default.</td></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td><code>''</code></td><td>Form field name.</td></tr>
+    <tr><td><code>autocomplete</code></td><td><code>string</code></td><td><code>''</code></td><td>Autofill hint (<code>country</code>, <code>address-level1</code>, ...).</td></tr>
+    <tr><td><code>required</code></td><td><code>boolean</code></td><td><code>false</code></td><td>An option with a non-empty value must be selected (<code>valueMissing</code>). Asterisk after the label.</td></tr>
+    <tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Disables the select. An ancestor <code>{'<fieldset disabled>'}</code> has the same effect without setting the attribute.</td></tr>
+    <tr><td><code>helper</code></td><td><code>string</code></td><td><code>''</code></td><td>Helper text, linked with <code>aria-describedby</code>. Hidden while <code>error</code> is set.</td></tr>
+    <tr><td><code>error</code></td><td><code>string</code></td><td><code>''</code></td><td>Error message: error style, <code>aria-invalid="true"</code>, linked with <code>aria-describedby</code>, <code>customError</code> validity.</td></tr>
+    <tr><td><code>aria-label</code> (host)</td><td><code>string</code></td><td>none</td><td>Not supported. Ignored, with a one-time console warning. Use <code>label</code>.</td></tr>
+    <tr><td><code>selectedIndex</code> (property)</td><td><code>number</code></td><td>the default option</td><td>Position of the selected option, or <code>-1</code>. Setting it selects by position.</td></tr>
+    <tr><td><code>options</code>, <code>selectedOptions</code> (read-only)</td><td><code>HTMLOptionElement[]</code></td><td>none</td><td>The host's light-DOM options (direct and in groups), and the selected one, as arrays (not live collections).</td></tr>
+    <tr><td><code>defaultValue</code> (property)</td><td><code>string</code></td><td>the first value</td><td>What a form reset restores. Setting it does not change the current value.</td></tr>
+    <tr><td><code>form</code>, <code>labels</code> (read-only)</td><td><code>{'HTMLFormElement | null'}</code>, <code>NodeList</code></td><td>none</td><td>The form owner and the <code>{'<label>'}</code> elements associated with the host (which do not name the select).</td></tr>
+    <tr><td><code>validity</code>, <code>validationMessage</code>, <code>willValidate</code> (read-only)</td><td><code>ValidityState</code>, <code>string</code>, <code>boolean</code></td><td>none</td><td>Constraint validation state, as for native controls.</td></tr>
+    <tr><td><code>checkValidity()</code>, <code>reportValidity()</code></td><td><code>{'() => boolean'}</code></td><td>none</td><td>Check validity; <code>reportValidity()</code> also shows the browser's message on the select.</td></tr>
+    <tr><td><code>focus()</code></td><td>method</td><td>none</td><td>Focuses the select (<code>delegatesFocus</code>).</td></tr>
+  </tbody>
+</table>
+</div>
+
+Every attribute except `value` reflects its property.
+
+### Children, CSS parts and events
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Kind</th><th>Name</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Children</td><td><code>{'<option>'}</code>, <code>{'<optgroup>'}</code>, <code>{'<hr>'}</code></td><td>The options, mirrored into the inner select. There are no slots.</td></tr>
+    <tr><td>CSS part</td><td><code>container</code></td><td>The inner <code>{'<div class="kpzi-select">'}</code>.</td></tr>
+    <tr><td>CSS part</td><td><code>label</code>, <code>control</code>, <code>select</code></td><td>The label, the wrapper that draws the chevron, and the native select.</td></tr>
+    <tr><td>CSS part</td><td><code>helper</code>, <code>error</code></td><td>Helper and error text.</td></tr>
+    <tr><td>Event</td><td><code>input</code></td><td>Native, composed: bubbles from the host when the user picks an option.</td></tr>
+    <tr><td>Event</td><td><code>change</code></td><td>Re-dispatched from the host (bubbles, composed) when the user picks an option. Not fired for changes made from code.</td></tr>
+  </tbody>
+</table>
+</div>
+
+### Exports
+
+HTML/CSS layer: `src/components/select/select.css` (also in `src/styles/components.css`).
+
+From `@kpzi/design-system/select` (and the package root): `KpziSelect` (class), `KPZI_SELECT_TAG` (`'kpzi-select'`). From `@kpzi/design-system/select/react`: `KpziSelect` (React component) and `KpziSelectProps`.
+
+<ArgTypes of={SelectStories} />
+
+## Styling hooks
+
+Style the select by overriding component tokens, not by targeting the internals. They are declared at `:root`. Every token except the option list's aliases the matching `--kpzi-text-field-*` token, so the select follows the text field unless you override it.
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Group</th><th>Tokens</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Size and layout</td><td><code>--kpzi-select-min-height</code> (44px), <code>-padding-inline</code>, <code>-padding-block</code>, <code>-gap</code>, <code>-radius</code>, <code>-border-width</code></td></tr>
+    <tr><td>Chevron</td><td><code>--kpzi-select-icon-size</code> (24px), <code>-icon-inset</code> (12px from the end edge), <code>-icon-gap</code> (between the text and the chevron), <code>-icon</code> (colour)</td></tr>
+    <tr><td>Type</td><td><code>--kpzi-select-label</code>, <code>-input</code>, <code>-description</code></td></tr>
+    <tr><td>Colour</td><td><code>--kpzi-select-background</code>, <code>-outline</code>, <code>-outline-hover</code>, <code>-outline-focus</code>, <code>-outline-error</code>, <code>-outline-disabled</code>, <code>-text</code>, <code>-label-text</code>, <code>-label-focus</code>, <code>-placeholder</code>, <code>-helper-text</code>, <code>-error</code>, <code>-disabled</code></td></tr>
+    <tr><td>Option list</td><td><code>--kpzi-select-option-background</code> (<code>surface-overlay</code>), <code>-option-text</code> (<code>text</code>): only where the browser lets the page style the picker (Chrome and Firefox on Windows and Linux)</td></tr>
+    <tr><td>Motion</td><td><code>--kpzi-select-transition-duration</code>, <code>-transition-easing</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+## Light and dark
+
+<Canvas of={SelectStories.Themes} />
+
+## Known limitations
+
+- **The picker is the browser's.** Its look (font, colours, radius, check marks) differs by browser and platform and is not KPZI's; on macOS and mobile it ignores page styles entirely. A styled list needs the customisable select or a custom listbox (see Open decisions).
+- **What the mirror does not carry over.** Setting a light-DOM option's `selected` or `disabled` *property* (not the attribute) from code is not observed: use the attributes, or the host's `value` and `selectedIndex`. Event listeners on light-DOM options do not fire (the user operates the clones). Options with the same value: the first one is selected when the selection is restored.
+- **Mirroring rebuilds the list.** Every change to the options replaces the inner options, batched per microtask. A change while the picker is open may close it. Very large lists (thousands of options) are slow to mirror; use a combobox.
+- **A value without an option keeps the default option selected** instead of showing an empty field as a native select does, so a value set before the options load is not lost.
+- Native constraint errors are not shown or announced automatically; only an app-set `error` is. See [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80).
+- A `<label for>` outside the element does not name the select; use `label`. See [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86).
+- Browser autofill can be less reliable for a select inside a shadow root than for a plain one. Use the HTML/CSS layer where autofill is critical, and always set `autocomplete`.
+- No multiple selection, no list box (`size`) and no read-only state.
+- Tests: keyboard selection needs trusted key events. Type-ahead is tested in `kpzi-select.keyboard.test.ts` with Vitest's real keyboard; arrow keys (which open the picker on macOS and change the value elsewhere), the open picker and hover are checked by hand.
+
+## Related
+
+- [Text field](?path=/docs/components-text-field--textfield): the closed select looks exactly like it.
+- [Radio](?path=/docs/components-radio--radio): for a few options that people should compare.
+- [Checkbox](?path=/docs/components-checkbox--checkbox): for several choices.
+
+## Open decisions
+
+- **Validation error timing.** When form controls show native constraint errors and whether new errors are announced. [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)
+- **External labels.** Whether a page `<label for>` pointing at a KPZI control should name its inner control. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
+- **Implicit submission.** Whether every KPZI control should submit the form on Enter. [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
+- **Customisable select (future).** Styling the open list with `appearance: base-select` (KPZI options, check marks, surface and elevation) once the browser support policy allows it, with fallback to today's native picker. Depends on the browser support policy ([#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)) and on how popovers are positioned ([#98](https://github.com/maikel-bakker/kpz-design-system/issues/98)).
+- **Placeholder colour.** Whether placeholders (including the placeholder option) get their own colour, distinct from a chosen value in dark. [#95](https://github.com/maikel-bakker/kpz-design-system/issues/95)
+
+## Resolved decisions
+
+- None yet. The label-above layout and the non-reflecting `value` follow the text field's resolved decisions.

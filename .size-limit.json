@@ -92,5 +92,16 @@
     "path": "dist/radio-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/select",
+    "path": "dist/select.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/select/react",
+    "path": "dist/select-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
   }
 ]

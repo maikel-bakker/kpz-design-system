@@ -75,6 +75,14 @@
       "types": "./dist/types/components/text-field/react.d.ts",
       "default": "./dist/text-field-react.js"
     },
+    "./select": {
+      "types": "./dist/types/components/select/index.d.ts",
+      "default": "./dist/select.js"
+    },
+    "./select/react": {
+      "types": "./dist/types/components/select/react.d.ts",
+      "default": "./dist/select-react.js"
+    },
     "./icons/*.svg": "./dist/icons/*.svg",
     "./icons/*": {
       "types": "./dist/types/icons/*.d.ts",
@@ -115,7 +123,9 @@
     "./src/components/*/index.ts",
     "./src/icons/*.ts",
     "./dist/radio.js",
-    "./dist/radio-react.js"
+    "./dist/radio-react.js",
+    "./dist/select.js",
+    "./dist/select-react.js"
   ],
   "engines": {
     "node": ">=20"
