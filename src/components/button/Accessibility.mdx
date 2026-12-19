@@ -1,0 +1,211 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as ButtonStories from './KpziButton.stories';
+
+<Meta title="Components/Button/Accessibility" />
+
+# Button accessibility
+
+**Target:** WCAG 2.2 level AA. **Last reviewed:** 2026-12-18. That review moved this content out of the main page; no new screen-reader pass was run.
+
+This page shows how `<kpzi-button>` works for keyboard, screen-reader, speech-input and low-vision users. It also lists which WCAG success criteria the button meets, who is responsible for each one, and what evidence backs each claim. For purpose, API and usage, see the [Button](?path=/docs/components-button--button) page.
+
+**How to read the evidence.** Two kinds of evidence run on every pull request, in the light and the dark theme:
+
+- **Interaction tests**, through the component object (`npm run test-storybook`).
+- **axe checks**, run by the a11y addon on every Button story; any violation fails the run.
+
+Rows marked **Manual** are the checklist for the accessibility review. Rows marked **Gap** say what is missing.
+
+**On this page:** Summary · Keyboard · Screen readers · Focus · Motion, display modes and text · WCAG 2.2 mapping · Contrast record · Your responsibilities · Testing record · Known gaps
+
+## Summary
+
+- **Role.** A native `<button>` inside the shadow root carries the button role, focus and keyboard behaviour. The `<kpzi-button>` host has no role of its own.
+- **Name.** The visible slotted text, or the `label` override when it is set.
+- **States.** `disabled` uses the native disabled state. `loading` sets `aria-busy="true"` and `aria-disabled="true"`, and the button stays focusable.
+- **Announcements.** When loading starts, the button announces its `loading-label` once, politely. It never announces the result of the action.
+
+## Keyboard
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Key</th><th>Result</th><th>Evidence</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Moves focus to and from the inner button. A disabled button is skipped; a loading button keeps its place in the tab order.</td><td>Focusability: <a href="./?path=/story/components-button-interaction-tests--disabled-light" target="_top">Disabled</a>, <a href="./?path=/story/components-button-interaction-tests--loading-blocks-activation-light" target="_top">Loading blocks activation</a>. Tab order: <strong>Manual</strong>, because user-event's <kbd>Tab</kbd> does not walk into shadow roots.</td></tr>
+    <tr><td><kbd>Enter</kbd></td><td>Activates the button, as a native button does.</td><td><a href="./?path=/story/components-button-interaction-tests--keyboard-light" target="_top">Keyboard</a>, <a href="./?path=/story/components-button-interaction-tests--form-submit-and-reset-light" target="_top">Form submit and reset</a></td></tr>
+    <tr><td><kbd>Space</kbd></td><td>Activates the button when the key is released.</td><td><a href="./?path=/story/components-button-interaction-tests--keyboard-light" target="_top">Keyboard</a></td></tr>
+    <tr><td><kbd>Enter</kbd> or <kbd>Space</kbd> while loading</td><td>Nothing. Activation is suppressed and focus stays on the button.</td><td><a href="./?path=/story/components-button-interaction-tests--loading-blocks-activation-light" target="_top">Loading blocks activation</a></td></tr>
+  </tbody>
+</table>
+</div>
+
+The button has no arrow-key behaviour, so it behaves the same right-to-left. Pressing <kbd>Enter</kbd> in a text field uses the browser's implicit submission, which does not go through `<kpzi-button>` (see Known limitations on the Button page).
+
+## Screen readers
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Situation</th><th>Exposed as</th><th>Evidence</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>At rest</td><td>Button, named by its visible text.</td><td>axe <code>button-name</code> on every story; the component object finds every button by accessible name.</td></tr>
+    <tr><td><code>label</code> set</td><td>Button, named by <code>label</code>, set as the inner button's <code>aria-label</code>. Start it with the visible text.</td><td><a href="./?path=/story/components-button--accessible-name-override" target="_top">Accessible name override</a> (axe only). <strong>Gap:</strong> no interaction test.</td></tr>
+    <tr><td><code>aria-label</code> on the host</td><td>Ignored. Logs a console warning once per page that points to <code>label</code>.</td><td><strong>Gap:</strong> no test.</td></tr>
+    <tr><td>Disabled</td><td>Dimmed or unavailable button, not focusable. Also applies inside <code>{'<fieldset disabled>'}</code>.</td><td><a href="./?path=/story/components-button-interaction-tests--disabled-light" target="_top">Disabled</a>, <a href="./?path=/story/components-button-interaction-tests--form-submit-and-reset-light" target="_top">Form submit and reset</a></td></tr>
+    <tr><td>Loading</td><td>Busy, unavailable button (<code>aria-busy</code>, <code>aria-disabled</code>). It stays focusable and keeps its name. The spinner is <code>aria-hidden</code>.</td><td><a href="./?path=/story/components-button-interaction-tests--loading-blocks-activation-light" target="_top">Loading blocks activation</a></td></tr>
+    <tr><td>Loading starts</td><td>A polite <code>role="status"</code> live region announces <code>loading-label</code> (default "Loading").</td><td><a href="./?path=/story/components-button-interaction-tests--loading-blocks-activation-light" target="_top">Loading blocks activation</a>, step "announces it"</td></tr>
+    <tr><td>Loading ends</td><td>The live region is cleared and nothing is announced. Announcing the result is the page's job.</td><td>Same test, step "the announcement clears"</td></tr>
+  </tbody>
+</table>
+</div>
+
+The live region sits next to the inner button, not inside it, so its text never becomes part of the button's name.
+
+<Canvas of={ButtonStories.AccessibleNameOverride} />
+
+<Canvas of={ButtonStories.LoadingAnnouncement} />
+
+## Focus
+
+- **Delegated focus.** The shadow root delegates focus, so calling `element.focus()` on the host focuses the inner button. Do not add `tabindex` or `role` to the host.
+- **Focus ring.** A 3px `focus-ring-color` outline with a 2px offset, shown on `:focus-visible` only. It appears immediately, sits on the parent surface and has at least 3:1 contrast on every validated surface in both themes (see the Contrast record).
+- **Loading keeps focus, disabled drops it.** Setting `disabled` on a focused button sends focus to the document body. To block repeat submissions, use `loading`.
+
+## Motion, display modes and text
+
+- **Reduced motion.** With `prefers-reduced-motion: reduce`, colour transitions drop to 0ms and the spinner stops rotating. It stays visible as a static ring.
+- **Forced colours.** All variants use `ButtonFace` and `ButtonText` with a visible border. Hover and pressed show a `Highlight` border, disabled uses `GrayText`, and the focus ring uses `Highlight`. The spinner keeps its gap, so it still reads as a loading indicator. So far this has only been checked in browser emulation ([#5](https://github.com/maikel-bakker/kpz-design-system/issues/5)).
+- **Text resize and spacing.** Height is a minimum, not a fixed value. Labels wrap and the button grows; it never truncates or clips. Long single words break to fit.
+- **Right-to-left.** Every style uses logical properties, so the button mirrors without overrides.
+
+<Canvas of={ButtonStories.LongLabel} />
+
+## WCAG 2.2 mapping
+
+**Owner** says who makes the criterion hold:
+
+- **Component:** the button guarantees it.
+- **Shared:** the button provides the means, and you have to use them correctly.
+- **Consumer:** it depends on your page.
+
+Criteria that cannot apply to a button, such as captions or page titles, are left out.
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Criterion</th><th>Level</th><th>Owner</th><th>How it is met</th><th>Evidence</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1.3.1 Info and Relationships</td><td>A</td><td>Component</td><td>The role comes from a native <code>{'<button>'}</code>, not ARIA on a generic element.</td><td>axe on every story; the component object operates the inner native button.</td></tr>
+    <tr><td>1.4.1 Use of Color</td><td>A</td><td>Shared</td><td>Primary and secondary have a fill or outline. At rest, tertiary relies on colour and position to read as a button.</td><td><strong>Manual.</strong> Open: <a href="https://github.com/maikel-bakker/kpz-design-system/issues/9">#9</a></td></tr>
+    <tr><td>1.4.3 Contrast (Minimum)</td><td>AA</td><td>Component</td><td>Label text is at least 4.5:1 in every variant and state, in both themes. Disabled is exempt.</td><td>Contrast record; axe <code>color-contrast</code> on every story in both themes.</td></tr>
+    <tr><td>1.4.4 Resize Text</td><td>AA</td><td>Component</td><td>The label's font size and line height are in rem, so they follow the browser's text size. Height is a minimum, so the button grows, and labels wrap.</td><td><strong>Manual:</strong> 200% zoom. Story: <a href="./?path=/story/components-button--long-label" target="_top">Long label</a></td></tr>
+    <tr><td>1.4.10 Reflow</td><td>AA</td><td>Shared</td><td>The button never grows wider than its container (<code>max-width: 100%</code>) and the label wraps. Your layout must reflow too.</td><td><strong>Manual:</strong> 320 CSS px</td></tr>
+    <tr><td>1.4.11 Non-text Contrast</td><td>AA</td><td>Component</td><td>The primary fill, secondary outline and focus ring are at least 3:1 against validated surfaces. Secondary and tertiary hover and pressed use M3 state layers over whatever is behind them, and the pressed secondary border is <code>action</code>.</td><td>Contrast record (axe does not check non-text contrast).</td></tr>
+    <tr><td>1.4.12 Text Spacing</td><td>AA</td><td>Component</td><td>No fixed height or clipping, so larger line height and letter spacing grow the button.</td><td><strong>Manual:</strong> text-spacing bookmarklet</td></tr>
+    <tr><td>2.1.1 Keyboard</td><td>A</td><td>Component</td><td><kbd>Enter</kbd> and <kbd>Space</kbd> activate, from the native button.</td><td><a href="./?path=/story/components-button-interaction-tests--keyboard-light" target="_top">Keyboard</a> (light and dark)</td></tr>
+    <tr><td>2.1.2 No Keyboard Trap</td><td>A</td><td>Component</td><td>No key handling of its own, so focus always moves on.</td><td>By construction; <strong>Manual</strong> Tab pass.</td></tr>
+    <tr><td>2.4.3 Focus Order</td><td>A</td><td>Consumer</td><td>The button adds no <code>tabindex</code>, so its focus order follows your DOM order.</td><td><strong>Manual</strong></td></tr>
+    <tr><td>2.4.7 Focus Visible</td><td>AA</td><td>Component</td><td>A 3px ring on <code>:focus-visible</code>.</td><td><a href="./?path=/story/components-button-interaction-tests--keyboard-light" target="_top">Keyboard</a>, step "shows the focus ring"</td></tr>
+    <tr><td>2.4.11 Focus Not Obscured (Minimum)</td><td>AA</td><td>Consumer</td><td>Sticky headers, footers and overlays must not cover a focused button.</td><td>Your page</td></tr>
+    <tr><td>2.5.3 Label in Name</td><td>A</td><td>Shared</td><td>The name is the visible text by default. A <code>label</code> override must start with the visible text.</td><td><a href="./?path=/story/components-button--accessible-name-override" target="_top">Accessible name override</a>. <strong>Gap:</strong> not checked automatically.</td></tr>
+    <tr><td>2.5.8 Target Size (Minimum)</td><td>AA</td><td>Shared</td><td><code>md</code> is 44px tall. <code>sm</code> is 32px, which passes on its own. Keep at least 8px between <code>sm</code> targets.</td><td>Sizes table on the Button page; <strong>Manual</strong> in your layout.</td></tr>
+    <tr><td>3.2.1 On Focus</td><td>A</td><td>Component</td><td>Focus never triggers an action.</td><td>By construction</td></tr>
+    <tr><td>3.2.2 On Input</td><td>A</td><td>Component</td><td><code>type</code> defaults to <code>button</code>, so a button inside a form never submits it by accident.</td><td><a href="./?path=/story/components-button-interaction-tests--form-submit-and-reset-light" target="_top">Form submit and reset</a>, step "does not submit"</td></tr>
+    <tr><td>4.1.2 Name, Role, Value</td><td>A</td><td>Component</td><td>Native role, name from the text or <code>label</code>, and disabled, busy and unavailable states exposed.</td><td><a href="./?path=/story/components-button-interaction-tests--disabled-light" target="_top">Disabled</a>, <a href="./?path=/story/components-button-interaction-tests--loading-blocks-activation-light" target="_top">Loading blocks activation</a>, axe <code>button-name</code></td></tr>
+    <tr><td>4.1.3 Status Messages</td><td>AA</td><td>Shared</td><td>The button announces that loading started. Your page announces the result ("Invoice saved.").</td><td><a href="./?path=/story/components-button-interaction-tests--loading-blocks-activation-light" target="_top">Loading blocks activation</a>, step "announces it"</td></tr>
+  </tbody>
+</table>
+</div>
+
+**Beyond AA.** `md` meets 2.5.5 Target Size (Enhanced, AAA). The reduced-motion behaviour covers 2.3.3 Animation from Interactions (AAA). Forced-colours support is not a WCAG criterion, but it is part of the KPZI contract.
+
+## Contrast record
+
+From the foundations contrast record (WCAG 2.x relative luminance), light theme first. The button has no theme-specific code: it follows the page or the nearest `data-kpzi-theme`. Re-run both tables after any token change.
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Pair</th><th>Ratio</th><th>Requirement</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Primary text: <code>on-action</code> on <code>action</code> / <code>action-hover</code> / <code>action-active</code></td><td>6.44 / 9.33 / 13.15:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Secondary and tertiary text: <code>action</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.28 / 6.44 / 5.60:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Hover text: <code>action-hover</code> on the 8% hover layer over <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>8.11 / 8.33 / 7.26:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Pressed text: <code>action-active</code> on the 12% pressed layer over <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.78 / 11.07 / 9.70:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Primary fill boundary vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.28 / 6.44 / 5.60:1</td><td>3:1 pass</td></tr>
+    <tr><td>Secondary outline: <code>border-strong</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>4.44 / 4.55 / 3.96:1</td><td>3:1 pass</td></tr>
+    <tr><td>Secondary hover outline: <code>border-strong</code> vs the hover layer over <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>3.96 / 4.06 / 3.55:1</td><td>3:1 pass</td></tr>
+    <tr><td>Secondary pressed outline: <code>action</code> vs the pressed layer over <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>5.28 / 5.42 / 4.75:1</td><td>3:1 pass</td></tr>
+    <tr><td>Focus ring vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.28 / 6.44 / 5.60:1</td><td>3:1 pass</td></tr>
+    <tr><td>Disabled: <code>text-disabled</code> on <code>surface-disabled</code> / <code>canvas</code></td><td>2.44 / 3.09:1</td><td>Exempt (disabled)</td></tr>
+  </tbody>
+</table>
+</div>
+
+Dark theme:
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Pair</th><th>Ratio</th><th>Requirement</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Primary text: <code>on-action</code> on <code>action</code> / <code>action-hover</code> / <code>action-active</code></td><td>7.71 / 10.20 / 11.57:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Secondary and tertiary text: <code>action</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.91 / 11.33 / 9.56:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Hover text: <code>action-hover</code> on the 8% hover layer over <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>12.42 / 13.13 / 10.60:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Pressed text: <code>action-active</code> on the 12% pressed layer over <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>12.92 / 13.66 / 10.95:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Primary fill boundary vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.91 / 11.33 / 9.56:1</td><td>3:1 pass</td></tr>
+    <tr><td>Secondary outline: <code>border-strong</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>5.87 / 6.10 / 5.14:1</td><td>3:1 pass</td></tr>
+    <tr><td>Secondary hover outline: <code>border-strong</code> vs the hover layer over <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>5.05 / 5.35 / 4.32:1</td><td>3:1 pass</td></tr>
+    <tr><td>Secondary pressed outline: <code>action</code> vs the pressed layer over <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>8.62 / 9.11 / 7.30:1</td><td>3:1 pass</td></tr>
+    <tr><td>Focus ring vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.91 / 11.33 / 9.56:1</td><td>3:1 pass</td></tr>
+    <tr><td>Disabled: <code>text-disabled</code> on <code>surface-disabled</code> / <code>canvas</code></td><td>2.70 / 4.08:1</td><td>Exempt (disabled)</td></tr>
+  </tbody>
+</table>
+</div>
+
+Secondary and tertiary have no fill, so they are only validated on `canvas`, `surface` and `surface-raised`. On any other background, check contrast yourself.
+
+## Your responsibilities
+
+- **Write labels that name the outcome**, such as **Send invoice**, not **Submit**. If you set `label`, start it with the visible text (2.5.3).
+- **Localise `loading-label`** and make it specific, such as "Saving invoice".
+- **Announce the result** of the action in your page's own status region (4.1.3).
+- **Explain why a button is disabled** in visible text next to it, or keep it enabled and explain what is missing when the user activates it.
+- **Space `sm` buttons** at least 8px apart (2.5.8), keep DOM order and visual order the same (2.4.3), and keep focused buttons clear of sticky UI (2.4.11).
+- **Plain HTML/CSS layer:** you own the behaviour that the Web Component would otherwise provide. That means blocking activation while loading (`aria-busy` does not stop clicks), announcing the loading state, and setting the name.
+- **`::part()` overrides** bypass the contrast record and the forced-colours rules. You must re-check any part you override.
+
+## Testing record
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Check</th><th>Scope</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Interaction tests (<code>npm run test-storybook</code>)</td><td>Click, keyboard, focus visibility, disabled, loading and its announcement, form submit and reset, in both themes</td><td>Run on every pull request</td></tr>
+    <tr><td>axe (a11y addon, <code>test: 'error'</code>)</td><td>Every Button story and interaction story, in both themes. No per-story exceptions.</td><td>Run on every pull request</td></tr>
+    <tr><td>Screen readers</td><td>VoiceOver with Safari, NVDA with Firefox or Chrome</td><td><strong>No pass recorded yet</strong></td></tr>
+    <tr><td>Forced colours</td><td>Windows High Contrast</td><td>Browser emulation only (<a href="https://github.com/maikel-bakker/kpz-design-system/issues/5">#5</a>)</td></tr>
+    <tr><td>Speech input</td><td>Voice Control or Dragon, saying the visible label</td><td><strong>No pass recorded yet</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+Record each manual pass here as one row, with the date, assistive technology, browser, operating system and result.
+
+## Known gaps
+
+- **No interaction test for the `label` override** or for the host `aria-label` warning. The override is only covered by axe on the Accessible name override story.
+- **2.5.3 Label in Name is not checked automatically.** A `label` that does not start with the visible text passes every current check.
+- **Tab order through shadow roots** is a manual check, because user-event's <kbd>Tab</kbd> does not enter shadow roots.
+- **No screen-reader or speech-input pass** has been recorded.
+- **Forced colours** has only been checked in emulation ([#5](https://github.com/maikel-bakker/kpz-design-system/issues/5)). **Tertiary at rest** relies on colour ([#9](https://github.com/maikel-bakker/kpz-design-system/issues/9)).
+
+Accessibility decisions already settled, such as the loading announcement and the `label` override, are logged under Resolved decisions on the [Button](?path=/docs/components-button--button) page.
