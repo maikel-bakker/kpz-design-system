@@ -56,9 +56,19 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
 
+  # The unit and interaction tests run in Chromium, Firefox and WebKit (the browser support
+  # policy, README "Browser support"), one job per browser in parallel. KPZI_TEST_BROWSERS picks
+  # the browser in vitest.config.ts.
   test:
-    name: Unit and interaction tests
+    name: Tests (${{ matrix.browser }})
     runs-on: ubuntu-latest
+    strategy:
+      # Report every browser's failures, not only the first.
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      KPZI_TEST_BROWSERS: ${{ matrix.browser }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -66,10 +76,25 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Install Chromium for browser tests
-        run: npx playwright install --with-deps chromium
+      - name: Install ${{ matrix.browser }} for browser tests
+        run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run test-unit
       - run: npm run test-storybook
+
+  # The required status check for main. It keeps the name the branch protection rule expects and
+  # passes only when the tests passed in every browser.
+  test-all:
+    name: Unit and interaction tests
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that the tests passed in every browser
+        env:
+          RESULT: ${{ needs.test.result }}
+        run: |
+          echo "Tests in Chromium, Firefox and WebKit: $RESULT"
+          test "$RESULT" = success
 
   build:
     name: Build package and Storybook
@@ -96,7 +121,7 @@ jobs:
 
   deploy:
     name: Deploy Storybook to GitHub Pages
-    needs: [commitlint, lint, test, build]
+    needs: [commitlint, lint, test-all, build]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

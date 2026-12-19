@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
+import { browserTargets } from './scripts/browser-targets.mjs';
 
 /** One entry per icon (`@kpzi/design-system/icons/<name>`), so apps ship only the icons they import. */
 const iconEntries = Object.fromEntries(
@@ -23,7 +24,9 @@ export default defineConfig({
     // the JS as strings, which an app's minifier cannot shrink, so it is minified here.
     minify: false,
     cssMinify: 'esbuild',
-    target: 'es2022',
+    // The browser support policy (package.json "browserslist": Baseline widely available), so
+    // syntax those browsers support ships as written. Also the CSS target (`build.cssTarget`).
+    target: browserTargets(),
     lib: {
       formats: ['es'],
       entry: {
