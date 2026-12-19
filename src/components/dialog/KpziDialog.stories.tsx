@@ -56,7 +56,13 @@ function DialogDemo({
 }: {
   trigger: string;
   children: ReactNode;
-  actions?: { label: string; value: string; variant?: 'primary' | 'tertiary' | 'danger' }[];
+  actions?: {
+    label: string;
+    value: string;
+    variant?: 'primary' | 'tertiary' | 'danger';
+    /** Where focus starts when the dialog opens. */
+    autoFocus?: boolean;
+  }[];
   headline?: string;
   label?: string;
   alert?: boolean;
@@ -75,11 +81,12 @@ function DialogDemo({
         no-light-dismiss={noLightDismiss || undefined}
       >
         {children}
-        {actions?.map(({ label: text, value, variant = 'tertiary' }) => (
+        {actions?.map(({ label: text, value, variant = 'tertiary', autoFocus }) => (
           <kpzi-button
             key={value}
             slot="actions"
             variant={variant}
+            autoFocus={autoFocus}
             onClick={() => dialog.current?.close(value)}
           >
             {text}
@@ -166,7 +173,8 @@ export const ScrollableContent: Story = {
  * A confirmation that needs a response: `alert` makes it an `alertdialog`, describes it by its
  * content and turns light dismiss off. Escape still cancels. The headline names the action and the
  * confirming button repeats it with its object, in the `danger` variant (see Button); Cancel stays
- * a normal text button.
+ * a normal text button. Cancel has `autofocus`, so focus starts on the least destructive action
+ * and a stray Enter does not delete, whatever the order of the actions.
  */
 export const AlertConfirmation: Story = {
   name: 'Alert dialog: confirmation',
@@ -177,7 +185,7 @@ export const AlertConfirmation: Story = {
       headline="Delete 3 files permanently?"
       alert
       actions={[
-        { label: 'Cancel', value: 'cancel' },
+        { label: 'Cancel', value: 'cancel', autoFocus: true },
         { label: 'Delete 3 files', value: 'delete', variant: 'danger' },
       ]}
     >
