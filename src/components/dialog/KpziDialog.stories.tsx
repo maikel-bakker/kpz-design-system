@@ -45,15 +45,6 @@ export default meta;
 type Story = StoryObj<DialogArgs>;
 
 /**
- * Sets the `form` attribute on a `<kpzi-button>`, so a button in the `actions` slot joins the form
- * in the content. React sets `form` as a property, which is read-only on form-associated elements
- * (as on a native button), so it cannot be passed as a prop.
- */
-const joinForm = (id: string) => (element: HTMLElement | null) => {
-  element?.setAttribute('form', id);
-};
-
-/**
  * A trigger button and a `<kpzi-dialog>` it opens with `show()`. The actions close the dialog with
  * `close(value)`, which becomes its `returnValue`.
  */
@@ -65,7 +56,7 @@ function DialogDemo({
 }: {
   trigger: string;
   children: ReactNode;
-  actions?: { label: string; value: string; variant?: 'primary' | 'tertiary' }[];
+  actions?: { label: string; value: string; variant?: 'primary' | 'tertiary' | 'danger' }[];
   headline?: string;
   label?: string;
   alert?: boolean;
@@ -174,20 +165,20 @@ export const ScrollableContent: Story = {
 /**
  * A confirmation that needs a response: `alert` makes it an `alertdialog`, describes it by its
  * content and turns light dismiss off. Escape still cancels. The headline names the action and the
- * button repeats the verb. KPZI has no destructive button style yet (open decision #4), so the
- * wording carries the weight.
+ * confirming button repeats it with its object, in the `danger` variant (see Button); Cancel stays
+ * a normal text button.
  */
 export const AlertConfirmation: Story = {
   name: 'Alert dialog: confirmation',
   parameters: { controls: { disable: true } },
   render: () => (
     <DialogDemo
-      trigger="Delete 3 files"
+      trigger="Delete selected files"
       headline="Delete 3 files permanently?"
       alert
       actions={[
         { label: 'Cancel', value: 'cancel' },
-        { label: 'Delete files', value: 'delete' },
+        { label: 'Delete 3 files', value: 'delete', variant: 'danger' },
       ]}
     >
       The files are removed for everyone in the workspace. You cannot undo this.
@@ -225,7 +216,7 @@ function FormDialogDemo() {
           variant="tertiary"
           type="submit"
           value="rename"
-          ref={joinForm('rename-form')}
+          form="rename-form"
         >
           Rename
         </kpzi-button>

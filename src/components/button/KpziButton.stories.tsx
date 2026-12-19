@@ -20,7 +20,7 @@ interface ButtonArgs {
   value: string;
 }
 
-const VARIANTS: KpziButtonVariant[] = ['primary', 'secondary', 'tertiary'];
+const VARIANTS: KpziButtonVariant[] = ['primary', 'secondary', 'tertiary', 'danger'];
 
 const meta: Meta<ButtonArgs> = {
   title: 'Components/Button',
@@ -28,7 +28,7 @@ const meta: Meta<ButtonArgs> = {
     docs: {
       description: {
         component:
-          '`<kpzi-button>` is a form-associated Web Component wrapping a native `<button>`. Three action weights (primary, secondary, tertiary), two sizes, disabled and loading states. Use one primary action per meaningful context.',
+          '`<kpzi-button>` is a form-associated Web Component wrapping a native `<button>`. Three action weights (primary, secondary, tertiary), a danger variant for the confirming action of a destructive choice, two sizes, disabled and loading states. Use one primary action per meaningful context.',
       },
     },
   },
@@ -54,7 +54,8 @@ const meta: Meta<ButtonArgs> = {
     variant: {
       control: 'inline-radio',
       options: VARIANTS,
-      description: 'Action weight. Invalid values fall back to `secondary`.',
+      description:
+        'Action weight, or `danger` for the confirming action of a destructive choice. Invalid values fall back to `secondary`.',
       table: { defaultValue: { summary: 'secondary' } },
     },
     size: {
@@ -128,6 +129,7 @@ export const Variants: Story = {
       <kpzi-button variant="primary">Save changes</kpzi-button>
       <kpzi-button variant="secondary">Cancel</kpzi-button>
       <kpzi-button variant="tertiary">Learn more</kpzi-button>
+      <kpzi-button variant="danger">Delete 3 files</kpzi-button>
     </div>
   ),
 };
@@ -259,6 +261,66 @@ export const ActionGroup: Story = {
         <kpzi-button variant="secondary">Save draft</kpzi-button>
         <kpzi-button variant="tertiary">Preview</kpzi-button>
       </div>
+    </div>
+  ),
+};
+
+export const DestructiveConfirmation: Story = {
+  name: 'Destructive confirmation',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'The one job of `danger`: the confirming action of a destructive choice, next to a normal Cancel. The question names the action and its object, the text says what cannot be undone, and the button repeats the verb with the object ("Delete 3 files", not "OK"). In a real page this sits in an alert dialog (see Dialog).',
+      },
+    },
+  },
+  render: () => (
+    <div
+      className="sb-surface sb-column"
+      role="group"
+      aria-labelledby="destructive-question"
+      style={{ width: 'min(100%, 480px)' }}
+    >
+      <strong id="destructive-question">Delete 3 files permanently?</strong>
+      <p style={{ margin: 0 }}>
+        The files are removed for everyone in the workspace. You cannot undo this.
+      </p>
+      <div className="sb-row" style={{ justifyContent: 'flex-end' }}>
+        <kpzi-button variant="tertiary">Cancel</kpzi-button>
+        <kpzi-button variant="danger">Delete 3 files</kpzi-button>
+      </div>
+    </div>
+  ),
+};
+
+export const RightToLeft: Story = {
+  name: 'Right-to-left',
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          'Every variant right-to-left, including loading. The button has no direction-specific CSS: padding is logical, and the spinner gap (`border-inline-end`) flips with the text.',
+      },
+    },
+  },
+  render: () => (
+    <div dir="rtl" lang="ar" className="sb-column">
+      {VARIANTS.map((variant) => (
+        <div className="sb-row" key={variant}>
+          <kpzi-button variant={variant}>
+            {variant === 'danger' ? 'حذف 3 ملفات' : 'حفظ المسودة'}
+          </kpzi-button>
+          <kpzi-button variant={variant} size="sm">
+            {variant === 'danger' ? 'حذف 3 ملفات' : 'حفظ المسودة'}
+          </kpzi-button>
+          <kpzi-button variant={variant} loading loading-label="جارٍ الحفظ">
+            {variant === 'danger' ? 'حذف 3 ملفات' : 'حفظ المسودة'}
+          </kpzi-button>
+        </div>
+      ))}
     </div>
   ),
 };

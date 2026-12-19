@@ -45,6 +45,7 @@ Every pairing meets 4.5:1 in both themes (see the contrast record). Because the 
 Hover and pressed work differently for filled and transparent controls:
 
 - **Filled controls** (the primary button) step their fill to a solid tone: `action-hover`, then `action-active`. The fill is the control, so its states have exact colours.
+- **The danger button** is filled but has no solid danger tones, so it lays its content colour, `on-danger`, over its `danger` fill at the same 8% and 12% (the M3 filled-button state layer).
 - **Transparent controls** (secondary and tertiary buttons, and later menu items, list rows and icon buttons) lay their content colour over whatever is behind them, at `--kpzi-state-layer-hover` (8%) or `--kpzi-state-layer-pressed` (12%), as in M3. The cue is equally visible on every surface.
 
 ```css
@@ -57,7 +58,7 @@ Hover and pressed work differently for filled and transparent controls:
 }
 ```
 
-In the contrast record, a background written `surface+hover` or `surface+pressed` is that surface under an `action` state layer.
+In the contrast record, a background written `surface+hover` or `surface+pressed` is that surface under an `action` state layer. `danger+hover` and `danger+pressed` are the `danger` fill under an `on-danger` layer.
 
 <TokenTable prefix="state-layer" />
 

@@ -26,7 +26,10 @@ export const KPZI_BUTTON_DEFAULT_LOADING_LABEL = 'Loading';
  * JSX attribute types are derived from this object, so add or change props here only.
  */
 export const buttonProps = {
-  /** Action weight. Invalid values fall back to `secondary`. */
+  /**
+   * Action weight (`primary`, `secondary`, `tertiary`), or `danger` for the confirming action of
+   * a destructive choice. Invalid values fall back to `secondary`.
+   */
   variant: oneOf(BUTTON_VARIANTS, KPZI_BUTTON_DEFAULT_VARIANT),
   /** Default `md`. Invalid values fall back to `md`. */
   size: oneOf(BUTTON_SIZES, KPZI_BUTTON_DEFAULT_SIZE),
@@ -133,6 +136,17 @@ export class KpziButton extends KpziElement({
   /** The form owner, as for native buttons. */
   get form(): HTMLFormElement | null {
     return this.#internals.form;
+  }
+
+  /**
+   * Sets the `form` attribute (the id of the form to join from outside it); empty, `null` or
+   * `undefined` removes it. A native button's `form` is read-only, but React 19 passes `form` to a
+   * custom element as a property, so without this setter `<kpzi-button form="...">` would throw.
+   * Reading `form` still returns the form owner.
+   */
+  set form(id: string | null | undefined) {
+    if (id) this.setAttribute('form', id);
+    else this.removeAttribute('form');
   }
 
   // ---- Lifecycle ----

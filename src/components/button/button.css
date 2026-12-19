@@ -12,6 +12,7 @@
  * Classes (BEM):
  *   .kpzi-button                block; on its own it is the default: secondary, md
  *   .kpzi-button--primary | --secondary | --tertiary    action weight
+ *   .kpzi-button--danger                                destructive confirming action (filled)
  *   .kpzi-button--md | --sm                             size
  *   .kpzi-button--full-width                            stretch to the container width
  *   .kpzi-button__label                                 optional label wrapper (needed for loading)
@@ -24,7 +25,8 @@
  * - No shadow-only selectors (:host, ::slotted, :host-context). Those live in the component.
  * - Modifiers come after the block in this file and rely on source order at equal specificity.
  * - Only color, background-color and border-color transition; focus appears immediately.
- * - Hover and pressed: primary (a filled control) steps to solid tones. Secondary and tertiary
+ * - Hover and pressed: primary (a filled control) steps to solid tones; danger (filled, but with
+ *   no solid danger tones) lays an `on-danger` state layer over its fill. Secondary and tertiary
  *   (transparent controls) mix a state layer of their content colour over whatever is behind them
  *   (`--kpzi-state-layer-hover` / `-pressed`), so the cue is equally visible on every surface.
  */
@@ -152,6 +154,52 @@
   background-color: var(--kpzi-button-primary-background-disabled);
   color: var(--kpzi-button-primary-text-disabled);
   border-color: var(--kpzi-button-primary-border-disabled);
+}
+
+/*
+ * Danger: a filled button in the danger colours, for the confirming action of a destructive
+ * choice. There are no solid danger hover and pressed tones, so hover and pressed lay an `on-danger`
+ * state layer over the fill (the M3 filled-button state layer). The border follows the fill, so the
+ * button keeps the shared 1px border and identical dimensions.
+ */
+.kpzi-button--danger {
+  background-color: var(--kpzi-button-danger-background);
+  color: var(--kpzi-button-danger-text);
+  border-color: var(--kpzi-button-danger-border);
+}
+
+.kpzi-button--danger:not(:disabled):not([aria-busy='true']):hover {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-button-danger-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    var(--kpzi-button-danger-background)
+  );
+  color: var(--kpzi-button-danger-text-hover);
+  border-color: color-mix(
+    in sRGB,
+    var(--kpzi-button-danger-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    var(--kpzi-button-danger-background)
+  );
+}
+
+.kpzi-button--danger:not(:disabled):not([aria-busy='true']):active {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-button-danger-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
+    var(--kpzi-button-danger-background)
+  );
+  color: var(--kpzi-button-danger-text-active);
+  border-color: color-mix(
+    in sRGB,
+    var(--kpzi-button-danger-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
+    var(--kpzi-button-danger-background)
+  );
+}
+
+.kpzi-button--danger:disabled {
+  background-color: var(--kpzi-button-danger-background-disabled);
+  color: var(--kpzi-button-danger-text-disabled);
+  border-color: var(--kpzi-button-danger-border-disabled);
 }
 
 .kpzi-button--tertiary {

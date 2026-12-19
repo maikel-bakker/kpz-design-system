@@ -74,7 +74,15 @@ A dialog interrupts the task to ask for a decision or show information the user 
 
 <Canvas of={DialogStories.AlertConfirmation} />
 
-There is no destructive button style yet ([#4](https://github.com/maikel-bakker/kpz-design-system/issues/4)). Until there is, a destructive confirmation relies on its words: a headline that names the action and its object (**Delete 3 files permanently?**), content that says what cannot be undone, and a confirm button that repeats the verb (**Delete files**). Do not style a button red yourself.
+A destructive confirmation is an alert dialog with a headline that names the action and its object (**Delete 3 files permanently?**), content that says what cannot be undone, a normal **Cancel**, and a confirming button that repeats the verb and object in the [Button](?path=/docs/components-button--button) `danger` variant: `<kpzi-button variant="danger">Delete 3 files</kpzi-button>`. Only the confirming action is `danger`; put `autofocus` on Cancel (see Focus). For a reversible delete, skip the dialog: delete at once and offer **Undo**.
+
+```html
+<kpzi-dialog headline="Delete 3 files permanently?" alert>
+  The files are removed for everyone in the workspace. You cannot undo this.
+  <kpzi-button slot="actions" variant="tertiary" value="cancel" autofocus>Cancel</kpzi-button>
+  <kpzi-button slot="actions" variant="danger" value="delete">Delete 3 files</kpzi-button>
+</kpzi-dialog>
+```
 
 ## Behaviour
 
@@ -305,7 +313,7 @@ export function ArchiveProject({ onArchive }: { onArchive: () => void }) {
 
 <Canvas of={DialogStories.ReactAdapter} />
 
-If `onClose` does not set the state back, the next `open={true}` render does not reopen the dialog (the prop did not change). Using `<kpzi-dialog>` directly in TSX, `onClose` and `onCancel` are not typed: they would never fire. Use the adapter, or `addEventListener` on a ref. React sets `form` on a `<kpzi-button>` as a property, which is read-only; set the attribute in a ref callback (`ref={(el) => el?.setAttribute('form', 'rename')}`) to join a form from the `actions` slot.
+If `onClose` does not set the state back, the next `open={true}` render does not reopen the dialog (the prop did not change). Using `<kpzi-dialog>` directly in TSX, `onClose` and `onCancel` are not typed: they would never fire. Use the adapter, or `addEventListener` on a ref. To join a form from the `actions` slot, pass `form` to the button (`<KpziButton form="rename">` or `<kpzi-button form="rename">`): React sets it as a property, and the button's `form` setter writes the attribute.
 
 ## API
 
@@ -403,14 +411,13 @@ The 280px and 560px inline sizes are 7 and 14 times `space-10`; override `min-in
 
 These are recorded, not settled. Do not build on them as conventions until they are resolved.
 
-1. **Destructive confirmations.** No danger button variant; confirmations rely on wording. [#4](https://github.com/maikel-bakker/kpz-design-system/issues/4)
-2. **Action order and alignment.** The dialog puts the confirming action last, at the inline end (M3); the general rule for action groups is open. [#2](https://github.com/maikel-bakker/kpz-design-system/issues/2)
-3. **Tertiary inline padding.** The dialog's text buttons have 24px inline padding, where M3 uses 12px, so the last label sits further from the edge. [#8](https://github.com/maikel-bakker/kpz-design-system/issues/8)
-4. **Extra-large corner radius.** M3 dialogs have 28px corners; KPZI's largest radius token is 12px (`radius-lg`), which the dialog uses. Proposed: add a `radius-xl` foundation token. [#105](https://github.com/maikel-bakker/kpz-design-system/issues/105).
-5. **Page scroll lock.** Whether an open modal should stop the page scrolling. Proposed: no, document the one-line app style. [#106](https://github.com/maikel-bakker/kpz-design-system/issues/106).
-6. **Overlay size tokens.** The 280px and 560px widths are composed from `space-10`; there are no size tokens for overlays. Proposed: keep the composition until a second overlay needs them. [#107](https://github.com/maikel-bakker/kpz-design-system/issues/107).
-7. **Browser support** for `@starting-style`, `overlay` and `closedby`. [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)
+1. **Action order and alignment.** The dialog puts the confirming action last, at the inline end (M3); the general rule for action groups is open. [#2](https://github.com/maikel-bakker/kpz-design-system/issues/2)
+2. **Tertiary inline padding.** The dialog's text buttons have 24px inline padding, where M3 uses 12px, so the last label sits further from the edge. [#8](https://github.com/maikel-bakker/kpz-design-system/issues/8)
+3. **Extra-large corner radius.** M3 dialogs have 28px corners; KPZI's largest radius token is 12px (`radius-lg`), which the dialog uses. Proposed: add a `radius-xl` foundation token. [#105](https://github.com/maikel-bakker/kpz-design-system/issues/105).
+4. **Page scroll lock.** Whether an open modal should stop the page scrolling. Proposed: no, document the one-line app style. [#106](https://github.com/maikel-bakker/kpz-design-system/issues/106).
+5. **Overlay size tokens.** The 280px and 560px widths are composed from `space-10`; there are no size tokens for overlays. Proposed: keep the composition until a second overlay needs them. [#107](https://github.com/maikel-bakker/kpz-design-system/issues/107).
+6. **Browser support** for `@starting-style`, `overlay` and `closedby`. [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)
 
 ## Resolved decisions
 
-- None yet.
+- **2026-12-19, Destructive confirmations:** the confirming action of a destructive choice uses the Button `danger` variant, next to a normal Cancel; the wording rules stay. See [Button](?path=/docs/components-button--button). [#4](https://github.com/maikel-bakker/kpz-design-system/issues/4)

@@ -466,6 +466,20 @@
     --kpzi-button-primary-border-active: var(--kpzi-color-action-active);
     --kpzi-button-primary-border-disabled: var(--kpzi-color-surface-disabled);
 
+    /*
+     * Destructive confirming action: a filled button in the danger colours. A KPZI addition; M3 has
+     * no danger button.
+     */
+    --kpzi-button-danger-background: var(--kpzi-color-danger);
+    --kpzi-button-danger-state-layer: var(--kpzi-color-on-danger);
+    --kpzi-button-danger-background-disabled: var(--kpzi-color-surface-disabled);
+    --kpzi-button-danger-text: var(--kpzi-color-on-danger);
+    --kpzi-button-danger-text-hover: var(--kpzi-color-on-danger);
+    --kpzi-button-danger-text-active: var(--kpzi-color-on-danger);
+    --kpzi-button-danger-text-disabled: var(--kpzi-color-text-disabled);
+    --kpzi-button-danger-border: var(--kpzi-color-danger);
+    --kpzi-button-danger-border-disabled: var(--kpzi-color-surface-disabled);
+
     /* M3 outlined button. */
     --kpzi-button-secondary-background: var(--kpzi-color-transparent);
     --kpzi-button-secondary-state-layer: var(--kpzi-color-action);
