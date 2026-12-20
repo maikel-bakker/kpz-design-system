@@ -65,7 +65,7 @@ export class KpziSnackbarObject extends KpziComponentObject<KpziSnackbar> {
     return inner;
   }
 
-  /** Visible text (the default slot). */
+  /** Visible text (the `message` property or the default slot). */
   get text(): string {
     return normaliseText(this.host.message || this.host.textContent);
   }
