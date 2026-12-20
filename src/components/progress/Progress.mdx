@@ -1,0 +1,106 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as ProgressStories from './KpziProgress.stories';
+
+<Meta of={ProgressStories} />
+
+# Progress
+
+**Status:** Ready for review. Progress shows work that is happening or how far a known task has got. It has three layers: `.kpzi-progress` on native `<progress>`, the `<kpzi-progress>` Web Component, and a thin React adapter.
+
+<Canvas of={ProgressStories.Playground} />
+
+<Controls of={ProgressStories.Playground} />
+
+## When to use
+
+- Use determinate progress for uploads, multi-step work, and tasks with a known endpoint.
+- Use indeterminate progress for loading or work with no known endpoint.
+
+## When not to use
+
+- Do not use it for a value the user controls (use a slider), a static measurement (use `<meter>`), or a wait so short that the indicator only flickers.
+
+## Anatomy and variants
+
+The native progress element is the track and indicator. `shape="linear"` is the default 4px bar; `shape="circular"` is 48px, with `size="sm"` providing a 24px indicator for compact contexts. The component does not draw a visible label.
+
+## States and behaviour
+
+Set `value` for determinate progress; omit it for indeterminate progress. Values are clamped to `0..max`; non-positive `max` falls back to `1`. Indeterminate animation becomes a static partial indicator with reduced motion. The component is not focusable and does not move focus or announce completion.
+
+## Content and responsive use
+
+Always provide a short, task-specific `label`, such as “Uploading report.pdf”. Use `value-text` for wording such as “3 of 8 files”. For a loading section, also set `aria-busy="true"` on the section being loaded. Linear progress fills from inline start in RTL; circular progress remains clockwise.
+
+## Accessibility
+
+`<progress>` exposes the `progressbar` role, its name, and determinate value semantics natively. The `label` prop is required because host `aria-label` is intentionally not forwarded. Indicator and track use semantic tokens and meet the 3:1 non-text contrast target in both themes; forced-colors mode adds a real border and uses system colors.
+
+See [Progress accessibility](?path=/docs/components-progress-accessibility--docs) for the full WCAG record.
+
+## HTML/CSS usage
+
+<Canvas of={ProgressStories.HtmlCss} />
+
+```html
+<progress class="kpzi-progress" value="40" max="100" aria-label="Uploading report.pdf"></progress>
+<progress class="kpzi-progress" aria-label="Loading results"></progress>
+<progress class="kpzi-progress kpzi-progress--circular kpzi-progress--sm"
+  value="40" max="100" aria-label="Saving" style="--kpzi-progress-value: .4"></progress>
+```
+
+For circular plain HTML, set `--kpzi-progress-value` to the fraction from 0 to 1 alongside `value` and `max`.
+
+## Web Component usage
+
+```js
+import '@kpzi/design-system/progress';
+```
+
+```html
+<kpzi-progress value="40" max="100" label="Uploading report.pdf"></kpzi-progress>
+```
+
+## React usage
+
+```jsx
+import { KpziProgress } from '@kpzi/design-system/progress/react';
+
+<KpziProgress value={40} max={100} label="Uploading report.pdf" />;
+```
+
+## API
+
+| Attribute / property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `number \| null` | `null` | Current progress; absent/null is indeterminate. |
+| `max` | `number` | `1` | Range endpoint. |
+| `shape` | `'linear' \| 'circular'` | `'linear'` | Visual shape. |
+| `size` | `'md' \| 'sm'` | `'md'` | Circular size; ignored for linear. |
+| `label` | `string` | `''` | Accessible name; required. |
+| `value-text` | `string` | `''` | Optional human-readable value text. |
+
+There are no component events or methods. The `progress` CSS part exposes the inner native element. Component tokens include `--kpzi-progress-linear-height`, `--kpzi-progress-circular-size`, `--kpzi-progress-circular-size-sm`, `--kpzi-progress-thickness`, `--kpzi-progress-track`, and `--kpzi-progress-indicator`.
+
+## Light and dark
+
+<Canvas of={ProgressStories.Themes} />
+
+## Known limitations
+
+- Circular plain HTML needs the documented `--kpzi-progress-value` custom property; the Web Component sets it automatically.
+- The stop dot from Material 3 is omitted because the track endpoint is not a separate semantic target and the indicator already provides the required non-text cue.
+- Completion is not announced automatically; announce it in the surrounding application only when it is useful.
+
+## Related
+
+- [Button](?path=/docs/components-button--button) loading states can reuse the compact circular shape in a follow-up.
+
+## Open decisions
+
+- [#1](https://github.com/maikel-bakker/kpz-design-system/issues/1) Button spinner tokens and progress reuse.
+- [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35) Browser support for platform features used by KPZI.
+
+## Resolved decisions
+
+- None yet.

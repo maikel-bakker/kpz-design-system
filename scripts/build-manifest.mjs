@@ -4,7 +4,7 @@
 //
 // Nothing is described twice. The TypeScript compiler reads the source:
 // - attributes and properties come from the prop schema passed to `KpziElement({ props })`
-//   (`bool()`, `str(fallback)`, `oneOf(options, fallback)`) and the JSDoc on each schema key;
+//   (`bool()`, `str(fallback)`, `num(fallback)`, `oneOf(options, fallback)`) and the JSDoc on each schema key;
 // - the tag name comes from `KPZI_<NAME>_TAG` in the component's index.ts;
 // - the class description, slots, CSS parts and events come from the class JSDoc
 //   (`@slot`, `@csspart`, `@fires`).
@@ -73,7 +73,8 @@ const attributeName = (key) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}
 function describeProp(property) {
   const name = property.name.getText();
   const call = property.initializer;
-  if (!ts.isCallExpression(call)) fail(`prop "${name}" is not a bool(), str() or oneOf() call`);
+  if (!ts.isCallExpression(call))
+    fail(`prop "${name}" is not a bool(), str(), num() or oneOf() call`);
   const helper = call.expression.getText();
   const description = docOf(property);
   let type;
@@ -84,6 +85,11 @@ function describeProp(property) {
   } else if (helper === 'str') {
     type = 'string';
     fallback = JSON.stringify(call.arguments[0] ? stringValue(call.arguments[0]) : '');
+  } else if (helper === 'num') {
+    const argument = call.arguments[0];
+    const nullable = argument?.kind === ts.SyntaxKind.NullKeyword;
+    type = nullable ? 'number | null' : 'number';
+    fallback = nullable ? 'null' : (argument?.getText() ?? 'null');
   } else if (helper === 'oneOf') {
     const [defType] = checker.getTypeArguments(checker.getTypeAtLocation(call));
     const options = defType.isUnion() ? defType.types : [defType];
