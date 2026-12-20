@@ -161,25 +161,37 @@ const arrowKeys: Story = {
     await menu.waitForOpen();
     await expect(menu.focusedItem).toBe('New');
 
-    await step('ArrowDown skips the disabled item', async () => {
+    await step('ArrowDown reaches the disabled item, which stays focusable (#150)', async () => {
       await expect(menu.itemDisabled('Save')).toBe(true);
       await menu.press('{ArrowDown}');
-      await expect(menu.focusedItem).toBe('Save as');
+      await expect(menu.focusedItem).toBe('Save');
       await expect(menu.isItemFocusVisible).toBe(true);
     });
+    await step('Enter and Space on the disabled item do nothing', async () => {
+      await menu.press('{Enter}');
+      await expect(menu.isOpen).toBe(true);
+      await expect(menu.focusedItem).toBe('Save');
+      await menu.press(' ');
+      await expect(menu.isOpen).toBe(true);
+      await expect(menu.focusedItem).toBe('Save');
+    });
     await step('ArrowDown moves on and wraps from the last item to the first', async () => {
+      await menu.press('{ArrowDown}');
+      await expect(menu.focusedItem).toBe('Save as');
       await menu.press('{ArrowDown}');
       await expect(menu.focusedItem).toBe('Print');
       await menu.press('{ArrowDown}');
       await expect(menu.focusedItem).toBe('New');
     });
     await step(
-      'ArrowUp wraps from the first item to the last, and skips the disabled one',
+      'ArrowUp wraps from the first item to the last, and stops on the disabled one',
       async () => {
         await menu.press('{ArrowUp}');
         await expect(menu.focusedItem).toBe('Print');
         await menu.press('{ArrowUp}');
         await expect(menu.focusedItem).toBe('Save as');
+        await menu.press('{ArrowUp}');
+        await expect(menu.focusedItem).toBe('Save');
         await menu.press('{ArrowUp}');
         await expect(menu.focusedItem).toBe('New');
       },
@@ -238,7 +250,7 @@ const typeahead: Story = {
       await expect(menu.focusedItem).toBe('Paste');
       await expect(menu.isItemFocusVisible).toBe(true);
     });
-    await step('Repeating it cycles through the matches, skipping the disabled one', async () => {
+    await step('Repeating it cycles through the matches', async () => {
       await searchResets();
       await menu.press('d');
       await expect(menu.focusedItem).toBe('Delete');
@@ -282,7 +294,7 @@ const selectAction: Story = {
       await menu.focusTrigger();
       await menu.press('{ArrowDown}');
       await menu.waitForOpen();
-      await menu.press('{ArrowDown}');
+      await menu.press('{ArrowDown}{ArrowDown}');
       await expect(menu.focusedItem).toBe('Save as');
       await menu.press('{Enter}');
       await expect(onSelect).toHaveBeenCalledTimes(1);

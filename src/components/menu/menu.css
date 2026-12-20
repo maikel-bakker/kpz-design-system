@@ -12,7 +12,7 @@
  *     <button class="kpzi-menu__item" role="menuitemradio" aria-checked="true">Newest</button>
  *     <button class="kpzi-menu__item" role="menuitemradio" aria-checked="false">Oldest</button>
  *     <hr class="kpzi-menu__divider">
- *     <button class="kpzi-menu__item" role="menuitem" disabled>Archive</button>
+ *     <button class="kpzi-menu__item" role="menuitem" aria-disabled="true">Archive</button>
  *   </div>
  *
  * The <kpzi-menu> and <kpzi-menu-item> Web Components render the same markup in their shadow roots
@@ -26,8 +26,11 @@
  *   .kpzi-menu__label        optional wrapper around the item label
  *   .kpzi-menu__supporting   optional trailing supporting text, such as a keyboard shortcut
  *   .kpzi-menu__divider      a divider between groups, on an <hr> (role separator)
- * States come from native semantics, not classes: :disabled, :focus-visible, :hover, :active and
- * [aria-checked='true'] on checkbox and radio items, which shows a checkmark (not colour alone).
+ * States come from native semantics, not classes: [aria-disabled='true'], :focus-visible, :hover,
+ * :active and [aria-checked='true'] on checkbox and radio items, which shows a checkmark (not
+ * colour alone). A disabled item uses aria-disabled, not the disabled attribute, so it stays
+ * focusable and screen reader users can find it (APG menu pattern, #150); the script ignores its
+ * activation. :disabled is styled the same, as a fallback.
  * The container sets no display, so the UA keeps a closed [popover] hidden.
  *
  * Rules:
@@ -97,7 +100,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.kpzi-menu__item:not(:disabled):hover {
+.kpzi-menu__item:not(:disabled):not([aria-disabled='true']):hover {
   background-color: color-mix(
     in sRGB,
     var(--kpzi-menu-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
@@ -117,7 +120,7 @@
   );
 }
 
-.kpzi-menu__item:not(:disabled):active {
+.kpzi-menu__item:not(:disabled):not([aria-disabled='true']):active {
   background-color: color-mix(
     in sRGB,
     var(--kpzi-menu-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
@@ -125,7 +128,7 @@
   );
 }
 
-.kpzi-menu__item:disabled {
+.kpzi-menu__item:is(:disabled, [aria-disabled='true']) {
   color: var(--kpzi-menu-item-disabled);
   cursor: default;
 }
@@ -149,7 +152,7 @@
   clip-path: polygon(37.5% 67.4%, 20.1% 50%, 14.2% 55.9%, 37.5% 79.2%, 87.5% 29.2%, 81.6% 23.3%);
 }
 
-.kpzi-menu__item[aria-checked='true']:not(:disabled)::before {
+.kpzi-menu__item[aria-checked='true']:not(:disabled):not([aria-disabled='true'])::before {
   color: var(--kpzi-menu-item-check);
 }
 
@@ -169,8 +172,8 @@
   fill: currentColor;
 }
 
-.kpzi-menu__item:disabled .kpzi-menu__icon,
-.kpzi-menu__item:disabled .kpzi-menu__supporting {
+.kpzi-menu__item:is(:disabled, [aria-disabled='true']) .kpzi-menu__icon,
+.kpzi-menu__item:is(:disabled, [aria-disabled='true']) .kpzi-menu__supporting {
   color: var(--kpzi-menu-item-disabled);
 }
 
@@ -204,7 +207,7 @@
  * background, which forced colours would erase: draw it in the button text colour.
  */
 @media (forced-colors: active) {
-  .kpzi-menu__item:disabled {
+  .kpzi-menu__item:is(:disabled, [aria-disabled='true']) {
     color: GrayText;
   }
 
@@ -213,7 +216,7 @@
     background-color: ButtonText;
   }
 
-  .kpzi-menu__item[aria-checked='true']:disabled::before {
+  .kpzi-menu__item[aria-checked='true']:is(:disabled, [aria-disabled='true'])::before {
     background-color: GrayText;
   }
 }

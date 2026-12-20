@@ -68,11 +68,11 @@ const exposesAria = (trigger: HTMLElement): boolean =>
   !(trigger.localName.includes('-') && trigger.shadowRoot);
 
 /**
- * True for an item the arrow keys and typeahead can move to: enabled and rendered. An item hidden
- * with CSS cannot take focus, so roving focus would get stuck on it.
+ * True for an item the arrow keys and typeahead can move to: rendered. Disabled items are included:
+ * they stay focusable and only their activation is ignored (#150). An item hidden with CSS cannot
+ * take focus, so roving focus would get stuck on it.
  */
 const isNavigable = (item: KpziMenuItem): boolean =>
-  !item.hasAttribute('disabled') &&
   !item.hasAttribute('hidden') &&
   (typeof item.checkVisibility !== 'function' || item.checkVisibility());
 
@@ -88,7 +88,7 @@ const isNavigable = (item: KpziMenuItem): boolean =>
  * it), anchored to the trigger with the core anchor helper. In the menu, ArrowDown and ArrowUp
  * move focus (wrapping), Home and End go to the first and last item, a printable character jumps
  * to the next item starting with it, Escape closes and returns focus to the trigger, and Tab
- * closes and moves on. Disabled items are skipped. Visuals come from the HTML/CSS layer
+ * closes and moves on. Disabled items stay focusable (#150). Visuals come from the HTML/CSS layer
  * (`menu.css`).
  *
  * @slot - The `<kpzi-menu-item>` elements, and `<hr>` dividers between groups.

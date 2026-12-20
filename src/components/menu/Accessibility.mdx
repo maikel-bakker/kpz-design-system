@@ -15,7 +15,7 @@ This page shows how `<kpzi-menu>` and `<kpzi-menu-item>` work for keyboard, scre
 
 - **Role.** The container is a `<div role="menu">`. Each item is a native `<button>` with the role `menuitem`, `menuitemcheckbox` or `menuitemradio`; the `<kpzi-menu-item>` host has no role, so in the accessibility tree the items are children of the menu. A native `<button>` trigger gets `aria-haspopup="menu"`.
 - **Name.** The menu: `label`, or the trigger's `aria-label`, `label` or text. An item: its label text, followed by its supporting text.
-- **States.** The trigger's `aria-expanded` follows the open state. Checkbox and radio items have `aria-checked`. Disabled items are native `disabled`.
+- **States.** The trigger's `aria-expanded` follows the open state. Checkbox and radio items have `aria-checked`. Disabled items have `aria-disabled="true"` and stay focusable (#150).
 - **Announcements.** None of its own. Screen readers announce the menu and the focused item when focus moves into it.
 
 ## Keyboard
@@ -28,10 +28,10 @@ This page shows how `<kpzi-menu>` and `<kpzi-menu-item>` work for keyboard, scre
   <tbody>
     <tr><td><kbd>Enter</kbd>, <kbd>Space</kbd>, <kbd>ArrowDown</kbd> on the trigger</td><td>Open the menu and focus the first item.</td><td><a href="./?path=/story/components-menu-interaction-tests--trigger-keys-light" target="_top">Trigger keys</a> (also right-to-left)</td></tr>
     <tr><td><kbd>ArrowUp</kbd> on the trigger</td><td>Opens the menu and focuses the last item.</td><td><a href="./?path=/story/components-menu-interaction-tests--trigger-keys-light" target="_top">Trigger keys</a></td></tr>
-    <tr><td><kbd>ArrowDown</kbd>, <kbd>ArrowUp</kbd></td><td>Next and previous item, wrapping; disabled items are skipped. The same right-to-left: the menu is vertical.</td><td><a href="./?path=/story/components-menu-interaction-tests--arrow-keys-light" target="_top">Arrow keys</a>, <a href="./?path=/story/components-menu-interaction-tests--arrow-keys-rtl-light" target="_top">Arrow keys right-to-left</a></td></tr>
+    <tr><td><kbd>ArrowDown</kbd>, <kbd>ArrowUp</kbd></td><td>Next and previous item, wrapping; disabled items are included. The same right-to-left: the menu is vertical.</td><td><a href="./?path=/story/components-menu-interaction-tests--arrow-keys-light" target="_top">Arrow keys</a>, <a href="./?path=/story/components-menu-interaction-tests--arrow-keys-rtl-light" target="_top">Arrow keys right-to-left</a></td></tr>
     <tr><td><kbd>Home</kbd>, <kbd>End</kbd></td><td>First and last item.</td><td><a href="./?path=/story/components-menu-interaction-tests--arrow-keys-light" target="_top">Arrow keys</a></td></tr>
     <tr><td><kbd>ArrowLeft</kbd>, <kbd>ArrowRight</kbd></td><td>Nothing (no submenus).</td><td><a href="./?path=/story/components-menu-interaction-tests--arrow-keys-light" target="_top">Arrow keys</a></td></tr>
-    <tr><td>A printable character</td><td>The next item whose label starts with it; characters within 500ms build one search; disabled items are skipped.</td><td><a href="./?path=/story/components-menu-interaction-tests--typeahead-light" target="_top">Typeahead</a></td></tr>
+    <tr><td>A printable character</td><td>The next item whose label starts with it; characters within 500ms build one search; disabled items are included.</td><td><a href="./?path=/story/components-menu-interaction-tests--typeahead-light" target="_top">Typeahead</a></td></tr>
     <tr><td><kbd>Enter</kbd>, <kbd>Space</kbd> on an item</td><td>Activates it. An action or radio item closes the menu and returns focus to the trigger; a checkbox item toggles and the menu stays open.</td><td><a href="./?path=/story/components-menu-interaction-tests--select-action-light" target="_top">Select action</a>, <a href="./?path=/story/components-menu-interaction-tests--checkable-light" target="_top">Checkable</a></td></tr>
     <tr><td><kbd>Escape</kbd></td><td>Closes the menu; focus returns to the trigger. An enclosing dialog stays open.</td><td><a href="./?path=/story/components-menu-interaction-tests--trigger-keys-light" target="_top">Trigger keys</a>, <a href="./?path=/story/components-menu-interaction-tests--for-trigger-light" target="_top">For trigger</a>. Dialog: <strong>Manual</strong>.</td></tr>
     <tr><td><kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Closes the menu; focus moves on from the trigger.</td><td>Closing and focus leaving the menu: <a href="./?path=/story/components-menu-interaction-tests--closing-light" target="_top">Closing</a>. Where focus lands: <strong>Manual</strong>, because user-event's <kbd>Tab</kbd> does not follow shadow roots.</td></tr>
@@ -52,7 +52,7 @@ This page shows how `<kpzi-menu>` and `<kpzi-menu-item>` work for keyboard, scre
     <tr><td>Trigger is a <code>{'<kpzi-button>'}</code> or <code>{'<kpzi-icon-button>'}</code></td><td>Button and its name only: no popup or expanded state.</td><td><strong>Gap</strong> (<a href="https://github.com/maikel-bakker/kpz-design-system/issues/166">#166</a>), asserted in <a href="./?path=/story/components-menu-interaction-tests--kpzi-triggers-light" target="_top">KPZI triggers</a>.</td></tr>
     <tr><td>Focus moves into the menu</td><td>Menu with the trigger's name (or <code>label</code>), then the focused item: name, role, and checked state.</td><td>Roles and names: <a href="./?path=/story/components-menu-interaction-tests--renders-light" target="_top">Renders</a>, axe <code>aria-required-parent</code> and <code>aria-required-children</code>. Announcement: <strong>Manual</strong>.</td></tr>
     <tr><td>Checkbox or radio item toggled</td><td><code>aria-checked</code> changes on the focused item (checkbox items keep focus).</td><td><a href="./?path=/story/components-menu-interaction-tests--checkable-light" target="_top">Checkable</a>. Announcement: <strong>Manual</strong>.</td></tr>
-    <tr><td>Disabled item</td><td>Not reachable with the arrow keys; read as dimmed in a screen reader's browse mode.</td><td><a href="./?path=/story/components-menu-interaction-tests--arrow-keys-light" target="_top">Arrow keys</a>. Browse mode: <strong>Manual</strong>.</td></tr>
+    <tr><td>Disabled item</td><td>Reachable with the arrow keys and announced as unavailable; Enter, Space and clicks do nothing.</td><td><a href="./?path=/story/components-menu-interaction-tests--arrow-keys-light" target="_top">Arrow keys</a>. Browse mode: <strong>Manual</strong>.</td></tr>
     <tr><td>Item with supporting text</td><td>Name is the label followed by the supporting text ("Rename F2").</td><td><strong>Manual</strong>; open in <a href="https://github.com/maikel-bakker/kpz-design-system/issues/173">#173</a></td></tr>
   </tbody>
 </table>
@@ -149,7 +149,7 @@ The menu surface against the canvas is 1.19:1 (light) and 1.29:1 (dark); the ele
 
 - Use a native `<button>` trigger (with `class="kpzi-button"` or `class="kpzi-icon-button"`) where screen-reader users need the popup and expanded state, until [#166](https://github.com/maikel-bakker/kpz-design-system/issues/166) is settled.
 - Give the trigger a name that describes the menu ("Sort", "More actions"), or set `label`.
-- Write specific item labels, and label disabled items so their state makes sense, or leave unavailable actions out: screen-reader users moving with the arrow keys do not reach disabled items.
+- Write specific item labels, and label disabled items so their state makes sense (screen-reader users reach them with the arrow keys and hear them as unavailable), or leave unavailable actions out.
 - After an action, announce its result when it is not visible (a snackbar or live region of your page).
 - With the plain HTML/CSS layer, you provide all of the behaviour: `aria-expanded`, focus on open, roving focus, the arrow keys, typeahead, Escape and focus return.
 
@@ -175,7 +175,6 @@ The menu surface against the canvas is 1.19:1 (light) and 1.29:1 (dark); the ele
 
 - A `<kpzi-button>` or `<kpzi-icon-button>` trigger exposes no popup or expanded state ([#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)).
 - `aria-controls` is set only with `for` and a menu id.
-- Disabled items are not reachable with the arrow keys, for now; whether they should stay focusable is open in [#150](https://github.com/maikel-bakker/kpz-design-system/issues/150).
 - No screen-reader, forced-colours, zoom or speech-input pass yet. Manual passes are recorded in the testing record as one row each (date, assistive technology, browser, operating system, result) once they have run.
 - Forced colours show no hover cue (the state layer is removed); the focus ring and the checkmark remain.
 - While the pointer rests on one item and the keyboard focus is on another, both are highlighted.
