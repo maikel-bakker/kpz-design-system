@@ -834,6 +834,28 @@
     --kpzi-dialog-focus-ring-width: var(--kpzi-focus-ring-width);
     --kpzi-dialog-focus-ring-offset: var(--kpzi-focus-ring-offset);
 
+    /* Snackbar. Component tokens alias semantic tokens only. */
+    --kpzi-snackbar-background: var(--kpzi-color-surface-inverse);
+    --kpzi-snackbar-text: var(--kpzi-color-text-inverse);
+    --kpzi-snackbar-action: var(--kpzi-color-action-inverse);
+    --kpzi-snackbar-radius: var(--kpzi-radius-sm);
+    --kpzi-snackbar-elevation: var(--kpzi-elevation-3);
+    --kpzi-snackbar-padding-inline: var(--kpzi-space-4);
+    --kpzi-snackbar-padding-block: var(--kpzi-space-3);
+    --kpzi-snackbar-gap: var(--kpzi-space-3);
+    --kpzi-snackbar-min-inline-size: 21.5rem;
+    --kpzi-snackbar-max-inline-size: 42rem;
+    --kpzi-snackbar-text-style: var(--kpzi-type-body);
+    --kpzi-snackbar-action-style: var(--kpzi-type-label);
+    --kpzi-snackbar-close-size: var(--kpzi-control-height-sm);
+    --kpzi-snackbar-focus-ring-color: var(--kpzi-color-text-inverse);
+    --kpzi-snackbar-focus-ring-width: var(--kpzi-focus-ring-width);
+    --kpzi-snackbar-focus-ring-offset: var(--kpzi-focus-ring-offset);
+    --kpzi-snackbar-enter-duration: var(--kpzi-motion-duration-fast);
+    --kpzi-snackbar-enter-easing: var(--kpzi-motion-easing-emphasized-enter);
+    --kpzi-snackbar-exit-duration: var(--kpzi-motion-duration-fast);
+    --kpzi-snackbar-exit-easing: var(--kpzi-motion-easing-emphasized-exit);
+
     /*
      * Plain text tooltip. Component tokens alias semantic tokens only; positioning is supplied by
      * the shared anchor helper in issue #136.

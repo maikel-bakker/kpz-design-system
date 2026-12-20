@@ -142,6 +142,14 @@
     "./custom-elements.json": "./dist/custom-elements.json",
     "./tokens.json": "./dist/tokens.json",
     "./package.json": "./package.json",
+    "./snackbar": {
+      "types": "./dist/types/components/snackbar/index.d.ts",
+      "default": "./dist/snackbar.js"
+    },
+    "./snackbar/react": {
+      "types": "./dist/types/components/snackbar/react.d.ts",
+      "default": "./dist/snackbar-react.js"
+    },
     "./tooltip": {
       "types": "./dist/types/components/tooltip/index.d.ts",
       "default": "./dist/tooltip.js"
@@ -194,6 +202,8 @@
     "./dist/tabs-react.js",
     "./dist/chip.js",
     "./dist/chip-react.js",
+    "./dist/snackbar.js",
+    "./dist/snackbar-react.js",
     "./dist/tooltip.js",
     "./dist/tooltip-react.js"
   ],

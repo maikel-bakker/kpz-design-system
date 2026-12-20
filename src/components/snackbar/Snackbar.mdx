@@ -1,0 +1,151 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as SnackbarStories from './KpziSnackbar.stories';
+
+<Meta of={SnackbarStories} />
+
+# Snackbar
+
+Snackbar gives brief, non-modal feedback about a process the app performed. It can offer one
+optional action such as Undo or Retry, and should not be used for blocking errors or information
+that must remain visible.
+
+<Canvas of={SnackbarStories.Playground} />
+
+<Controls of={SnackbarStories.Playground} />
+
+## When to use
+
+- Confirm a completed action, such as “Photo deleted”.
+- Offer one immediate, reversible action, such as Undo or Retry.
+
+## When not to use
+
+- Do not use it for validation, blocking errors, or several simultaneous messages.
+- Do not put essential information only in an auto-dismissed snackbar.
+
+## Anatomy
+
+The container holds supporting text, an optional action button, and an optional close button. The
+page owns placement; the component owns the inverse surface, spacing, focus styles, and timing.
+
+## States and behaviour
+
+`open` shows the non-modal snackbar without moving focus. A snackbar with an action stays open until
+the user acts or dismisses it; a snackbar without an action auto-dismisses after the default 5000 ms.
+Set `duration="0"` for any snackbar that must remain open. Hover and focus pause the auto-dismiss
+timer. The action and close events are cancelable at the application boundary where needed.
+
+<Canvas of={SnackbarStories.States} />
+
+## Content
+
+Keep the message short and phrased as a result. Use one concise action label. For long messages,
+set `long` so the action moves below the message instead of competing with it inline.
+
+## Responsive
+
+The HTML/CSS block is at least 344px wide when space allows and shrinks to the viewport on small
+screens. Use logical placement, for example `position: fixed; inset-block-end: 1rem; inset-inline:
+1rem`, in the page layer when using plain HTML.
+
+## Accessibility
+
+The Web Component keeps a `role="status"` live region in the DOM before its message is shown, so
+screen readers receive polite announcements. It does not move focus on show; actions and close have
+accessible names, Escape closes an open snackbar, and inverse text/action colours meet contrast in
+both themes.
+
+The **[Snackbar accessibility](?path=/docs/components-snackbar-accessibility--docs)** page has the
+full WCAG record, contrast evidence, consumer responsibilities, and testing record.
+
+## HTML/CSS usage
+
+<Canvas of={SnackbarStories.HtmlCss} />
+
+```html
+<div class="kpzi-snackbar">
+  <p class="kpzi-snackbar__message">Photo deleted</p>
+  <div class="kpzi-snackbar__actions">
+    <button class="kpzi-snackbar__action" type="button">Undo</button>
+    <button class="kpzi-snackbar__close" type="button" aria-label="Close">×</button>
+  </div>
+</div>
+```
+
+## Web Component usage
+
+```js
+import '@kpzi/design-system/snackbar';
+```
+
+```html
+<kpzi-snackbar open action-label="Undo" closable duration="0">
+  Photo deleted
+</kpzi-snackbar>
+```
+
+## React usage
+
+```jsx
+import { KpziSnackbar } from '@kpzi/design-system/snackbar/react';
+
+<KpziSnackbar open actionLabel="Undo" closable duration={0}>
+  Photo deleted
+</KpziSnackbar>;
+```
+
+## Programmatic queue
+
+```js
+import { showSnackbar } from '@kpzi/design-system/snackbar';
+
+const reason = await showSnackbar({ message: 'Photo deleted', actionLabel: 'Undo' });
+```
+
+Only one helper-created snackbar is visible at a time; later calls wait for the current message to
+close.
+
+## API
+
+| Attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open` | boolean | `false` | Shows the snackbar without moving focus. |
+| `message` | string | — | Message text; the default slot is preferred for phrasing content. |
+| `action-label` | string | — | Shows the action button when set. |
+| `closable` | boolean | `false` | Shows the close button. |
+| `close-label` | string | `Close` | Accessible name for the close button. |
+| `duration` | number | `5000` | Auto-dismiss delay in milliseconds; `0` disables it. Actions automatically disable auto-dismiss. |
+| `long` | boolean | `false` | Places actions below long content. |
+
+Methods: `show()` and `close(reason?)`. Events: `action` and `close`, whose close detail contains
+`timeout`, `action`, `dismiss`, or `replaced`.
+
+## Styling hooks
+
+The component tokens are `--kpzi-snackbar-background`, `--kpzi-snackbar-text`,
+`--kpzi-snackbar-action`, `--kpzi-snackbar-radius`, `--kpzi-snackbar-elevation`, and the spacing,
+typography, focus, and motion tokens generated from the same component group.
+
+## Light and dark
+
+<Canvas of={SnackbarStories.Themes} />
+
+## Known limitations
+
+- Placement is the page's responsibility for plain HTML/CSS.
+- Actions automatically disable auto-dismiss so screen-reader users have time to discover them.
+
+## Related
+
+- Dialog for blocking errors and decisions.
+- Inline validation text for field-level feedback.
+
+## Open decisions
+
+- None. Action timing is resolved in [#133](https://github.com/maikel-bakker/kpz-design-system/issues/133).
+
+## Resolved decisions
+
+- **2026-12-19:** Snackbar inverse surface, text, and action colours use the semantic inverse tokens
+  settled in [#116](https://github.com/maikel-bakker/kpz-design-system/issues/116).
+- **2026-12-20:** Action-bearing snackbars do not auto-dismiss; see [#133](https://github.com/maikel-bakker/kpz-design-system/issues/133).
