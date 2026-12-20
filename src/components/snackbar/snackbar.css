@@ -21,8 +21,9 @@
 }
 
 .kpzi-snackbar:popover-open {
+  inset-block: auto var(--kpzi-space-4);
   inset-inline: 0;
-  inset-block-end: var(--kpzi-space-4);
+  margin-block: 0;
   margin-inline: auto;
 }
 
