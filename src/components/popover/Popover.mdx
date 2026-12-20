@@ -250,6 +250,7 @@ The maximum width (320px) is composed from `space.10` until overlay size tokens 
 
 - **No `aria-controls` when wrapping.** An idref can't point from the trigger in the light DOM into the popover's shadow root. Screen readers still get `aria-expanded` and the focus move. With `for`, set an `id` on the host to get `aria-controls`.
 - **KPZI button triggers don't expose `aria-expanded`** ([#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)). The popover opens, closes and returns focus the same way, but the button doesn't announce its expanded state. Use a native `<button class="kpzi-button">` or `<button class="kpzi-icon-button">` until #166 is settled.
+- **No viewport fallback when nothing fits.** If neither the preferred placement nor a flip fits (a very narrow or short viewport), part of the popover falls outside the viewport and can't be scrolled into view. The fix belongs in the shared anchor helper for every overlay.
 - **Placement needs CSS anchor positioning.** Without it, the popover opens centred in the viewport (the native popover default). The fallback is tracked in [#118](https://github.com/maikel-bakker/kpz-design-system/issues/118).
 - **Wrap mode adds an element.** The host takes no box, but the trigger wrapper is an `inline-flex` box in the flex or grid parent. Use `for` where that matters.
 
@@ -265,6 +266,7 @@ The maximum width (320px) is composed from `space.10` until overlay size tokens 
 - Whether Tab out of the popover closes it. [#168](https://github.com/maikel-bakker/kpz-design-system/issues/168)
 - How overlays set `aria-expanded` on a KPZI button trigger. [#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)
 - Size tokens for overlays (maximum width). [#107](https://github.com/maikel-bakker/kpz-design-system/issues/107)
+- Heading level of overlay headings. [#171](https://github.com/maikel-bakker/kpz-design-system/issues/171)
 
 ## Resolved decisions
 

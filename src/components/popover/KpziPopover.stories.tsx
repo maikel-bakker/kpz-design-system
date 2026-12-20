@@ -200,7 +200,7 @@ export const ForAttribute: Story = {
   render: () => (
     <>
       <div
-        role="toolbar"
+        role="group"
         aria-label="Formatting"
         style={{
           display: 'flex',

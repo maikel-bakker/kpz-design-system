@@ -5,9 +5,7 @@
  * shadow DOM needed: `popovertarget` gives open and close, light dismiss (an outside click,
  * Escape) and the top layer.
  *
- *   <button class="kpzi-button" popovertarget="drafts-info" aria-expanded="false">
- *     What's this?
- *   </button>
+ *   <button class="kpzi-button" popovertarget="drafts-info">What's this?</button>
  *   <div class="kpzi-popover" id="drafts-info" popover role="dialog"
  *        aria-labelledby="drafts-info-title">
  *     <h2 class="kpzi-popover__heading" id="drafts-info-title">Shared drafts</h2>

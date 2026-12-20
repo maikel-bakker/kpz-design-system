@@ -177,6 +177,13 @@ const keyboard: Story = {
       await expect(popover.containsFocus).toBe(false);
       await expect(popover.isOpen).toBe(true);
     });
+
+    await step('Enter on the trigger of the open popover closes it', async () => {
+      await popover.pressEnterOnTrigger();
+      await popover.waitForClosed();
+      await expect(popover.triggerHasFocus).toBe(true);
+      await expect(popover.triggerExpanded).toBe('false');
+    });
   },
 };
 

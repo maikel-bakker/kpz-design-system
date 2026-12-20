@@ -99,6 +99,8 @@ const hasOpenPopover = (root: ParentNode, except: Element): boolean => {
   return false;
 };
 
+let warnedUnnamed = false;
+
 /**
  * An autonomous custom element (`<kpzi-button>`, `<kpzi-icon-button>`): its host has no role, so
  * ARIA states set on it are not exposed on the inner control (#166).
@@ -248,6 +250,7 @@ export class KpziPopover extends KpziElement({
 
   connectedCallback(): void {
     warnHostAriaLabel(this);
+    this.#warnIfUnnamed();
     this.#trigger.connect();
     this.#syncMode();
     // A popover that is already open when it connects (markup with `open`) does not take focus
@@ -506,6 +509,16 @@ export class KpziPopover extends KpziElement({
     if (!hadFocus || !trigger) return;
     const active = deepActiveElement();
     if (active === null || active === document.body || this.#containsFocus()) trigger.focus();
+  }
+
+  /** Warns once per page when a popover connects with neither `heading` nor `label`. */
+  #warnIfUnnamed(): void {
+    if (warnedUnnamed || this.heading || this.label) return;
+    warnedUnnamed = true;
+    console.warn(
+      '<kpzi-popover> has no accessible name. Set `heading`, or `label` when there is no visible heading.',
+      this,
+    );
   }
 
   #syncActions = (): void => {
