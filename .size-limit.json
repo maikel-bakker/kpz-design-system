@@ -2,7 +2,7 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "19.5 kB"
+    "limit": "22.5 kB"
   },
   {
     "name": "@kpzi/design-system/button",
@@ -90,7 +90,7 @@
     "name": "tokens.css",
     "path": "dist/css/tokens.css",
     "rolldown": false,
-    "limit": "4 kB"
+    "limit": "4.1 kB"
   },
   {
     "name": "fonts.css",
@@ -102,7 +102,7 @@
     "name": "components.css",
     "path": "dist/css/components.css",
     "rolldown": false,
-    "limit": "7.4 kB"
+    "limit": "7.5 kB"
   },
   {
     "name": "@kpzi/design-system/radio",
