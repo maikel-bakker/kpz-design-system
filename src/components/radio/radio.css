@@ -38,8 +38,8 @@
  *
  * Anatomy of the radio (M3 radio): a 20px circle with a 2px outline. Selected adds a 10px dot and
  * turns the outline `selected`. The input's ::before is the 40px circular state layer (hover,
- * pressed, focus) and its ::after is the dot, which scales in. The 2px outline is derived from
- * `border-width-thin`, as there is no 2px token, and the dot is half the circle.
+ * pressed, focus) and its ::after is the dot, which scales in. The 2px outline is
+ * `border-width-thick`, and the dot is half the circle.
  *
  * Rules:
  * - Only `--kpzi-radio-*` / `--kpzi-radio-group-*` component tokens and semantic `--kpzi-*`
@@ -161,7 +161,7 @@
   /* Insets are measured from the padding box, inside the 2px outline. */
   inset: calc(
     (
-        var(--kpzi-radio-size) - var(--kpzi-border-width-thin) * 4 -
+        var(--kpzi-radio-size) - var(--kpzi-border-width-thick) * 2 -
           var(--kpzi-radio-state-layer-size)
       ) /
       2
@@ -177,7 +177,7 @@
 .kpzi-radio__input::after {
   content: '';
   position: absolute;
-  inset: calc((var(--kpzi-radio-size) / 2 - var(--kpzi-border-width-thin) * 4) / 2);
+  inset: calc((var(--kpzi-radio-size) / 2 - var(--kpzi-border-width-thick) * 2) / 2);
   border-radius: var(--kpzi-radius-pill);
   background-color: currentColor;
   pointer-events: none;

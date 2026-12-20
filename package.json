@@ -1,6 +1,6 @@
 {
   "name": "@kpzi/design-system",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Karpouzi (KPZI): a code-first design system of Web Components, semantic tokens and CSS, with React adapters.",
   "license": "MIT",
   "author": "Maikel Bakker",
@@ -141,7 +141,23 @@
     "./components.css": "./dist/css/components.css",
     "./custom-elements.json": "./dist/custom-elements.json",
     "./tokens.json": "./dist/tokens.json",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./snackbar": {
+      "types": "./dist/types/components/snackbar/index.d.ts",
+      "default": "./dist/snackbar.js"
+    },
+    "./snackbar/react": {
+      "types": "./dist/types/components/snackbar/react.d.ts",
+      "default": "./dist/snackbar-react.js"
+    },
+    "./tooltip": {
+      "types": "./dist/types/components/tooltip/index.d.ts",
+      "default": "./dist/tooltip.js"
+    },
+    "./tooltip/react": {
+      "types": "./dist/types/components/tooltip/react.d.ts",
+      "default": "./dist/tooltip-react.js"
+    }
   },
   "module": "./dist/index.js",
   "types": "./dist/types/index.d.ts",
@@ -185,7 +201,11 @@
     "./dist/tabs.js",
     "./dist/tabs-react.js",
     "./dist/chip.js",
-    "./dist/chip-react.js"
+    "./dist/chip-react.js",
+    "./dist/snackbar.js",
+    "./dist/snackbar-react.js",
+    "./dist/tooltip.js",
+    "./dist/tooltip-react.js"
   ],
   "engines": {
     "node": ">=20"

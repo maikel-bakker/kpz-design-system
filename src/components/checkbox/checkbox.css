@@ -29,8 +29,7 @@
  * ::before is the 40px circular state layer (hover, pressed, focus) and its ::after is the check
  * mark or dash, a mask filled with the input's `color`, so it follows the tokens in both themes
  * and system colours in forced-colours mode. The masks are physical on purpose: a check mark does
- * not mirror right-to-left. The 2px outline and corners are derived from `border-width-thin` and
- * `radius-sm`, as there is no 2px token.
+ * not mirror right-to-left. The 2px outline is `border-width-thick` and the corners `radius-xs`.
  *
  * Rules:
  * - Only `--kpzi-checkbox-*` component tokens and semantic `--kpzi-*` tokens. No palette primitives.
@@ -95,7 +94,7 @@
   /* Insets are measured from the padding box, inside the 2px outline. */
   inset: calc(
     (
-        var(--kpzi-checkbox-size) - var(--kpzi-border-width-thin) * 4 -
+        var(--kpzi-checkbox-size) - var(--kpzi-border-width-thick) * 2 -
           var(--kpzi-checkbox-state-layer-size)
       ) /
       2

@@ -41,9 +41,9 @@
  * direction selectors (`[dir]`, `:dir()`), which KPZI does not use. Animating an inset on a 40px
  * pseudo-element is cheap.
  *
- * Derived values (no tokens exist for them): the track width is track-height + track-travel
+ * Derived values: the track width is track-height + track-travel
  * (52px), the pressed handle is handle-size-selected + space-1 (28px), and the 2px outline is
- * border-width-thin x 2, as in checkbox.css. Stylelint enforces the HTML/CSS layer rules (AGENTS.md).
+ * border-width-thick, as in checkbox.css. Stylelint enforces the HTML/CSS layer rules (AGENTS.md).
  */
 
 .kpzi-switch {
@@ -111,13 +111,13 @@
   position: absolute;
   inset-block-start: calc(
     (
-        var(--kpzi-switch-track-height) - var(--kpzi-border-width-thin) * 4 -
+        var(--kpzi-switch-track-height) - var(--kpzi-border-width-thick) * 2 -
           var(--kpzi-switch-state-layer-size)
       ) /
       2
   );
   inset-inline-start: calc(
-    var(--kpzi-switch-track-height) / 2 - var(--kpzi-border-width-thin) * 2 -
+    var(--kpzi-switch-track-height) / 2 - var(--kpzi-border-width-thick) -
       var(--kpzi-switch-state-layer-size) / 2
   );
   box-sizing: border-box;
@@ -155,7 +155,7 @@
 .kpzi-switch__input:checked::after {
   inset-inline-start: calc(
     var(--kpzi-switch-track-height) / 2 + var(--kpzi-switch-track-travel) -
-      var(--kpzi-border-width-thin) * 2 - var(--kpzi-switch-state-layer-size) / 2
+      var(--kpzi-border-width-thick) - var(--kpzi-switch-state-layer-size) / 2
   );
 }
 

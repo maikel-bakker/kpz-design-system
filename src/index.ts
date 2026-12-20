@@ -4,6 +4,7 @@
 export * from './components/button';
 export * from './components/checkbox';
 export * from './components/dialog';
+export * from './components/snackbar';
 export * from './components/icon';
 export * from './components/icon-button';
 export * from './components/radio';
@@ -14,3 +15,4 @@ export * from './components/textarea';
 export * from './components/progress';
 export * from './components/tabs';
 export * from './components/chip';
+export * from './components/tooltip';
