@@ -2,7 +2,7 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "25.5 kB"
+    "limit": "26.5 kB"
   },
   {
     "name": "@kpzi/design-system/button",
@@ -195,23 +195,23 @@
   {
     "name": "@kpzi/design-system/popover",
     "path": "dist/popover.js",
-    "limit": "5 kB"
+    "limit": "5.75 kB"
   },
   {
     "name": "@kpzi/design-system/popover/react",
     "path": "dist/popover-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "5 kB"
+    "limit": "5.75 kB"
   },
   {
     "name": "@kpzi/design-system/menu",
     "path": "dist/menu.js",
-    "limit": "6 kB"
+    "limit": "6.5 kB"
   },
   {
     "name": "@kpzi/design-system/menu/react",
     "path": "dist/menu-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "6 kB"
+    "limit": "6.5 kB"
   }
 ]

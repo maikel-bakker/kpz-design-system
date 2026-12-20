@@ -148,6 +148,9 @@ const positioned: Story = {
     });
     await step('Flips below a trigger at the top edge', async () => {
       top.host.show();
+      // The positioning fallback (#118) places the overlay before the first paint, not in the
+      // same task as show().
+      await expect(await top.settledOpacity()).toBe(1);
       await near(top.rect.top, top.triggerRect.bottom + OFFSET);
       await near(
         top.rect.left + top.rect.width / 2,

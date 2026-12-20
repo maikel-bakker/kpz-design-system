@@ -11,7 +11,7 @@ const meta: Meta = {
     docs: {
       description: {
         component:
-          'A native button and popover using the shared core anchor-positioning helper. Tooltip, Menu and Popover will adopt this same contract.',
+          'A native button and popover using the shared core anchor-positioning helper, the contract Tooltip, Menu and Popover use. Use the Anchoring toolbar switch to see the JavaScript fallback that browsers without CSS anchor positioning get (#118).',
       },
     },
   },
@@ -20,7 +20,7 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-function AnchorSpecimen() {
+function AnchorSpecimen({ clamped = false }: { clamped?: boolean }) {
   const anchor = useRef<HTMLButtonElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -65,8 +65,9 @@ function AnchorSpecimen() {
         onClick={toggle}
         style={{
           position: 'fixed',
-          insetBlockEnd: '8px',
-          insetInlineEnd: '8px',
+          ...(clamped
+            ? { insetBlockStart: 'calc(50vb - 20px)', insetInlineStart: 'calc(50vi - 60px)' }
+            : { insetBlockEnd: '8px', insetInlineEnd: '8px' }),
           padding: '8px 16px',
           border: '1px solid var(--kpzi-color-border-strong)',
           borderRadius: 'var(--kpzi-radius-md)',
@@ -85,7 +86,9 @@ function AnchorSpecimen() {
         aria-label="Anchored overlay"
         onToggle={(event) => setOpen(event.newState === 'open')}
         style={{
-          maxInlineSize: '20rem',
+          ...(clamped
+            ? { boxSizing: 'border-box', inlineSize: '90vi', blockSize: '70vb' }
+            : { maxInlineSize: '20rem' }),
           padding: 'var(--kpzi-space-4)',
           border: '1px solid var(--kpzi-color-border-strong)',
           borderRadius: 'var(--kpzi-radius-md)',
@@ -95,7 +98,9 @@ function AnchorSpecimen() {
           font: 'var(--kpzi-type-body)',
         }}
       >
-        This overlay flips inward when the viewport edge leaves no room below the trigger.
+        {clamped
+          ? 'Too large for any side of the trigger: no flip fits, so the overlay is shifted and clamped into the viewport, and its content would scroll.'
+          : 'This overlay flips inward when the viewport edge leaves no room below the trigger.'}
       </div>
     </div>
   );
@@ -103,7 +108,7 @@ function AnchorSpecimen() {
 
 const edgeFlip: Story = {
   render: () => <AnchorSpecimen />,
-  play: async ({ canvasElement, userEvent, step }) => {
+  play: async ({ canvasElement, userEvent, step, globals }) => {
     const button = canvasElement.querySelector<HTMLButtonElement>('button');
     const overlay = canvasElement.querySelector<HTMLElement>('[role="dialog"]');
     if (!button || !overlay) throw new Error('Anchor specimen did not render its controls.');
@@ -113,20 +118,9 @@ const edgeFlip: Story = {
       await expect(overlay.matches(':popover-open')).toBe(true);
     });
 
-    const supports =
-      typeof CSS !== 'undefined' &&
-      typeof CSS.supports === 'function' &&
-      CSS.supports('anchor-name: --kpzi-anchor-test');
-    if (!supports) {
-      // Anchor positioning is intentionally a progressive enhancement until #118 lands.
-      await step(
-        'Anchor positioning is unavailable in this engine; viewport assertion deferred to #118',
-        async () => {},
-      );
-      return;
-    }
-
     await step('Keep the flipped overlay inside the viewport', async () => {
+      // The fallback (#118) places the overlay before the next paint.
+      await new Promise((resolve) => requestAnimationFrame(resolve));
       const box = overlay.getBoundingClientRect();
       await expect(box.top).toBeGreaterThanOrEqual(0);
       await expect(box.left).toBeGreaterThanOrEqual(0);
@@ -134,16 +128,26 @@ const edgeFlip: Story = {
       await expect(box.bottom).toBeLessThanOrEqual(window.innerHeight + 0.5);
     });
 
-    await step('Flip above the trigger, aligned with its inline start', async () => {
-      const box = overlay.getBoundingClientRect();
-      const trigger = button.getBoundingClientRect();
-      const rtl = getComputedStyle(button).direction === 'rtl';
-      // No room below, so flip-block applies. Inline, the overlay shrinks to the space it has
-      // rather than overflowing, so it keeps its start alignment.
-      await expect(box.bottom).toBeCloseTo(trigger.top - 4, 0);
-      if (rtl) await expect(box.right).toBeCloseTo(trigger.right, 0);
-      else await expect(box.left).toBeCloseTo(trigger.left, 0);
-    });
+    const fallback =
+      globals.kpziAnchoring === 'fallback' || !CSS.supports('anchor-name: --kpzi-anchor-test');
+    await step(
+      fallback
+        ? 'Flip above the trigger, then to its inline end alignment (fallback)'
+        : 'Flip above the trigger, aligned with its inline start',
+      async () => {
+        const box = overlay.getBoundingClientRect();
+        const trigger = button.getBoundingClientRect();
+        const rtl = getComputedStyle(button).direction === 'rtl';
+        // No room below, so flip-block applies. Inline, this `inline-size: auto` overlay differs by
+        // path: native anchor positioning shrinks it into the space beside the trigger, keeping
+        // its start alignment; the fallback measures its content size and flips the alignment.
+        // Overlays should size to their content (foundations.md "Positioning").
+        await expect(box.bottom).toBeCloseTo(trigger.top - 4, 0);
+        const alignedEnd = fallback;
+        if (rtl === alignedEnd) await expect(box.left).toBeCloseTo(trigger.left, 0);
+        else await expect(box.right).toBeCloseTo(trigger.right, 0);
+      },
+    );
   },
 };
 
@@ -151,3 +155,35 @@ export const EdgeFlipLight = inTheme('light', inDirection('ltr', edgeFlip));
 export const EdgeFlipDark = inTheme('dark', inDirection('ltr', edgeFlip));
 export const EdgeFlipRtlLight = inTheme('light', inDirection('rtl', edgeFlip));
 export const EdgeFlipRtlDark = inTheme('dark', inDirection('rtl', edgeFlip));
+
+/**
+ * Reflow (#172): an overlay larger than the space on every side of its trigger. No flip fits, so
+ * it is shifted and clamped into the viewport, 4px from the edges where there is room.
+ */
+const clamped: Story = {
+  render: () => <AnchorSpecimen clamped />,
+  play: async ({ canvasElement, userEvent, step }) => {
+    const button = canvasElement.querySelector<HTMLButtonElement>('button');
+    const overlay = canvasElement.querySelector<HTMLElement>('[role="dialog"]');
+    if (!button || !overlay) throw new Error('Anchor specimen did not render its controls.');
+
+    await step('Open the native popover', async () => {
+      await userEvent.click(button);
+      await expect(overlay.matches(':popover-open')).toBe(true);
+    });
+    await step('Clamp it inside the viewport', async () => {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const box = overlay.getBoundingClientRect();
+      const view = document.documentElement;
+      await expect(box.top).toBeGreaterThanOrEqual(3.5);
+      await expect(box.left).toBeGreaterThanOrEqual(3.5);
+      await expect(box.right).toBeLessThanOrEqual(view.clientWidth - 3.5);
+      await expect(box.bottom).toBeLessThanOrEqual(view.clientHeight - 3.5);
+    });
+  },
+};
+
+export const ClampedLight = inTheme('light', inDirection('ltr', clamped));
+export const ClampedDark = inTheme('dark', inDirection('ltr', clamped));
+export const ClampedRtlLight = inTheme('light', inDirection('rtl', clamped));
+export const ClampedRtlDark = inTheme('dark', inDirection('rtl', clamped));

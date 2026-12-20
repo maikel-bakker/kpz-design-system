@@ -49,7 +49,7 @@ tooltip must be in the same tree scope because ID references do not cross shadow
 | Criterion | Level | Owner | How it is met | Evidence |
 | --- | --- | --- | --- | --- |
 | 1.4.3 Contrast (Minimum) | AA | Component | `text-inverse` on `surface-inverse`: 11.65:1 light and 10.17:1 dark. | Contrast record below |
-| 1.4.10 Reflow | AA | Component | Text wraps within a max inline size and uses logical properties. | Manual: zoom to 400% in both themes |
+| 1.4.10 Reflow | AA | Component | Text wraps within a max inline size and uses logical properties. When no flip fits, the tooltip is clamped into the viewport. | `positionAnchor()` viewport tests at 320 CSS px wide and 400 CSS px tall (`src/core/anchor.test.ts`); manual: zoom to 400% in both themes |
 | 1.4.13 Content on Hover or Focus | AA | Component | Dismissable by Escape, hoverable while moving onto the surface, and persistent until leave/blur. | Interaction stories; manual pointer pass |
 | 2.1.1 Keyboard | A | Component | Focus opens the tooltip and Escape dismisses it without moving focus. | Interaction stories |
 | 2.4.7 Focus Visible | AA | Consumer | The trigger must provide its focus indicator. | Manual consumer check |
@@ -83,6 +83,3 @@ its contrast.
 
 ## Known gaps
 
-- The shared #136 anchor helper is not present on this branch; Tooltip uses an explicit no-op adapter
-  and documents the expected import/API in `tooltip-anchor.ts`. Viewport flip/shift remains a gap
-  until that helper lands.

@@ -18,8 +18,8 @@ hover or focus; put the explanation beside them instead.
 
 The surface contains one text-only label. `surface-inverse`, `text-inverse`, a small radius and
 elevation level 2 are used in both themes. Text wraps at five spacing-10 units. The default placement
-is `block-start`; the shared anchor helper from [#136](https://github.com/maikel-bakker/kpz-design-system/issues/136)
-will flip and shift it at viewport edges.
+is `block-start`; the shared anchor helper flips it at viewport edges and, when no flip fits, clamps
+it into the viewport.
 
 Focus opens immediately. Hover waits `show-delay` milliseconds (500 by default). Leaving the trigger
 starts `hide-delay` (100ms), so the pointer can move onto the tooltip. Escape hides it without moving
@@ -85,7 +85,6 @@ surface, and preserves focus on the trigger. See the full WCAG record in
 
 ## Known limitations
 
-- Placement needs CSS anchor positioning. Browsers without it open the tooltip in the wrong place until the fallback lands ([#118](https://github.com/maikel-bakker/kpz-design-system/issues/118)).
 - In Firefox, a centred tooltip whose direction differs from the page's (for example `dir="rtl"` on a section of an LTR page) is misplaced ([#156](https://github.com/maikel-bakker/kpz-design-system/issues/156)). Setting the direction on `<html>` works in every engine.
 
 ## Open decisions
