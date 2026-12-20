@@ -134,6 +134,95 @@ export class KpziButtonObject extends KpziComponentObject<KpziButton> {
     return this.button.matches(':focus-visible');
   }
 
+  /** The loading indicator inside the inner button (decorative, `aria-hidden`). */
+  get spinner(): HTMLElement {
+    const spinner = this.button.querySelector<HTMLElement>('.kpzi-button__spinner');
+    if (!spinner) throw new Error('<kpzi-button> rendered no spinner.');
+    return spinner;
+  }
+
+  /** True when the spinner is drawn: displayed and with a non-zero box. */
+  get isSpinnerShown(): boolean {
+    const box = this.spinner.getBoundingClientRect();
+    return getComputedStyle(this.spinner).display !== 'none' && box.width > 0 && box.height > 0;
+  }
+
+  /** True when the spinner is hidden from assistive technology. */
+  get isSpinnerHidden(): boolean {
+    return this.spinner.getAttribute('aria-hidden') === 'true';
+  }
+
+  /** The computed text colour of the inner button (the variant's text colour). */
+  get textColor(): string {
+    return getComputedStyle(this.button).color;
+  }
+
+  /** The computed colour of the spinner, which its arc is drawn in (`currentColor`). */
+  get spinnerColor(): string {
+    return getComputedStyle(this.spinner).color;
+  }
+
+  /** The computed `background-image` of the spinner: the conic-gradient arc. */
+  get spinnerDrawing(): string {
+    return getComputedStyle(this.spinner).backgroundImage;
+  }
+
+  /**
+   * The colour of the spinner's arc: the first colour stop of its conic gradient, as the browser
+   * computes it. Engines serialise `currentColor` either as the keyword (`currentcolor`) or as the
+   * resolved colour, so compare with both.
+   */
+  get spinnerArcColor(): string {
+    const drawing = this.spinnerDrawing;
+    const open = drawing.indexOf('(');
+    const args: string[] = [];
+    let depth = 0;
+    let current = '';
+    for (const char of drawing.slice(open + 1, drawing.lastIndexOf(')'))) {
+      if (char === '(') depth += 1;
+      if (char === ')') depth -= 1;
+      if (char === ',' && depth === 0) {
+        args.push(current.trim());
+        current = '';
+      } else current += char;
+    }
+    args.push(current.trim());
+    const firstStop = args.find((arg) => !/^(from|at|in)\b/.test(arg)) ?? '';
+    return firstStop.replace(/(\s+-?[\d.]+(deg|turn|rad|grad|%))+$/, '');
+  }
+
+  /** The rendered (layout) width and height of the spinner, in CSS pixels. */
+  get renderedSpinnerSize(): { width: number; height: number } {
+    // Layout size, not getBoundingClientRect(): the rotating spinner's bounding box grows mid-turn.
+    return { width: this.spinner.offsetWidth, height: this.spinner.offsetHeight };
+  }
+
+  /**
+   * The declarations the adopted stylesheet applies to the loading spinner under
+   * `prefers-reduced-motion: reduce` (`animation-name`, `background`), or `undefined` when there is no
+   * such rule. Reduced motion cannot be emulated from a play function, so tests read the rule.
+   */
+  get reducedMotionSpinnerStyle(): { animationName: string; background: string } | undefined {
+    for (const sheet of this.shadow.adoptedStyleSheets) {
+      for (const rule of sheet.cssRules) {
+        if (!(rule instanceof CSSMediaRule)) continue;
+        if (!rule.conditionText.includes('prefers-reduced-motion: reduce')) continue;
+        for (const inner of rule.cssRules) {
+          if (
+            inner instanceof CSSStyleRule &&
+            inner.selectorText.endsWith('.kpzi-button__spinner')
+          ) {
+            return {
+              animationName: inner.style.getPropertyValue('animation-name'),
+              background: inner.style.getPropertyValue('background'),
+            };
+          }
+        }
+      }
+    }
+    return undefined;
+  }
+
   /** Text of the polite live region: the `loading-label` while loading, otherwise empty. */
   get announcement(): string {
     return normaliseText(this.shadow.querySelector('[role="status"]')?.textContent);

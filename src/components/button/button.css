@@ -226,7 +226,19 @@
 
 /*
  * Loading: the label keeps its layout box (no width jump) and stays in the accessibility tree
- * (opacity, not visibility/display). A CSS-only ring is overlaid in the centre.
+ * (opacity, not visibility/display). The spinner is overlaid in the centre.
+ *
+ * The spinner is the progress indicator's compact circular indeterminate drawing (progress.css,
+ * `.kpzi-progress--circular.kpzi-progress--sm`): a conic-gradient arc a tenth of a turn long,
+ * cut to a ring by a radial mask, turning once per `--kpzi-motion-duration-slow` on the standard
+ * easing. Its size and thickness are the progress tokens, aliased as `--kpzi-button-spinner-*`.
+ * The recipe is repeated here instead of reusing the progress classes because:
+ * - the button layer must stay standalone: a plain-HTML button works with button.css alone, and
+ *   the Web Component adopts this one sheet;
+ * - progress's indeterminate state is `:indeterminate`, which only a <progress> element matches,
+ *   and a <progress> inside the button would be a second progressbar to hide;
+ * - the colours differ: the arc is the variant's text colour (currentColor), so it reads on every
+ *   fill, and there is no track: progress's track colour would not read on the filled variants.
  */
 .kpzi-button[aria-busy='true'] .kpzi-button__label {
   opacity: 0;
@@ -236,20 +248,23 @@
   display: none;
   position: absolute;
   inset: 0;
-  margin: auto;
   box-sizing: border-box;
-  width: var(--kpzi-type-label-line-height);
-  height: var(--kpzi-type-label-line-height);
-  border-style: solid;
-  border-width: calc(var(--kpzi-button-border-width) * 2);
-  border-color: currentColor;
-  border-inline-end-color: transparent;
-  border-radius: var(--kpzi-button-radius);
+  width: var(--kpzi-button-spinner-size);
+  height: var(--kpzi-button-spinner-size);
+  margin: auto;
+  border-radius: var(--kpzi-radius-pill);
+  background: conic-gradient(from 0turn, currentColor 0.1turn, transparent 0.1turn 1turn);
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--kpzi-button-spinner-thickness)),
+    CanvasText calc(100% - var(--kpzi-button-spinner-thickness) + 1px)
+  );
 }
 
 .kpzi-button[aria-busy='true'] .kpzi-button__spinner {
   display: block;
-  animation: kpzi-button-spin calc(var(--kpzi-motion-duration-normal) * 4) linear infinite;
+  animation: kpzi-button-spin var(--kpzi-motion-duration-slow) var(--kpzi-motion-easing-standard)
+    infinite;
 }
 
 @keyframes kpzi-button-spin {
@@ -258,10 +273,11 @@
   }
 }
 
-/* Static indicator: the three-quarter ring stays visible but does not rotate. */
+/* Progress's reduced-motion design: the arc stops and grows to a static quarter turn. */
 @media (prefers-reduced-motion: reduce) {
   .kpzi-button[aria-busy='true'] .kpzi-button__spinner {
     animation: none;
+    background: conic-gradient(from 0turn, currentColor 0.25turn, transparent 0.25turn 1turn);
   }
 }
 
@@ -289,11 +305,10 @@
     outline-color: Highlight;
   }
 
-  /* Opt the spinner out of forced colours: otherwise the UA repaints the transparent gap with
-     ButtonText and the indicator becomes a closed, apparently static ring. */
+  /* Opt the spinner out of forced colours, or the UA drops its gradient and the arc vanishes.
+     The arc is currentColor, which is already the forced text colour (ButtonText, or GrayText
+     when disabled). */
   .kpzi-button__spinner {
     forced-color-adjust: none;
-    border-color: ButtonText;
-    border-inline-end-color: transparent;
   }
 }

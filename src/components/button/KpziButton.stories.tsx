@@ -302,7 +302,7 @@ export const RightToLeft: Story = {
     docs: {
       description: {
         story:
-          'Every variant right-to-left, including loading. The button has no direction-specific CSS: padding is logical, and the spinner gap (`border-inline-end`) flips with the text.',
+          'Every variant right-to-left, including loading. The button has no direction-specific CSS: padding is logical, and the spinner is centred and symmetric, so it needs no mirroring.',
       },
     },
   },
