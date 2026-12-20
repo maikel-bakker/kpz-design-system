@@ -67,9 +67,14 @@ export const menuProps = {
 const exposesAria = (trigger: HTMLElement): boolean =>
   !(trigger.localName.includes('-') && trigger.shadowRoot);
 
-/** True for an element the arrow keys and typeahead can move to. */
+/**
+ * True for an item the arrow keys and typeahead can move to: enabled and rendered. An item hidden
+ * with CSS cannot take focus, so roving focus would get stuck on it.
+ */
 const isNavigable = (item: KpziMenuItem): boolean =>
-  !item.hasAttribute('disabled') && !item.hasAttribute('hidden');
+  !item.hasAttribute('disabled') &&
+  !item.hasAttribute('hidden') &&
+  (typeof item.checkVisibility !== 'function' || item.checkVisibility());
 
 /**
  * `<kpzi-menu>`: a temporary list of actions or choices opened from a trigger button, following
@@ -438,7 +443,13 @@ export class KpziMenu extends KpziElement({
         this.#hide(true);
         return;
       default:
-        if (event.key.length === 1 && !(event.key === ' ' && this.#typeahead === '')) {
+        // One printable character (astral characters are two UTF-16 units), not while an input
+        // method is composing.
+        if (
+          !event.isComposing &&
+          [...event.key].length === 1 &&
+          !(event.key === ' ' && this.#typeahead === '')
+        ) {
           event.preventDefault();
           this.#typeaheadTo(event.key, items, index);
         }

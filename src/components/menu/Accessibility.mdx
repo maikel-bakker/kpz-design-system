@@ -53,7 +53,7 @@ This page shows how `<kpzi-menu>` and `<kpzi-menu-item>` work for keyboard, scre
     <tr><td>Focus moves into the menu</td><td>Menu with the trigger's name (or <code>label</code>), then the focused item: name, role, and checked state.</td><td>Roles and names: <a href="./?path=/story/components-menu-interaction-tests--renders-light" target="_top">Renders</a>, axe <code>aria-required-parent</code> and <code>aria-required-children</code>. Announcement: <strong>Manual</strong>.</td></tr>
     <tr><td>Checkbox or radio item toggled</td><td><code>aria-checked</code> changes on the focused item (checkbox items keep focus).</td><td><a href="./?path=/story/components-menu-interaction-tests--checkable-light" target="_top">Checkable</a>. Announcement: <strong>Manual</strong>.</td></tr>
     <tr><td>Disabled item</td><td>Not reachable with the arrow keys; read as dimmed in a screen reader's browse mode.</td><td><a href="./?path=/story/components-menu-interaction-tests--arrow-keys-light" target="_top">Arrow keys</a>. Browse mode: <strong>Manual</strong>.</td></tr>
-    <tr><td>Item with supporting text</td><td>Name is the label followed by the supporting text ("Rename F2").</td><td><strong>Manual</strong></td></tr>
+    <tr><td>Item with supporting text</td><td>Name is the label followed by the supporting text ("Rename F2").</td><td><strong>Manual</strong>; open in <a href="https://github.com/maikel-bakker/kpz-design-system/issues/173">#173</a></td></tr>
   </tbody>
 </table>
 </div>
@@ -81,7 +81,7 @@ The focus ring is the 3px `focus` ring, drawn inside the item so the scrolling c
     <tr><th>Criterion</th><th>Level</th><th>Owner</th><th>How it is met</th><th>Evidence</th></tr>
   </thead>
   <tbody>
-    <tr><td>1.3.1 Info and relationships</td><td>A</td><td>Component</td><td>Menu and item roles, the items inside the menu in the flat tree, and dividers as separators.</td><td><a href="./?path=/story/components-menu-interaction-tests--renders-light" target="_top">Renders</a>, axe <code>aria-required-parent</code>, <code>aria-required-children</code></td></tr>
+    <tr><td>1.3.1 Info and relationships</td><td>A</td><td>Component</td><td>Menu and item roles, and the items inside the menu in the flat tree.</td><td><a href="./?path=/story/components-menu-interaction-tests--renders-light" target="_top">Renders</a>, axe <code>aria-required-parent</code>, <code>aria-required-children</code></td></tr>
     <tr><td>1.3.2 Meaningful sequence</td><td>A</td><td>Shared</td><td>Items are read and navigated in source order. Order them meaningfully.</td><td><a href="./?path=/story/components-menu-interaction-tests--arrow-keys-light" target="_top">Arrow keys</a></td></tr>
     <tr><td>1.4.1 Use of colour</td><td>A</td><td>Component</td><td>Checked items show a checkmark, not only a colour.</td><td><a href="./?path=/story/components-menu-interaction-tests--checkable-light" target="_top">Checkable</a> (checkmark painted)</td></tr>
     <tr><td>1.4.3 Contrast (minimum)</td><td>AA</td><td>Component</td><td>Item and supporting text on the menu surface, at rest, hover and pressed, in both themes.</td><td>Contrast record; axe <code>color-contrast</code></td></tr>
@@ -95,7 +95,7 @@ The focus ring is the 3px `focus` ring, drawn inside the item so the scrolling c
     <tr><td>2.4.3 Focus order</td><td>A</td><td>Component</td><td>Focus moves into the menu on open and back to the trigger on close.</td><td><a href="./?path=/story/components-menu-interaction-tests--select-action-light" target="_top">Select action</a>, <a href="./?path=/story/components-menu-interaction-tests--for-trigger-light" target="_top">For trigger</a></td></tr>
     <tr><td>2.4.7 Focus visible</td><td>AA</td><td>Component</td><td>The focus ring on every keyboard-focused item.</td><td><code>:focus-visible</code> asserted in the keyboard tests</td></tr>
     <tr><td>2.4.11 Focus not obscured (minimum)</td><td>AA</td><td>Shared</td><td>The menu is in the top layer, next to its trigger; the focused item scrolls into view in a long menu.</td><td><strong>Manual</strong>: sticky headers on your page</td></tr>
-    <tr><td>2.5.3 Label in name</td><td>A</td><td>Component</td><td>An item's name starts with its visible label.</td><td><a href="./?path=/story/components-menu-interaction-tests--renders-light" target="_top">Renders</a></td></tr>
+    <tr><td>2.5.3 Label in name</td><td>A</td><td>Component</td><td>An item's name is its visible label, followed by any supporting text.</td><td><strong>Manual</strong>: the computed name in the accessibility tree, with and without supporting text</td></tr>
     <tr><td>2.5.8 Target size (minimum)</td><td>AA</td><td>Component</td><td>Items are at least 44px high and as wide as the menu (at least 112px).</td><td>Styles; <strong>Manual</strong></td></tr>
     <tr><td>3.2.1 On focus</td><td>A</td><td>Component</td><td>Moving focus between items changes nothing.</td><td><a href="./?path=/story/components-menu-interaction-tests--arrow-keys-light" target="_top">Arrow keys</a></td></tr>
     <tr><td>4.1.2 Name, role, value</td><td>A</td><td>Shared</td><td>Roles, names, <code>aria-checked</code> and the trigger's <code>aria-expanded</code> on a native button trigger. With a KPZI button trigger the expanded state is missing.</td><td><a href="./?path=/story/components-menu-interaction-tests--renders-light" target="_top">Renders</a>, <a href="./?path=/story/components-menu-interaction-tests--trigger-keys-light" target="_top">Trigger keys</a>; <strong>Gap</strong> for KPZI button triggers (<a href="https://github.com/maikel-bakker/kpz-design-system/issues/166">#166</a>)</td></tr>
@@ -118,9 +118,11 @@ The menu surface is `surface-overlay`. The hover and focus layer is `text` at 8%
 | Item text on the pressed layer | 11.02:1 | 4.5:1 |
 | Supporting text and icon (`text-muted` #49454F) on the surface | 7.63:1 | 4.5:1 |
 | Supporting text on the hover layer | 6.54:1 | 4.5:1 |
+| Supporting text on the pressed layer | 6.03:1 | 4.5:1 |
 | Checkmark (`text`) on the surface | 13.94:1 | 3:1 |
 | Focus ring (`focus` #6750A4) on the surface | 5.26:1 | 3:1 |
 | Focus ring on the focus layer | 4.51:1 | 3:1 |
+| Focus ring on the pressed layer | 4.16:1 | 3:1 |
 | Disabled text (`text-disabled` #938F99) | 2.59:1 | None (inactive) |
 | Divider (`border` #CAC4D0) | 1.39:1 | None (decorative) |
 
@@ -133,9 +135,11 @@ The menu surface is `surface-overlay`. The hover and focus layer is `text` at 8%
 | Item text on the pressed layer | 7.99:1 | 4.5:1 |
 | Supporting text and icon (`text-muted` #CAC4D0) on the surface | 8.42:1 | 4.5:1 |
 | Supporting text on the hover layer | 6.81:1 | 4.5:1 |
+| Supporting text on the pressed layer | 6.08:1 | 4.5:1 |
 | Checkmark (`text`) on the surface | 11.08:1 | 3:1 |
 | Focus ring (`focus` #D0BCFF) on the surface | 8.42:1 | 3:1 |
 | Focus ring on the focus layer | 6.81:1 | 3:1 |
+| Focus ring on the pressed layer | 6.08:1 | 3:1 |
 | Disabled text (`text-disabled` #79747E) | 3.15:1 | None (inactive) |
 | Divider (`border` #49454F) | 1.54:1 | None (decorative) |
 
@@ -160,9 +164,9 @@ The menu surface against the canvas is 1.19:1 (light) and 1.29:1 (dark); the ele
     <tr><td>Interaction tests (component object)</td><td>Chromium, Firefox, WebKit; light and dark; keyboard, typeahead, placement and the <code>for</code> trigger also right-to-left</td><td>Passing, 2026-12-20</td></tr>
     <tr><td>axe</td><td>Every Menu story, both themes; no per-story exceptions</td><td>Passing, 2026-12-20</td></tr>
     <tr><td>Visual review</td><td>Every story, light and dark, left-to-right and right-to-left</td><td>Done, 2026-12-20</td></tr>
-    <tr><td>Screen readers (VoiceOver, NVDA, JAWS)</td><td>Opening, moving, checked state, closing</td><td>Not run</td></tr>
-    <tr><td>Forced colours</td><td>Windows High Contrast, both themes</td><td>Not run</td></tr>
-    <tr><td>Speech input</td><td>"Click Sort", "Click Rename"</td><td>Not run</td></tr>
+    <tr><td>Screen readers (VoiceOver, NVDA, JAWS)</td><td>Opening, moving, checked state, closing</td><td><strong>Gap</strong>: not run yet</td></tr>
+    <tr><td>Forced colours</td><td>Windows High Contrast, both themes</td><td><strong>Gap</strong>: not run yet</td></tr>
+    <tr><td>Speech input</td><td>"Click Sort", "Click Rename"</td><td><strong>Gap</strong>: not run yet</td></tr>
   </tbody>
 </table>
 </div>
@@ -172,7 +176,9 @@ The menu surface against the canvas is 1.19:1 (light) and 1.29:1 (dark); the ele
 - A `<kpzi-button>` or `<kpzi-icon-button>` trigger exposes no popup or expanded state ([#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)).
 - `aria-controls` is set only with `for` and a menu id.
 - Disabled items are not reachable with the arrow keys, by decision ([#150](https://github.com/maikel-bakker/kpz-design-system/issues/150)).
-- No screen-reader, forced-colours, zoom or speech-input pass yet.
+- No screen-reader, forced-colours, zoom or speech-input pass yet. Manual passes are recorded in the testing record as one row each (date, assistive technology, browser, operating system, result) once they have run.
+- Forced colours show no hover cue (the state layer is removed); the focus ring and the checkmark remain.
+- While the pointer rests on one item and the keyboard focus is on another, both are highlighted.
 - Without CSS anchor positioning the menu opens in the centre of the viewport ([#118](https://github.com/maikel-bakker/kpz-design-system/issues/118)).
 
 <Canvas of={MenuStories.Playground} />

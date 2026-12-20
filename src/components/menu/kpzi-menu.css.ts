@@ -30,36 +30,25 @@ export const MENU_PLACEMENTS = [
 /** The HTML/CSS layer, adopted after the anchor rules so its size limits win. */
 export const menuStyles: string = menuLayerStyles;
 
-/** `<kpzi-menu>` rules, adopted after the layer. */
-export const menuHostStyles = `
-/* Wrapping the trigger: the host takes no box of its own. The trigger wrapper is the box (and the
-   anchor), and the menu renders in the top layer. */
-:host {
-  display: contents;
-}
-
-:host([hidden]) {
-  display: none;
-}
-
-/* The anchor in wrap mode: a box that hugs the slotted trigger (OverlayTriggerController). Not
-   inline-block, which adds room for descenders below the trigger. */
-.trigger {
-  display: inline-flex;
-  vertical-align: middle;
-}
-
-/*
- * With \`for\`, the host itself is the popover, anchored to a trigger outside it (an anchor name
- * does not resolve from a shadow tree to an outer one). The host's own display must not undo the
- * UA rule that hides a closed popover, and its UA popover box (border, padding, Canvas colours,
- * scrolling) is reset so the inner .kpzi-menu draws the container. Its overflow stays visible so
- * the container's shadow is not clipped; the container scrolls itself within the viewport.
+/**
+ * `<kpzi-menu>` rules, adopted after the layer. The reasons, rule by rule (kept out of the string,
+ * which ships unminified):
+ * - `:host` takes no box when wrapping the trigger: the trigger wrapper is the box (and the
+ *   anchor), and the menu renders in the top layer.
+ * - `.trigger` is the anchor in wrap mode: a box that hugs the slotted trigger
+ *   (OverlayTriggerController). Not inline-block, which adds room for descenders below it.
+ * - `:host([popover])`: with `for`, the host itself is the popover, anchored to a trigger outside
+ *   it (an anchor name does not resolve from a shadow tree to an outer one). The host's display
+ *   must not undo the UA rule that hides a closed popover, and its UA popover box (border,
+ *   padding, Canvas colours, scrolling) is reset so the inner .kpzi-menu draws the container. Its
+ *   overflow stays visible so the container's shadow is not clipped; the container scrolls itself
+ *   within the viewport, and the empty trigger wrapper takes no line.
  */
-:host([popover]:not(:popover-open)) {
-  display: none;
-}
-
+export const menuHostStyles = `
+:host { display: contents; }
+:host([hidden]) { display: none; }
+.trigger { display: inline-flex; vertical-align: middle; }
+:host([popover]:not(:popover-open)) { display: none; }
 :host([popover]:popover-open) {
   display: block;
   padding: 0;
@@ -68,39 +57,25 @@ export const menuHostStyles = `
   color: inherit;
   overflow: visible;
 }
-
-:host([popover]) .trigger {
-  display: none;
-}
-
+:host([popover]) .trigger { display: none; }
 :host([popover]) .kpzi-menu {
+  max-inline-size: min(calc(var(--kpzi-space-10) * 7), 100vw - var(--kpzi-menu-viewport-margin) * 2);
   max-block-size: calc(100vh - var(--kpzi-menu-viewport-margin) * 2);
 }
 `;
 
-/** `<kpzi-menu-item>` rules, adopted after the layer. */
+/**
+ * `<kpzi-menu-item>` rules, adopted after the layer:
+ * - The icon and supporting-text wrappers hold slots, so they are never :empty. The element hides
+ *   them with [hidden] while nothing is slotted; the layer's display would otherwise override it.
+ * - A slotted `<kpzi-icon>` fills the 24px icon box. Slotted content is only reachable with
+ *   ::slotted().
+ */
 export const menuItemHostStyles = `
-:host {
-  display: block;
-}
-
-:host([hidden]) {
-  display: none;
-}
-
-/* The icon and supporting-text wrappers hold slots, so they are never :empty. The element hides
-   them with [hidden] while nothing is slotted; the layer's display would otherwise override it. */
-.kpzi-menu__icon[hidden],
-.kpzi-menu__supporting[hidden] {
-  display: none;
-}
-
-/* A slotted <kpzi-icon> fills the 24px icon box. Slotted content is only reachable with
-   ::slotted(). */
-.kpzi-menu__icon ::slotted(*) {
-  inline-size: 100%;
-  block-size: 100%;
-}
+:host { display: block; }
+:host([hidden]) { display: none; }
+.kpzi-menu__icon[hidden], .kpzi-menu__supporting[hidden] { display: none; }
+.kpzi-menu__icon ::slotted(*) { inline-size: 100%; block-size: 100%; }
 `;
 
 /**

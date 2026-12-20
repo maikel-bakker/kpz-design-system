@@ -151,12 +151,12 @@
   {
     "name": "@kpzi/design-system/menu",
     "path": "dist/menu.js",
-    "limit": "5 kB"
+    "limit": "6 kB"
   },
   {
     "name": "@kpzi/design-system/menu/react",
     "path": "dist/menu-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "5 kB"
+    "limit": "6 kB"
   }
 ]

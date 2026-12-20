@@ -130,7 +130,7 @@
 /*
  * Checkbox and radio items keep a leading 24px column for the checkmark, so their labels line up
  * whether or not they are checked. The checkmark is the Material Symbols "check" shape, cut from a
- * currentColor box, so it follows the item colour (and CanvasText or GrayText in forced colours).
+ * currentColor box, so it follows the item colour (drawn in ButtonText or GrayText in forced colours).
  * It does not mirror right-to-left.
  */
 .kpzi-menu__item[role='menuitemcheckbox']::before,

@@ -327,7 +327,8 @@ The `--kpzi-menu-*` component tokens alias semantic tokens:
 - `aria-controls` is set only with `for` and a menu id: an id reference on a wrapped trigger cannot reach the menu in the shadow root.
 - A `<kpzi-button>` or `<kpzi-icon-button>` trigger does not expose `aria-haspopup` or `aria-expanded` ([#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)).
 - Items are 44px high (the KPZI touch target), not M3's 48px: there is no 48px control height token.
-- Supporting text (a shortcut) is part of the item's accessible name; the menu does not set `aria-keyshortcuts`.
+- Supporting text (a shortcut) is part of the item's accessible name; the menu does not set `aria-keyshortcuts` ([#173](https://github.com/maikel-bakker/kpz-design-system/issues/173)).
+- Forced colours show no hover cue; the focus ring and the checkmark remain.
 - No enter or exit animation.
 
 ## Related
@@ -341,6 +342,7 @@ The `--kpzi-menu-*` component tokens alias semantic tokens:
 - Submenus: [#149](https://github.com/maikel-bakker/kpz-design-system/issues/149)
 - How overlays set `aria-expanded` on a KPZI button trigger: [#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)
 - Size tokens for overlays (the menu's 112px and 280px widths are composed from the spacing scale, as the dialog's): [#107](https://github.com/maikel-bakker/kpz-design-system/issues/107)
+- Keyboard shortcuts in items: supporting text in the name, or `aria-keyshortcuts`: [#173](https://github.com/maikel-bakker/kpz-design-system/issues/173)
 - A focus state-layer opacity (items reuse the hover opacity for focus): [#83](https://github.com/maikel-bakker/kpz-design-system/issues/83)
 
 ## Resolved decisions
