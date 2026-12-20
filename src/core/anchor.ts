@@ -1,4 +1,4 @@
-import { anchorPositioningStyles } from './anchor.css';
+import { anchorPositioningHostStyles, anchorPositioningStyles } from './anchor.css';
 
 /** The four logical sides on which an anchored overlay can be placed. */
 export type KpziAnchorSide = 'block-end' | 'block-start' | 'inline-end' | 'inline-start';
@@ -88,4 +88,4 @@ export const positionAnchor = (
   };
 };
 
-export { anchorPositioningStyles };
+export { anchorPositioningHostStyles, anchorPositioningStyles };

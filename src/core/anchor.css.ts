@@ -76,3 +76,13 @@ export const anchorPositioningStyles = `
   inset-inline-end: calc(anchor(self-start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
 }
 `;
+
+/**
+ * The same rules for a component whose host element is the overlay (Tooltip, Menu, Popover):
+ * `positionAnchor` puts the classes on the host, which the host's own shadow styles can only
+ * select through `:host(…)`. Adopt this in the shadow root instead of `anchorPositioningStyles`.
+ */
+export const anchorPositioningHostStyles = anchorPositioningStyles.replace(
+  /^(\.kpzi-anchor-positioned[^{]*?)\s*\{/gm,
+  (_match, selector: string) => `:host(${selector.trim()}) {`,
+);

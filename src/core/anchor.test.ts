@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { anchorPositioningStyles, positionAnchor } from './anchor';
+import { anchorPositioningHostStyles, anchorPositioningStyles, positionAnchor } from './anchor';
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -191,4 +191,36 @@ describe.skipIf(!nativeAnchorPositioning)('positionAnchor() geometry', () => {
       });
     }
   }
+});
+
+describe('anchorPositioningHostStyles', () => {
+  it('scopes every rule to the host', () => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(anchorPositioningHostStyles);
+    const selectors = [...sheet.cssRules].map((rule) => (rule as CSSStyleRule).selectorText);
+    expect(selectors).toHaveLength(13);
+    for (const selector of selectors) expect(selector).toMatch(/^:host\(\.kpzi-anchor-positioned/);
+  });
+
+  it('places a host overlay against its anchor', () => {
+    if (!CSS.supports('anchor-name: --kpzi-test')) return;
+    const anchor = document.createElement('button');
+    anchor.style.cssText =
+      'position: fixed; inset-block-start: 120px; inset-inline-start: calc(50vi - 50px); inline-size: 100px; block-size: 30px; margin: 0; padding: 0; border: 0;';
+    const host = document.createElement('div');
+    host.popover = 'manual';
+    const shadow = host.attachShadow({ mode: 'open' });
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(
+      `${anchorPositioningHostStyles} :host { inline-size: 60px; block-size: 20px; padding: 0; border: 0; }`,
+    );
+    shadow.adoptedStyleSheets = [sheet];
+    document.body.append(anchor, host);
+    positionAnchor(anchor, host, { placement: 'block-end-start', offset: '4px' });
+    host.showPopover();
+    const a = anchor.getBoundingClientRect();
+    const o = host.getBoundingClientRect();
+    expect(o.top).toBeCloseTo(a.bottom + 4, 0);
+    expect(o.left).toBeCloseTo(a.left, 0);
+  });
 });
