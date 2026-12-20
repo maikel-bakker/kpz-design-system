@@ -94,13 +94,12 @@ There are no component events or methods. The `progress` CSS part exposes the in
 
 ## Related
 
-- [Button](?path=/docs/components-button--button) loading states can reuse the compact circular shape in a follow-up.
+- [Button](?path=/docs/components-button--button) draws its loading spinner with the compact circular indeterminate shape, in the button's text colour. Its size and thickness alias `--kpzi-progress-circular-size-sm` and `--kpzi-progress-thickness`, so overriding them changes both indicators.
 
 ## Open decisions
 
-- [#1](https://github.com/maikel-bakker/kpz-design-system/issues/1) Button spinner tokens and progress reuse.
 - [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35) Browser support for platform features used by KPZI.
 
 ## Resolved decisions
 
-- None yet.
+- **2026-12-20, Button reuse:** Button's loading spinner is this component's compact circular indeterminate drawing, repeated in `button.css` with the button's text colour and a faint track in that colour (#170); `--kpzi-button-spinner-*` alias the progress size and thickness tokens. [#1](https://github.com/maikel-bakker/kpz-design-system/issues/1), [#140](https://github.com/maikel-bakker/kpz-design-system/issues/140)
