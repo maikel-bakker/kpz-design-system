@@ -141,7 +141,15 @@
     "./components.css": "./dist/css/components.css",
     "./custom-elements.json": "./dist/custom-elements.json",
     "./tokens.json": "./dist/tokens.json",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./snackbar": {
+      "types": "./dist/types/components/snackbar/index.d.ts",
+      "default": "./dist/snackbar.js"
+    },
+    "./snackbar/react": {
+      "types": "./dist/types/components/snackbar/react.d.ts",
+      "default": "./dist/snackbar-react.js"
+    }
   },
   "module": "./dist/index.js",
   "types": "./dist/types/index.d.ts",
@@ -185,7 +193,9 @@
     "./dist/tabs.js",
     "./dist/tabs-react.js",
     "./dist/chip.js",
-    "./dist/chip-react.js"
+    "./dist/chip-react.js",
+    "./dist/snackbar.js",
+    "./dist/snackbar-react.js"
   ],
   "engines": {
     "node": ">=20"
