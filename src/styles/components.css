@@ -22,4 +22,5 @@
 @import '../components/snackbar/snackbar.css' layer(kpzi.components);
 @import '../components/chip/chip.css' layer(kpzi.components);
 @import '../components/tabs/tabs.css' layer(kpzi.components);
+@import '../components/popover/popover.css' layer(kpzi.components);
 @import '../components/tooltip/tooltip.css' layer(kpzi.components);

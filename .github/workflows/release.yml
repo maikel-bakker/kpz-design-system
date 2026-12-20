@@ -8,6 +8,13 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: >-
+          Publish an existing release tag (for example v0.6.0) whose publish job
+          failed. Leave empty to only run release-please.
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -40,7 +47,7 @@ jobs:
   publish:
     name: Publish to npm
     needs: release-please
-    if: needs.release-please.outputs.release_created == 'true'
+    if: needs.release-please.outputs.release_created == 'true' || inputs.tag != ''
     runs-on: ubuntu-latest
     environment:
       name: npm
@@ -51,13 +58,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.release-please.outputs.tag_name }}
+          ref: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
           registry-url: https://registry.npmjs.org
       - run: npm ci
+      # The unit tests run in Chromium, Firefox and WebKit (#126), so install all three.
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run test-unit

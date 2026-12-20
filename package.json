@@ -158,6 +158,14 @@
       "types": "./dist/types/components/tooltip/react.d.ts",
       "default": "./dist/tooltip-react.js"
     },
+    "./popover": {
+      "types": "./dist/types/components/popover/index.d.ts",
+      "default": "./dist/popover.js"
+    },
+    "./popover/react": {
+      "types": "./dist/types/components/popover/react.d.ts",
+      "default": "./dist/popover-react.js"
+    },
     "./menu": {
       "types": "./dist/types/components/menu/index.d.ts",
       "default": "./dist/menu.js"
@@ -214,6 +222,8 @@
     "./dist/snackbar-react.js",
     "./dist/tooltip.js",
     "./dist/tooltip-react.js",
+    "./dist/popover.js",
+    "./dist/popover-react.js",
     "./dist/menu.js",
     "./dist/menu-react.js"
   ],

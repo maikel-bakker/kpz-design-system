@@ -1,0 +1,180 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as PopoverStories from './KpziPopover.stories';
+
+<Meta title="Components/Popover/Accessibility" />
+
+# Popover accessibility
+
+**Target:** WCAG 2.2 level AA. **Last reviewed:** 2026-12-20, when the component was built. That review covered the automated tests, axe in both themes, and a visual check in both themes and right-to-left. No screen-reader pass has been run yet.
+
+This page shows how `<kpzi-popover>` works for keyboard, screen-reader, speech-input and low-vision users:
+
+- **Keyboard:** the trigger opens it with <kbd>Enter</kbd> or <kbd>Space</kbd>, focus moves into it, and <kbd>Escape</kbd> closes it and returns focus to the trigger.
+- **Screen readers:** focus lands on a non-modal dialog named by its heading, and a native trigger reports whether it is expanded.
+- **Speech input:** users name the trigger to open the popover.
+- **Low vision:** the popover sits next to its trigger and flips to stay in the viewport.
+
+For purpose, API and usage, see the [Popover](?path=/docs/components-popover--popover) page.
+
+**How to read the evidence.** Two kinds of evidence run on every pull request, in Chromium, Firefox and WebKit, in the light and the dark theme:
+
+- **Interaction tests**, through the component object (`npm run test-storybook`).
+- **axe checks**, run by the a11y addon on every Popover story; any violation fails the run. Several interaction stories end with the popover open, so axe checks the open popover too.
+
+Rows marked **Manual** are the checklist for the accessibility review. Rows marked **Gap** say what is missing.
+
+**On this page:** Summary · Keyboard · Screen readers · Focus · Motion, display modes and text · WCAG 2.2 mapping · Contrast record · Your responsibilities · Testing record · Known gaps
+
+## Summary
+
+- **Role.** The `.kpzi-popover` container has `role="dialog"`. It is non-modal: the page stays usable, and focus is not trapped. The host has no role.
+- **Name.** The `heading` (through `aria-labelledby`), or `label` (`aria-label`) when there is no heading.
+- **States.** A native trigger gets `aria-expanded="true"` or `"false"`. With `for` and an `id` on the host, it also gets `aria-controls`. A `<kpzi-button>` or `<kpzi-icon-button>` trigger gets neither ([#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)).
+- **Announcements.** None of its own. Moving focus into the dialog should make screen readers announce its name and role, then the focused element. That is the expected behaviour for a focused dialog; no screen-reader pass has confirmed it yet.
+
+## Keyboard
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Key</th><th>Result</th><th>Evidence</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><kbd>Enter</kbd> on the trigger</td><td>Opens the popover, or closes it when it is open. Focus moves into the popover on open.</td><td><a href="./?path=/story/components-popover-interaction-tests--keyboard-light" target="_top">Keyboard</a> (opens, and closes after <kbd>Tab</kbd> out), <a href="./?path=/story/components-popover-interaction-tests--for-attribute-light" target="_top">For attribute</a></td></tr>
+    <tr><td><kbd>Space</kbd> on the trigger</td><td>The same as <kbd>Enter</kbd>.</td><td><a href="./?path=/story/components-popover-interaction-tests--keyboard-light" target="_top">Keyboard</a></td></tr>
+    <tr><td><kbd>Escape</kbd> in the popover or on the trigger</td><td>Closes the popover. Focus goes back to the trigger, including the inner button of a <code>&lt;kpzi-button&gt;</code>. <kbd>Escape</kbd> that a control inside already handled is left to that control.</td><td><a href="./?path=/story/components-popover-interaction-tests--keyboard-light" target="_top">Keyboard</a>, <a href="./?path=/story/components-popover-interaction-tests--for-attribute-light" target="_top">For attribute</a>, <a href="./?path=/story/components-popover-interaction-tests--kpzi-button-trigger-light" target="_top">KPZI button trigger</a>. An open menu inside: <strong>Gap</strong>, no test until Menu lands.</td></tr>
+    <tr><td><kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Moves through the popover's content. When the trigger is wrapped, the content comes right after the trigger. Tabbing out leaves the popover open (provisional, <a href="https://github.com/maikel-bakker/kpz-design-system/issues/168" target="_blank">#168</a>).</td><td>Stays open: <a href="./?path=/story/components-popover-interaction-tests--keyboard-light" target="_top">Keyboard</a>. Tab order: <strong>Manual</strong>, because user-event's <kbd>Tab</kbd> does not walk into shadow roots.</td></tr>
+  </tbody>
+</table>
+</div>
+
+The keys don't depend on direction. Placement does: <code>start</code> and <code>end</code> follow the text direction. That is tested right-to-left in <a href="./?path=/story/components-popover-interaction-tests--flip-rtl-light" target="_top">Flip RTL</a>.
+
+## Screen readers
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Situation</th><th>Exposed as</th><th>Evidence</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Trigger, closed</td><td>A button with <code>aria-expanded="false"</code> (native trigger).</td><td><a href="./?path=/story/components-popover-interaction-tests--pointer-light" target="_top">Pointer</a></td></tr>
+    <tr><td>Trigger, open</td><td>A button with <code>aria-expanded="true"</code>. With <code>for</code> and an <code>id</code> on the host, it also has <code>aria-controls</code>.</td><td><a href="./?path=/story/components-popover-interaction-tests--pointer-light" target="_top">Pointer</a>, <a href="./?path=/story/components-popover-interaction-tests--for-attribute-light" target="_top">For attribute</a></td></tr>
+    <tr><td>KPZI button trigger</td><td>A button with no expanded state.</td><td><a href="./?path=/story/components-popover-interaction-tests--kpzi-button-trigger-light" target="_top">KPZI button trigger</a>. <strong>Gap:</strong> <a href="https://github.com/maikel-bakker/kpz-design-system/issues/166" target="_blank">#166</a></td></tr>
+    <tr><td>Popover open</td><td>A dialog, named by its heading or <code>label</code>. Focus moves into it.</td><td><a href="./?path=/story/components-popover-interaction-tests--pointer-light" target="_top">Pointer</a>, <a href="./?path=/story/components-popover-interaction-tests--keyboard-light" target="_top">Keyboard</a>; axe <code>aria-dialog-name</code>. How NVDA, JAWS, VoiceOver and TalkBack announce it: <strong>Manual</strong>.</td></tr>
+    <tr><td>Popover closed</td><td>Not rendered (<code>display: none</code>), so it is out of the accessibility tree.</td><td>Native popover behaviour; <a href="./?path=/story/components-popover-interaction-tests--pointer-light" target="_top">Pointer</a> checks that it closes.</td></tr>
+  </tbody>
+</table>
+</div>
+
+## Focus
+
+- **On open:** focus goes to an `autofocus` element, else the first focusable element in the body or actions, else the container (`tabindex="-1"`). This is provisional while [#167](https://github.com/maikel-bakker/kpz-design-system/issues/167) is open. A popover that is already open when it connects doesn't take focus.
+- **On close:** if focus was in the popover, it goes back to the trigger. This happens on <kbd>Escape</kbd>, on the trigger, on `hide()`, and on an outside click on nothing focusable. A click on another control leaves focus there.
+- **Focus ring:** controls inside show their own rings. When the container itself has focus, it shows the focus ring (`focus.ring-color`, `focus.ring-width`) just inside its edge, on `surface-overlay`.
+- **No trap:** the popover is non-modal.
+
+## Motion, display modes and text
+
+- **Reduced motion:** the popover fades in and out (opacity only). Every duration token is 0ms under `prefers-reduced-motion`, so it then appears and disappears at once.
+- **Forced colours:** the transparent border is drawn in `CanvasText`, so the surface keeps an edge without its shadow, and the container's focus ring uses `Highlight`. On 2026-12-20, Chromium's forced-colors emulation confirmed the `CanvasText` border. **Manual:** a real Windows High Contrast pass.
+- **Text resize and spacing:** the width grows with the content up to 320px, then text wraps. Long words wrap (`overflow-wrap: anywhere`). **Gap:** when neither the preferred placement nor a flip fits, the popover isn't pulled back into the viewport. The review measured 68px cut off at a 320px-wide viewport, and the popover pushed below a 400px-tall viewport. Because it is fixed in the top layer, it can't be scrolled into view. The cause is the shared anchor helper (`src/core/anchor.css.ts`), so the fix belongs there for every overlay.
+- **Right-to-left:** placement, alignment and the actions row use logical properties and flip on their own. <a href="./?path=/story/components-popover-interaction-tests--flip-rtl-light" target="_top">Flip RTL</a> checks the start alignment and the flip at the edge right-to-left.
+
+## WCAG 2.2 mapping
+
+**Owner** says who makes the criterion hold: **Component** (the component guarantees it), **Shared** (the component provides the means, and you have to use them correctly) or **Consumer** (it depends on your page).
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Criterion</th><th>Level</th><th>Owner</th><th>How it is met</th><th>Evidence</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1.3.1 Info and Relationships</td><td>A</td><td>Shared</td><td><code>role="dialog"</code> with a heading. The trigger's relationship to the popover is shown with <code>aria-expanded</code>. <code>aria-controls</code> is possible only with <code>for</code>.</td><td>axe on every story; <a href="./?path=/story/components-popover-interaction-tests--pointer-light" target="_top">Pointer</a></td></tr>
+    <tr><td>1.3.2 Meaningful Sequence</td><td>A</td><td>Component</td><td>When the trigger is wrapped, the popover's content follows the trigger in DOM and focus order.</td><td><strong>Manual:</strong> read in order with a screen reader.</td></tr>
+    <tr><td>1.4.3 Contrast (Minimum)</td><td>AA</td><td>Component</td><td>Heading, body and action text meet 4.5:1 on <code>surface-overlay</code> in both themes.</td><td>Contrast record; axe <code>color-contrast</code></td></tr>
+    <tr><td>1.4.4 Resize Text, 1.4.10 Reflow, 1.4.12 Text Spacing</td><td>AA</td><td>Component</td><td>Content-sized up to 320px, capped at the viewport width, with wrapping text. Not met yet: when no flip fits, part of the popover falls outside the viewport.</td><td><strong>Gap:</strong> the shared anchor helper has no fallback that keeps the overlay in the viewport (see Known gaps). Measured off-screen at 320 CSS px wide and at 400 CSS px tall.</td></tr>
+    <tr><td>1.4.11 Non-text Contrast</td><td>AA</td><td>Component</td><td>The container's focus ring is 5.26:1 (light) and 8.42:1 (dark) on <code>surface-overlay</code>. The surface relies on its shadow and tone, plus a border in forced colours.</td><td>Contrast record</td></tr>
+    <tr><td>1.4.13 Content on Hover or Focus</td><td>AA</td><td>—</td><td>Doesn't apply: the popover never opens on hover or focus, only on activation.</td><td>—</td></tr>
+    <tr><td>2.1.1 Keyboard, 2.1.2 No Keyboard Trap</td><td>A</td><td>Component</td><td><kbd>Enter</kbd>, <kbd>Space</kbd> and <kbd>Escape</kbd> do what a pointer can. Non-modal, no trap.</td><td><a href="./?path=/story/components-popover-interaction-tests--keyboard-light" target="_top">Keyboard</a></td></tr>
+    <tr><td>2.4.3 Focus Order</td><td>A</td><td>Component</td><td>Focus moves into the popover on open and back to the trigger on close.</td><td><a href="./?path=/story/components-popover-interaction-tests--keyboard-light" target="_top">Keyboard</a>, <a href="./?path=/story/components-popover-interaction-tests--light-dismiss-light" target="_top">Light dismiss</a></td></tr>
+    <tr><td>2.4.7 Focus Visible</td><td>AA</td><td>Shared</td><td>The container shows a ring when it has focus. Controls inside show their own rings.</td><td><strong>Manual:</strong> open by keyboard and check the ring in both themes.</td></tr>
+    <tr><td>2.4.11 Focus Not Obscured (Minimum)</td><td>AA</td><td>Shared</td><td>The popover sits beside its trigger and flips at the viewport edge, so it doesn't cover the trigger.</td><td><a href="./?path=/story/components-popover-interaction-tests--flip-light" target="_top">Flip</a>. <strong>Gap:</strong> after <kbd>Tab</kbd> out, the popover stays open and can cover the next focused control (<a href="https://github.com/maikel-bakker/kpz-design-system/issues/168" target="_blank">#168</a>), and the focused element inside can be off-screen when no flip fits.</td></tr>
+    <tr><td>2.5.3 Label in Name</td><td>A</td><td>Consumer</td><td>The trigger's name is yours. Start an icon button's <code>aria-label</code> with any visible text.</td><td>—</td></tr>
+    <tr><td>3.2.1 On Focus</td><td>A</td><td>Component</td><td>Focus alone doesn't open it.</td><td><a href="./?path=/story/components-popover-interaction-tests--keyboard-light" target="_top">Keyboard</a> (focusing the trigger leaves it closed)</td></tr>
+    <tr><td>4.1.2 Name, Role, Value</td><td>A</td><td>Shared</td><td>Dialog role and name. <code>aria-expanded</code> on native triggers, not yet on KPZI buttons (#166).</td><td><a href="./?path=/story/components-popover-interaction-tests--pointer-light" target="_top">Pointer</a>; <strong>Gap</strong> for KPZI button triggers</td></tr>
+  </tbody>
+</table>
+</div>
+
+## Contrast record
+
+Colours on `surface-overlay` (`--kpzi-popover-background`).
+
+**Light theme** (surface-overlay `#ECE6F0`):
+
+| Pair                                       | Colours               | Ratio   | Requirement   |
+| ------------------------------------------ | --------------------- | ------- | ------------- |
+| Heading (`text`)                           | `#1D1B20` / `#ECE6F0` | 13.94:1 | 4.5:1         |
+| Body and inheriting links (`text-muted`)   | `#49454F` / `#ECE6F0` | 7.63:1  | 4.5:1         |
+| Tertiary action text (`action`)            | `#6750A4` / `#ECE6F0` | 5.26:1  | 4.5:1         |
+| Container focus ring (`focus`)             | `#6750A4` / `#ECE6F0` | 5.26:1  | 3:1           |
+| Surface against the canvas                 | `#ECE6F0` / `#FFFBFE` | 1.19:1  | none (shadow) |
+
+**Dark theme** (surface-overlay `#2B2930`):
+
+| Pair                                       | Colours               | Ratio   | Requirement   |
+| ------------------------------------------ | --------------------- | ------- | ------------- |
+| Heading (`text`)                           | `#E6E0E9` / `#2B2930` | 11.08:1 | 4.5:1         |
+| Body and inheriting links (`text-muted`)   | `#CAC4D0` / `#2B2930` | 8.42:1  | 4.5:1         |
+| Tertiary action text (`action`)            | `#D0BCFF` / `#2B2930` | 8.42:1  | 4.5:1         |
+| Container focus ring (`focus`)             | `#D0BCFF` / `#2B2930` | 8.42:1  | 3:1           |
+| Surface against the canvas                 | `#2B2930` / `#141218` | 1.29:1  | none (tone)   |
+
+The surface isn't a control, so it has no 3:1 requirement against the page. Its edge comes from the elevation 2 shadow (light), the lighter tone (dark), and the border in forced colours.
+
+## Your responsibilities
+
+- Give every popover a name: set `heading`, or `label` when there is no visible heading. Without either, it logs a console warning once per page.
+- Give the trigger an accessible name. An icon-only trigger needs an `aria-label` that says what it explains, such as "About auto-archive".
+- Prefer a native `<button class="kpzi-button">` or `<button class="kpzi-icon-button">` trigger until [#166](https://github.com/maikel-bakker/kpz-design-system/issues/166) is settled, so the expanded state is announced.
+- Style links in the body so they stand out without colour alone, for example underlined. Use colours that meet 4.5:1 on `surface-overlay`, such as `inherit`.
+- Don't put the only copy of essential information or a long task in a popover.
+- **HTML/CSS layer:**
+  - set `role="dialog"` and `aria-labelledby` yourself;
+  - use `popovertarget`, so the browser exposes the expanded state;
+  - anchor the popover with CSS;
+  - move focus into it yourself if it holds controls, since the native popover leaves focus on the trigger unless something inside has `autofocus`.
+
+## Testing record
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Check</th><th>Scope</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Interaction tests</td><td>Pointer, keyboard, light dismiss, <code>for</code>, KPZI button trigger, flip (left-to-right and right-to-left). Chromium, Firefox and WebKit, both themes.</td><td>Passing</td></tr>
+    <tr><td>axe</td><td>Every Popover story, including the open popover, in both themes.</td><td>Passing, no per-story exceptions</td></tr>
+    <tr><td>Accessibility review (kpzi-a11y-qa)</td><td>2026-12-20, Playwright in Chromium and Firefox: real <kbd>Tab</kbd> order in wrap mode, <kbd>Escape</kbd> focus return, contrast recomputed, reduced motion, text spacing, 320×480 and 1280×400 viewports. Found the off-screen gap above and minor defects, which are fixed (a missing-name warning, the HTML/CSS example).</td><td>Done; reflow gap open</td></tr>
+    <tr><td>Visual review</td><td>Open popover in both themes, left-to-right and right-to-left, HTML/CSS and the Web Component side by side. 2026-12-20, Chromium, macOS.</td><td>Done</td></tr>
+    <tr><td>Screen readers</td><td>NVDA, JAWS, VoiceOver (macOS, iOS), TalkBack.</td><td>Not run</td></tr>
+    <tr><td>Forced colours</td><td>Chromium forced-colors emulation, 2026-12-20: <code>CanvasText</code> border present. Windows High Contrast: not run.</td><td>Emulation only</td></tr>
+    <tr><td>Speech input</td><td>Voice Control and Dragon: open by the trigger's name.</td><td>Not run</td></tr>
+  </tbody>
+</table>
+</div>
+
+## Known gaps
+
+- A `<kpzi-button>` or `<kpzi-icon-button>` trigger doesn't expose `aria-expanded`. [#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)
+- `aria-controls` is impossible when wrapping: an idref can't cross into the shadow root.
+- Focus on open and Tab out are provisional. [#167](https://github.com/maikel-bakker/kpz-design-system/issues/167), [#168](https://github.com/maikel-bakker/kpz-design-system/issues/168)
+- When no placement fits, the popover is partly off-screen (1.4.10, 1.4.4). The fix is a fallback in the shared anchor helper, reported to the overlay coordinator.
+- With `for`, `aria-controls` points at the host, which contains the dialog, not at the dialog element itself.
+- The heading is always an `<h2>`. [#171](https://github.com/maikel-bakker/kpz-design-system/issues/171)
+- Without CSS anchor positioning, the popover opens centred, away from its trigger. [#118](https://github.com/maikel-bakker/kpz-design-system/issues/118)
+- No screen-reader, forced-colours or speech-input pass yet.
+
+<Canvas of={PopoverStories.Open} />
