@@ -99,7 +99,10 @@ export class KpziTabObject extends KpziComponentObject<KpziTab> {
     await this.user.click(this.host.button);
   }
   async press(key: string): Promise<void> {
-    this.host.focus();
     await this.user.keyboard(`{${key}}`);
+  }
+
+  setDisabled(disabled: boolean): void {
+    this.host.disabled = disabled;
   }
 }

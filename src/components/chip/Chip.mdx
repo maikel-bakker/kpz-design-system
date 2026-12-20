@@ -21,7 +21,7 @@ Each chip has a label and may have a leading icon. Filter chips show a check mar
 
 ## Behaviour and content
 
-Assist chips behave as buttons. Filter chips are toggle buttons; a single-selection set exposes radio semantics and arrow-key navigation. Input chips remove themselves after a cancelable `remove` event unless a listener prevents it, then focus the next or previous chip. Labels are required and may truncate visually; the full `label` remains the accessible name. Use translated labels and test long German and Arabic strings.
+Assist chips behave as buttons. Filter chips are toggle buttons; a single-selection set exposes radio semantics and arrow-key navigation. A single-selection set always has one selected enabled filter: it selects the first enabled filter when none is supplied, and selecting the current filter does not clear it. Input chips remove themselves after a cancelable `remove` event unless a listener prevents it, then focus the next or previous chip. Labels are required and may truncate visually; the full `label` remains the accessible name. Use translated labels and test long German and Arabic strings.
 
 ## Accessibility
 

@@ -88,10 +88,13 @@ function singleArrowKeys(direction: 'ltr' | 'rtl'): Story {
       const set = KpziChipSetObject.get(canvasElement, 'Sort', { user: userEvent });
       const first = set.chips[0];
       await first.focus();
+      await expect(set.tabStops.map((chip) => chip.accessibleName)).toEqual(['Relevance']);
       await first.press(nextKey);
       await step(`${nextKey} moves selection to the next chip`, async () => {
         await expect(set.selectedValues).toEqual(['distance']);
-        await expect(args.onChange).toHaveBeenCalled();
+        await expect(set.tabStops.map((chip) => chip.accessibleName)).toEqual(['Distance']);
+        await expect(args.onChange).toHaveBeenCalledTimes(1);
+        await expect(set.chips[1].isFocused).toBe(true);
       });
     },
   };

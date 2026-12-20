@@ -37,7 +37,20 @@ export class KpziTabs extends KpziElement({
   readonly #list: HTMLDivElement;
   readonly #tabSlot: HTMLSlotElement;
   readonly #panelSlot: HTMLSlotElement;
-  readonly #observer = new MutationObserver(() => this.#sync());
+  readonly #observer = new MutationObserver((records) => {
+    if (
+      records.some(
+        (record) =>
+          (record.type === 'childList' && record.target === this) ||
+          (record.type === 'attributes' &&
+            record.target instanceof HTMLElement &&
+            record.target.parentElement === this &&
+            (record.target.localName === TAB_TAG || record.target.localName === PANEL_TAG)),
+      )
+    ) {
+      this.#sync();
+    }
+  });
   #selected = '';
   #initialised = false;
 
@@ -76,6 +89,7 @@ export class KpziTabs extends KpziElement({
     this.#updateLabel();
     this.#observer.observe(this, {
       childList: true,
+      subtree: true,
       attributes: true,
       attributeFilter: ['value', 'disabled', 'hidden'],
     });

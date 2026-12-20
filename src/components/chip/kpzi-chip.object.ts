@@ -62,6 +62,9 @@ export class KpziChipObject extends KpziComponentObject<KpziChip> {
   get isFocusVisible(): boolean {
     return this.inner.matches(':focus-visible');
   }
+  get tabIndex(): number {
+    return this.host.tabIndex;
+  }
   get removeLabel(): string {
     return normaliseText(this.removeButton.getAttribute('aria-label'));
   }

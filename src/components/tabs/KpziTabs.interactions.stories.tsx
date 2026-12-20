@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 import { inDirection, inTheme, type KpziDirection } from '../../testing';
 import './index';
 import type {} from './jsx';
@@ -53,6 +53,14 @@ const selection: Story = {
       await tabs.tab('Files').click();
       await expect(tabs.value).toBe('activity');
     });
+    await step('Disabling the selected tab selects the next enabled tab', async () => {
+      tabs.tab('Activity').setDisabled(true);
+      await waitFor(async () => {
+        await expect(tabs.value).toBe('overview');
+        await expect(tabs.selectedTab?.accessibleName).toBe('Overview');
+        await expect(tabs.tabStops.map((tab) => tab.accessibleName)).toEqual(['Overview']);
+      });
+    });
   },
 };
 export const SelectionLight = inTheme('light', selection);
@@ -61,14 +69,26 @@ export const SelectionDark = inTheme('dark', selection);
 function arrowKeys(direction: KpziDirection): Story {
   const forward = direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
   return {
-    render: () => renderTabs(),
+    render: () => (
+      <>
+        <button type="button">Before tabs</button>
+        {renderTabs()}
+      </>
+    ),
     play: async ({ canvasElement, userEvent, step }) => {
       const tabs = await KpziTabsObject.find(canvasElement, 'Project sections', {
         user: userEvent,
       });
       await tabs.tab('Overview').click();
+      await step('Tab reaches the selected tab from the preceding control', async () => {
+        await userEvent.click(canvasElement.querySelector('button')!);
+        await userEvent.tab();
+        await expect(tabs.tab('Overview').isFocused).toBe(true);
+      });
       await step('Arrow keys move focus, skip disabled tabs and select automatically', async () => {
         await tabs.tab('Overview').press(forward);
+        await expect(tabs.tab('Activity').isFocused).toBe(true);
+        await expect(tabs.tab('Activity').isFocusVisible).toBe(true);
         await expect(tabs.selectedTab?.accessibleName).toBe('Activity');
         await tabs.tab('Activity').press(forward);
         await expect(tabs.selectedTab?.accessibleName).toBe('Overview');
@@ -95,6 +115,8 @@ const manual: Story = {
     await tabs.tab('Overview').press('ArrowRight');
     await step('Manual activation moves focus without changing the panel', async () => {
       await expect(tabs.value).toBe('overview');
+      await expect(tabs.tab('Activity').isFocused).toBe(true);
+      await expect(tabs.tab('Activity').isFocusVisible).toBe(true);
       await expect(tabs.tabStops.map((tab) => tab.accessibleName)).toEqual(['Overview']);
     });
     await tabs.tab('Activity').press('Enter');

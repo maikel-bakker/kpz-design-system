@@ -5,7 +5,7 @@ import * as TabsStories from './KpziTabs.stories';
 
 # Tabs accessibility
 
-**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-19; keyboard, semantics, RTL, light/dark and forced-colors CSS were reviewed.
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-20; keyboard, semantics, runtime state changes, RTL, light/dark and forced-colors CSS were reviewed.
 
 ## Summary
 
@@ -34,7 +34,7 @@ import * as TabsStories from './KpziTabs.stories';
 
 ## Focus
 
-The Web Component delegates focus to the inner native button. Roving tabindex keeps one selected tab in the Tab order, and the inner tab has a visible focus ring. Panels receive tabindex 0 only when they contain no focusable descendant.
+The Web Component exposes each tab host as the focusable tab control. Roving tabindex keeps one selected tab in the Tab order, and the host has a visible focus ring. Panels receive tabindex 0 only when they contain no focusable descendant.
 
 ## Motion, display modes and text
 

@@ -47,6 +47,9 @@ export class KpziChipSetObject extends KpziComponentObject<KpziChipSet> {
   get selectedValues(): string[] {
     return this.chips.filter((chip) => chip.isSelected).map((chip) => chip.host.value);
   }
+  get tabStops(): KpziChipObject[] {
+    return this.chips.filter((chip) => chip.tabIndex === 0);
+  }
   get role(): string | null {
     return this.host.shadowRoot?.querySelector('[part="group"]')?.getAttribute('role') ?? null;
   }

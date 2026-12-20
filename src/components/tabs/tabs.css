@@ -41,8 +41,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.kpzi-tabs__tab:hover:not([data-disabled]):not(:disabled),
-.kpzi-tabs__tab:hover:not([aria-disabled='true']):not(:disabled) {
+.kpzi-tabs__tab:hover:not([data-disabled]):not([aria-disabled='true']):not(:disabled) {
   background: color-mix(
     in sRGB,
     var(--kpzi-tabs-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
@@ -50,8 +49,7 @@
   );
 }
 
-.kpzi-tabs__tab:active:not([data-disabled]):not(:disabled),
-.kpzi-tabs__tab:active:not([aria-disabled='true']):not(:disabled) {
+.kpzi-tabs__tab:active:not([data-disabled]):not([aria-disabled='true']):not(:disabled) {
   background: color-mix(
     in sRGB,
     var(--kpzi-tabs-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),

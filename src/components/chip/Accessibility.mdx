@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Chip accessibility
 
-**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-19, implementation and Storybook interaction review in light, dark and RTL.
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-20, implementation and Storybook interaction review in light, dark and RTL.
 
 `kpzi-chip` places a native button inside its shadow root. Assist chips expose button semantics; filter chips expose toggle state, or radio semantics when managed by a single-selection set. Input chips expose a separately named remove button. The interaction stories and axe checks run in both themes.
 
@@ -12,7 +12,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 - **Role:** button; filter sets use group/radiogroup and radio children.
 - **Name:** the `label` attribute names the chip; `remove-label` names input removal.
-- **States:** disabled and selected state are exposed with native disabled state, `aria-pressed`, or `aria-checked`.
+- **States:** disabled and selected state are exposed with native disabled state, `aria-pressed`, or `aria-checked`; a single-selection set keeps one enabled filter selected.
 - **Announcements:** removal has no live announcement; focus moves to the next or previous chip.
 
 ## Keyboard
@@ -20,7 +20,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 | Key | Result | Evidence |
 | --- | --- | --- |
 | Enter / Space | Activates an assist chip or toggles a filter. | [filter interaction](?path=/story/components-chip-interaction-tests--filter-toggle-light) |
-| Arrow keys | Move selection in a single-selection set; horizontal next/previous flips in RTL. | [RTL interaction](?path=/story/components-chip-interaction-tests--single-arrow-keys-rtl-light) |
+| Arrow keys | Move selection and the single roving tab stop in a single-selection set; horizontal next/previous flips in RTL. | [RTL interaction](?path=/story/components-chip-interaction-tests--single-arrow-keys-rtl-light) |
 | Tab | Moves between ordinary chips and remove buttons. | Manual review |
 
 ## Screen readers
