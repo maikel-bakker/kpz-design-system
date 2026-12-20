@@ -1,0 +1,166 @@
+.kpzi-chip-set {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kpzi-chip-set-gap);
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--kpzi-chip-text);
+  font: var(--kpzi-chip-label);
+}
+
+.kpzi-chip-set--scroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+
+.kpzi-chip {
+  isolation: isolate;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kpzi-chip-gap);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: var(--kpzi-chip-min-height);
+  max-inline-size: 100%;
+  margin: 0;
+  padding-block: 0;
+  padding-inline: var(--kpzi-chip-padding-inline);
+  border: var(--kpzi-border-width-thin) solid var(--kpzi-chip-border);
+  border-radius: var(--kpzi-chip-radius);
+  background: var(--kpzi-color-transparent);
+  color: var(--kpzi-chip-text);
+  font: var(--kpzi-chip-label);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kpzi-chip::before,
+.kpzi-chip__remove::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--kpzi-color-transparent);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.kpzi-chip:hover:not(:disabled)::before,
+.kpzi-chip:focus-visible::before,
+.kpzi-chip__remove:hover::before,
+.kpzi-chip__remove:focus-visible::before {
+  background: color-mix(
+    in sRGB,
+    var(--kpzi-chip-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
+.kpzi-chip:active:not(:disabled)::before,
+.kpzi-chip__remove:active::before {
+  background: color-mix(
+    in sRGB,
+    var(--kpzi-chip-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
+    transparent
+  );
+}
+
+.kpzi-chip:focus-visible,
+.kpzi-chip__remove:focus-visible {
+  outline: var(--kpzi-chip-focus-ring-width) solid var(--kpzi-chip-focus-ring-color);
+  outline-offset: var(--kpzi-focus-ring-offset);
+}
+
+.kpzi-chip:disabled,
+.kpzi-chip[aria-disabled='true'] {
+  border-color: var(--kpzi-chip-border-disabled);
+  color: var(--kpzi-chip-text-disabled);
+  cursor: default;
+}
+
+.kpzi-chip--filter[aria-pressed='true'],
+.kpzi-chip--filter[aria-checked='true'] {
+  border-color: var(--kpzi-chip-border-selected);
+  background: var(--kpzi-chip-selected);
+  color: var(--kpzi-chip-text-selected);
+}
+
+.kpzi-chip__label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kpzi-chip__icon,
+.kpzi-chip__check {
+  flex: none;
+  inline-size: var(--kpzi-chip-icon-size);
+  block-size: var(--kpzi-chip-icon-size);
+}
+
+.kpzi-chip__check {
+  display: none;
+}
+
+.kpzi-chip--filter[aria-pressed='true'] .kpzi-chip__check,
+.kpzi-chip--filter[aria-checked='true'] .kpzi-chip__check {
+  display: inline-flex;
+}
+
+.kpzi-chip--filter[aria-pressed='true'] .kpzi-chip__icon,
+.kpzi-chip--filter[aria-checked='true'] .kpzi-chip__icon {
+  display: none;
+}
+
+.kpzi-chip--input {
+  cursor: default;
+  padding-inline-end: var(--kpzi-space-1);
+}
+
+.kpzi-chip__remove {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--kpzi-chip-min-height);
+  block-size: var(--kpzi-chip-min-height);
+  margin-block: calc((var(--kpzi-chip-min-height) - var(--kpzi-control-height-sm)) / -2);
+  margin-inline-end: calc((var(--kpzi-chip-min-height) - var(--kpzi-control-height-sm)) / -2);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.kpzi-chip__remove:disabled {
+  cursor: default;
+}
+
+@media (forced-colors: active) {
+  .kpzi-chip,
+  .kpzi-chip--filter[aria-pressed='true'],
+  .kpzi-chip--filter[aria-checked='true'] {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+
+  .kpzi-chip:disabled,
+  .kpzi-chip[aria-disabled='true'] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .kpzi-chip:focus-visible,
+  .kpzi-chip__remove:focus-visible {
+    outline-color: Highlight;
+  }
+}
