@@ -9,9 +9,15 @@ export const KPZI_TOOLTIP_DEFAULT_VARIANT: KpziTooltipVariant = 'default';
 
 let nextGeneratedId = 0;
 
+/** Open tooltips: at most one, because KPZI shows one tooltip at a time (#153). */
+const openTooltips = new Set<KpziTooltip>();
+
 /** Public attribute/property API for `<kpzi-tooltip>`. */
 export const tooltipProps = {
-  /** Id of the trigger in the same tree scope. */
+  /**
+   * Id of the trigger in the same tree scope (the same shadow root, or both in the light DOM).
+   * There is no wrapping form (#152, #142).
+   */
   for: str(),
   /** Logical placement passed to the shared anchor helper. */
   placement: oneOf(
@@ -48,6 +54,8 @@ export class KpziTooltip extends KpziElement({
   #hideTimer: number | undefined;
   #open = false;
   #describedId = '';
+  #warnedFor: string | null = null;
+  #checkTimer: number | undefined;
 
   get #triggerId(): string {
     return (this as unknown as { for: string }).for;
@@ -80,12 +88,24 @@ export class KpziTooltip extends KpziElement({
   connectedCallback(): void {
     this.id ||= `kpzi-tooltip-${++nextGeneratedId}`;
     this.setAttribute('role', 'tooltip');
+    // Always manual, never `hint`, so it behaves the same in every browser; KPZI keeps one
+    // tooltip open at a time and handles Escape itself (#153).
     this.setAttribute('popover', 'manual');
     this.setAttribute('aria-hidden', 'true');
     this.#syncTrigger();
+    // The trigger may be inserted after the tooltip (a React fragment, streamed HTML), so look
+    // again after the current task before warning that it is missing.
+    this.#checkTimer = window.setTimeout(() => {
+      this.#checkTimer = undefined;
+      this.#syncTrigger();
+      this.#warnIfMissing();
+    });
   }
 
   disconnectedCallback(): void {
+    if (this.#checkTimer !== undefined) window.clearTimeout(this.#checkTimer);
+    this.#checkTimer = undefined;
+    openTooltips.delete(this);
     this.#clearTimers();
     this.#detachTrigger();
     this.#anchor?.dispose();
@@ -101,6 +121,12 @@ export class KpziTooltip extends KpziElement({
       return;
     }
     this.#syncTrigger();
+    if (!this.#trigger) {
+      this.#warnIfMissing();
+      return;
+    }
+    for (const other of openTooltips) if (other !== this) other.hide();
+    openTooltips.add(this);
     this.#anchor?.dispose();
     this.#anchor = attachTooltipAnchor(this.#trigger, this, {
       placement: this.placement,
@@ -119,6 +145,7 @@ export class KpziTooltip extends KpziElement({
     if (typeof this.hidePopover === 'function' && this.matches(':popover-open')) this.hidePopover();
     this.setAttribute('aria-hidden', 'true');
     this.#open = false;
+    openTooltips.delete(this);
     this.#anchor?.dispose();
     this.#anchor = null;
     this.dispatchEvent(new Event('close'));
@@ -130,9 +157,12 @@ export class KpziTooltip extends KpziElement({
   }
 
   #syncTrigger(): void {
-    const root = this.getRootNode() as Document | ShadowRoot;
+    const root = this.getRootNode();
     const id = this.#triggerId;
-    const trigger = id ? root.querySelector<HTMLElement>(`#${CSS.escape(id)}`) : null;
+    const trigger =
+      id && (root instanceof Document || root instanceof ShadowRoot)
+        ? root.getElementById(id)
+        : null;
     if (trigger === this.#trigger) return;
     this.#detachTrigger();
     this.#trigger = trigger;
@@ -150,6 +180,18 @@ export class KpziTooltip extends KpziElement({
     this.addEventListener('pointerenter', this.#onTooltipEnter);
     this.addEventListener('pointerleave', this.#onTooltipLeave);
     document.addEventListener('keydown', this.#onKeyDown, { capture: true });
+  }
+
+  /** Warns once per `for` value when it names no element in this tree scope. */
+  #warnIfMissing(): void {
+    const id = this.#triggerId;
+    if (!this.isConnected || this.#trigger || this.#warnedFor === id) return;
+    this.#warnedFor = id;
+    console.warn(
+      id
+        ? `[KPZI] <kpzi-tooltip> for="${id}": no element with this id in the same tree scope. The tooltip stays closed.`
+        : '[KPZI] <kpzi-tooltip> has no for attribute. Set it to the id of the trigger in the same tree scope.',
+    );
   }
 
   #detachTrigger(): void {
