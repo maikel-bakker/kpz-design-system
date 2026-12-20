@@ -196,7 +196,10 @@ export class KpziTooltip extends KpziElement({
   #onTooltipEnter = (): void => this.#clearTimers();
   #onTooltipLeave = (): void => this.#scheduleHide();
   #onKeyDown = (event: KeyboardEvent): void => {
-    if (event.key === 'Escape' && this.#open) this.hide();
+    if (event.key === 'Escape' && this.#open) {
+      event.stopPropagation();
+      this.hide();
+    }
   };
 }
 
