@@ -1,78 +1,10 @@
 /**
  * Shared CSS for overlays positioned by `positionAnchor`.
  *
- * The helper owns the anchor-name and position-anchor declarations because those values are
- * generated at runtime. The placement rules stay here so Tooltip, Menu and Popover can adopt the
- * same stylesheet without duplicating the positioning contract.
+ * The placement rules are the plain CSS file `anchored.css`, also shipped in
+ * `src/styles/components.css` for plain-HTML users. A Web Component whose overlay lives in its
+ * shadow root adopts this string in that root.
  */
-export const anchorPositioningStyles = `
-.kpzi-anchor-positioned {
-  position: fixed;
-  inset: auto;
-  margin: 0;
-  max-inline-size: 100%;
-  max-block-size: 100%;
-  overflow: auto;
-  position-try: flip-block, flip-inline;
-}
+import anchoredStyles from './anchored.css?inline';
 
-.kpzi-anchor-positioned.kpzi-anchor-placement-block-end-start {
-  inset-block-start: calc(anchor(end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
-  inset-inline-start: anchor(start);
-}
-
-.kpzi-anchor-positioned.kpzi-anchor-placement-block-end-center {
-  inset-block-start: calc(anchor(end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
-  justify-self: anchor-center;
-}
-
-.kpzi-anchor-positioned.kpzi-anchor-placement-block-end-end {
-  inset-block-start: calc(anchor(end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
-  inset-inline-end: anchor(end);
-}
-
-.kpzi-anchor-positioned.kpzi-anchor-placement-block-start-start {
-  inset-block-end: calc(anchor(start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
-  inset-inline-start: anchor(start);
-}
-
-.kpzi-anchor-positioned.kpzi-anchor-placement-block-start-center {
-  inset-block-end: calc(anchor(start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
-  justify-self: anchor-center;
-}
-
-.kpzi-anchor-positioned.kpzi-anchor-placement-block-start-end {
-  inset-block-end: calc(anchor(start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
-  inset-inline-end: anchor(end);
-}
-
-.kpzi-anchor-positioned.kpzi-anchor-placement-inline-end-start {
-  inset-block-start: anchor(start);
-  inset-inline-start: calc(anchor(end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
-}
-
-.kpzi-anchor-positioned.kpzi-anchor-placement-inline-end-center {
-  inset-inline-start: calc(anchor(end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
-  align-self: anchor-center;
-}
-
-.kpzi-anchor-positioned.kpzi-anchor-placement-inline-end-end {
-  inset-block-end: anchor(end);
-  inset-inline-start: calc(anchor(end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
-}
-
-.kpzi-anchor-positioned.kpzi-anchor-placement-inline-start-start {
-  inset-block-start: anchor(start);
-  inset-inline-end: calc(anchor(start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
-}
-
-.kpzi-anchor-positioned.kpzi-anchor-placement-inline-start-center {
-  inset-inline-end: calc(anchor(start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
-  align-self: anchor-center;
-}
-
-.kpzi-anchor-positioned.kpzi-anchor-placement-inline-start-end {
-  inset-block-end: anchor(end);
-  inset-inline-end: calc(anchor(start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
-}
-`;
+export const anchorPositioningStyles: string = anchoredStyles;

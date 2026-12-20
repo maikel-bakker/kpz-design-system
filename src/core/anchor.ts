@@ -21,6 +21,12 @@ export type KpziAnchorDisposer = () => void;
 
 let anchorId = 0;
 
+/** The block class the helper adds; placements are its `--<placement>` modifiers. */
+export const ANCHORED_CLASS = 'kpzi-anchored';
+
+const isAnchoredClass = (className: string): boolean =>
+  className === ANCHORED_CLASS || className.startsWith(`${ANCHORED_CLASS}--`);
+
 const supportsAnchorPositioning = (): boolean =>
   typeof CSS !== 'undefined' &&
   typeof CSS.supports === 'function' &&
@@ -31,13 +37,13 @@ const treeScope = (element: Element): Node => element.getRootNode();
 /**
  * Binds an anchor element to an overlay in the same tree scope.
  *
- * The returned disposer restores all inline properties and the data attributes changed by this
- * helper. When CSS anchor positioning is unavailable this is a no-op, leaving the overlay to the
- * Popover API or the caller's own positioning rules. Cross-shadow-tree pairs warn in development;
- * they are not mutated because browsers disagree on whether such anchors can resolve.
+ * The returned disposer restores the inline properties and classes changed by this helper. When CSS anchor positioning is unavailable this is a no-op, leaving the overlay to the
+ * Popover API or the caller's own positioning rules. Cross-shadow-tree pairs warn and
+ * are not mutated because browsers disagree on whether such anchors can resolve.
  *
- * The overlay must adopt `anchorPositioningStyles` (or an equivalent copy) for the placement
- * class to have an effect.
+ * The overlay gets `.kpzi-anchored` and a `.kpzi-anchored--<placement>` modifier. Their rules are
+ * in `anchored.css`: a shadow root holding the overlay adopts `anchorPositioningStyles`, and a
+ * light-DOM overlay gets them from `src/styles/components.css`.
  */
 export const positionAnchor = (
   anchor: HTMLElement,
@@ -58,14 +64,14 @@ export const positionAnchor = (
   const previousAnchorName = anchor.style.getPropertyValue('anchor-name');
   const previousPositionAnchor = overlay.style.getPropertyValue('position-anchor');
   const previousOffset = overlay.style.getPropertyValue('--kpzi-anchor-offset');
-  const previousPositioned = overlay.classList.contains('kpzi-anchor-positioned');
-  const previousPlacement = overlay.className.match(/(?:^|\s)kpzi-anchor-placement-([^\s]+)/)?.[1];
+  const previousClasses = [...overlay.classList].filter(isAnchoredClass);
 
   anchor.style.setProperty('anchor-name', name);
   overlay.style.setProperty('position-anchor', name);
   if (options.offset === undefined) overlay.style.removeProperty('--kpzi-anchor-offset');
   else overlay.style.setProperty('--kpzi-anchor-offset', options.offset);
-  overlay.classList.add('kpzi-anchor-positioned', `kpzi-anchor-placement-${placement}`);
+  overlay.classList.remove(...previousClasses);
+  overlay.classList.add(ANCHORED_CLASS, `${ANCHORED_CLASS}--${placement}`);
 
   let disposed = false;
   return () => {
@@ -79,12 +85,8 @@ export const positionAnchor = (
     else overlay.style.removeProperty('position-anchor');
     if (previousOffset) overlay.style.setProperty('--kpzi-anchor-offset', previousOffset);
     else overlay.style.removeProperty('--kpzi-anchor-offset');
-    overlay.classList.remove('kpzi-anchor-positioned');
-    for (const className of [...overlay.classList]) {
-      if (className.startsWith('kpzi-anchor-placement-')) overlay.classList.remove(className);
-    }
-    if (previousPositioned) overlay.classList.add('kpzi-anchor-positioned');
-    if (previousPlacement) overlay.classList.add(`kpzi-anchor-placement-${previousPlacement}`);
+    overlay.classList.remove(...[...overlay.classList].filter(isAnchoredClass));
+    overlay.classList.add(...previousClasses);
   };
 };
 

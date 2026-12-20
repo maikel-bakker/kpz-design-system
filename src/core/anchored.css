@@ -1,0 +1,91 @@
+/*
+ * Anchored overlays: the placement rules behind `positionAnchor()` in `src/core/anchor.ts`.
+ *
+ * The helper sets the runtime values (a unique `anchor-name` on the trigger and the matching
+ * `position-anchor` on the overlay) and adds `.kpzi-anchored` plus one placement modifier,
+ * `.kpzi-anchored--<side>-<alignment>`. The rules here place the overlay on that logical side of
+ * its anchor, `--kpzi-anchor-offset` away (default `space.1`), and flip it to the opposite side
+ * when it would leave the viewport (in a corner, to both). `anchor(start)` and `anchor(end)` resolve against the axis of
+ * the inset they are used in, and `anchor-center` is logical, so every placement flips
+ * right-to-left on its own.
+ *
+ * Not yet: shifting along the side to stay in view when neither placement fits. `position-try`
+ * only flips (#118 tracks the fallback positioner).
+ *
+ * Everything is inside `@supports`: without CSS anchor positioning the helper adds no classes,
+ * and #118 adds the fallback.
+ */
+@supports (anchor-name: --kpzi-a) {
+  .kpzi-anchored {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    overflow: auto;
+    position-try:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
+  }
+
+  .kpzi-anchored--block-end-start {
+    inset-block-start: calc(anchor(end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+    inset-inline-start: anchor(start);
+  }
+
+  .kpzi-anchored--block-end-center {
+    inset-block-start: calc(anchor(end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+    justify-self: anchor-center;
+  }
+
+  .kpzi-anchored--block-end-end {
+    inset-block-start: calc(anchor(end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+    inset-inline-end: anchor(end);
+  }
+
+  .kpzi-anchored--block-start-start {
+    inset-block-end: calc(anchor(start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+    inset-inline-start: anchor(start);
+  }
+
+  .kpzi-anchored--block-start-center {
+    inset-block-end: calc(anchor(start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+    justify-self: anchor-center;
+  }
+
+  .kpzi-anchored--block-start-end {
+    inset-block-end: calc(anchor(start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+    inset-inline-end: anchor(end);
+  }
+
+  .kpzi-anchored--inline-end-start {
+    inset-inline-start: calc(anchor(end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+    inset-block-start: anchor(start);
+  }
+
+  .kpzi-anchored--inline-end-center {
+    inset-inline-start: calc(anchor(end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+    align-self: anchor-center;
+  }
+
+  .kpzi-anchored--inline-end-end {
+    inset-inline-start: calc(anchor(end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+    inset-block-end: anchor(end);
+  }
+
+  .kpzi-anchored--inline-start-start {
+    inset-inline-end: calc(anchor(start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+    inset-block-start: anchor(start);
+  }
+
+  .kpzi-anchored--inline-start-center {
+    inset-inline-end: calc(anchor(start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+    align-self: anchor-center;
+  }
+
+  .kpzi-anchored--inline-start-end {
+    inset-inline-end: calc(anchor(start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+    inset-block-end: anchor(end);
+  }
+}

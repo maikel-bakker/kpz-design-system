@@ -147,6 +147,29 @@ export default {
       },
     },
     {
+      // Anchored overlays use CSS anchor positioning, an accepted exception to the browser
+      // support policy until the fallback positioner lands (#98, #118). The rules sit inside
+      // `@supports (anchor-name: …)`, which the plugin only credits for `anchor-name` itself.
+      // Without support the helper adds no classes and none of these rules apply.
+      files: ['src/core/anchored.css'],
+      rules: {
+        'plugin/use-baseline': [
+          true,
+          {
+            available: 'widely',
+            ...BASELINE_EXCEPTIONS,
+            ignoreProperties: {
+              ...BASELINE_EXCEPTIONS.ignoreProperties,
+              'position-try': ['/^.+$/'],
+              'justify-self': ['anchor-center'],
+              'align-self': ['anchor-center'],
+            },
+            ignoreFunctions: ['anchor'],
+          },
+        ],
+      },
+    },
+    {
       files: ['src/components/**/*.css'],
       rules: {
         'color-no-hex': true,
