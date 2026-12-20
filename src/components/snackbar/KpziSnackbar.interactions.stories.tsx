@@ -34,8 +34,10 @@ const renders: Story = {
       await expect(component.inner.classList.contains('kpzi-snackbar')).toBe(true);
       await expect(component.variant).toBe('default');
       const box = component.inner.getBoundingClientRect();
-      await expect(box.bottom).toBeLessThanOrEqual(window.innerHeight);
-      await expect(box.top).toBeGreaterThan(0);
+      await expect(Math.abs(window.innerHeight - box.bottom - 16)).toBeLessThanOrEqual(1);
+      await expect(Math.abs(box.left + box.width / 2 - window.innerWidth / 2)).toBeLessThanOrEqual(
+        1,
+      );
     });
   },
 };
