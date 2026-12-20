@@ -12,3 +12,5 @@ export * from './components/switch';
 export * from './components/text-field';
 export * from './components/textarea';
 export * from './components/progress';
+export * from './components/tabs';
+export * from './components/chip';
