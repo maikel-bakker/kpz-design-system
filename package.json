@@ -115,6 +115,22 @@
       "types": "./dist/types/components/progress/react.d.ts",
       "default": "./dist/progress-react.js"
     },
+    "./tabs": {
+      "types": "./dist/types/components/tabs/index.d.ts",
+      "default": "./dist/tabs.js"
+    },
+    "./tabs/react": {
+      "types": "./dist/types/components/tabs/react.d.ts",
+      "default": "./dist/tabs-react.js"
+    },
+    "./chip": {
+      "types": "./dist/types/components/chip/index.d.ts",
+      "default": "./dist/chip.js"
+    },
+    "./chip/react": {
+      "types": "./dist/types/components/chip/react.d.ts",
+      "default": "./dist/chip-react.js"
+    },
     "./icons/*.svg": "./dist/icons/*.svg",
     "./icons/*": {
       "types": "./dist/types/icons/*.d.ts",
@@ -165,7 +181,11 @@
     "./dist/dialog.js",
     "./dist/dialog-react.js",
     "./dist/progress.js",
-    "./dist/progress-react.js"
+    "./dist/progress-react.js",
+    "./dist/tabs.js",
+    "./dist/tabs-react.js",
+    "./dist/chip.js",
+    "./dist/chip-react.js"
   ],
   "engines": {
     "node": ">=20"

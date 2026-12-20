@@ -1,0 +1,112 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as TabsStories from './KpziTabs.stories';
+
+<Meta of={TabsStories} />
+
+# Tabs
+
+**Status:** Draft. Tabs switch between related views in one context. The HTML/CSS classes work on native markup; the Web Component adds selection and keyboard behavior; the React adapter only maps props to the Web Components.
+
+<Canvas of={TabsStories.Playground} />
+<Controls of={TabsStories.Playground} />
+
+## When to use
+
+Use tabs for sibling views such as Overview, Activity and Files where only one view is needed at a time.
+
+## When not to use
+
+Do not use tabs for page navigation, a sequence of steps, or filtering a list. Use links, a stepper or filter controls respectively.
+
+## Anatomy
+
+The group contains a tablist, tabs and matching tab panels. Each tab has a visible label; an optional element in the icon slot may lead it.
+
+## Variants and layout
+
+primary is the default top-level treatment. secondary is a thinner treatment for nested tabs. Tabs share the available width by default; scrollable keeps each tab readable and lets the list scroll horizontally.
+
+## Behaviour
+
+Automatic activation is the default: Left/Right, Home and End move focus and select immediately. activation=manual moves focus first; Enter or Space selects. Disabled tabs are skipped. Left and Right reverse their meaning in RTL. Focused tabs are scrolled into view.
+
+## Content and responsive use
+
+Keep labels short and stable. Use scrollable when labels cannot fit at 320px or 200% zoom. Never use an icon without a visible label. Panel content may contain interactive controls; the selected panel is focusable when it has no focusable content.
+
+## Accessibility
+
+The component exposes tablist, tab and tabpanel roles with selected, controls and labelled-by relationships. Give the group a label, and keep every tab value unique and paired with one panel. Colors and the selected indicator use semantic tokens in both themes; the indicator remains a non-colour cue in forced colors. See the [Tabs accessibility record](?path=/docs/components-tabs-accessibility--docs).
+
+## HTML/CSS usage
+
+The plain layer owns the ARIA wiring and keyboard script:
+
+~~~html
+<div class="kpzi-tabs">
+  <div class="kpzi-tabs__list" role="tablist" aria-label="Project sections">
+    <button class="kpzi-tabs__tab" role="tab" id="t1" aria-selected="true" aria-controls="p1">Overview</button>
+    <button class="kpzi-tabs__tab" role="tab" id="t2" aria-selected="false" aria-controls="p2" tabindex="-1">Activity</button>
+  </div>
+  <section class="kpzi-tabs__panel" role="tabpanel" id="p1" aria-labelledby="t1" tabindex="0">...</section>
+</div>
+~~~
+
+## Web Component and React
+
+~~~js
+import '@kpzi/design-system/tabs';
+~~~
+
+~~~html
+<kpzi-tabs label="Project sections">
+  <kpzi-tab value="overview">Overview</kpzi-tab>
+  <kpzi-tab-panel value="overview">...</kpzi-tab-panel>
+</kpzi-tabs>
+~~~
+
+~~~jsx
+import { KpziTabs, KpziTab, KpziTabPanel } from '@kpzi/design-system/tabs/react';
+
+<KpziTabs label="Project sections">
+  <KpziTab value="overview">Overview</KpziTab>
+  <KpziTabPanel value="overview">...</KpziTabPanel>
+</KpziTabs>;
+~~~
+
+## API
+
+| Element | API |
+| --- | --- |
+| kpzi-tabs | value, variant, scrollable, activation, label; change after user selection |
+| kpzi-tab | value, disabled; default slot label and icon slot |
+| kpzi-tab-panel | value; default slot content |
+
+## Styling hooks
+
+Component tokens include --kpzi-tabs-height, --kpzi-tabs-indicator, --kpzi-tabs-text, --kpzi-tabs-panel-padding-*, and focus/divider tokens. Override them only through a deliberate theme layer.
+
+## Light and dark
+
+<Canvas of={TabsStories.ThemesAndRtl} />
+
+## Known limitations
+
+The plain HTML/CSS layer does not provide selection behavior; consumers must supply the APG tabs script. Overflow controls are intentionally out of scope.
+
+## Related
+
+- [Button](?path=/docs/components-button--button)
+- [Radio](?path=/docs/components-radio--radio)
+
+## Open decisions
+
+- [Filled icons for selected states (#101)](https://github.com/maikel-bakker/kpz-design-system/issues/101)
+- [Focus state layer (#83)](https://github.com/maikel-bakker/kpz-design-system/issues/83)
+- [Overflow positioning (#98)](https://github.com/maikel-bakker/kpz-design-system/issues/98)
+
+## Resolved decisions
+
+- Disabled tabs are skipped by directional navigation.
+- The indicator has no slide animation; reduced motion and cross-browser consistency take priority.
+
