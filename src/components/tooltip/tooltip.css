@@ -1,0 +1,51 @@
+/* KPZI Tooltip: standalone visual styles for a native popover or div. */
+
+.kpzi-tooltip {
+  box-sizing: border-box;
+  max-inline-size: calc(var(--kpzi-space-10) * 5);
+  padding-block: var(--kpzi-tooltip-padding-block);
+  padding-inline: var(--kpzi-tooltip-padding-inline);
+  border: var(--kpzi-tooltip-border-width) solid var(--kpzi-tooltip-border);
+  border-radius: var(--kpzi-tooltip-radius);
+  background-color: var(--kpzi-tooltip-background);
+  box-shadow: var(--kpzi-tooltip-elevation);
+  color: var(--kpzi-tooltip-text);
+  font: var(--kpzi-tooltip-text-style);
+  text-align: start;
+  overflow-wrap: anywhere;
+  transition:
+    opacity var(--kpzi-tooltip-exit-duration) var(--kpzi-tooltip-exit-easing),
+    translate var(--kpzi-tooltip-exit-duration) var(--kpzi-tooltip-exit-easing),
+    display var(--kpzi-tooltip-exit-duration) allow-discrete,
+    overlay var(--kpzi-tooltip-exit-duration) allow-discrete;
+  opacity: 0;
+  translate: 0 var(--kpzi-tooltip-enter-offset);
+}
+
+.kpzi-tooltip[popover]:popover-open,
+.kpzi-tooltip--open {
+  opacity: 1;
+  translate: 0 0;
+  transition-duration: var(--kpzi-tooltip-enter-duration);
+  transition-timing-function: var(--kpzi-tooltip-enter-easing);
+}
+
+@starting-style {
+  .kpzi-tooltip[popover]:popover-open {
+    opacity: 0;
+    translate: 0 var(--kpzi-tooltip-enter-offset);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kpzi-tooltip {
+    transition-duration: 0ms;
+  }
+}
+
+@media (forced-colors: active) {
+  .kpzi-tooltip {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+}
