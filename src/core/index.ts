@@ -19,3 +19,5 @@ export type {
   KpziAnchorPlacement,
   KpziAnchorSide,
 } from './anchor';
+export { OverlayTriggerController } from './overlay-trigger';
+export type { KpziOverlayTriggerMode, KpziOverlayTriggerOptions } from './overlay-trigger';
