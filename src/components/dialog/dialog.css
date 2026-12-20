@@ -37,7 +37,7 @@
   flex-direction: column;
   gap: var(--kpzi-dialog-gap);
 
-  /* M3: 280px to 560px wide (overlay-width md and lg), never closer than the viewport margin to
+  /* M3: 280px to 560px wide (overlay-width md and xl), never closer than the viewport margin to
      the edges. */
   min-inline-size: min(
     var(--kpzi-dialog-min-inline-size),

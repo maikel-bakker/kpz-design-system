@@ -379,7 +379,7 @@ Style the dialog by overriding component tokens, not by targeting the internals.
   </thead>
   <tbody>
     <tr><td>Space</td><td><code>--kpzi-dialog-padding</code> (24px), <code>-gap</code> (16px, headline to content), <code>-actions-margin</code> (8px, added to the gap above the actions), <code>-actions-gap</code> (8px), <code>-viewport-margin</code> (24px)</td></tr>
-    <tr><td>Shape and elevation</td><td><code>--kpzi-dialog-radius</code> (<code>radius-xl</code>), <code>-min-inline-size</code> (<code>overlay-width-md</code>), <code>-max-inline-size</code> (<code>overlay-width-lg</code>), <code>-border-width</code>, <code>-elevation</code> (level 3)</td></tr>
+    <tr><td>Shape and elevation</td><td><code>--kpzi-dialog-radius</code> (<code>radius-xl</code>), <code>-min-inline-size</code> (<code>overlay-width-md</code>), <code>-max-inline-size</code> (<code>overlay-width-xl</code>), <code>-border-width</code>, <code>-elevation</code> (level 3)</td></tr>
     <tr><td>Type</td><td><code>--kpzi-dialog-headline</code> (<code>heading-md</code>), <code>-content</code> (<code>body</code>)</td></tr>
     <tr><td>Colour</td><td><code>--kpzi-dialog-background</code> (<code>surface-overlay</code>), <code>-border</code> (transparent), <code>-headline-text</code> (<code>text</code>), <code>-content-text</code> (<code>text-muted</code>), <code>-scrim</code> (<code>scrim</code>)</td></tr>
     <tr><td>Motion</td><td><code>--kpzi-dialog-enter-duration</code> (<code>slow</code>), <code>-enter-easing</code> (<code>emphasized-enter</code>), <code>-exit-duration</code> (<code>moderate</code>), <code>-exit-easing</code> (<code>emphasized-exit</code>), <code>-enter-offset</code> (8px)</td></tr>
@@ -388,7 +388,7 @@ Style the dialog by overriding component tokens, not by targeting the internals.
 </table>
 </div>
 
-The 280px and 560px inline sizes are `overlay-width-md` and `overlay-width-lg`; set `--kpzi-dialog-max-inline-size` (or override `max-inline-size` on `.kpzi-dialog` or `::part(dialog)`) for a wider dialog. KPZI's cascade layers let app styles win without extra specificity.
+The 280px and 560px inline sizes are `overlay-width-md` and `overlay-width-xl`; set `--kpzi-dialog-max-inline-size` (or override `max-inline-size` on `.kpzi-dialog` or `::part(dialog)`) for a wider dialog. KPZI's cascade layers let app styles win without extra specificity.
 
 ## Known limitations
 
