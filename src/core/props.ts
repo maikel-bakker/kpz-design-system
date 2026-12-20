@@ -10,7 +10,7 @@
  * read and normalise it, setters write it.
  */
 
-export type PropKind = 'boolean' | 'string' | 'enum';
+export type PropKind = 'boolean' | 'string' | 'number' | 'enum';
 
 export interface PropDef<T> {
   readonly kind: PropKind;
@@ -54,6 +54,25 @@ export const str = (fallback = ''): PropDef<string> => ({
   fromAttribute: (value) => value || fallback,
   toAttribute: (value) => (value == null ? null : String(value)),
 });
+
+/**
+ * Number attribute. An absent, empty or invalid attribute reads as `fallback`; null and undefined
+ * remove the attribute. This keeps numeric component APIs typed while retaining HTML attributes.
+ */
+export function num(fallback: null): PropDef<number | null>;
+export function num(fallback: number): PropDef<number>;
+export function num(fallback: number | null): PropDef<number> | PropDef<number | null> {
+  return {
+    kind: 'number',
+    default: fallback,
+    fromAttribute: (value) => {
+      if (value === null || value.trim() === '') return fallback;
+      const number = Number(value);
+      return Number.isFinite(number) ? number : fallback;
+    },
+    toAttribute: (value) => (value == null ? null : String(value)),
+  };
+}
 
 /**
  * Enumerated string attribute. Values outside `options` read as `fallback`, so invalid
