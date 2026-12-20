@@ -90,16 +90,10 @@ surface, and preserves focus on the trigger. See the full WCAG record in
 
 ## Open decisions
 
-- None.
+- How overlays reference their trigger: the direction is a `trigger` slot that wraps the trigger by default, with `for="<id>"` as the escape hatch; the shared implementation is in progress in [#142](https://github.com/maikel-bakker/kpz-design-system/issues/142). Tooltip ships `for` only for now. In wrap mode the description has to come from a light-DOM element, because `aria-describedby` cannot point into the tooltip's shadow root.
 
 ## Resolved decisions
 
-- **2026-12-20: Trigger association.** Tooltip names its trigger with `for="<id>"` in the same tree
-  scope, as every KPZI overlay does; there is no wrapping form. If the id is missing or names no
-  element in that scope, the tooltip warns once in the console and stays closed. See "Trigger
-  association" in the foundations and
-  [#142](https://github.com/maikel-bakker/kpz-design-system/issues/142).
-  [#152](https://github.com/maikel-bakker/kpz-design-system/issues/152)
 - **2026-12-20: Popover mode.** Tooltip always uses `popover="manual"`, not `hint` where the browser
   supports it, so it behaves the same in every browser. KPZI shows one tooltip at a time (opening one
   closes any other) and closes it on Escape itself. Revisit when `popover="hint"` is Baseline widely

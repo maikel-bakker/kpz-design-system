@@ -16,7 +16,7 @@ const openTooltips = new Set<KpziTooltip>();
 export const tooltipProps = {
   /**
    * Id of the trigger in the same tree scope (the same shadow root, or both in the light DOM).
-   * There is no wrapping form (#152, #142).
+   * Wrapping the trigger in a `trigger` slot is planned in #142; `for` stays as the escape hatch.
    */
   for: str(),
   /** Logical placement passed to the shared anchor helper. */
