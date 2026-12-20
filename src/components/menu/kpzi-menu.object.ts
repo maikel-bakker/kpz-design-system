@@ -234,6 +234,17 @@ export class KpziMenuObject extends KpziComponentObject<KpziMenu> {
   // ---- Actions ----
 
   /** Pointer click on the trigger (the inner control of a KPZI button), as a user does. */
+  /**
+   * Moves the current trigger into the menu as `slot="trigger"`, as an app switching from `for` to
+   * wrapping would. Waits for the slot to report it.
+   */
+  async wrapTrigger(): Promise<void> {
+    const trigger = this.trigger;
+    trigger.slot = 'trigger';
+    this.host.prepend(trigger);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+
   async clickTrigger(): Promise<void> {
     const trigger = this.trigger;
     const control = trigger.shadowRoot?.querySelector('button') ?? trigger;

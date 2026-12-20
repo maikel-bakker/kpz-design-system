@@ -1,0 +1,131 @@
+/* KPZI Snackbar HTML/CSS layer. The page owns placement; this block owns the surface. */
+
+.kpzi-snackbar {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--kpzi-snackbar-gap);
+  inline-size: min(100%, var(--kpzi-snackbar-max-inline-size));
+  min-inline-size: min(var(--kpzi-snackbar-min-inline-size), 100%);
+  padding-block: var(--kpzi-snackbar-padding-block);
+  padding-inline: var(--kpzi-snackbar-padding-inline);
+  border: var(--kpzi-border-width-thin) solid transparent;
+  border-radius: var(--kpzi-snackbar-radius);
+  background: var(--kpzi-snackbar-background);
+  box-shadow: var(--kpzi-snackbar-elevation);
+  color: var(--kpzi-snackbar-text);
+  font: var(--kpzi-snackbar-text-style);
+  transition:
+    opacity var(--kpzi-snackbar-enter-duration) var(--kpzi-snackbar-enter-easing),
+    translate var(--kpzi-snackbar-enter-duration) var(--kpzi-snackbar-enter-easing);
+}
+
+.kpzi-snackbar:popover-open {
+  inset-block: auto var(--kpzi-space-4);
+  inset-inline: 0;
+  margin-block: 0;
+  margin-inline: auto;
+}
+
+.kpzi-snackbar__message {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+.kpzi-snackbar__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--kpzi-snackbar-gap);
+}
+
+.kpzi-snackbar__action,
+.kpzi-snackbar__close {
+  box-sizing: border-box;
+  border: 0;
+  background: transparent;
+  color: var(--kpzi-snackbar-action);
+  cursor: pointer;
+  font: var(--kpzi-snackbar-action-style);
+}
+
+.kpzi-snackbar__action {
+  min-block-size: var(--kpzi-control-height-sm);
+  padding-block: var(--kpzi-space-1);
+  padding-inline: var(--kpzi-space-2);
+}
+
+.kpzi-snackbar__close {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--kpzi-snackbar-close-size);
+  min-block-size: var(--kpzi-snackbar-close-size);
+  padding: 0;
+  color: var(--kpzi-snackbar-text);
+  font-size: var(--kpzi-font-size-lg);
+  line-height: 1;
+}
+
+.kpzi-snackbar__action:hover,
+.kpzi-snackbar__close:hover {
+  background: color-mix(
+    in sRGB,
+    currentColor calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
+.kpzi-snackbar__action:active,
+.kpzi-snackbar__close:active {
+  background: color-mix(
+    in sRGB,
+    currentColor calc(var(--kpzi-state-layer-pressed) * 100%),
+    transparent
+  );
+}
+
+.kpzi-snackbar__action:focus-visible,
+.kpzi-snackbar__close:focus-visible {
+  outline: var(--kpzi-snackbar-focus-ring-width) solid var(--kpzi-snackbar-focus-ring-color);
+  outline-offset: var(--kpzi-snackbar-focus-ring-offset);
+}
+
+.kpzi-snackbar--long {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.kpzi-snackbar--long .kpzi-snackbar__actions {
+  inline-size: 100%;
+  justify-content: flex-end;
+}
+
+@starting-style {
+  .kpzi-snackbar {
+    opacity: 0;
+    translate: 0 var(--kpzi-space-2);
+  }
+}
+
+@container (inline-size <= 36rem) {
+  .kpzi-snackbar {
+    min-inline-size: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kpzi-snackbar {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .kpzi-snackbar {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+}

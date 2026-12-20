@@ -578,6 +578,49 @@ export const ForTriggerDark = inTheme('dark', forTrigger);
 export const ForTriggerRtlLight = inTheme('light', inDirection('rtl', forTrigger));
 export const ForTriggerRtlDark = inTheme('dark', inDirection('rtl', forTrigger));
 
+/** Switching from `for` to wrapping moves the popover from the host to the inner menu. */
+const modeChange: Story = {
+  render: () => (
+    <div style={{ ...stage, gap: 'var(--kpzi-space-2)', alignItems: 'flex-start' }}>
+      <button id="menu-test-mode" className="kpzi-button">
+        Share
+      </button>
+      <kpzi-menu for="menu-test-mode" id="menu-test-share">
+        <kpzi-menu-item>Copy link</kpzi-menu-item>
+        <kpzi-menu-item>Email</kpzi-menu-item>
+      </kpzi-menu>
+    </div>
+  ),
+  play: async ({ canvasElement, userEvent, step }) => {
+    const menu = await KpziMenuObject.find(canvasElement, 'Share', { user: userEvent });
+    await step('Starts in for mode', async () => {
+      await expect(menu.triggerMode).toBe('for');
+      await expect(menu.triggerControls).toBe('menu-test-share');
+    });
+    await step('Wrapping the trigger switches to wrap mode', async () => {
+      await menu.wrapTrigger();
+      await expect(menu.triggerMode).toBe('wrap');
+      await expect(menu.triggerHasPopup).toBe('menu');
+      await expect(menu.triggerControls).toBe(null);
+    });
+    await step('The wrapped menu opens below the trigger and closes back to it', async () => {
+      await menu.focusTrigger();
+      await menu.press('{ArrowDown}');
+      await menu.waitForOpen();
+      await expect(menu.triggerExpanded).toBe('true');
+      await expect(menu.focusedItem).toBe('Copy link');
+      await expect(menu.menuRect.top).toBeGreaterThanOrEqual(menu.triggerRect.bottom);
+      await menu.press('{Escape}');
+      await menu.waitForClosed();
+      await expect(menu.isTriggerFocused).toBe(true);
+      await expect(menu.triggerExpanded).toBe('false');
+    });
+  },
+};
+
+export const ModeChangeLight = inTheme('light', modeChange);
+export const ModeChangeDark = inTheme('dark', modeChange);
+
 // ---- KPZI button triggers ----
 
 const kpziTriggers: Story = {

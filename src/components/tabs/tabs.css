@@ -1,0 +1,141 @@
+/* KPZI Tabs HTML/CSS layer. Works on native buttons and sections without JavaScript. */
+
+.kpzi-tabs {
+  display: block;
+  box-sizing: border-box;
+  color: var(--kpzi-color-text);
+  font: var(--kpzi-type-body);
+}
+
+.kpzi-tabs__list {
+  display: flex;
+  box-sizing: border-box;
+  min-block-size: var(--kpzi-tabs-height);
+  border-block-end: var(--kpzi-tabs-divider-width) solid var(--kpzi-tabs-divider);
+  overflow-x: auto;
+}
+
+.kpzi-tabs__list::-webkit-scrollbar {
+  display: none;
+}
+
+.kpzi-tabs__tab {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--kpzi-tabs-height);
+  min-inline-size: var(--kpzi-tabs-min-width);
+  padding-block: var(--kpzi-tabs-padding-block);
+  padding-inline: var(--kpzi-tabs-padding-inline);
+  border: 0;
+  background: transparent;
+  color: var(--kpzi-tabs-text);
+  font: var(--kpzi-tabs-label);
+  text-align: center;
+  text-wrap: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kpzi-tabs__tab:hover:not([data-disabled]):not([aria-disabled='true']):not(:disabled) {
+  background: color-mix(
+    in sRGB,
+    var(--kpzi-tabs-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
+.kpzi-tabs__tab:active:not([data-disabled]):not([aria-disabled='true']):not(:disabled) {
+  background: color-mix(
+    in sRGB,
+    var(--kpzi-tabs-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
+    transparent
+  );
+}
+
+.kpzi-tabs__tab:focus {
+  outline: none;
+}
+
+.kpzi-tabs__tab:focus-visible {
+  z-index: 1;
+  outline: var(--kpzi-tabs-focus-ring-width) solid var(--kpzi-tabs-focus-ring-color);
+  outline-offset: calc(-1 * var(--kpzi-tabs-focus-ring-offset));
+}
+
+.kpzi-tabs__tab[data-disabled],
+.kpzi-tabs__tab:disabled,
+.kpzi-tabs__tab[aria-disabled='true'] {
+  color: var(--kpzi-tabs-text-disabled);
+  cursor: default;
+}
+
+.kpzi-tabs__tab[data-selected],
+.kpzi-tabs__tab[aria-selected='true'] {
+  color: var(--kpzi-tabs-text-selected);
+}
+
+.kpzi-tabs__tab[data-selected]::after,
+.kpzi-tabs__tab[aria-selected='true']::after {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: var(--kpzi-tabs-indicator-inset);
+  block-size: var(--kpzi-tabs-indicator-height);
+  border-start-start-radius: var(--kpzi-radius-pill);
+  border-start-end-radius: var(--kpzi-radius-pill);
+  background: var(--kpzi-tabs-indicator);
+  content: '';
+}
+
+.kpzi-tabs--secondary .kpzi-tabs__tab[data-selected]::after,
+.kpzi-tabs--secondary .kpzi-tabs__tab[aria-selected='true']::after {
+  inset-inline: 0;
+  block-size: var(--kpzi-tabs-secondary-indicator-height);
+}
+
+.kpzi-tabs--scrollable .kpzi-tabs__tab {
+  flex: 0 0 auto;
+}
+
+.kpzi-tabs__panel {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding-block: var(--kpzi-tabs-panel-padding-block);
+  padding-inline: var(--kpzi-tabs-panel-padding-inline);
+  color: var(--kpzi-color-text);
+  font: var(--kpzi-type-body);
+}
+
+.kpzi-tabs__panel:focus {
+  outline: none;
+}
+
+.kpzi-tabs__panel:focus-visible {
+  outline: var(--kpzi-tabs-focus-ring-width) solid var(--kpzi-tabs-focus-ring-color);
+  outline-offset: var(--kpzi-tabs-focus-ring-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kpzi-tabs__tab {
+    scroll-behavior: auto;
+  }
+}
+
+@media (forced-colors: active) {
+  .kpzi-tabs__list {
+    border-block-end-color: CanvasText;
+  }
+
+  .kpzi-tabs__tab[data-selected]::after {
+    background: Highlight;
+  }
+
+  .kpzi-tabs__tab:focus-visible,
+  .kpzi-tabs__panel:focus-visible {
+    outline-color: Highlight;
+  }
+}

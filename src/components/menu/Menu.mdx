@@ -339,6 +339,7 @@ The `--kpzi-menu-*` component tokens alias semantic tokens:
 
 ## Open decisions
 
+- Disabled items: skipped by focus and the arrow keys (the current behaviour, with the native `disabled` attribute, so plain HTML and the Web Component match), or focusable with `aria-disabled` as the APG also allows. [#150](https://github.com/maikel-bakker/kpz-design-system/issues/150)
 - Submenus: [#149](https://github.com/maikel-bakker/kpz-design-system/issues/149)
 - How overlays set `aria-expanded` on a KPZI button trigger: [#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)
 - Size tokens for overlays (the menu's 112px and 280px widths are composed from the spacing scale, as the dialog's): [#107](https://github.com/maikel-bakker/kpz-design-system/issues/107)
@@ -347,5 +348,4 @@ The `--kpzi-menu-*` component tokens alias semantic tokens:
 
 ## Resolved decisions
 
-- **2026-12-20: Disabled items are skipped.** Disabled items use the native `disabled` attribute, as in the HTML/CSS layer: they cannot take focus, and the arrow keys, Home, End and typeahead skip them. APG allows both; this keeps the plain HTML and the Web Component identical and needs no `aria-disabled` handling. The cost: a screen reader user moving through the menu does not hear the disabled items, so label the available items well, or leave unavailable ones out. [#150](https://github.com/maikel-bakker/kpz-design-system/issues/150)
 - **2026-12-20: Trigger association.** Wrap the trigger in `slot="trigger"`, or name it with `for`, as for every overlay. [#142](https://github.com/maikel-bakker/kpz-design-system/issues/142)
