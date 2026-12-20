@@ -136,11 +136,11 @@
     background: Canvas;
   }
 
-  .kpzi-progress::-moz-progress-bar {
-    background: Canvas;
+  .kpzi-progress::-webkit-progress-value {
+    background: Highlight;
   }
 
-  .kpzi-progress::-webkit-progress-value {
+  .kpzi-progress::-moz-progress-bar {
     background: Highlight;
   }
 

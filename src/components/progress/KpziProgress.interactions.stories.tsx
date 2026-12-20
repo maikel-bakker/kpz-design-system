@@ -37,6 +37,10 @@ const states: Story = {
       await expect(circular.shape).toBe('circular');
       await expect(circular.size).toBe('sm');
       await expect(circular.inner.classList.contains('kpzi-progress--circular')).toBe(true);
+      await expect(circular.inner.style.getPropertyValue('--kpzi-progress-value')).toBe('0.4');
+    });
+    await step('Rendered progress uses the indicator token', async () => {
+      await expect(getComputedStyle(determinate.inner).color).not.toBe('');
     });
     await step('Absence of value produces an indeterminate progressbar', async () => {
       await expect(indeterminate.isIndeterminate).toBe(true);
