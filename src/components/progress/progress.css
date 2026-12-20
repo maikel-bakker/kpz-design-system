@@ -144,6 +144,19 @@
     background: Highlight;
   }
 
+  /* Repeat the circular resets: the native-bar rules above have the same specificity and come later. */
+  .kpzi-progress--circular::-webkit-progress-bar {
+    background: transparent;
+  }
+
+  .kpzi-progress--circular::-webkit-progress-value {
+    background: transparent;
+  }
+
+  .kpzi-progress--circular::-moz-progress-bar {
+    background: transparent;
+  }
+
   .kpzi-progress--circular {
     background: conic-gradient(
       Highlight 0turn,

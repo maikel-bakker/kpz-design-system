@@ -77,4 +77,35 @@ export class KpziProgressObject extends KpziComponentObject<KpziProgress> {
   get valueText(): string {
     return normaliseText(this.inner.getAttribute('aria-valuetext'));
   }
+
+  /**
+   * The `background` of the top-level rule that fills the native bar in this engine
+   * (`::-webkit-progress-value` in Chromium and WebKit, `::-moz-progress-bar` in Firefox), or `''`
+   * when the engine dropped it. Browsers drop a whole rule whose selector list names a pseudo-element
+   * they do not know, which leaves the UA's default fill.
+   */
+  get nativeFillBackground(): string {
+    const selectors = [
+      '.kpzi-progress::-webkit-progress-value',
+      '.kpzi-progress::-moz-progress-bar',
+    ];
+    for (const sheet of this.shadow.adoptedStyleSheets) {
+      for (const rule of sheet.cssRules) {
+        if (rule instanceof CSSStyleRule && selectors.includes(rule.selectorText)) {
+          return rule.style.getPropertyValue('background');
+        }
+      }
+    }
+    return '';
+  }
+
+  /** The computed `background-image` of the rendered progress element (the circular arc). */
+  get renderedBackgroundImage(): string {
+    return getComputedStyle(this.inner).backgroundImage;
+  }
+
+  /** The computed indicator colour of the rendered progress element. */
+  get renderedIndicatorColor(): string {
+    return getComputedStyle(this.inner).color;
+  }
 }
