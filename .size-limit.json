@@ -147,5 +147,16 @@
     "path": "dist/progress-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/popover",
+    "path": "dist/popover.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/popover/react",
+    "path": "dist/popover-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
   }
 ]

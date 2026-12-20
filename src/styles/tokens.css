@@ -788,6 +788,32 @@
     --kpzi-dialog-focus-ring-width: var(--kpzi-focus-ring-width);
     --kpzi-dialog-focus-ring-offset: var(--kpzi-focus-ring-offset);
 
+    /*
+     * Popover (M3 rich tooltip and anchored surfaces). Component tokens alias semantic tokens only.
+     * The maximum inline size (320px) is composed from space.10 in popover.css until overlay size
+     * tokens are decided (#107).
+     */
+    --kpzi-popover-padding: var(--kpzi-space-4);
+    --kpzi-popover-gap: var(--kpzi-space-1);
+    --kpzi-popover-actions-margin: var(--kpzi-space-3);
+    --kpzi-popover-actions-gap: var(--kpzi-space-2);
+    --kpzi-popover-viewport-margin: var(--kpzi-space-2);
+    --kpzi-popover-radius: var(--kpzi-radius-md);
+    --kpzi-popover-border-width: var(--kpzi-border-width-thin);
+    --kpzi-popover-elevation: var(--kpzi-elevation-2);
+    --kpzi-popover-heading: var(--kpzi-type-title);
+    --kpzi-popover-body: var(--kpzi-type-body);
+    --kpzi-popover-enter-duration: var(--kpzi-motion-duration-normal);
+    --kpzi-popover-enter-easing: var(--kpzi-motion-easing-standard-enter);
+    --kpzi-popover-exit-duration: var(--kpzi-motion-duration-fast);
+    --kpzi-popover-exit-easing: var(--kpzi-motion-easing-standard-exit);
+    --kpzi-popover-background: var(--kpzi-color-surface-overlay);
+    --kpzi-popover-border: var(--kpzi-color-transparent);
+    --kpzi-popover-heading-text: var(--kpzi-color-text);
+    --kpzi-popover-body-text: var(--kpzi-color-text-muted);
+    --kpzi-popover-focus-ring-color: var(--kpzi-focus-ring-color);
+    --kpzi-popover-focus-ring-width: var(--kpzi-focus-ring-width);
+
     /* grid: the current window size class's values. */
     --kpzi-grid-columns: var(--kpzi-grid-compact-columns);
     --kpzi-grid-margin: var(--kpzi-grid-compact-margin);

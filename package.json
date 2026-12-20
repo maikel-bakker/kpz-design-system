@@ -115,6 +115,14 @@
       "types": "./dist/types/components/progress/react.d.ts",
       "default": "./dist/progress-react.js"
     },
+    "./popover": {
+      "types": "./dist/types/components/popover/index.d.ts",
+      "default": "./dist/popover.js"
+    },
+    "./popover/react": {
+      "types": "./dist/types/components/popover/react.d.ts",
+      "default": "./dist/popover-react.js"
+    },
     "./icons/*.svg": "./dist/icons/*.svg",
     "./icons/*": {
       "types": "./dist/types/icons/*.d.ts",
@@ -165,7 +173,9 @@
     "./dist/dialog.js",
     "./dist/dialog-react.js",
     "./dist/progress.js",
-    "./dist/progress-react.js"
+    "./dist/progress-react.js",
+    "./dist/popover.js",
+    "./dist/popover-react.js"
   ],
   "engines": {
     "node": ">=20"

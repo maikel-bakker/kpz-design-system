@@ -53,6 +53,8 @@ export default defineConfig({
         'dialog-react': 'src/components/dialog/react.tsx',
         progress: 'src/components/progress/index.ts',
         'progress-react': 'src/components/progress/react.tsx',
+        popover: 'src/components/popover/index.ts',
+        'popover-react': 'src/components/popover/react.tsx',
         ...iconEntries,
       },
     },

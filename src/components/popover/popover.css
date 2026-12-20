@@ -1,0 +1,152 @@
+/*
+ * KPZI Popover: HTML/CSS layer.
+ *
+ * Standalone, class-based styles for a native popover (`popover` attribute). No JavaScript and no
+ * shadow DOM needed: `popovertarget` gives open and close, light dismiss (an outside click,
+ * Escape) and the top layer.
+ *
+ *   <button class="kpzi-button" popovertarget="drafts-info" aria-expanded="false">
+ *     What's this?
+ *   </button>
+ *   <div class="kpzi-popover" id="drafts-info" popover role="dialog"
+ *        aria-labelledby="drafts-info-title">
+ *     <h2 class="kpzi-popover__heading" id="drafts-info-title">Shared drafts</h2>
+ *     <div class="kpzi-popover__body">…</div>
+ *     <div class="kpzi-popover__actions">
+ *       <button class="kpzi-button kpzi-button--tertiary">Learn more</button>
+ *     </div>
+ *   </div>
+ *
+ * The <kpzi-popover> Web Component renders the same markup in its shadow root and adopts this exact
+ * stylesheet, so both look identical.
+ *
+ * Classes (BEM):
+ *   .kpzi-popover               the anchored container (M3 rich tooltip), on the [popover] element
+ *   .kpzi-popover__heading      optional heading that names the popover (aria-labelledby)
+ *   .kpzi-popover__body         supporting text, links, a small form
+ *   .kpzi-popover__actions      text buttons, aligned to the inline end
+ * State comes from the native :popover-open; the browser hides a closed popover (UA style).
+ *
+ * Placement is not part of this layer. The browser centres a popover in the viewport; anchor it to
+ * its trigger with CSS anchor positioning (`anchor-name` on the trigger, `position-anchor` and
+ * `anchor()` insets on the popover). The Web Component does that for you (src/core/anchor.ts).
+ *
+ * Rules:
+ * - Only `--kpzi-popover-*` component tokens and semantic `--kpzi-*` tokens. No palette primitives.
+ * - No shadow-only selectors (:host, ::slotted, :host-context). Those live in kpzi-popover.css.ts.
+ * - No theme-specific CSS: both themes come from the tokens.
+ * - Logical properties and values only, so it works right-to-left.
+ * - No `display` on the container: it would override the UA's `display: none` on a closed
+ *   popover. The anatomy stacks as blocks, spaced with margins.
+ * - Enter and exit fade opacity only (foundations: Motion). Every duration token is 0ms under
+ *   prefers-reduced-motion, so the popover then appears at once.
+ */
+
+.kpzi-popover {
+  box-sizing: border-box;
+
+  /* M3 rich tooltip: as wide as its content up to 320px (8 times space-10; no overlay size tokens
+     yet, #107), and never wider than the viewport less a margin on each side. A fixed max-content
+     width, not auto: an anchored element with an auto width shrinks into the space between its
+     anchor and the viewport edge instead of overflowing, so it would never flip. */
+  inline-size: max-content;
+  max-inline-size: min(
+    calc(var(--kpzi-space-10) * 8),
+    100vi - var(--kpzi-popover-viewport-margin) * 2
+  );
+  padding: var(--kpzi-popover-padding);
+
+  /* Elevated surface: a transparent border keeps an edge in forced-colors mode, where shadows are
+     removed (foundations: Elevation). Also replaces the UA popover border. */
+  border: var(--kpzi-popover-border-width) solid var(--kpzi-popover-border);
+  border-radius: var(--kpzi-popover-radius);
+  background-color: var(--kpzi-popover-background);
+  box-shadow: var(--kpzi-popover-elevation);
+  color: var(--kpzi-popover-body-text);
+  font: var(--kpzi-popover-body);
+  text-align: start;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  overscroll-behavior: contain;
+  transition-property: opacity, display, overlay;
+  transition-duration: var(--kpzi-popover-enter-duration);
+  transition-timing-function: var(--kpzi-popover-enter-easing);
+  transition-behavior: allow-discrete;
+}
+
+/* Exit: closing removes :popover-open; allow-discrete keeps display and the top layer (overlay)
+   until the fade-out ends. */
+.kpzi-popover[popover]:not(:popover-open) {
+  opacity: 0;
+  transition-duration: var(--kpzi-popover-exit-duration);
+  transition-timing-function: var(--kpzi-popover-exit-easing);
+}
+
+@starting-style {
+  .kpzi-popover:popover-open {
+    opacity: 0;
+  }
+}
+
+.kpzi-popover:focus {
+  outline: none;
+}
+
+/* The container takes focus only when it has nothing focusable inside. The ring is drawn just
+   inside its edge, on surface-overlay, where it keeps its contrast in both themes. */
+.kpzi-popover:focus-visible {
+  outline: var(--kpzi-popover-focus-ring-width) solid var(--kpzi-popover-focus-ring-color);
+  outline-offset: calc(var(--kpzi-popover-focus-ring-width) * -1);
+}
+
+/* ---- Anatomy ---- */
+
+.kpzi-popover__heading {
+  margin: 0;
+  margin-block-end: var(--kpzi-popover-gap);
+  color: var(--kpzi-popover-heading-text);
+  font: var(--kpzi-popover-heading);
+}
+
+.kpzi-popover__heading[hidden] {
+  display: none;
+}
+
+.kpzi-popover__body {
+  margin: 0;
+}
+
+/* Paragraphs keep their own spacing between them, but not against the heading or actions. */
+.kpzi-popover__body > :first-child {
+  margin-block-start: 0;
+}
+
+.kpzi-popover__body > :last-child {
+  margin-block-end: 0;
+}
+
+.kpzi-popover__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--kpzi-popover-actions-gap);
+  margin: 0;
+  margin-block-start: var(--kpzi-popover-actions-margin);
+  padding: 0;
+}
+
+/* The display above would override the UA's [hidden] style and keep the empty row's spacing. */
+.kpzi-popover__actions[hidden] {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .kpzi-popover {
+    border-color: CanvasText;
+  }
+
+  .kpzi-popover:focus-visible {
+    outline-color: Highlight;
+  }
+}
