@@ -111,3 +111,84 @@ describe('positionAnchor()', () => {
     expect(overlay.classList.contains('kpzi-anchor-positioned')).toBe(false);
   });
 });
+
+const placements = [
+  'block-end-start',
+  'block-end-center',
+  'block-end-end',
+  'block-start-start',
+  'block-start-center',
+  'block-start-end',
+  'inline-end-start',
+  'inline-end-center',
+  'inline-end-end',
+  'inline-start-start',
+  'inline-start-center',
+  'inline-start-end',
+] as const;
+type Placement = (typeof placements)[number];
+
+const OFFSET = 4;
+const nativeAnchorPositioning = CSS.supports('anchor-name: --kpzi-test');
+const isFirefox = navigator.userAgent.includes('Firefox');
+
+/**
+ * Real layout in each engine: the overlay's rect against the anchor's, so a rule the browser
+ * drops (an invalid selector or `anchor()` value) fails here. Direction is set on the page and,
+ * separately, on a section inside an LTR page. Older engines without anchor positioning are covered
+ * by the fallback in #118.
+ */
+describe.skipIf(!nativeAnchorPositioning)('positionAnchor() geometry', () => {
+  afterEach(() => {
+    document.documentElement.removeAttribute('dir');
+  });
+
+  // The anchor sits centred with room on every side, so no position-try fallback flips the overlay.
+  const layout = (dir: 'ltr' | 'rtl', scope: 'page' | 'section', placement: Placement) => {
+    const style = document.createElement('style');
+    style.textContent = anchorPositioningStyles;
+    const root = document.createElement('div');
+    if (scope === 'page') document.documentElement.dir = dir;
+    else root.dir = dir;
+    const anchor = document.createElement('button');
+    anchor.style.cssText =
+      'position: fixed; inset-block-start: 120px; inset-inline-start: calc(50vi - 50px); inline-size: 100px; block-size: 30px; margin: 0; padding: 0; border: 0;';
+    const overlay = document.createElement('div');
+    overlay.popover = 'manual';
+    overlay.style.cssText = 'inline-size: 60px; block-size: 20px; padding: 0; border: 0;';
+    root.append(anchor, overlay);
+    document.body.append(style, root);
+    positionAnchor(anchor, overlay, { placement, offset: `${OFFSET}px` });
+    overlay.showPopover();
+    return { a: anchor.getBoundingClientRect(), o: overlay.getBoundingClientRect() };
+  };
+
+  const near = (actual: number, expected: number) => expect(actual).toBeCloseTo(expected, 0);
+
+  for (const scope of ['page', 'section'] as const) {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      it.for(placements)(`places %s against the anchor (${dir} ${scope})`, (placement, ctx) => {
+        const [axis, side, align] = placement.split('-') as [string, string, string];
+        // Firefox misplaces centred overlays whose direction differs from the page's (#156).
+        if (isFirefox && scope === 'section' && dir === 'rtl' && align === 'center') ctx.skip();
+        const { a, o } = layout(dir, scope, placement);
+        const start = dir === 'ltr' ? 'left' : 'right';
+        const end = dir === 'ltr' ? 'right' : 'left';
+
+        if (axis === 'block') {
+          if (side === 'end') near(o.top, a.bottom + OFFSET);
+          else near(o.bottom, a.top - OFFSET);
+          if (align === 'center') near(o.left + o.width / 2, a.left + a.width / 2);
+          else near(o[align === 'start' ? start : end], a[align === 'start' ? start : end]);
+        } else {
+          // Inline end is right in LTR and left in RTL.
+          if ((side === 'end') === (dir === 'ltr')) near(o.left, a.right + OFFSET);
+          else near(o.right, a.left - OFFSET);
+          if (align === 'center') near(o.top + o.height / 2, a.top + a.height / 2);
+          else if (align === 'start') near(o.top, a.top);
+          else near(o.bottom, a.bottom);
+        }
+      });
+    }
+  }
+});
