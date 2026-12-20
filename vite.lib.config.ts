@@ -53,6 +53,8 @@ export default defineConfig({
         'dialog-react': 'src/components/dialog/react.tsx',
         progress: 'src/components/progress/index.ts',
         'progress-react': 'src/components/progress/react.tsx',
+        snackbar: 'src/components/snackbar/index.ts',
+        'snackbar-react': 'src/components/snackbar/react.tsx',
         tabs: 'src/components/tabs/index.ts',
         'tabs-react': 'src/components/tabs/react.tsx',
         chip: 'src/components/chip/index.ts',
