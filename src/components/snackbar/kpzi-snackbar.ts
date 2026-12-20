@@ -73,6 +73,8 @@ export class KpziSnackbar extends KpziElement({
   readonly #live: HTMLSpanElement;
   readonly #action: HTMLButtonElement;
   readonly #close: HTMLButtonElement;
+  #lastMessage = '';
+  #lastTimerKey = '';
   #timer: number | undefined;
   #startedAt = 0;
   #remaining = 0;
@@ -82,7 +84,7 @@ export class KpziSnackbar extends KpziElement({
     const inner = document.createElement('div');
     inner.className = 'kpzi-snackbar';
     inner.setAttribute('part', 'snackbar');
-    inner.setAttribute('role', 'status');
+    inner.setAttribute('popover', 'manual');
 
     const message = document.createElement('p');
     message.className = 'kpzi-snackbar__message';
@@ -136,7 +138,7 @@ export class KpziSnackbar extends KpziElement({
 
   connectedCallback(): void {
     document.addEventListener('visibilitychange', this.#onVisibilityChange);
-    this.#syncOpen();
+    this.#syncOpen(this.open ? this.#lastMessage : undefined);
   }
 
   disconnectedCallback(): void {
@@ -154,6 +156,7 @@ export class KpziSnackbar extends KpziElement({
     if (!this.open) return;
     this.#clearTimer();
     this.open = false;
+    this.#live.textContent = '';
     this.dispatchEvent(
       new CustomEvent('close', { bubbles: true, composed: true, detail: { reason } }),
     );
@@ -176,19 +179,35 @@ export class KpziSnackbar extends KpziElement({
     this.#action.hidden = !this.actionLabel;
     this.#close.hidden = !this.closable;
     this.#close.setAttribute('aria-label', this.closeLabel);
+    const message = this.message || this.textContent?.trim() || '';
+    const messageChanged = message !== this.#lastMessage;
+    this.#lastMessage = message;
+    const timerKey = `${this.duration}|${this.actionLabel}`;
+    const timerChanged = timerKey !== this.#lastTimerKey;
+    this.#lastTimerKey = timerKey;
     if (this.isConnected) {
-      this.#clearTimer();
-      this.#syncOpen();
+      if (timerChanged && this.open) this.#clearTimer();
+      this.#syncOpen(messageChanged ? message : undefined);
     }
   }
 
-  #syncOpen(): void {
+  #syncOpen(message?: string): void {
     if (this.open) {
       this.#inner.hidden = false;
-      this.#live.textContent = this.message || this.textContent?.trim() || '';
+      if (message !== undefined) {
+        this.#live.textContent = '';
+        this.#live.textContent = message;
+      }
+      if (typeof this.#inner.showPopover === 'function' && !this.#inner.matches(':popover-open')) {
+        this.#inner.showPopover();
+      }
       this.#startTimer();
     } else {
       this.#clearTimer();
+      this.#live.textContent = '';
+      if (typeof this.#inner.hidePopover === 'function' && this.#inner.matches(':popover-open')) {
+        this.#inner.hidePopover();
+      }
       this.#inner.hidden = true;
     }
   }

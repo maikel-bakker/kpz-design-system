@@ -24,7 +24,6 @@ export const snackbarHostStyles = `
 
 :host([open]) {
   position: fixed;
-  z-index: 1000;
   inset-block-end: var(--kpzi-space-4);
   inset-inline: var(--kpzi-space-4);
   display: flex;
@@ -34,5 +33,15 @@ export const snackbarHostStyles = `
 
 :host([open]) .kpzi-snackbar {
   pointer-events: auto;
+}
+
+/* The live region is behaviour-only and stays mounted outside the hidden visual surface. */
+.kpzi-snackbar__live {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 `;

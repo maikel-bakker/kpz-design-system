@@ -33,6 +33,9 @@ const renders: Story = {
     await step('Renders the HTML/CSS layer class with the default variant', async () => {
       await expect(component.inner.classList.contains('kpzi-snackbar')).toBe(true);
       await expect(component.variant).toBe('default');
+      const box = component.inner.getBoundingClientRect();
+      await expect(box.bottom).toBeLessThanOrEqual(window.innerHeight);
+      await expect(box.top).toBeGreaterThan(0);
     });
   },
 };
