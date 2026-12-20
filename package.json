@@ -165,6 +165,14 @@
     "./popover/react": {
       "types": "./dist/types/components/popover/react.d.ts",
       "default": "./dist/popover-react.js"
+    },
+    "./menu": {
+      "types": "./dist/types/components/menu/index.d.ts",
+      "default": "./dist/menu.js"
+    },
+    "./menu/react": {
+      "types": "./dist/types/components/menu/react.d.ts",
+      "default": "./dist/menu-react.js"
     }
   },
   "module": "./dist/index.js",
@@ -215,7 +223,9 @@
     "./dist/tooltip.js",
     "./dist/tooltip-react.js",
     "./dist/popover.js",
-    "./dist/popover-react.js"
+    "./dist/popover-react.js",
+    "./dist/menu.js",
+    "./dist/menu-react.js"
   ],
   "engines": {
     "node": ">=20"
