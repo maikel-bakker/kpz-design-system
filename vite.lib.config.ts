@@ -59,6 +59,8 @@ export default defineConfig({
         'tabs-react': 'src/components/tabs/react.tsx',
         chip: 'src/components/chip/index.ts',
         'chip-react': 'src/components/chip/react.tsx',
+        tooltip: 'src/components/tooltip/index.ts',
+        'tooltip-react': 'src/components/tooltip/react.tsx',
         ...iconEntries,
       },
     },
