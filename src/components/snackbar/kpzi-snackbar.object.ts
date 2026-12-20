@@ -13,8 +13,8 @@ import type { KpziSnackbar, KpziSnackbarVariant } from './kpzi-snackbar';
  * Component object for `<kpzi-snackbar>` (see `src/testing/kpzi-component-object.ts` and
  * `.agents/skills/interaction-testing/SKILL.md`). Queries and actions only; no assertions.
  *
- * TODO: find by accessible name once the component has one, and add the queries and actions
- * its behaviour needs.
+ * Snackbar objects are found by their visible message, whether it comes from the default slot or
+ * the `message` property.
  */
 export class KpziSnackbarObject extends KpziComponentObject<KpziSnackbar> {
   static readonly tag = KPZI_SNACKBAR_TAG;
@@ -67,7 +67,10 @@ export class KpziSnackbarObject extends KpziComponentObject<KpziSnackbar> {
 
   /** Visible text (the default slot). */
   get text(): string {
-    return normaliseText(this.host.textContent);
+    return normaliseText(
+      this.shadow.querySelector<HTMLElement>('.kpzi-snackbar__message')?.textContent ??
+        this.host.textContent,
+    );
   }
 
   get variant(): KpziSnackbarVariant {
