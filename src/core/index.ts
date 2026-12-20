@@ -11,3 +11,11 @@ export type {
   KpziFormValue,
   KpziNativeControl,
 } from './form-control';
+export { anchorPositioningStyles, positionAnchor } from './anchor';
+export type {
+  KpziAnchorAlignment,
+  KpziAnchorDisposer,
+  KpziAnchorOptions,
+  KpziAnchorPlacement,
+  KpziAnchorSide,
+} from './anchor';
