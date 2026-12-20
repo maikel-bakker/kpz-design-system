@@ -13,66 +13,66 @@ export const anchorPositioningStyles = `
   max-inline-size: 100%;
   max-block-size: 100%;
   overflow: auto;
-  position-try: flip-block, flip-inline;
+  position-try: flip-block, flip-inline, flip-block flip-inline;
 }
 
 .kpzi-anchor-positioned.kpzi-anchor-placement-block-end-start {
-  inset-block-start: calc(anchor(end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
-  inset-inline-start: anchor(start);
+  inset-block-start: calc(anchor(self-end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+  inset-inline-start: anchor(self-start);
 }
 
 .kpzi-anchor-positioned.kpzi-anchor-placement-block-end-center {
-  inset-block-start: calc(anchor(end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+  inset-block-start: calc(anchor(self-end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
   justify-self: anchor-center;
 }
 
 .kpzi-anchor-positioned.kpzi-anchor-placement-block-end-end {
-  inset-block-start: calc(anchor(end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
-  inset-inline-end: anchor(end);
+  inset-block-start: calc(anchor(self-end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+  inset-inline-end: anchor(self-end);
 }
 
 .kpzi-anchor-positioned.kpzi-anchor-placement-block-start-start {
-  inset-block-end: calc(anchor(start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
-  inset-inline-start: anchor(start);
+  inset-block-end: calc(anchor(self-start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+  inset-inline-start: anchor(self-start);
 }
 
 .kpzi-anchor-positioned.kpzi-anchor-placement-block-start-center {
-  inset-block-end: calc(anchor(start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+  inset-block-end: calc(anchor(self-start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
   justify-self: anchor-center;
 }
 
 .kpzi-anchor-positioned.kpzi-anchor-placement-block-start-end {
-  inset-block-end: calc(anchor(start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
-  inset-inline-end: anchor(end);
+  inset-block-end: calc(anchor(self-start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+  inset-inline-end: anchor(self-end);
 }
 
 .kpzi-anchor-positioned.kpzi-anchor-placement-inline-end-start {
-  inset-block-start: anchor(start);
-  inset-inline-start: calc(anchor(end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+  inset-block-start: anchor(self-start);
+  inset-inline-start: calc(anchor(self-end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
 }
 
 .kpzi-anchor-positioned.kpzi-anchor-placement-inline-end-center {
-  inset-inline-start: calc(anchor(end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+  inset-inline-start: calc(anchor(self-end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
   align-self: anchor-center;
 }
 
 .kpzi-anchor-positioned.kpzi-anchor-placement-inline-end-end {
-  inset-block-end: anchor(end);
-  inset-inline-start: calc(anchor(end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+  inset-block-end: anchor(self-end);
+  inset-inline-start: calc(anchor(self-end) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
 }
 
 .kpzi-anchor-positioned.kpzi-anchor-placement-inline-start-start {
-  inset-block-start: anchor(start);
-  inset-inline-end: calc(anchor(start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+  inset-block-start: anchor(self-start);
+  inset-inline-end: calc(anchor(self-start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
 }
 
 .kpzi-anchor-positioned.kpzi-anchor-placement-inline-start-center {
-  inset-inline-end: calc(anchor(start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+  inset-inline-end: calc(anchor(self-start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
   align-self: anchor-center;
 }
 
 .kpzi-anchor-positioned.kpzi-anchor-placement-inline-start-end {
-  inset-block-end: anchor(end);
-  inset-inline-end: calc(anchor(start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
+  inset-block-end: anchor(self-end);
+  inset-inline-end: calc(anchor(self-start) + var(--kpzi-anchor-offset, var(--kpzi-space-1)));
 }
 `;

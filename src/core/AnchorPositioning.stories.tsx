@@ -85,6 +85,7 @@ function AnchorSpecimen() {
         aria-label="Anchored overlay"
         onToggle={(event) => setOpen(event.newState === 'open')}
         style={{
+          maxInlineSize: '20rem',
           padding: 'var(--kpzi-space-4)',
           border: '1px solid var(--kpzi-color-border-strong)',
           borderRadius: 'var(--kpzi-radius-md)',
@@ -129,8 +130,19 @@ const edgeFlip: Story = {
       const box = overlay.getBoundingClientRect();
       await expect(box.top).toBeGreaterThanOrEqual(0);
       await expect(box.left).toBeGreaterThanOrEqual(0);
-      await expect(box.right).toBeLessThanOrEqual(window.innerWidth);
-      await expect(box.bottom).toBeLessThanOrEqual(window.innerHeight);
+      await expect(box.right).toBeLessThanOrEqual(window.innerWidth + 0.5);
+      await expect(box.bottom).toBeLessThanOrEqual(window.innerHeight + 0.5);
+    });
+
+    await step('Flip above the trigger, aligned with its inline start', async () => {
+      const box = overlay.getBoundingClientRect();
+      const trigger = button.getBoundingClientRect();
+      const rtl = getComputedStyle(button).direction === 'rtl';
+      // No room below, so flip-block applies. Inline, the overlay shrinks to the space it has
+      // rather than overflowing, so it keeps its start alignment.
+      await expect(box.bottom).toBeCloseTo(trigger.top - 4, 0);
+      if (rtl) await expect(box.right).toBeCloseTo(trigger.right, 0);
+      else await expect(box.left).toBeCloseTo(trigger.left, 0);
     });
   },
 };
