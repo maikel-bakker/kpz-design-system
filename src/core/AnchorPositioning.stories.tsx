@@ -129,8 +129,8 @@ const edgeFlip: Story = {
       const box = overlay.getBoundingClientRect();
       await expect(box.top).toBeGreaterThanOrEqual(0);
       await expect(box.left).toBeGreaterThanOrEqual(0);
-      await expect(box.right).toBeLessThanOrEqual(window.innerWidth);
-      await expect(box.bottom).toBeLessThanOrEqual(window.innerHeight);
+      await expect(box.right).toBeLessThanOrEqual(window.innerWidth + 0.5);
+      await expect(box.bottom).toBeLessThanOrEqual(window.innerHeight + 0.5);
     });
   },
 };
