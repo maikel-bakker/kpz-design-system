@@ -67,10 +67,7 @@ export class KpziSnackbarObject extends KpziComponentObject<KpziSnackbar> {
 
   /** Visible text (the default slot). */
   get text(): string {
-    return normaliseText(
-      this.shadow.querySelector<HTMLElement>('.kpzi-snackbar__message')?.textContent ??
-        this.host.textContent,
-    );
+    return normaliseText(this.host.message || this.host.textContent);
   }
 
   get variant(): KpziSnackbarVariant {
