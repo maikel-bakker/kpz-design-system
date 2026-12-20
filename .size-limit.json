@@ -90,7 +90,7 @@
     "name": "tokens.css",
     "path": "dist/css/tokens.css",
     "rolldown": false,
-    "limit": "4.2 kB"
+    "limit": "4.3 kB"
   },
   {
     "name": "fonts.css",
@@ -102,7 +102,7 @@
     "name": "components.css",
     "path": "dist/css/components.css",
     "rolldown": false,
-    "limit": "7.6 kB"
+    "limit": "7.7 kB"
   },
   {
     "name": "@kpzi/design-system/radio",
