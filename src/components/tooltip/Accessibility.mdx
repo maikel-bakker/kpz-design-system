@@ -1,0 +1,90 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Components/Tooltip/Accessibility" />
+
+# Tooltip accessibility
+
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-19, code and Storybook interaction review in
+light and dark themes.
+
+This record describes the plain, text-only tooltip. Evidence links to automated interaction stories,
+axe checks on every story, or a manual check where automation cannot prove the behavior.
+
+## Summary
+
+- **Role:** `tooltip` on the host/popover.
+- **Name:** the text in the default slot; it is exposed as a description through `aria-describedby`.
+- **States:** closed, open on focus or hover, and dismissed by Escape.
+- **Announcements:** the trigger keeps its own accessible name; the tooltip adds a description.
+
+## Keyboard
+
+| Key | Result | Evidence |
+| --- | --- | --- |
+| `Tab` | Focus enters the trigger; the tooltip opens immediately. | [Focus and description](./?path=/story/components-tooltip-interaction-tests--focus-and-description-light) |
+| `Escape` | Hides the tooltip and leaves focus on the trigger. | [Hover delay and dismiss](./?path=/story/components-tooltip-interaction-tests--hover-delay-and-dismiss-light) |
+
+## Screen readers
+
+| Situation | Exposed as | Evidence |
+| --- | --- | --- |
+| Trigger at rest | Its original accessible name, unchanged. | Interaction story asserts `aria-label` is preserved. |
+| Tooltip shown | A `role="tooltip"` description referenced by `aria-describedby`. | Interaction story asserts the reference. |
+| Tooltip dismissed | No tooltip description is visible. | Component removes its own description reference. |
+
+## Focus
+
+The tooltip is not focusable. Focus remains on the trigger when the tooltip opens, closes, or is
+dismissed with Escape. Consumers must provide a visible focus indicator on the trigger.
+
+## Motion, display modes and text
+
+Motion uses the moderate enter and normal exit tokens and is zeroed under reduced motion. Forced
+colours replace the transparent border with `CanvasText` and remove the shadow. The text wraps at a
+maximum inline size and uses logical alignment, so it remains readable in RTL. The trigger and
+tooltip must be in the same tree scope because ID references do not cross shadow roots.
+
+## WCAG 2.2 mapping
+
+| Criterion | Level | Owner | How it is met | Evidence |
+| --- | --- | --- | --- | --- |
+| 1.4.3 Contrast (Minimum) | AA | Component | `text-inverse` on `surface-inverse`: 11.65:1 light and 10.17:1 dark. | Contrast record below |
+| 1.4.10 Reflow | AA | Component | Text wraps within a max inline size and uses logical properties. | Manual: zoom to 400% in both themes |
+| 1.4.13 Content on Hover or Focus | AA | Component | Dismissable by Escape, hoverable while moving onto the surface, and persistent until leave/blur. | Interaction stories; manual pointer pass |
+| 2.1.1 Keyboard | A | Component | Focus opens the tooltip and Escape dismisses it without moving focus. | Interaction stories |
+| 2.4.7 Focus Visible | AA | Consumer | The trigger must provide its focus indicator. | Manual consumer check |
+| 4.1.2 Name, Role, Value | A | Component | Tooltip role and description reference are reflected on the host and trigger. | Interaction stories; axe |
+
+## Contrast record
+
+| Pair | Light | Dark | Requirement |
+| --- | ---: | ---: | --- |
+| `text-inverse` on `surface-inverse` | 11.65:1 | 10.17:1 | 4.5:1 for body text |
+
+The transparent border is only visible in forced colours; the forced-colour system palette supplies
+its contrast.
+
+## Your responsibilities
+
+- Give the trigger its own accessible name; Tooltip never supplies one.
+- Do not use Tooltip for essential instructions, interactive content, or touch-only interactions.
+- Do not attach it to a disabled control; place required explanation in the page.
+- Keep the trigger and tooltip in the same tree scope and keep the text short.
+- For plain HTML, provide the hover/focus wiring and anchor positioning yourself.
+
+## Testing record
+
+| Check | Scope | Status |
+| --- | --- | --- |
+| Interaction stories | Chromium, Firefox and WebKit; light and dark | Automated; required before merge |
+| axe | All Tooltip stories, both themes | Automated; no exception |
+| Screen reader announcement | Desktop screen reader pass | Gap: manual AT pass not yet recorded |
+| Forced colours | Tooltip surface, border and text | Manual review required |
+
+## Known gaps
+
+- The shared #136 anchor helper is not present on this branch; Tooltip uses an explicit no-op adapter
+  and documents the expected import/API in `tooltip-anchor.ts`. Viewport flip/shift remains a gap
+  until that helper lands.
+- `for` versus wrapping the trigger is open in [#152](https://github.com/maikel-bakker/kpz-design-system/issues/152).
+- `popover="hint"` versus `manual` is open in [#153](https://github.com/maikel-bakker/kpz-design-system/issues/153).

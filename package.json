@@ -107,6 +107,14 @@
       "types": "./dist/types/components/dialog/react.d.ts",
       "default": "./dist/dialog-react.js"
     },
+    "./tooltip": {
+      "types": "./dist/types/components/tooltip/index.d.ts",
+      "default": "./dist/tooltip.js"
+    },
+    "./tooltip/react": {
+      "types": "./dist/types/components/tooltip/react.d.ts",
+      "default": "./dist/tooltip-react.js"
+    },
     "./icons/*.svg": "./dist/icons/*.svg",
     "./icons/*": {
       "types": "./dist/types/icons/*.d.ts",
@@ -155,7 +163,9 @@
     "./dist/select.js",
     "./dist/select-react.js",
     "./dist/dialog.js",
-    "./dist/dialog-react.js"
+    "./dist/dialog-react.js",
+    "./dist/tooltip.js",
+    "./dist/tooltip-react.js"
   ],
   "engines": {
     "node": ">=20"

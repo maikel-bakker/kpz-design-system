@@ -11,3 +11,4 @@ export * from './components/select';
 export * from './components/switch';
 export * from './components/text-field';
 export * from './components/textarea';
+export * from './components/tooltip';

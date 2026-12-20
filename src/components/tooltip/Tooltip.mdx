@@ -1,0 +1,93 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as Stories from './KpziTooltip.stories';
+
+<Meta of={Stories} />
+
+# Tooltip
+
+**Status:** Iteration 4 component. Tooltip is a short, plain-text description for an icon or terse
+control. It appears on pointer hover and keyboard focus, and is never the only accessible name.
+
+Use Tooltip for a short label such as “Edit draft”. Do not use it for instructions needed to finish
+a task, interactive content, links, or touch-only content. Disabled controls cannot reliably receive
+hover or focus; put the explanation beside them instead.
+
+<Canvas of={Stories.Playground} />
+
+## Anatomy and behavior
+
+The surface contains one text-only label. `surface-inverse`, `text-inverse`, a small radius and
+elevation level 2 are used in both themes. Text wraps at five spacing-10 units. The default placement
+is `block-start`; the shared anchor helper from [#136](https://github.com/maikel-bakker/kpz-design-system/issues/136)
+will flip and shift it at viewport edges.
+
+Focus opens immediately. Hover waits `show-delay` milliseconds (500 by default). Leaving the trigger
+starts `hide-delay` (100ms), so the pointer can move onto the tooltip. Escape hides it without moving
+focus. Reduced motion removes the enter and exit transitions, and forced colours add a visible border.
+
+## HTML/CSS
+
+The class layer has no JavaScript dependency. Plain HTML users provide the trigger wiring and the
+anchor positioning. The current browser-policy choice is `popover="manual"`; see the open decision
+below.
+
+```html
+<button id="edit-trigger" aria-describedby="edit-tooltip">Edit</button>
+<div
+  id="edit-tooltip"
+  class="kpzi-tooltip"
+  role="tooltip"
+  popover="manual"
+>
+  Edit draft
+</div>
+```
+
+Keep the trigger and tooltip in the same tree scope. On hover/focus, call `showPopover()` and add the
+tooltip id to `aria-describedby`; on leave/blur or Escape, call `hidePopover()`. Do not replace the
+trigger's accessible name.
+
+## Web Component
+
+```html
+<button id="edit-trigger" aria-label="Edit">…</button>
+<kpzi-tooltip for="edit-trigger" placement="block-start">
+  Edit draft
+</kpzi-tooltip>
+```
+
+`for` names the trigger in the same tree scope. `show()` and `hide()` are also available. The
+component sets `role="tooltip"`, `aria-describedby` on the trigger, and uses a manual popover so the
+host can be referenced across the light DOM. `placement` accepts `block-start`, `block-end`,
+`inline-start`, or `inline-end`. `show-delay` and `hide-delay` are milliseconds.
+
+## React
+
+```tsx
+import { KpziTooltip } from '@kpzi/design-system/tooltip/react';
+
+<>
+  <button id="edit-trigger" aria-label="Edit">…</button>
+  <KpziTooltip for="edit-trigger">Edit draft</KpziTooltip>
+</>
+```
+
+The adapter is thin; behavior remains in the Web Component.
+
+## Accessibility
+
+The tooltip has `role="tooltip"`, is described by the trigger rather than naming it, is not
+focusable, dismisses with Escape, remains open while the pointer moves from the trigger to the
+surface, and preserves focus on the trigger. See the full WCAG record in
+[Tooltip accessibility](?path=/docs/components-tooltip-accessibility).
+
+## Open decisions
+
+- Trigger association (`for` versus wrapping the trigger): [#152](https://github.com/maikel-bakker/kpz-design-system/issues/152).
+- `popover="hint"` versus `manual` under the browser policy: [#153](https://github.com/maikel-bakker/kpz-design-system/issues/153).
+
+## Related
+
+- [Icon Button](?path=/docs/components-icon-button--iconbutton): the primary Tooltip trigger.
+- [Popover positioning decision (#98)](https://github.com/maikel-bakker/kpz-design-system/issues/98).
+- [Shared anchor helper (#136)](https://github.com/maikel-bakker/kpz-design-system/issues/136).

@@ -136,5 +136,16 @@
     "path": "dist/dialog-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/tooltip",
+    "path": "dist/tooltip.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/tooltip/react",
+    "path": "dist/tooltip-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
   }
 ]

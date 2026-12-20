@@ -51,6 +51,8 @@ export default defineConfig({
         'textarea-react': 'src/components/textarea/react.tsx',
         dialog: 'src/components/dialog/index.ts',
         'dialog-react': 'src/components/dialog/react.tsx',
+        tooltip: 'src/components/tooltip/index.ts',
+        'tooltip-react': 'src/components/tooltip/react.tsx',
         ...iconEntries,
       },
     },
