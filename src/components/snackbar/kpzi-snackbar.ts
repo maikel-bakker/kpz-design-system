@@ -1,4 +1,6 @@
 import { KpziElement, bool, num, oneOf, str } from '../../core';
+import '../icon';
+import '../../icons/close';
 import { SNACKBAR_VARIANTS, snackbarHostStyles, snackbarStyles } from './kpzi-snackbar.css';
 
 export type KpziSnackbarVariant = (typeof SNACKBAR_VARIANTS)[number];
@@ -11,13 +13,13 @@ export const snackbarProps = {
   open: bool(),
   /** Optional message prop; the default slot is preferred when rich phrasing is needed. */
   message: str(),
-  /** Optional action label. The action closes the snackbar after its event unless prevented. */
+  /** Optional action label. Actions keep the snackbar open until acted on or dismissed. */
   actionLabel: str(),
   /** Whether to show the close button. */
   closable: bool(),
   /** Localised accessible name for the close button. */
   closeLabel: str('Close'),
-  /** Auto-dismiss delay in milliseconds. Set to 0 to keep it open until dismissed. */
+  /** Auto-dismiss delay in milliseconds. Actions disable auto-dismiss; set to 0 for other persistent messages. */
   duration: num(5000),
   /** Stacks actions below the message for long content. */
   long: bool(),
@@ -68,6 +70,7 @@ export class KpziSnackbar extends KpziElement({
   readonly #inner: HTMLDivElement;
   readonly #message: HTMLParagraphElement;
   readonly #slot: HTMLSlotElement;
+  readonly #live: HTMLSpanElement;
   readonly #action: HTMLButtonElement;
   readonly #close: HTMLButtonElement;
   #timer: number | undefined;
@@ -80,9 +83,6 @@ export class KpziSnackbar extends KpziElement({
     inner.className = 'kpzi-snackbar';
     inner.setAttribute('part', 'snackbar');
     inner.setAttribute('role', 'status');
-    inner.setAttribute('aria-live', 'polite');
-    inner.setAttribute('aria-atomic', 'true');
-    inner.setAttribute('popover', 'manual');
 
     const message = document.createElement('p');
     message.className = 'kpzi-snackbar__message';
@@ -103,14 +103,24 @@ export class KpziSnackbar extends KpziElement({
     close.className = 'kpzi-snackbar__close';
     close.type = 'button';
     close.setAttribute('part', 'close');
-    close.textContent = '×';
+    const closeIcon = document.createElement('kpzi-icon');
+    closeIcon.name = 'close';
+    closeIcon.size = 'sm';
+    close.append(closeIcon);
+
+    const live = document.createElement('span');
+    live.className = 'kpzi-snackbar__live';
+    live.setAttribute('role', 'status');
+    live.setAttribute('aria-live', 'polite');
+    live.setAttribute('aria-atomic', 'true');
 
     actions.append(action, close);
     inner.append(message, actions);
-    this.renderRoot.append(inner);
+    this.renderRoot.append(inner, live);
     this.#inner = inner;
     this.#message = message;
     this.#slot = slot;
+    this.#live = live;
     this.#action = action;
     this.#close = close;
 
@@ -121,11 +131,11 @@ export class KpziSnackbar extends KpziElement({
     inner.addEventListener('focusin', this.#pauseTimer);
     inner.addEventListener('focusout', this.#resumeTimer);
     this.addEventListener('keydown', this.#onKeydown);
-    document.addEventListener('visibilitychange', this.#onVisibilityChange);
     this.updateAll();
   }
 
   connectedCallback(): void {
+    document.addEventListener('visibilitychange', this.#onVisibilityChange);
     this.#syncOpen();
   }
 
@@ -147,7 +157,7 @@ export class KpziSnackbar extends KpziElement({
     this.dispatchEvent(
       new CustomEvent('close', { bubbles: true, composed: true, detail: { reason } }),
     );
-    if (activeRequest) {
+    if (this === helperElement && activeRequest) {
       activeRequest.resolve(reason);
       activeRequest = undefined;
       processQueue();
@@ -166,27 +176,25 @@ export class KpziSnackbar extends KpziElement({
     this.#action.hidden = !this.actionLabel;
     this.#close.hidden = !this.closable;
     this.#close.setAttribute('aria-label', this.closeLabel);
-    if (this.isConnected) this.#syncOpen();
+    if (this.isConnected) {
+      this.#clearTimer();
+      this.#syncOpen();
+    }
   }
 
   #syncOpen(): void {
     if (this.open) {
       this.#inner.hidden = false;
-      if (this.isConnected && typeof this.#inner.showPopover === 'function') {
-        if (!this.#inner.matches(':popover-open')) this.#inner.showPopover();
-      }
+      this.#live.textContent = this.message || this.textContent?.trim() || '';
       this.#startTimer();
     } else {
       this.#clearTimer();
-      if (typeof this.#inner.hidePopover === 'function' && this.#inner.matches(':popover-open')) {
-        this.#inner.hidePopover();
-      }
       this.#inner.hidden = true;
     }
   }
 
   #startTimer(): void {
-    if (this.duration <= 0 || this.#timer !== undefined) return;
+    if (this.actionLabel || this.duration <= 0 || this.#timer !== undefined) return;
     this.#remaining = this.#remaining || this.duration;
     this.#startedAt = performance.now();
     this.#timer = window.setTimeout(() => this.close('timeout'), this.#remaining);

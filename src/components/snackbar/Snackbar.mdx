@@ -30,9 +30,10 @@ page owns placement; the component owns the inverse surface, spacing, focus styl
 
 ## States and behaviour
 
-`open` shows the non-modal snackbar without moving focus. `duration="0"` keeps it open until the
-user activates the action, close button, or Escape. Hover and focus pause the auto-dismiss timer.
-The action and close events are cancelable at the application boundary where needed.
+`open` shows the non-modal snackbar without moving focus. A snackbar with an action stays open until
+the user acts or dismisses it; a snackbar without an action auto-dismisses after the default 5000 ms.
+Set `duration="0"` for any snackbar that must remain open. Hover and focus pause the auto-dismiss
+timer. The action and close events are cancelable at the application boundary where needed.
 
 <Canvas of={SnackbarStories.States} />
 
@@ -113,7 +114,7 @@ close.
 | `action-label` | string | — | Shows the action button when set. |
 | `closable` | boolean | `false` | Shows the close button. |
 | `close-label` | string | `Close` | Accessible name for the close button. |
-| `duration` | number | `5000` | Auto-dismiss delay in milliseconds; `0` disables it. |
+| `duration` | number | `5000` | Auto-dismiss delay in milliseconds; `0` disables it. Actions automatically disable auto-dismiss. |
 | `long` | boolean | `false` | Places actions below long content. |
 
 Methods: `show()` and `close(reason?)`. Events: `action` and `close`, whose close detail contains
@@ -132,7 +133,7 @@ typography, focus, and motion tokens generated from the same component group.
 ## Known limitations
 
 - Placement is the page's responsibility for plain HTML/CSS.
-- Consumers should use `duration="0"` for actions whose timing must not expire.
+- Actions automatically disable auto-dismiss so screen-reader users have time to discover them.
 
 ## Related
 
@@ -141,9 +142,10 @@ typography, focus, and motion tokens generated from the same component group.
 
 ## Open decisions
 
-- Default duration when an action is present is tracked in [#133](https://github.com/maikel-bakker/kpz-design-system/issues/133).
+- None. Action timing is resolved in [#133](https://github.com/maikel-bakker/kpz-design-system/issues/133).
 
 ## Resolved decisions
 
 - **2026-12-19:** Snackbar inverse surface, text, and action colours use the semantic inverse tokens
   settled in [#116](https://github.com/maikel-bakker/kpz-design-system/issues/116).
+- **2026-12-20:** Action-bearing snackbars do not auto-dismiss; see [#133](https://github.com/maikel-bakker/kpz-design-system/issues/133).
