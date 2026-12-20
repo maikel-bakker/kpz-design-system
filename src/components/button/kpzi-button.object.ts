@@ -129,9 +129,14 @@ export class KpziButtonObject extends KpziComponentObject<KpziButton> {
     return !this.button.disabled && this.button.tabIndex >= 0;
   }
 
-  /** True when the inner button shows the keyboard focus ring (`:focus-visible`). */
-  get isFocusVisible(): boolean {
-    return this.button.matches(':focus-visible');
+  /** Focus is delegated to the inner button: `isFocused` and `isFocusVisible` check it. */
+  protected override get focusTarget(): Element {
+    return this.button;
+  }
+
+  /** Computed fill of the inner button (`background-color`): the variant's key visual. */
+  get containerColor(): string {
+    return getComputedStyle(this.button).backgroundColor;
   }
 
   /** Text of the polite live region: the `loading-label` while loading, otherwise empty. */

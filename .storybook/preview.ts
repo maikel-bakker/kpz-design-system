@@ -35,7 +35,8 @@ const preview: Preview = {
     layout: 'centered',
     controls: { expanded: true },
     // Axe violations fail the story's test, in the light and the dark run (vitest.config.ts).
-    // Exceptions: one rule per story in parameters.a11y.config.rules, with the reason next to it.
+    // Exceptions: one rule per story in parameters.a11y.config.rules, with the reason and a linked
+    // issue on the line above (`npm run lint-a11y` fails without the link).
     a11y: { test: 'error' },
     // Docs pages follow the OS preference, like the Storybook UI. Reload to pick up an OS change.
     docs: { theme: prefersDark() ? kpziDarkTheme : kpziLightTheme },

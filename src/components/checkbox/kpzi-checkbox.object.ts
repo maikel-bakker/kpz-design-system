@@ -137,9 +137,14 @@ export class KpziCheckboxObject extends KpziComponentObject<KpziCheckbox> {
     return this.host.form;
   }
 
-  /** True when the box shows the keyboard focus ring (`:focus-visible`). */
-  get isFocusVisible(): boolean {
-    return this.input.matches(':focus-visible');
+  /** Computed fill of the box (`background-color`): the selected colour when checked. */
+  get boxColor(): string {
+    return getComputedStyle(this.input).backgroundColor;
+  }
+
+  /** Focus is delegated to the inner input: `isFocused` and `isFocusVisible` check it. */
+  protected override get focusTarget(): Element {
+    return this.input;
   }
 
   // ---- Actions ----

@@ -120,9 +120,14 @@ export class KpziRadioObject extends KpziComponentObject<KpziRadio> {
     };
   }
 
-  /** True when the circle shows the keyboard focus ring (`:focus-visible`). */
-  get isFocusVisible(): boolean {
-    return this.input.matches(':focus-visible');
+  /** Computed colour of the circle's outline (`border-color`): the selected colour when checked. */
+  get outlineColor(): string {
+    return getComputedStyle(this.input).borderTopColor;
+  }
+
+  /** Focus is delegated to the inner input: `isFocused` and `isFocusVisible` check it. */
+  protected override get focusTarget(): Element {
+    return this.input;
   }
 
   // ---- Actions ----
