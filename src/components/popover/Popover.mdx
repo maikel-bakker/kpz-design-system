@@ -240,7 +240,7 @@ The component tokens alias semantic tokens:
 | `--kpzi-popover-exit-duration`, `--kpzi-popover-exit-easing`    | `motion.duration.fast`, `standard-exit`         |
 | `--kpzi-popover-focus-ring-color`, `--kpzi-popover-focus-ring-width` | `focus.ring-color`, `focus.ring-width`     |
 
-The maximum width (320px) is composed from `space.10`, because 320px is not on the `overlay-width` scale ([#180](https://github.com/maikel-bakker/kpz-design-system/issues/180)).
+The maximum width (320px) is `--kpzi-popover-max-inline-size`, which aliases `overlay-width-lg` ([#180](https://github.com/maikel-bakker/kpz-design-system/issues/180)).
 
 ## Light and dark
 
@@ -265,9 +265,9 @@ The maximum width (320px) is composed from `space.10`, because 320px is not on t
 - Focus on open: into the popover, or stay on the trigger. [#167](https://github.com/maikel-bakker/kpz-design-system/issues/167)
 - Whether Tab out of the popover closes it. [#168](https://github.com/maikel-bakker/kpz-design-system/issues/168)
 - How overlays set `aria-expanded` on a KPZI button trigger. [#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)
-- Maximum width on the `overlay-width` scale (320px is not a step). [#180](https://github.com/maikel-bakker/kpz-design-system/issues/180)
 - Heading level of overlay headings. [#171](https://github.com/maikel-bakker/kpz-design-system/issues/171)
 
 ## Resolved decisions
 
+- **2026-12-20: Maximum width.** 320px, the M3 rich tooltip width, as a new `overlay-width` step: `lg` is now 320px and the basic dialog's 560px moved to `xl`. Popover's `max-inline-size` component token aliases it. [#180](https://github.com/maikel-bakker/kpz-design-system/issues/180)
 - **2026-12-20: Trigger association.** Wrap the trigger in `slot="trigger"` by default, with `for` as the escape hatch (foundations: "Overlay triggers"). [#142](https://github.com/maikel-bakker/kpz-design-system/issues/142)

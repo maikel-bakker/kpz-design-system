@@ -43,14 +43,13 @@
 .kpzi-popover {
   box-sizing: border-box;
 
-  /* M3 rich tooltip: as wide as its content up to 320px (8 times space-10; 320px is not on the
-     overlay-width scale, #180), and never wider than the viewport less a margin on each side. A
-     fixed max-content width, not auto: an anchored element with an auto width shrinks into the
-     space between its anchor and the viewport edge instead of overflowing, so it would never
-     flip. */
+  /* M3 rich tooltip: as wide as its content up to 320px (overlay-width lg), and never wider than
+     the viewport less a margin on each side. A fixed max-content width, not auto: an anchored
+     element with an auto width shrinks into the space between its anchor and the viewport edge
+     instead of overflowing, so it would never flip. */
   inline-size: max-content;
   max-inline-size: min(
-    calc(var(--kpzi-space-10) * 8),
+    var(--kpzi-popover-max-inline-size),
     100vi - var(--kpzi-popover-viewport-margin) * 2
   );
   padding: var(--kpzi-popover-padding);

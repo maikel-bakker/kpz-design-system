@@ -458,13 +458,15 @@
     --kpzi-container-xl: 1600px;
 
     /*
-     * Inline sizes of overlays in the top layer (M3 menus, plain tooltips, basic dialogs). Use as
-     * min-inline-size or max-inline-size; the content decides the width between them.
+     * Inline sizes of overlays in the top layer (M3 menus, plain and rich tooltips, popovers, basic
+     * dialogs). Use as min-inline-size or max-inline-size; the content decides the width between
+     * them.
      */
     --kpzi-overlay-width-xs: 112px;
     --kpzi-overlay-width-sm: 200px;
     --kpzi-overlay-width-md: 280px;
-    --kpzi-overlay-width-lg: 560px;
+    --kpzi-overlay-width-lg: 320px;
+    --kpzi-overlay-width-xl: 560px;
 
     /* Durations and easing (Material 3 curves). */
     --kpzi-motion-duration-fast: 100ms;
@@ -825,7 +827,7 @@
 
     /* Dialog (M3 basic dialog). Component tokens alias semantic tokens only.  */
     --kpzi-dialog-min-inline-size: var(--kpzi-overlay-width-md);
-    --kpzi-dialog-max-inline-size: var(--kpzi-overlay-width-lg);
+    --kpzi-dialog-max-inline-size: var(--kpzi-overlay-width-xl);
     --kpzi-dialog-padding: var(--kpzi-space-6);
     --kpzi-dialog-gap: var(--kpzi-space-4);
     --kpzi-dialog-actions-margin: var(--kpzi-space-2);
@@ -895,8 +897,6 @@
 
     /*
      * Popover (M3 rich tooltip and anchored surfaces). Component tokens alias semantic tokens only.
-     * The maximum inline size (320px) is composed from space.10 in popover.css until overlay size
-     * tokens are decided (#107).
      */
     --kpzi-popover-padding: var(--kpzi-space-4);
     --kpzi-popover-gap: var(--kpzi-space-1);
@@ -918,6 +918,7 @@
     --kpzi-popover-body-text: var(--kpzi-color-text-muted);
     --kpzi-popover-focus-ring-color: var(--kpzi-focus-ring-color);
     --kpzi-popover-focus-ring-width: var(--kpzi-focus-ring-width);
+    --kpzi-popover-max-inline-size: var(--kpzi-overlay-width-lg);
 
     /* Menu (M3 menu). Component tokens alias semantic tokens only. */
     --kpzi-menu-background: var(--kpzi-color-surface-overlay);
