@@ -56,18 +56,25 @@ Menus, tooltips and popovers sit next to the control that opens them. KPZI place
 
 - The trigger gets an `anchor-name`, the overlay a matching `position-anchor`, and `position-try` lists the fallback positions for when it would overflow the viewport.
 - Keep the anchor and the positioned element in the same tree scope: both in the same shadow root, or both in the light DOM. Anchoring across shadow boundaries is uneven between browsers.
-- Components anchor through `positionAnchor()` in `src/core`, adopting the exported `anchorPositioningStyles` stylesheet. The helper accepts logical placements such as `block-end-start` and defaults to `space.1` (4px) of separation. It warns and leaves the pair untouched when the trigger and overlay cross a shadow boundary, so keep them in the same tree scope.
+- Components anchor through `positionAnchor()` in `src/core`. It takes a logical placement, `<side>-<alignment>` such as `block-end-start` (12 in all), and defaults to `space.1` (4px) between trigger and overlay. The overlay flips to the opposite side when it would leave the viewport, and in a corner to both. It does not yet shift along the side when neither placement fits ([#118](https://github.com/maikel-bakker/kpz-design-system/issues/118)).
+- Keep the trigger and the overlay in the same tree scope: the helper warns and leaves the pair untouched when they cross a shadow boundary.
+- Direction comes from the page (`<html dir>`): an overlay is fixed to the viewport, so its logical placement follows the root element's direction, not a right-to-left section's inside a left-to-right page.
 
-Plain HTML users can use the same contract by loading the shared stylesheet and setting the two runtime properties themselves:
+The placement rules are plain CSS (`.kpzi-anchored` and its `--<placement>` modifiers), in `src/styles/components.css`. In plain HTML, set the two runtime properties yourself and open the overlay with the Popover API:
 
 ```html
-<button id="open-menu" style="anchor-name: --menu-anchor">Open menu</button>
-<div id="menu" popover style="position-anchor: --menu-anchor" data-kpzi-anchor-positioned data-kpzi-anchor-placement="block-end-start">
+<button popovertarget="menu" style="anchor-name: --menu-anchor">Open menu</button>
+<div
+  id="menu"
+  popover
+  class="kpzi-anchored kpzi-anchored--block-end-start"
+  style="position-anchor: --menu-anchor"
+>
   Menu contents
 </div>
 ```
 
-Component implementations import `positionAnchor` and `anchorPositioningStyles` from KPZI's `src/core`. Plain HTML consumers can copy the generated stylesheet into the page and call `menu.showPopover()` from the button. The helper is a no-op when the browser lacks anchor positioning, leaving #118 as the single fallback extension point.
+Web Components adopt the same rules in their shadow root (`anchorPositioningStyles` from `src/core`). Without CSS anchor positioning the helper is a no-op and the rules don't apply, so the fallback for older browsers ([#118](https://github.com/maikel-bakker/kpz-design-system/issues/118)) can slot in at that one place.
 
 This is a deliberate exception to the browser support policy, which builds core behaviour on Baseline widely available features ([#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)). Anchor positioning is missing in Safari 18 and older (iOS before 26) and in Firefox before 147. Decided in [#98](https://github.com/maikel-bakker/kpz-design-system/issues/98).
 
