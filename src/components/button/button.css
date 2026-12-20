@@ -238,7 +238,8 @@
  * - progress's indeterminate state is `:indeterminate`, which only a <progress> element matches,
  *   and a <progress> inside the button would be a second progressbar to hide;
  * - the colours differ: the arc is the variant's text colour (currentColor), so it reads on every
- *   fill, and there is no track: progress's track colour would not read on the filled variants.
+ *   fill, and the track is that colour at `--kpzi-button-spinner-track-opacity` (#170): progress's
+ *   track colour would not read on the filled variants.
  */
 .kpzi-button[aria-busy='true'] .kpzi-button__label {
   opacity: 0;
@@ -253,7 +254,16 @@
   height: var(--kpzi-button-spinner-size);
   margin: auto;
   border-radius: var(--kpzi-radius-pill);
-  background: conic-gradient(from 0turn, currentColor 0.1turn, transparent 0.1turn 1turn);
+  background: conic-gradient(
+    from 0turn,
+    currentColor 0.1turn,
+    color-mix(
+        in sRGB,
+        currentColor calc(var(--kpzi-button-spinner-track-opacity) * 100%),
+        transparent
+      )
+      0.1turn 1turn
+  );
 
   /* The mask uses only alpha, so CanvasText (any opaque colour) is not a colour choice. */
   mask: radial-gradient(
@@ -279,7 +289,16 @@
 @media (prefers-reduced-motion: reduce) {
   .kpzi-button[aria-busy='true'] .kpzi-button__spinner {
     animation: none;
-    background: conic-gradient(from 0turn, currentColor 0.25turn, transparent 0.25turn 1turn);
+    background: conic-gradient(
+      from 0turn,
+      currentColor 0.25turn,
+      color-mix(
+          in sRGB,
+          currentColor calc(var(--kpzi-button-spinner-track-opacity) * 100%),
+          transparent
+        )
+        0.25turn 1turn
+    );
   }
 }
 

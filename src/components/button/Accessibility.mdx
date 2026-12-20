@@ -181,7 +181,7 @@ Dark theme:
 
 Hover and pressed are visible steps from the rest fill. Danger: light 1.39:1 and 2.00:1, dark 1.34:1 and 1.51:1. Primary, for comparison: light 1.45:1 and 2.04:1, dark 1.32:1 and 1.50:1. These are not WCAG requirements (the cursor and the press itself are the main cues) but are recorded so a token change cannot silently flatten them.
 
-The loading spinner is drawn in the variant's text colour (`currentColor`) with no track, so its arc has exactly the contrast of the label on the same fill. Hover and pressed styles are switched off while loading, so only the rest pairs apply. The arc is a non-text indicator (1.4.11, 3:1); every variant clears 4.5:1 in both themes. The interaction tests check on every variant, in both themes, that the arc's computed colour is the variant's `-text` token.
+The loading spinner's arc is drawn in the variant's text colour (`currentColor`), so it has exactly the contrast of the label on the same fill. Its track is the same colour at 24%, a decorative cue that has no contrast requirement (#170). Hover and pressed styles are switched off while loading, so only the rest pairs apply. The arc is a non-text indicator (1.4.11, 3:1); every variant clears 4.5:1 in both themes. The interaction tests check on every variant, in both themes, that the arc's computed colour is the variant's `-text` token.
 
 Secondary and tertiary have no fill, so they are only validated on `canvas`, `surface`, `surface-raised` and `surface-overlay` (the dialog surface). On any other background, check contrast yourself.
 

@@ -179,19 +179,6 @@ function SpinnerDemo() {
   );
 }
 
-/**
- * The value `color: var(<token>)` computes to next to `host`, in the same theme: the token
- * resolved independently of the button's own styles.
- */
-function tokenColor(host: Element, token: string): string {
-  const probe = document.createElement('span');
-  probe.style.color = `var(${token})`;
-  host.after(probe);
-  const color = getComputedStyle(probe).color;
-  probe.remove();
-  return color;
-}
-
 /** The pixel size `width: var(<token>)` computes to next to `host`. */
 function tokenLength(host: Element, token: string): number {
   const probe = document.createElement('span');

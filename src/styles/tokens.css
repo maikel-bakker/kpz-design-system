@@ -514,10 +514,11 @@
     /*
      * Loading indicator: the progress indicator's compact circular drawing. Aliases of the progress
      * tokens, so the two indicators cannot drift (#1). Its colour is the variant's text colour
-     * (currentColor), not a token.
+     * (currentColor), not a token; the track is that colour at track-opacity (#170).
      */
     --kpzi-button-spinner-size: var(--kpzi-progress-circular-size-sm);
     --kpzi-button-spinner-thickness: var(--kpzi-progress-thickness);
+    --kpzi-button-spinner-track-opacity: 0.24;
 
     --kpzi-button-md-min-height: var(--kpzi-control-height-md);
     --kpzi-button-md-padding-inline: var(--kpzi-space-6);
