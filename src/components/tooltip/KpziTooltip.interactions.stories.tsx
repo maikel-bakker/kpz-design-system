@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect } from 'storybook/test';
+import { expect, spyOn } from 'storybook/test';
 import { useRef } from 'react';
 import { inDirection, inTheme } from '../../testing';
 import '../dialog/index';
@@ -205,3 +205,65 @@ const escapeInDialog: Story = {
 
 export const EscapeInDialogLight = inTheme('light', escapeInDialog);
 export const EscapeInDialogDark = inTheme('dark', escapeInDialog);
+
+const oneAtATime: Story = {
+  render: () => (
+    <>
+      <button id="tooltip-first-trigger" className="kpzi-button kpzi-button--secondary">
+        Edit
+      </button>
+      <kpzi-tooltip for="tooltip-first-trigger">Edit draft</kpzi-tooltip>
+      <button id="tooltip-second-trigger" className="kpzi-button kpzi-button--secondary">
+        Delete
+      </button>
+      <kpzi-tooltip for="tooltip-second-trigger" show-delay={0}>
+        Delete draft
+      </kpzi-tooltip>
+    </>
+  ),
+  play: async ({ canvasElement, userEvent, step }) => {
+    const first = await KpziTooltipObject.find(canvasElement, 'Edit draft', { user: userEvent });
+    const second = await KpziTooltipObject.find(canvasElement, 'Delete draft', { user: userEvent });
+    await step('Opening a second tooltip closes the first', async () => {
+      await first.focusTrigger();
+      await expect(first.isOpen).toBe(true);
+      await second.hoverTrigger();
+      await new Promise((resolve) => window.setTimeout(resolve, 10));
+      await expect(second.isOpen).toBe(true);
+      await expect(first.isOpen).toBe(false);
+    });
+  },
+};
+
+export const OneAtATimeLight = inTheme('light', oneAtATime);
+export const OneAtATimeDark = inTheme('dark', oneAtATime);
+
+const missingTrigger: Story = {
+  render: () => <kpzi-tooltip for="tooltip-missing-trigger">Orphan tooltip</kpzi-tooltip>,
+  play: async ({ canvasElement, userEvent, step }) => {
+    const tooltip = await KpziTooltipObject.find(canvasElement, 'Orphan tooltip', {
+      user: userEvent,
+    });
+    const warn = spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      await step(
+        'A for= naming no element in the tree scope warns once and stays closed',
+        async () => {
+          tooltip.setFor('tooltip-other-missing-trigger');
+          tooltip.show();
+          tooltip.show();
+          await expect(tooltip.isOpen).toBe(false);
+          const calls = warn.mock.calls.filter(([message]) =>
+            String(message).includes('for="tooltip-other-missing-trigger"'),
+          );
+          await expect(calls).toHaveLength(1);
+        },
+      );
+    } finally {
+      warn.mockRestore();
+    }
+  },
+};
+
+export const MissingTriggerLight = inTheme('light', missingTrigger);
+export const MissingTriggerDark = inTheme('dark', missingTrigger);

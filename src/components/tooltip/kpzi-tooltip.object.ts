@@ -130,5 +130,15 @@ export class KpziTooltipObject extends KpziComponentObject<KpziTooltip> {
     return Number(getComputedStyle(this.inner).opacity);
   }
 
+  /** Points the tooltip at another trigger id, as an app setting `for` would. */
+  setFor(id: string): void {
+    this.host.for = id;
+  }
+
+  /** Asks the tooltip to open now, as focusing its trigger would. */
+  show(): void {
+    this.host.show();
+  }
+
   // ---- Actions ----
 }

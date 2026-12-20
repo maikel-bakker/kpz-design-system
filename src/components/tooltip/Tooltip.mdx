@@ -28,8 +28,8 @@ focus. Reduced motion removes the enter and exit transitions, and forced colours
 ## HTML/CSS
 
 The class layer has no JavaScript dependency. Plain HTML users provide the trigger wiring and the
-anchor positioning. The current browser-policy choice is `popover="manual"`; see the open decision
-below.
+anchor positioning. Use `popover="manual"` and show the tooltip on hover and focus, hide it on
+Escape, and keep one tooltip open at a time (see Resolved decisions).
 
 ```html
 <button id="edit-trigger" aria-describedby="edit-tooltip">Edit</button>
@@ -56,7 +56,9 @@ trigger's accessible name.
 </kpzi-tooltip>
 ```
 
-`for` names the trigger in the same tree scope. `show()` and `hide()` are also available. The
+`for` names the trigger in the same tree scope (the same shadow root, or both in the light DOM);
+a missing or out-of-scope id logs a warning and the tooltip stays closed. Only one tooltip is open
+at a time. `show()` and `hide()` are also available. The
 component sets `role="tooltip"`, `aria-describedby` on the trigger, and uses a manual popover so the
 host can be referenced across the light DOM. `placement` accepts `block-start`, `block-end`,
 `inline-start`, or `inline-end`. `show-delay` and `hide-delay` are milliseconds.
@@ -88,8 +90,20 @@ surface, and preserves focus on the trigger. See the full WCAG record in
 
 ## Open decisions
 
-- How overlays reference their trigger (`for` versus wrapping it): [#142](https://github.com/maikel-bakker/kpz-design-system/issues/142).
-- `popover="hint"` versus `manual` under the browser policy: [#153](https://github.com/maikel-bakker/kpz-design-system/issues/153).
+- None.
+
+## Resolved decisions
+
+- **2026-12-20: Trigger association.** Tooltip names its trigger with `for="<id>"` in the same tree
+  scope, as every KPZI overlay does; there is no wrapping form. If the id is missing or names no
+  element in that scope, the tooltip warns once in the console and stays closed. See "Trigger
+  association" in the foundations and
+  [#142](https://github.com/maikel-bakker/kpz-design-system/issues/142).
+  [#152](https://github.com/maikel-bakker/kpz-design-system/issues/152)
+- **2026-12-20: Popover mode.** Tooltip always uses `popover="manual"`, not `hint` where the browser
+  supports it, so it behaves the same in every browser. KPZI shows one tooltip at a time (opening one
+  closes any other) and closes it on Escape itself. Revisit when `popover="hint"` is Baseline widely
+  available. [#153](https://github.com/maikel-bakker/kpz-design-system/issues/153)
 
 ## Related
 
