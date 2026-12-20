@@ -1,0 +1,66 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as ProgressStories from './KpziProgress.stories';
+
+<Meta title="Components/Progress/Accessibility" />
+
+# Progress accessibility
+
+**Target:** WCAG 2.2 AA. Progress wraps a native `<progress>`, so assistive technology receives the `progressbar` role, `aria-valuemin="0"`, `aria-valuemax`, and `aria-valuenow` when determinate. Indeterminate progress omits `aria-valuenow`.
+
+## Summary
+
+- **Role:** native `progressbar`.
+- **Name:** `label` is forwarded to the inner progress; host `aria-label` is not.
+- **States:** determinate values are clamped to the declared range; missing value is indeterminate.
+- **Announcements:** no automatic completion announcement; use a surrounding live region only when the product needs one.
+
+## Keyboard and focus
+
+Progress is informational, not interactive. It is not focusable and has no keyboard actions. The component object and Storybook interaction tests verify the exposed states in both themes.
+
+## Screen readers
+
+Use a specific `label` (“Uploading report.pdf”), and use `value-text` when a percentage is less useful than the task wording (“3 of 8 files”). For a region that is still loading, consumers should set `aria-busy="true"` on that region; the progress component does not change other elements.
+
+## Motion, display modes and text
+
+Linear and circular indeterminate motion use the motion tokens. Under reduced motion, the indicator becomes static and partial. The indicator does not flash. At 200% zoom and 320px width, linear progress remains full-width and circular progress keeps its fixed size. Logical CSS makes the linear indicator work in RTL.
+
+## WCAG 2.2 mapping
+
+| Criterion | Level | Owner | How it is met | Evidence |
+| --- | --- | --- | --- | --- |
+| 1.3.1 Info and relationships | A | Component | Native progress semantics expose the role and range. | Interaction tests |
+| 1.4.3 Contrast | AA | Component | Semantic indicator and track tokens are contrast-checked in both themes. | Contrast record |
+| 1.4.11 Non-text contrast | AA | Component | Indicator and track provide a 3:1 visual distinction; forced colors add a border. | Manual forced-colors review |
+| 2.3.1 Three flashes | A | Component | No flashing animation is used. | CSS review |
+| 2.3.3 Animation from interactions | AAA | Component | Reduced motion removes looping animation. | CSS review |
+| 4.1.2 Name, role, value | A | Shared | Consumers provide `label`; native progress exposes role and value. | Interaction tests |
+
+## Contrast record
+
+The component aliases semantic tokens: `action` indicator on `surface-raised` track and the surrounding surface. The indicator and track are reviewed against the canvas in light and dark themes; forced colors use `Highlight` and `CanvasText`. The current foundation contrast record is the source of numeric ratios.
+
+## Consumer responsibilities
+
+- Always provide `label`; do not use a host `aria-label` as a substitute.
+- Set `aria-busy="true"` on a loading region and clear it when the work finishes.
+- Use `value-text` for meaningful non-percentage wording.
+- Do not use progress for errors, static measurements, or a user-controlled value.
+
+## Testing record
+
+| Check | Scope | Status |
+| --- | --- | --- |
+| Component object interaction tests | Light and dark | Automated |
+| axe checks | All Progress stories | Automated by Storybook |
+| Reduced motion | Linear and circular indeterminate | CSS and manual review |
+| Forced colors | Track, indicator and circular ring | Manual review required |
+| Screen reader announcement | Label, range and value text | Manual review required |
+
+## Known gaps
+
+- The exact contrast ratios are inherited from semantic tokens and should be refreshed if those tokens change.
+- Circular plain HTML requires `--kpzi-progress-value`; the Web Component supplies it.
+
+<Canvas of={ProgressStories.Playground} />

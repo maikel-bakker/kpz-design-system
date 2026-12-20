@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bool, oneOf, str, toAttributeName } from './props';
+import { bool, num, oneOf, str, toAttributeName } from './props';
 
 describe('bool()', () => {
   const def = bool();
@@ -44,6 +44,28 @@ describe('str()', () => {
     expect(def.toAttribute(undefined)).toBeNull();
     expect(def.toAttribute('Edit invoice')).toBe('Edit invoice');
     expect(def.toAttribute('')).toBe('');
+  });
+});
+
+describe('num()', () => {
+  it('reads finite numbers and falls back for absent or invalid values', () => {
+    const def = num(null);
+    expect(def.kind).toBe('number');
+    expect(def.default).toBeNull();
+    expect(def.fromAttribute(null)).toBeNull();
+    expect(def.fromAttribute('')).toBeNull();
+    expect(def.fromAttribute('40')).toBe(40);
+    expect(def.fromAttribute('nope')).toBeNull();
+    expect(def.fromAttribute('Infinity')).toBeNull();
+  });
+
+  it('uses a numeric fallback and serialises numbers', () => {
+    const def = num(1);
+    expect(def.fromAttribute(null)).toBe(1);
+    expect(def.fromAttribute('0.5')).toBe(0.5);
+    expect(def.toAttribute(40)).toBe('40');
+    expect(def.toAttribute(null)).toBeNull();
+    expect(def.toAttribute(undefined)).toBeNull();
   });
 });
 

@@ -107,13 +107,29 @@
       "types": "./dist/types/components/dialog/react.d.ts",
       "default": "./dist/dialog-react.js"
     },
-    "./tooltip": {
-      "types": "./dist/types/components/tooltip/index.d.ts",
-      "default": "./dist/tooltip.js"
+    "./progress": {
+      "types": "./dist/types/components/progress/index.d.ts",
+      "default": "./dist/progress.js"
     },
-    "./tooltip/react": {
-      "types": "./dist/types/components/tooltip/react.d.ts",
-      "default": "./dist/tooltip-react.js"
+    "./progress/react": {
+      "types": "./dist/types/components/progress/react.d.ts",
+      "default": "./dist/progress-react.js"
+    },
+    "./tabs": {
+      "types": "./dist/types/components/tabs/index.d.ts",
+      "default": "./dist/tabs.js"
+    },
+    "./tabs/react": {
+      "types": "./dist/types/components/tabs/react.d.ts",
+      "default": "./dist/tabs-react.js"
+    },
+    "./chip": {
+      "types": "./dist/types/components/chip/index.d.ts",
+      "default": "./dist/chip.js"
+    },
+    "./chip/react": {
+      "types": "./dist/types/components/chip/react.d.ts",
+      "default": "./dist/chip-react.js"
     },
     "./icons/*.svg": "./dist/icons/*.svg",
     "./icons/*": {
@@ -125,7 +141,15 @@
     "./components.css": "./dist/css/components.css",
     "./custom-elements.json": "./dist/custom-elements.json",
     "./tokens.json": "./dist/tokens.json",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./tooltip": {
+      "types": "./dist/types/components/tooltip/index.d.ts",
+      "default": "./dist/tooltip.js"
+    },
+    "./tooltip/react": {
+      "types": "./dist/types/components/tooltip/react.d.ts",
+      "default": "./dist/tooltip-react.js"
+    }
   },
   "module": "./dist/index.js",
   "types": "./dist/types/index.d.ts",
@@ -164,6 +188,12 @@
     "./dist/select-react.js",
     "./dist/dialog.js",
     "./dist/dialog-react.js",
+    "./dist/progress.js",
+    "./dist/progress-react.js",
+    "./dist/tabs.js",
+    "./dist/tabs-react.js",
+    "./dist/chip.js",
+    "./dist/chip-react.js",
     "./dist/tooltip.js",
     "./dist/tooltip-react.js"
   ],
