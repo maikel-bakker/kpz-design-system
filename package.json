@@ -1,6 +1,6 @@
 {
   "name": "@kpzi/design-system",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Karpouzi (KPZI): a code-first design system of Web Components, semantic tokens and CSS, with React adapters.",
   "license": "MIT",
   "author": "Maikel Bakker",
@@ -131,14 +131,6 @@
       "types": "./dist/types/components/chip/react.d.ts",
       "default": "./dist/chip-react.js"
     },
-    "./popover": {
-      "types": "./dist/types/components/popover/index.d.ts",
-      "default": "./dist/popover.js"
-    },
-    "./popover/react": {
-      "types": "./dist/types/components/popover/react.d.ts",
-      "default": "./dist/popover-react.js"
-    },
     "./icons/*.svg": "./dist/icons/*.svg",
     "./icons/*": {
       "types": "./dist/types/icons/*.d.ts",
@@ -157,6 +149,22 @@
     "./snackbar/react": {
       "types": "./dist/types/components/snackbar/react.d.ts",
       "default": "./dist/snackbar-react.js"
+    },
+    "./tooltip": {
+      "types": "./dist/types/components/tooltip/index.d.ts",
+      "default": "./dist/tooltip.js"
+    },
+    "./tooltip/react": {
+      "types": "./dist/types/components/tooltip/react.d.ts",
+      "default": "./dist/tooltip-react.js"
+    },
+    "./popover": {
+      "types": "./dist/types/components/popover/index.d.ts",
+      "default": "./dist/popover.js"
+    },
+    "./popover/react": {
+      "types": "./dist/types/components/popover/react.d.ts",
+      "default": "./dist/popover-react.js"
     }
   },
   "module": "./dist/index.js",
@@ -204,6 +212,8 @@
     "./dist/chip-react.js",
     "./dist/snackbar.js",
     "./dist/snackbar-react.js",
+    "./dist/tooltip.js",
+    "./dist/tooltip-react.js",
     "./dist/popover.js",
     "./dist/popover-react.js"
   ],
