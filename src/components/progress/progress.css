@@ -18,7 +18,13 @@
   background: var(--kpzi-progress-track);
 }
 
-.kpzi-progress::-webkit-progress-value,
+.kpzi-progress::-webkit-progress-value {
+  background: var(--kpzi-progress-indicator);
+  border-radius: inherit;
+  transition: inline-size var(--kpzi-progress-transition-duration)
+    var(--kpzi-progress-transition-easing);
+}
+
 .kpzi-progress::-moz-progress-bar {
   background: var(--kpzi-progress-indicator);
   border-radius: inherit;
@@ -26,7 +32,12 @@
     var(--kpzi-progress-transition-easing);
 }
 
-.kpzi-progress:indeterminate::-webkit-progress-value,
+.kpzi-progress:indeterminate::-webkit-progress-value {
+  inline-size: 35%;
+  animation: kpzi-progress-linear-sweep var(--kpzi-motion-duration-slow)
+    var(--kpzi-motion-easing-standard) infinite alternate;
+}
+
 .kpzi-progress:indeterminate::-moz-progress-bar {
   inline-size: 35%;
   animation: kpzi-progress-linear-sweep var(--kpzi-motion-duration-slow)
@@ -50,8 +61,14 @@
   appearance: none;
 }
 
-.kpzi-progress--circular::-webkit-progress-bar,
-.kpzi-progress--circular::-webkit-progress-value,
+.kpzi-progress--circular::-webkit-progress-bar {
+  background: transparent;
+}
+
+.kpzi-progress--circular::-webkit-progress-value {
+  background: transparent;
+}
+
 .kpzi-progress--circular::-moz-progress-bar {
   background: transparent;
 }
@@ -73,11 +90,11 @@
 
 @keyframes kpzi-progress-linear-sweep {
   from {
-    transform: translateX(-100%);
+    margin-inline-start: -35%;
   }
 
   to {
-    transform: translateX(300%);
+    margin-inline-start: 100%;
   }
 }
 
@@ -88,7 +105,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kpzi-progress:indeterminate::-webkit-progress-value,
+  .kpzi-progress:indeterminate::-webkit-progress-value {
+    animation: none;
+    opacity: 0.75;
+  }
+
   .kpzi-progress:indeterminate::-moz-progress-bar {
     animation: none;
     opacity: 0.75;
@@ -111,7 +132,10 @@
     forced-color-adjust: none;
   }
 
-  .kpzi-progress::-webkit-progress-bar,
+  .kpzi-progress::-webkit-progress-bar {
+    background: Canvas;
+  }
+
   .kpzi-progress::-moz-progress-bar {
     background: Canvas;
   }
@@ -121,6 +145,14 @@
   }
 
   .kpzi-progress--circular {
-    background: conic-gradient(Highlight 0turn, Highlight 0.25turn, Canvas 0.25turn 1turn);
+    background: conic-gradient(
+      Highlight 0turn,
+      Highlight calc(var(--kpzi-progress-value, 0) * 1turn),
+      Canvas calc(var(--kpzi-progress-value, 0) * 1turn) 1turn
+    );
+  }
+
+  .kpzi-progress--circular:indeterminate {
+    background: conic-gradient(Highlight 0turn, Highlight 0.1turn, Canvas 0.1turn 1turn);
   }
 }
