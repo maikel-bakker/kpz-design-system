@@ -13,7 +13,7 @@ import * as TextareaStories from './KpziTextarea.stories';
 
 <Controls of={TextareaStories.Playground} />
 
-**On this page:** When to use · When not to use · Textarea or text field · Anatomy · Sizing · States · Behaviour · Content · Responsive · Accessibility · HTML/CSS usage · Web Component usage · React usage · API · Styling hooks · Known limitations · Related · Open decisions
+**On this page:** When to use · When not to use · Textarea or text field · Anatomy · Sizing · States · Behaviour · Content · Responsive · Accessibility · HTML/CSS usage · Web Component usage · React usage · API · Styling hooks · Known limitations · Related · Open decisions · Resolved decisions
 
 ## When to use
 
@@ -108,7 +108,7 @@ The states are the text field's, on the textarea:
     <tr><th>State</th><th>Outline</th><th>Label</th><th>Value and placeholder</th></tr>
   </thead>
   <tbody>
-    <tr><td>Rest</td><td>1px <code>border-strong</code></td><td><code>text</code></td><td><code>text</code>; placeholder <code>text-muted</code></td></tr>
+    <tr><td>Rest</td><td>1px <code>border-strong</code></td><td><code>text</code></td><td><code>text</code>; placeholder <code>text-placeholder</code></td></tr>
     <tr><td>Hover</td><td>1px <code>text</code> (M3 on-surface)</td><td>unchanged</td><td>unchanged</td></tr>
     <tr><td>Focus</td><td>2px <code>focus</code> (the 1px border plus a 1px inset outline: the text does not move)</td><td><code>action</code></td><td>unchanged, with the caret</td></tr>
     <tr><td>Error</td><td>1px <code>danger</code> at rest and on hover, 2px with focus</td><td><code>danger</code></td><td>unchanged; the message below is <code>danger</code></td></tr>
@@ -154,7 +154,7 @@ Disabled wins over error. Only colours transition, with `motion-duration-fast` (
 - **Label: a short noun phrase in sentence case, without a colon:** **Message**, **Delivery instructions**, **Reason for the return**.
 - **Helper text: what the user needs while writing:** **Describe the problem and what you expected.**, **Visible to the courier. Do not include door codes.**
 - **Error text: what went wrong and how to fix it:** **Tell us a bit more: what is broken, and how?**, not **Invalid input**.
-- **Placeholder: an example, or nothing.** Start it with **For example,**: the placeholder colour (`text-muted`) is close to a typed value, most of all in the dark theme ([#95](https://github.com/maikel-bakker/kpz-design-system/issues/95)).
+- **Placeholder: an example, or nothing.** Start it with **For example,**: the placeholder colour (`text-placeholder`) is close to a typed value in the light theme (1.83:1 between the two).
 - **Length limits:** say them in the helper text (**At most 280 characters.**). A live character counter is not built in yet ([#90](https://github.com/maikel-bakker/kpz-design-system/issues/90)); the React adapter story shows one made from `helper`.
 - Long labels, helper and error text wrap; long words break. Text longer than the field scrolls inside it.
 
@@ -201,7 +201,7 @@ Light theme:
     <tr><td>Hover outline, value and label: <code>text</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>16.65 / 17.07 / 14.85 / 13.94:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Focus outline: <code>focus</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>6.28 / 6.44 / 5.60 / 5.26:1</td><td>3:1 pass</td></tr>
     <tr><td>Focused label: <code>action</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>6.28 / 6.44 / 5.60 / 5.26:1</td><td>4.5:1 pass</td></tr>
-    <tr><td>Placeholder and helper: <code>text-muted</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>9.11 / 9.34 / 8.13 / 7.63:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Placeholder (<code>text-placeholder</code>, the same tone in light) and helper: <code>text-muted</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>9.11 / 9.34 / 8.13 / 7.63:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Error outline, label and message: <code>danger</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>6.38 / 6.54 / 5.69 / 5.34:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Disabled value and label: <code>text-disabled</code> on <code>canvas</code></td><td>3.09:1</td><td>Exempt (disabled)</td></tr>
   </tbody>
@@ -220,14 +220,15 @@ Dark theme:
     <tr><td>Hover outline, value and label: <code>text</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>14.35 / 14.90 / 12.57 / 11.08:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Focus outline: <code>focus</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>10.91 / 11.33 / 9.56 / 8.42:1</td><td>3:1 pass</td></tr>
     <tr><td>Focused label: <code>action</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>10.91 / 11.33 / 9.56 / 8.42:1</td><td>4.5:1 pass</td></tr>
-    <tr><td>Placeholder and helper: <code>text-muted</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>10.91 / 11.33 / 9.56 / 8.42:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Helper: <code>text-muted</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>10.91 / 11.33 / 9.56 / 8.42:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Placeholder: <code>text-placeholder</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>5.87 / 6.10 / 5.14 / 4.53:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Error outline, label and message: <code>danger</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>10.89 / 11.31 / 9.54 / 8.41:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Disabled value and label: <code>text-disabled</code> on <code>canvas</code></td><td>4.08:1</td><td>Exempt (disabled)</td></tr>
   </tbody>
 </table>
 </div>
 
-The disabled outline (`border`) is decorative and exempt with the disabled control. Placeholder and typed value are close in lightness in the dark theme (1.32:1 between the two); see [#95](https://github.com/maikel-bakker/kpz-design-system/issues/95).
+The disabled outline (`border`) is decorative and exempt with the disabled control. Placeholder and typed value are 1.83:1 apart in light and 2.44:1 in dark ([#95](https://github.com/maikel-bakker/kpz-design-system/issues/95)).
 
 ## HTML/CSS usage
 
@@ -466,9 +467,9 @@ Per field, set `rows` and `max-rows` (or, in the HTML/CSS layer, `--kpzi-textare
 
 - **External labels.** Whether a page `<label for>` pointing at a KPZI control should name its inner control. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
 - **Character counter.** A live counter for `maxlength`, shared with the text field. [#90](https://github.com/maikel-bakker/kpz-design-system/issues/90)
-- **Placeholder colour.** Whether placeholders get their own colour, distinct from a typed value in dark. [#95](https://github.com/maikel-bakker/kpz-design-system/issues/95)
 
 ## Resolved decisions
 
 - **2026-12-19: Browser support.** KPZI supports Baseline widely available browsers, so auto-grow (`field-sizing`) stays a progressive enhancement with the fixed `rows` height as its fallback, and the tests run in Chromium, Firefox and WebKit. [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)
 - **2026-12-19, errors come from the app.** A KPZI form control shows an error only when the app sets `error`. Native constraints (`required`, `minlength`, the input type) still block submission and set `validity`, but never turn the field red or announce on their own, and the field is not marked invalid until `error` is set. Recommended: validate on submit, move focus to the first invalid field, then update errors live as each field is fixed (see the [validation pattern](?path=/docs/components-text-field--textfield)). [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)
+- **2026-12-20, placeholder colour.** Placeholders use the new `text-placeholder` colour. Light keeps the `text-muted` tone; dark is `#938F99`, which passes 4.5:1 on every surface (4.53:1 on `surface-overlay`) and sits 2.44:1 from a typed value instead of 1.32:1, so an empty field no longer looks filled. Starting the placeholder with **For example,** stays the content rule. [#95](https://github.com/maikel-bakker/kpz-design-system/issues/95)

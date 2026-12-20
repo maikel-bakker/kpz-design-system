@@ -96,7 +96,7 @@ Inverse colours flip the page: a dark container in the light theme and a light o
 Hover and pressed work differently for filled and transparent controls:
 
 - **Filled controls** step their fill to a solid tone: the primary button to `action-hover`, then `action-active`; the danger button to `danger-hover`, then `danger-active`. The fill is the control, so its states have exact colours.
-- **Transparent controls** (secondary and tertiary buttons, and later menu items, list rows and icon buttons) lay their content colour over whatever is behind them, at `--kpzi-state-layer-hover` (8%) or `--kpzi-state-layer-pressed` (12%), as in M3. The cue is equally visible on every surface.
+- **Transparent controls** (secondary and tertiary buttons, and later menu items, list rows and icon buttons) lay their content colour over whatever is behind them, at `--kpzi-state-layer-hover` (8%) or `--kpzi-state-layer-pressed` (12%), as in M3. The cue is equally visible on every surface. Controls that draw a state layer on focus (checkbox, radio, switch, chip) use `--kpzi-state-layer-focus` (10%) together with the focus ring.
 
 ```css
 .my-row:hover {

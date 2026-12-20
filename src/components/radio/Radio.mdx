@@ -87,7 +87,7 @@ import * as RadioStories from './KpziRadio.stories';
     <tr><td>Selected</td><td><code>action</code> outline and 10px <code>action</code> dot (scales in)</td><td><code>text</code></td></tr>
     <tr><td>Hover</td><td>40px circle of <code>action</code> at 8% (<code>state-layer-hover</code>) behind the radio. Hovering the label counts.</td><td>unchanged</td></tr>
     <tr><td>Pressed</td><td>The circle at 12% (<code>state-layer-pressed</code>)</td><td>unchanged</td></tr>
-    <tr><td>Focus visible</td><td>The circle at 8% plus a 3px <code>focus-ring-color</code> ring around it, no offset, on <code>:focus-visible</code> only</td><td>unchanged</td></tr>
+    <tr><td>Focus visible</td><td>The circle at 10% (<code>state-layer-focus</code>) plus a 3px <code>focus-ring-color</code> ring around it, no offset, on <code>:focus-visible</code> only</td><td>unchanged</td></tr>
     <tr><td>Error (group)</td><td><code>danger</code> outline and dot; hover, pressed and focus circles use <code>danger</code></td><td><code>text</code>; the message is <code>danger</code></td></tr>
     <tr><td>Disabled radio</td><td><code>text-disabled</code> outline and dot, no state layer</td><td><code>text-disabled</code></td></tr>
     <tr><td>Disabled group</td><td>Every radio disabled</td><td>Legend and labels <code>text-disabled</code></td></tr>
@@ -446,7 +446,7 @@ Style the radios by overriding component tokens, not by targeting the internals.
 </table>
 </div>
 
-The 2px outline is derived from `border-width-thin` and the 10px dot is half the radio size, because KPZI has no 2px border-width or 10px size token.
+The 2px outline is `border-width-thick`. The 10px dot is half the radio size, because KPZI has no 10px size token.
 
 ## Known limitations
 
@@ -472,3 +472,5 @@ The 2px outline is derived from `border-width-thin` and the 10px dot is half the
 ## Resolved decisions
 
 - **2026-12-19, errors come from the app.** A KPZI form control shows an error only when the app sets `error`. Native constraints (`required`, `minlength`, the input type) still block submission and set `validity`, but never turn the field red or announce on their own, and the field is not marked invalid until `error` is set. Recommended: validate on submit, move focus to the first invalid field, then update errors live as each field is fixed (see the [validation pattern](?path=/docs/components-text-field--textfield)). [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)
+- **2026-12-20, 2px outline tokens.** The 2px outline uses the new `border-width-thick` token instead of `calc()` on `border-width-thin`. [#82](https://github.com/maikel-bakker/kpz-design-system/issues/82)
+- **2026-12-20, focus state layer.** Focus shows the state layer at the new `state-layer-focus` opacity (0.10, as in M3) instead of the hover opacity (0.08), with the focus ring unchanged. Hovered and focused at once shows the hover layer. [#83](https://github.com/maikel-bakker/kpz-design-system/issues/83)
