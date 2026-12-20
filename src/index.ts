@@ -15,4 +15,5 @@ export * from './components/textarea';
 export * from './components/progress';
 export * from './components/tabs';
 export * from './components/chip';
+export * from './components/popover';
 export * from './components/tooltip';
