@@ -149,14 +149,14 @@ export class KpziTextFieldObject extends KpziComponentObject<KpziTextField> {
     return this.host.form;
   }
 
-  /** True when focus is in the input itself (not only on the host). */
-  get isInputFocused(): boolean {
-    return this.shadow.activeElement === this.input;
+  /** Computed colour of the field's outline (the input's `border-color`). */
+  get outlineColor(): string {
+    return getComputedStyle(this.input).borderTopColor;
   }
 
-  /** True when the input shows the focus outline (`:focus-visible`). */
-  get isFocusVisible(): boolean {
-    return this.input.matches(':focus-visible');
+  /** Focus is delegated to the inner input: `isFocused` and `isFocusVisible` check it. */
+  protected override get focusTarget(): Element {
+    return this.input;
   }
 
   /** The selected range of the text, `[start, end]`. */
@@ -229,6 +229,9 @@ export class KpziTextFieldObject extends KpziComponentObject<KpziTextField> {
    * roots. The host's re-dispatch of the native event is what this exercises.
    */
   async commit(): Promise<void> {
+    // No user action fires this \`change\` in a test (see above), so it is dispatched by hand; it
+    // is not an input event and moves no focus. Typing itself goes through user-event.
+    // eslint-disable-next-line no-restricted-syntax
     this.input.dispatchEvent(new Event('change', { bubbles: true }));
     await this.blur();
   }

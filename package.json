@@ -1,6 +1,6 @@
 {
   "name": "@kpzi/design-system",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Karpouzi (KPZI): a code-first design system of Web Components, semantic tokens and CSS, with React adapters.",
   "license": "MIT",
   "author": "Maikel Bakker",
@@ -141,7 +141,39 @@
     "./components.css": "./dist/css/components.css",
     "./custom-elements.json": "./dist/custom-elements.json",
     "./tokens.json": "./dist/tokens.json",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./snackbar": {
+      "types": "./dist/types/components/snackbar/index.d.ts",
+      "default": "./dist/snackbar.js"
+    },
+    "./snackbar/react": {
+      "types": "./dist/types/components/snackbar/react.d.ts",
+      "default": "./dist/snackbar-react.js"
+    },
+    "./tooltip": {
+      "types": "./dist/types/components/tooltip/index.d.ts",
+      "default": "./dist/tooltip.js"
+    },
+    "./tooltip/react": {
+      "types": "./dist/types/components/tooltip/react.d.ts",
+      "default": "./dist/tooltip-react.js"
+    },
+    "./popover": {
+      "types": "./dist/types/components/popover/index.d.ts",
+      "default": "./dist/popover.js"
+    },
+    "./popover/react": {
+      "types": "./dist/types/components/popover/react.d.ts",
+      "default": "./dist/popover-react.js"
+    },
+    "./menu": {
+      "types": "./dist/types/components/menu/index.d.ts",
+      "default": "./dist/menu.js"
+    },
+    "./menu/react": {
+      "types": "./dist/types/components/menu/react.d.ts",
+      "default": "./dist/menu-react.js"
+    }
   },
   "module": "./dist/index.js",
   "types": "./dist/types/index.d.ts",
@@ -185,7 +217,15 @@
     "./dist/tabs.js",
     "./dist/tabs-react.js",
     "./dist/chip.js",
-    "./dist/chip-react.js"
+    "./dist/chip-react.js",
+    "./dist/snackbar.js",
+    "./dist/snackbar-react.js",
+    "./dist/tooltip.js",
+    "./dist/tooltip-react.js",
+    "./dist/popover.js",
+    "./dist/popover-react.js",
+    "./dist/menu.js",
+    "./dist/menu-react.js"
   ],
   "engines": {
     "node": ">=20"
@@ -211,9 +251,10 @@
     "size": "size-limit",
     "tokens": "node scripts/build-tokens.mjs",
     "icons": "node scripts/build-icons.mjs",
-    "lint": "npm run lint-tokens && npm run lint-icons && npm run lint-js && npm run lint-css && npm run format-check",
+    "lint": "npm run lint-tokens && npm run lint-icons && npm run lint-a11y && npm run lint-js && npm run lint-css && npm run format-check",
     "lint-tokens": "node scripts/build-tokens.mjs --check",
     "lint-icons": "node scripts/build-icons.mjs --check",
+    "lint-a11y": "node scripts/check-a11y-exceptions.mjs",
     "lint-js": "eslint .",
     "lint-css": "stylelint \"**/*.css\"",
     "lint-fix": "npm run tokens && npm run icons && eslint . --fix && stylelint \"**/*.css\" --fix && prettier --write .",

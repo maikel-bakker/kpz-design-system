@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 import type { Mock } from 'storybook/test';
-import { inTheme } from '../../testing';
+import { inTheme, tokenColor } from '../../testing';
 import '../button/index';
 import type {} from '../button/jsx';
 import { KpziButtonObject } from '../button/kpzi-button.object';
@@ -106,14 +106,16 @@ const labelFocusesInput: Story = {
     await step('Clicking the label focuses the input', async () => {
       await field.clickLabel();
       await expect(field.isFocused).toBe(true);
-      await expect(field.isInputFocused).toBe(true);
     });
 
     await step('Keyboard focus lands on the input and shows the focus outline', async () => {
       await field.blur();
       await field.focus();
-      await expect(field.isInputFocused).toBe(true);
+      await expect(field.isFocused).toBe(true);
       await expect(field.isFocusVisible).toBe(true);
+      // Rendered output; waitFor rides out the outline's colour transition.
+      const focusOutline = tokenColor(field.host, '--kpzi-text-field-outline-focus');
+      await waitFor(() => expect(field.outlineColor).toBe(focusOutline));
     });
   },
 };
@@ -437,7 +439,7 @@ const disabledAndReadonly: Story = {
     await step('Read-only is focusable and submitted, but typing does not change it', async () => {
       await expect(readonly.isReadOnly).toBe(true);
       await readonly.focus();
-      await expect(readonly.isInputFocused).toBe(true);
+      await expect(readonly.isFocused).toBe(true);
       await readonly.type('9');
       await expect(readonly.value).toBe('KPZI-2048');
       await expect(args.onInput).not.toHaveBeenCalled();

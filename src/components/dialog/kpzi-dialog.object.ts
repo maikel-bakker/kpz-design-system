@@ -10,16 +10,6 @@ import { KPZI_DIALOG_TAG } from './index';
 import type { KpziDialog } from './kpzi-dialog';
 
 /**
- * The focused element, following focus into open shadow roots: the element a keyboard user is
- * on, rather than the shadow host `document.activeElement` stops at.
- */
-export function deepActiveElement(root: Document | ShadowRoot = document): Element | null {
-  let active = root.activeElement;
-  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
-  return active;
-}
-
-/**
  * Component object for `<kpzi-dialog>` (see `src/testing/kpzi-component-object.ts` and
  * `.agents/skills/interaction-testing/SKILL.md`). Queries and actions only; no assertions.
  *
@@ -151,22 +141,13 @@ export class KpziDialogObject extends KpziComponentObject<KpziDialog> {
     return this.host.returnValue;
   }
 
-  /** The element keyboard focus is on, followed into shadow roots. */
-  get focusedElement(): Element | null {
-    return deepActiveElement();
-  }
-
   /**
-   * True when focus is inside the dialog: on its slotted content (including inside the shadow
-   * root of a slotted component, such as a `<kpzi-button>`) or in its own shadow root.
+   * The inner `<dialog>`: it takes focus itself when nothing inside is focusable. `containsFocus`
+   * (from the base) is true while focus is anywhere inside the dialog, including inside the shadow
+   * root of a slotted component such as a `<kpzi-button>`.
    */
-  get containsFocus(): boolean {
-    let node: Node | null = deepActiveElement();
-    while (node) {
-      if (node === this.host) return true;
-      node = node instanceof ShadowRoot ? node.host : node.parentNode;
-    }
-    return false;
+  protected override get focusTarget(): Element {
+    return this.dialog;
   }
 
   /** The content wrapper around the default slot (CSS part `content`). */

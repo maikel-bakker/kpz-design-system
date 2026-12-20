@@ -1,0 +1,273 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as PopoverStories from './KpziPopover.stories';
+
+<Meta of={PopoverStories} />
+
+# Popover
+
+**Status:** Draft. A popover is a non-modal surface anchored to a trigger. It holds richer content than a tooltip: a short explanation with a link (a toggletip, "What's this?"), or a small form or set of actions that doesn't justify a dialog. It opens when the user clicks or activates the trigger with the keyboard, never on hover. Escape or a click outside closes it, and it doesn't block the page.
+
+It comes in three layers:
+
+- the `.kpzi-popover` HTML/CSS classes, on a native `popover` element;
+- the `<kpzi-popover>` Web Component, built on the native Popover API (`popover="auto"`) and anchored with CSS anchor positioning;
+- the `KpziPopover` React adapter.
+
+<Canvas of={PopoverStories.Playground} />
+
+<Controls of={PopoverStories.Playground} />
+
+## When to use
+
+- A toggletip: an info button next to a label or a figure that explains it in a sentence or two, maybe with a link.
+- Content with a link or an action that a tooltip can't hold, because tooltips can't take focus.
+- A small form or choice tied to one control, such as renaming an item or picking a text size, when a dialog would be too heavy.
+
+## When not to use
+
+- **One line of help on hover or focus:** use a Tooltip.
+- **A list of actions or options:** use a Menu.
+- **A task that must block the page, or a decision the user has to make:** use a [Dialog](?path=/docs/components-dialog--dialog).
+- **Content users need to keep while they work elsewhere:** put it in the page. A popover closes as soon as the user clicks outside it.
+
+### Anti-patterns
+
+- Opening a popover on hover. Hover isn't a click, touch users can't trigger it, and it would have to meet WCAG 1.4.13.
+- Putting the only copy of important information in a popover. Users have to find the trigger and open it first.
+- A long form or many steps in a popover. Use a dialog or a page instead.
+- Nesting popovers several levels deep.
+- An icon-only trigger without a name. The trigger needs an accessible name, such as "About auto-archive", not "Info".
+
+## Anatomy
+
+| Part      | Element                                                             | Required    | Notes                                                                                                                        |
+| --------- | ------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Trigger   | `slot="trigger"`, or the element `for` names                        | Yes         | A native `<button>`, `<kpzi-button>` or `<kpzi-icon-button>`. Prefer the native button for now ([#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)). |
+| Container | `.kpzi-popover` (part `popover`)                                    | Yes         | `role="dialog"`, `surface-overlay`, elevation 2, medium radius, `space.4` padding. Up to 320px wide.                           |
+| Heading   | `.kpzi-popover__heading` (part `heading`), from `heading`           | Recommended | An `<h2>` in the title type role. It gives the popover its accessible name; without it, set `label`.                           |
+| Body      | `.kpzi-popover__body` (part `body`), the default slot               | Yes         | Supporting text in the body type role, in `text-muted`. Links, a short form.                                                  |
+| Actions   | `.kpzi-popover__actions` (part `actions`), the `actions` slot       | No          | Tertiary (text) buttons, aligned to the inline end. Hidden when the slot is empty.                                            |
+
+## Variants
+
+There is one variant. Use `placement` to choose where the popover sits:
+
+- **Side:** `block-end`, `block-start`, `inline-end` or `inline-start`.
+- **Alignment:** `start`, `center` or `end`.
+
+The default is `block-end-start`: below the trigger, aligned to its start edge.
+
+<Canvas of={PopoverStories.Placements} />
+
+## States
+
+- **Closed:** only the trigger shows. On a native trigger, `aria-expanded="false"`.
+- **Open:** the popover is in the top layer, next to the trigger. `open` is set on the host, and on a native trigger `aria-expanded="true"`.
+- **Focused container:** a popover with nothing focusable inside takes focus itself. It shows the focus ring just inside its edge.
+
+Both themes come from the tokens. In dark, the `surface-overlay` tone carries the elevation, where the shadow barely shows.
+
+<Canvas of={PopoverStories.Open} />
+
+## Behaviour
+
+- **Opening.** A click on the trigger, or <kbd>Enter</kbd> or <kbd>Space</kbd> on it, toggles the popover. So do `show()`, `hide()`, `toggle()` and the `open` property. Opening another `popover="auto"` closes this one.
+- **Focus on open.** Focus moves into the popover: to an `autofocus` element, else the first focusable element in the body or actions, else the container. This is provisional while [#167](https://github.com/maikel-bakker/kpz-design-system/issues/167) is open. A popover that is already open when it connects (markup with `open`) doesn't take focus.
+- **Closing.** <kbd>Escape</kbd> closes it, and so do a click outside, a second click on the trigger and `hide()`. If focus was in the popover, it goes back to the trigger. A click that moves focus to another control leaves focus on that control. <kbd>Escape</kbd> that a control inside already handled doesn't close the popover: for example, a menu open inside it closes first.
+- **Tab.** There is no focus trap. When the trigger is wrapped, the popover's content comes right after the trigger in Tab order. Tabbing out leaves the popover open. This is provisional while [#168](https://github.com/maikel-bakker/kpz-design-system/issues/168) is open.
+- **Placement.** The popover is anchored to its trigger. If it doesn't fit in the viewport, it flips to the other side, the other alignment or both. It is as wide as its content, up to 320px, and never wider than the viewport minus `space.2` on each side. Placement follows the text direction.
+- **Events.** `toggle` (a `ToggleEvent` with `newState` `open` or `closed`) fires on the host after each change.
+
+### Trigger: wrap or `for`
+
+A popover finds its trigger in one of two ways. This is the same for every overlay (foundations: "Overlay triggers", [#142](https://github.com/maikel-bakker/kpz-design-system/issues/142)).
+
+- **Wrap (default):** the trigger is a child with `slot="trigger"`. No ids are needed. The host takes no box of its own (`display: contents`).
+- **`for="<id>"`:** names a trigger in the popover's own tree scope, like `<label for>`. Use it when a wrapper would break a flex or grid layout, as in a toolbar. The host itself then becomes the popover. If the host has an `id`, the trigger also gets `aria-controls`.
+
+If the popover has both, the slotted trigger wins.
+
+<Canvas of={PopoverStories.ForAttribute} />
+
+## Content
+
+- **Heading:** a short noun phrase in sentence case, with no end punctuation, such as "Shared drafts". Leave it out of a one-sentence toggletip, and set `label` instead.
+- **Body:** one to three short sentences. Say what the thing is or does, then link to more if needed.
+- **Actions:** at most two text buttons, with specific verbs such as "Learn more" or "Save". The popover closes on an outside click, so don't rely on a "Close" action.
+- **Long content** wraps within the 320px width. A popover taller than the viewport scrolls.
+
+<Canvas of={PopoverStories.Toggletip} />
+
+<Canvas of={PopoverStories.LongContent} />
+
+## Responsive
+
+The popover keeps its 320px maximum width at every size, and shrinks to the viewport minus a margin on narrow screens. Near an edge it flips instead of being clipped.
+
+<Canvas of={PopoverStories.ViewportEdges} />
+
+## Accessibility
+
+The popover is a non-modal `role="dialog"`, named by its heading or `label`. Opening it moves focus into it. <kbd>Escape</kbd> returns focus to the trigger. A native trigger gets `aria-expanded`. A `<kpzi-button>` trigger can't get it yet ([#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)). The heading and body text are 13.94:1 and 7.63:1 on `surface-overlay` in light, and 11.08:1 and 8.42:1 in dark.
+
+The **[Popover accessibility](?path=/docs/components-popover-accessibility--docs)** page has the full record: keyboard and screen-reader behaviour, the WCAG 2.2 mapping with evidence, the contrast record for both themes, consumer responsibilities, the testing record and known gaps.
+
+## HTML/CSS usage
+
+<Canvas of={PopoverStories.HtmlCss} />
+
+Native `popovertarget` handles opening, closing, light dismiss and the top layer with no JavaScript. Browsers expose the trigger's expanded state themselves, so don't hard-code `aria-expanded`. The browser centres a popover in the viewport, so anchor it yourself with CSS anchor positioning. Without that, it stays centred.
+
+```html
+<button class="kpzi-button" id="drafts-trigger" popovertarget="drafts-info">What's this?</button>
+<div class="kpzi-popover" id="drafts-info" popover role="dialog" aria-labelledby="drafts-title">
+  <h2 class="kpzi-popover__heading" id="drafts-title">Shared drafts</h2>
+  <div class="kpzi-popover__body">Drafts in a shared folder are visible to everyone in it.</div>
+  <div class="kpzi-popover__actions">
+    <button class="kpzi-button kpzi-button--tertiary">Learn more</button>
+  </div>
+</div>
+```
+
+```css
+#drafts-trigger {
+  anchor-name: --drafts;
+}
+#drafts-info {
+  position-anchor: --drafts;
+  inset: auto;
+  margin: 0;
+  inset-block-start: calc(anchor(end) + var(--kpzi-space-1));
+  inset-inline-start: anchor(start);
+  position-try-fallbacks: flip-block, flip-inline;
+}
+```
+
+In this layer, focus on open is the browser's: it stays on the trigger unless an element inside has `autofocus`.
+
+## Web Component usage
+
+```js
+import '@kpzi/design-system/popover';
+```
+
+```html
+<kpzi-popover heading="Shared drafts">
+  <button slot="trigger" class="kpzi-button">What's this?</button>
+  Drafts in a shared folder are visible to everyone in the folder.
+  <kpzi-button slot="actions" variant="tertiary">Learn more</kpzi-button>
+</kpzi-popover>
+
+<!-- When a wrapper would break the layout -->
+<button class="kpzi-button" id="size-trigger">Text size</button>
+<kpzi-popover heading="Text size" for="size-trigger" id="size-popover">…</kpzi-popover>
+```
+
+## React usage
+
+```jsx
+import { KpziPopover } from '@kpzi/design-system/popover/react';
+
+<KpziPopover heading="Shared drafts">
+  <button slot="trigger" className="kpzi-button">
+    What's this?
+  </button>
+  Drafts in a shared folder are visible to everyone in the folder.
+</KpziPopover>;
+```
+
+<Canvas of={PopoverStories.ReactAdapter} />
+
+## API
+
+### Attributes and properties
+
+| Attribute   | Property    | Type                                    | Default             | Notes                                                                                                                 |
+| ----------- | ----------- | --------------------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `for`       | `for`       | string                                  | `''`                | Trigger id in the same tree scope. A slotted trigger wins. With `for`, the host is the popover.                        |
+| `heading`   | `heading`   | string                                  | `''`                | Visible `<h2>` and accessible name.                                                                                   |
+| `label`     | `label`     | string                                  | `''`                | Accessible name when there is no heading (`aria-label` on the container).                                             |
+| `placement` | `placement` | `<side>-<alignment>`, 12 values         | `'block-end-start'` | Side `block-end`, `block-start`, `inline-end` or `inline-start`, alignment `start`, `center` or `end`. Flips to fit. Invalid values fall back to the default. |
+| `open`      | `open`      | boolean                                 | `false`             | Reflects. Set to open or close; removed when the popover closes any other way.                                        |
+| —           | `trigger`   | `HTMLElement \| null` (read-only)       | —                   | The trigger found.                                                                                                    |
+
+### Methods
+
+- `show()`: opens the popover.
+- `hide()`: closes it.
+- `toggle(force?)`: opens it when it is closed and closes it when it is open. `force` picks one.
+
+### Slots
+
+- `trigger`: the control that opens the popover.
+- Default: the body.
+- `actions`: text buttons.
+
+### CSS parts
+
+- `trigger`: the wrapper around the trigger slot (the anchor in wrap mode).
+- `popover`: the container.
+- `heading`.
+- `body`.
+- `actions`.
+
+### Events
+
+- `toggle`: a `ToggleEvent` (`newState`, `oldState`) after the popover opens or closes. It doesn't bubble.
+
+### Exports
+
+- From `@kpzi/design-system/popover`: `KpziPopover`, `KPZI_POPOVER_TAG`, `KPZI_POPOVER_DEFAULT_PLACEMENT`, `POPOVER_PLACEMENTS`, and the `KpziPopoverPlacement` type.
+- From `@kpzi/design-system/popover/react`: `KpziPopover` and `KpziPopoverProps`.
+
+## Styling hooks
+
+The component tokens alias semantic tokens:
+
+| Token                                                           | Value                                           |
+| --------------------------------------------------------------- | ----------------------------------------------- |
+| `--kpzi-popover-padding`                                        | `space.4` (16px)                                |
+| `--kpzi-popover-gap`                                            | `space.1`: heading to body                      |
+| `--kpzi-popover-actions-margin`, `--kpzi-popover-actions-gap`   | `space.3`, `space.2`                            |
+| `--kpzi-popover-viewport-margin`                                | `space.2`                                       |
+| `--kpzi-popover-radius`                                         | `radius.md`                                     |
+| `--kpzi-popover-border-width`, `--kpzi-popover-border`          | `border-width.thin`, `transparent` (drawn in forced colours) |
+| `--kpzi-popover-elevation`                                      | `elevation.2`                                   |
+| `--kpzi-popover-background`                                     | `surface-overlay`                               |
+| `--kpzi-popover-heading`, `--kpzi-popover-heading-text`         | `type.title`, `text`                            |
+| `--kpzi-popover-body`, `--kpzi-popover-body-text`               | `type.body`, `text-muted`                       |
+| `--kpzi-popover-enter-duration`, `--kpzi-popover-enter-easing`  | `motion.duration.normal`, `standard-enter`      |
+| `--kpzi-popover-exit-duration`, `--kpzi-popover-exit-easing`    | `motion.duration.fast`, `standard-exit`         |
+| `--kpzi-popover-focus-ring-color`, `--kpzi-popover-focus-ring-width` | `focus.ring-color`, `focus.ring-width`     |
+
+The maximum width (320px) is composed from `space.10`, because 320px is not on the `overlay-width` scale ([#180](https://github.com/maikel-bakker/kpz-design-system/issues/180)).
+
+## Light and dark
+
+<Canvas of={PopoverStories.Themes} />
+
+## Known limitations
+
+- **No `aria-controls` when wrapping.** An idref can't point from the trigger in the light DOM into the popover's shadow root. Screen readers still get `aria-expanded` and the focus move. With `for`, set an `id` on the host to get `aria-controls`.
+- **KPZI button triggers don't expose `aria-expanded`** ([#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)). The popover opens, closes and returns focus the same way, but the button doesn't announce its expanded state. Use a native `<button class="kpzi-button">` or `<button class="kpzi-icon-button">` until #166 is settled.
+- **No viewport fallback when nothing fits.** If neither the preferred placement nor a flip fits (a very narrow or short viewport), part of the popover falls outside the viewport and can't be scrolled into view. The fix belongs in the shared anchor helper for every overlay.
+- **Placement needs CSS anchor positioning.** Without it, the popover opens centred in the viewport (the native popover default). The fallback is tracked in [#118](https://github.com/maikel-bakker/kpz-design-system/issues/118).
+- **Wrap mode adds an element.** The host takes no box, but the trigger wrapper is an `inline-flex` box in the flex or grid parent. Use `for` where that matters.
+
+## Related
+
+- [Dialog](?path=/docs/components-dialog--dialog): a modal task or decision.
+- [Button](?path=/docs/components-button--button) and [Icon button](?path=/docs/components-icon-button--iconbutton): triggers and actions.
+- Menu and Tooltip, the other anchored overlays, are being built in iteration 4.
+
+## Open decisions
+
+- Focus on open: into the popover, or stay on the trigger. [#167](https://github.com/maikel-bakker/kpz-design-system/issues/167)
+- Whether Tab out of the popover closes it. [#168](https://github.com/maikel-bakker/kpz-design-system/issues/168)
+- How overlays set `aria-expanded` on a KPZI button trigger. [#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)
+- Maximum width on the `overlay-width` scale (320px is not a step). [#180](https://github.com/maikel-bakker/kpz-design-system/issues/180)
+- Heading level of overlay headings. [#171](https://github.com/maikel-bakker/kpz-design-system/issues/171)
+
+## Resolved decisions
+
+- **2026-12-20: Trigger association.** Wrap the trigger in `slot="trigger"` by default, with `for` as the escape hatch (foundations: "Overlay triggers"). [#142](https://github.com/maikel-bakker/kpz-design-system/issues/142)

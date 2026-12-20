@@ -177,14 +177,14 @@ export class KpziSelectObject extends KpziComponentObject<KpziSelect> {
     return this.host.form;
   }
 
-  /** True when focus is in the select itself (not only on the host). */
-  get isSelectFocused(): boolean {
-    return this.shadow.activeElement === this.select;
+  /** Computed colour of the field's outline (the select's `border-color`). */
+  get outlineColor(): string {
+    return getComputedStyle(this.select).borderTopColor;
   }
 
-  /** True when the select shows the focus outline (`:focus-visible`). */
-  get isFocusVisible(): boolean {
-    return this.select.matches(':focus-visible');
+  /** Focus is delegated to the inner select: `isFocused` and `isFocusVisible` check it. */
+  protected override get focusTarget(): Element {
+    return this.select;
   }
 
   // ---- Actions ----

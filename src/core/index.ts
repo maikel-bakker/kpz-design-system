@@ -11,3 +11,13 @@ export type {
   KpziFormValue,
   KpziNativeControl,
 } from './form-control';
+export { anchorPositioningHostStyles, anchorPositioningStyles, positionAnchor } from './anchor';
+export type {
+  KpziAnchorAlignment,
+  KpziAnchorDisposer,
+  KpziAnchorOptions,
+  KpziAnchorPlacement,
+  KpziAnchorSide,
+} from './anchor';
+export { OverlayTriggerController } from './overlay-trigger';
+export type { KpziOverlayTriggerMode, KpziOverlayTriggerOptions } from './overlay-trigger';

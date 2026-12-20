@@ -96,7 +96,7 @@ The helper and error text sit after the `<label>`, not inside it: they are not p
     <tr><td>On</td><td><code>action</code> fill and outline</td><td>24px <code>on-action</code>, inline end</td><td><code>text</code></td></tr>
     <tr><td>Hover</td><td>unchanged</td><td>40px circle of <code>action</code> at 8% (<code>state-layer-hover</code>) around the handle; off, the handle turns <code>text-muted</code>. Hovering the label text counts.</td><td>unchanged</td></tr>
     <tr><td>Pressed</td><td>unchanged</td><td>The circle at 12% (<code>state-layer-pressed</code>); the handle grows to 28px</td><td>unchanged</td></tr>
-    <tr><td>Focus visible</td><td>unchanged</td><td>The circle at 8%, plus a 3px <code>focus-ring-color</code> ring around the whole track with a 2px offset, on <code>:focus-visible</code> only; off, the handle turns <code>text-muted</code></td><td>unchanged</td></tr>
+    <tr><td>Focus visible</td><td>unchanged</td><td>The circle at 10% (<code>state-layer-focus</code>), plus a 3px <code>focus-ring-color</code> ring around the whole track with a 2px offset, on <code>:focus-visible</code> only; off, the handle turns <code>text-muted</code></td><td>unchanged</td></tr>
     <tr><td>Error</td><td>Off: <code>danger</code> outline. On: <code>danger</code> fill and outline.</td><td>Off: <code>danger</code>. On: <code>on-danger</code>. The circles use <code>danger</code>.</td><td><code>text</code>; the error message below is <code>danger</code></td></tr>
     <tr><td>Disabled</td><td>Off: no fill, <code>text-disabled</code> outline. On: <code>text-disabled</code> fill.</td><td>Off: <code>text-disabled</code>. On: <code>surface</code>. No state layer.</td><td><code>text-disabled</code></td></tr>
   </tbody>
@@ -439,7 +439,7 @@ Style the switch by overriding component tokens, not by targeting the internals.
 </table>
 </div>
 
-The track width (track height + travel, 52px), the pressed handle (selected handle + `space-1`, 28px) and the 2px outline (`border-width-thin` × 2) are derived in `switch.css`, because KPZI has no tokens for those values.
+The track width (track height + travel, 52px) and the pressed handle (selected handle + `space-1`, 28px) are derived in `switch.css`, because KPZI has no tokens for those values. The 2px outline is `border-width-thick`.
 
 ## Known limitations
 
@@ -458,11 +458,11 @@ The track width (track height + travel, 52px), the pressed handle (selected hand
 
 ## Open decisions
 
-- **2px outline token.** The track's 2px outline uses `calc()` on `border-width-thin`. [#82](https://github.com/maikel-bakker/kpz-design-system/issues/82)
-- **Focus state layer.** Focus reuses the hover opacity (0.08); M3 uses 0.10. [#83](https://github.com/maikel-bakker/kpz-design-system/issues/83)
 - **External labels.** [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
 - **Enter submits the form.** [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
 
 ## Resolved decisions
 
 - **2026-12-19, errors come from the app.** A KPZI form control shows an error only when the app sets `error`. Native constraints (`required`, `minlength`, the input type) still block submission and set `validity`, but never turn the field red or announce on their own, and the field is not marked invalid until `error` is set. Recommended: validate on submit, move focus to the first invalid field, then update errors live as each field is fixed (see the [validation pattern](?path=/docs/components-text-field--textfield)). [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)
+- **2026-12-20, 2px outline tokens.** The 2px outline uses the new `border-width-thick` token instead of `calc()` on `border-width-thin`. [#82](https://github.com/maikel-bakker/kpz-design-system/issues/82)
+- **2026-12-20, focus state layer.** Focus shows the state layer at the new `state-layer-focus` opacity (0.10, as in M3) instead of the hover opacity (0.08), with the focus ring unchanged. Hovered and focused at once shows the hover layer. [#83](https://github.com/maikel-bakker/kpz-design-system/issues/83)

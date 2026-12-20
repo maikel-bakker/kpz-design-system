@@ -13,7 +13,7 @@ import { KpziTextFieldObject } from '../text-field/kpzi-text-field.object';
 import './index';
 import type {} from './jsx';
 import type { KpziDialog as KpziDialogElement } from './kpzi-dialog';
-import { KpziDialogObject, deepActiveElement } from './kpzi-dialog.object';
+import { KpziDialogObject } from './kpzi-dialog.object';
 import { KpziDialog as KpziDialogReact } from './react';
 
 /**
@@ -459,8 +459,8 @@ const autofocusWins: Story = {
     await step('The element with autofocus gets focus when the dialog opens', async () => {
       dialog.host.show();
       const field = KpziTextFieldObject.get(dialog.host, 'File name', options);
-      await expect(field.isInputFocused).toBe(true);
-      await expect(deepActiveElement()).toBe(field.input);
+      await expect(field.isFocused).toBe(true);
+      await expect(dialog.focusedElement).toBe(field.input);
     });
   },
 };

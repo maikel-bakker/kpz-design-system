@@ -145,9 +145,9 @@ export class KpziSwitchObject extends KpziComponentObject<KpziSwitch> {
     return this.host.form;
   }
 
-  /** True when the switch shows the keyboard focus ring (`:focus-visible`). */
-  get isFocusVisible(): boolean {
-    return this.input.matches(':focus-visible');
+  /** Focus is delegated to the inner input: `isFocused` and `isFocusVisible` check it. */
+  protected override get focusTarget(): Element {
+    return this.input;
   }
 
   /** The track's resolved writing direction. */
