@@ -1,0 +1,178 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as MenuStories from './KpziMenu.stories';
+
+<Meta title="Components/Menu/Accessibility" />
+
+# Menu accessibility
+
+**Target:** WCAG 2.2 level AA. **Last reviewed:** 2026-12-20, at implementation: interaction tests and axe in Chromium, Firefox and WebKit, both themes, and a visual review of every story in both themes and right-to-left. No screen-reader or forced-colours pass has been run yet.
+
+This page shows how `<kpzi-menu>` and `<kpzi-menu-item>` work for keyboard, screen-reader, speech-input and low-vision users. The menu follows the APG menu button pattern: keyboard users open it from the trigger, move through the items with the arrow keys or by typing, and leave it with Escape or Tab; focus always comes back to the trigger. It also lists which WCAG success criteria the menu meets, who is responsible for each one, and what evidence backs each claim. For purpose, API and usage, see the [Menu](?path=/docs/components-menu--menu) page.
+
+**How to read the evidence.** Interaction tests (through the component object) and axe checks on every Menu story run on every pull request, in the light and the dark theme; the keyboard and placement tests also run right-to-left. Rows marked **Manual** are the checklist for the accessibility review. Rows marked **Gap** say what is missing.
+
+## Summary
+
+- **Role.** The container is a `<div role="menu">`. Each item is a native `<button>` with the role `menuitem`, `menuitemcheckbox` or `menuitemradio`; the `<kpzi-menu-item>` host has no role, so in the accessibility tree the items are children of the menu. A native `<button>` trigger gets `aria-haspopup="menu"`.
+- **Name.** The menu: `label`, or the trigger's `aria-label`, `label` or text. An item: its label text, followed by its supporting text.
+- **States.** The trigger's `aria-expanded` follows the open state. Checkbox and radio items have `aria-checked`. Disabled items are native `disabled`.
+- **Announcements.** None of its own. Screen readers announce the menu and the focused item when focus moves into it.
+
+## Keyboard
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Key</th><th>Result</th><th>Evidence</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><kbd>Enter</kbd>, <kbd>Space</kbd>, <kbd>ArrowDown</kbd> on the trigger</td><td>Open the menu and focus the first item.</td><td><a href="./?path=/story/components-menu-interaction-tests--trigger-keys-light" target="_top">Trigger keys</a> (also right-to-left)</td></tr>
+    <tr><td><kbd>ArrowUp</kbd> on the trigger</td><td>Opens the menu and focuses the last item.</td><td><a href="./?path=/story/components-menu-interaction-tests--trigger-keys-light" target="_top">Trigger keys</a></td></tr>
+    <tr><td><kbd>ArrowDown</kbd>, <kbd>ArrowUp</kbd></td><td>Next and previous item, wrapping; disabled items are skipped. The same right-to-left: the menu is vertical.</td><td><a href="./?path=/story/components-menu-interaction-tests--arrow-keys-light" target="_top">Arrow keys</a>, <a href="./?path=/story/components-menu-interaction-tests--arrow-keys-rtl-light" target="_top">Arrow keys right-to-left</a></td></tr>
+    <tr><td><kbd>Home</kbd>, <kbd>End</kbd></td><td>First and last item.</td><td><a href="./?path=/story/components-menu-interaction-tests--arrow-keys-light" target="_top">Arrow keys</a></td></tr>
+    <tr><td><kbd>ArrowLeft</kbd>, <kbd>ArrowRight</kbd></td><td>Nothing (no submenus).</td><td><a href="./?path=/story/components-menu-interaction-tests--arrow-keys-light" target="_top">Arrow keys</a></td></tr>
+    <tr><td>A printable character</td><td>The next item whose label starts with it; characters within 500ms build one search; disabled items are skipped.</td><td><a href="./?path=/story/components-menu-interaction-tests--typeahead-light" target="_top">Typeahead</a></td></tr>
+    <tr><td><kbd>Enter</kbd>, <kbd>Space</kbd> on an item</td><td>Activates it. An action or radio item closes the menu and returns focus to the trigger; a checkbox item toggles and the menu stays open.</td><td><a href="./?path=/story/components-menu-interaction-tests--select-action-light" target="_top">Select action</a>, <a href="./?path=/story/components-menu-interaction-tests--checkable-light" target="_top">Checkable</a></td></tr>
+    <tr><td><kbd>Escape</kbd></td><td>Closes the menu; focus returns to the trigger. An enclosing dialog stays open.</td><td><a href="./?path=/story/components-menu-interaction-tests--trigger-keys-light" target="_top">Trigger keys</a>, <a href="./?path=/story/components-menu-interaction-tests--for-trigger-light" target="_top">For trigger</a>. Dialog: <strong>Manual</strong>.</td></tr>
+    <tr><td><kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Closes the menu; focus moves on from the trigger.</td><td>Closing and focus leaving the menu: <a href="./?path=/story/components-menu-interaction-tests--closing-light" target="_top">Closing</a>. Where focus lands: <strong>Manual</strong>, because user-event's <kbd>Tab</kbd> does not follow shadow roots.</td></tr>
+  </tbody>
+</table>
+</div>
+
+## Screen readers
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Situation</th><th>Exposed as</th><th>Evidence</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Trigger, closed (native button)</td><td>Button, its name, <code>aria-haspopup="menu"</code>, <code>aria-expanded="false"</code>.</td><td><a href="./?path=/story/components-menu-interaction-tests--renders-light" target="_top">Renders</a>. Announcement: <strong>Manual</strong>.</td></tr>
+    <tr><td>Trigger, open</td><td><code>aria-expanded="true"</code>.</td><td><a href="./?path=/story/components-menu-interaction-tests--trigger-keys-light" target="_top">Trigger keys</a></td></tr>
+    <tr><td>Trigger is a <code>{'<kpzi-button>'}</code> or <code>{'<kpzi-icon-button>'}</code></td><td>Button and its name only: no popup or expanded state.</td><td><strong>Gap</strong> (<a href="https://github.com/maikel-bakker/kpz-design-system/issues/166">#166</a>), asserted in <a href="./?path=/story/components-menu-interaction-tests--kpzi-triggers-light" target="_top">KPZI triggers</a>.</td></tr>
+    <tr><td>Focus moves into the menu</td><td>Menu with the trigger's name (or <code>label</code>), then the focused item: name, role, and checked state.</td><td>Roles and names: <a href="./?path=/story/components-menu-interaction-tests--renders-light" target="_top">Renders</a>, axe <code>aria-required-parent</code> and <code>aria-required-children</code>. Announcement: <strong>Manual</strong>.</td></tr>
+    <tr><td>Checkbox or radio item toggled</td><td><code>aria-checked</code> changes on the focused item (checkbox items keep focus).</td><td><a href="./?path=/story/components-menu-interaction-tests--checkable-light" target="_top">Checkable</a>. Announcement: <strong>Manual</strong>.</td></tr>
+    <tr><td>Disabled item</td><td>Not reachable with the arrow keys; read as dimmed in a screen reader's browse mode.</td><td><a href="./?path=/story/components-menu-interaction-tests--arrow-keys-light" target="_top">Arrow keys</a>. Browse mode: <strong>Manual</strong>.</td></tr>
+    <tr><td>Item with supporting text</td><td>Name is the label followed by the supporting text ("Rename F2").</td><td><strong>Manual</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+## Focus
+
+Item buttons are out of the Tab order (`tabindex="-1"`); the menu moves focus between them (roving focus), so the menu is one stop. Opening from the keyboard or with a click focuses the first item (the last with ArrowUp); opening with `open` from code does not move focus. Choosing an action or radio item, and Escape, return focus to the trigger; Tab returns it to the trigger and lets the browser move it on. A click outside closes the menu and leaves focus where the click put it.
+
+The focus ring is the 3px `focus` ring, drawn inside the item so the scrolling container never clips it, over an 8% state layer. It shows for keyboard focus only (`:focus-visible`), checked in every keyboard test.
+
+## Motion, display modes and text
+
+- **Reduced motion.** The menu does not animate; only the hover and focus state layers fade in (`motion.duration.fast`, 0ms under reduced motion).
+- **Forced colours.** The container's transparent border becomes visible; the state layers are removed; the system draws the focus ring, the item text and the disabled text (`GrayText`); the checkmark is drawn in `ButtonText` (`GrayText` when disabled). **Manual**: not yet checked in Windows High Contrast.
+- **Text resize and spacing.** Item heights are minimums, labels wrap within the 280px maximum, and the menu scrolls when it is taller than the viewport. **Manual**: 200% zoom and text spacing.
+- **Right-to-left.** Logical properties only: the menu aligns to the trigger's right edge, the checkmark and icon sit on the right, and the supporting text on the left. The checkmark does not mirror. <a href="./?path=/story/components-menu-interaction-tests--placement-rtl-light" target="_top">Placement right-to-left</a>.
+
+## WCAG 2.2 mapping
+
+**Owner** says who makes the criterion hold: **Component** (the component guarantees it), **Shared** (the component provides the means, and you have to use them correctly) or **Consumer** (it depends on your page).
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Criterion</th><th>Level</th><th>Owner</th><th>How it is met</th><th>Evidence</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1.3.1 Info and relationships</td><td>A</td><td>Component</td><td>Menu and item roles, the items inside the menu in the flat tree, and dividers as separators.</td><td><a href="./?path=/story/components-menu-interaction-tests--renders-light" target="_top">Renders</a>, axe <code>aria-required-parent</code>, <code>aria-required-children</code></td></tr>
+    <tr><td>1.3.2 Meaningful sequence</td><td>A</td><td>Shared</td><td>Items are read and navigated in source order. Order them meaningfully.</td><td><a href="./?path=/story/components-menu-interaction-tests--arrow-keys-light" target="_top">Arrow keys</a></td></tr>
+    <tr><td>1.4.1 Use of colour</td><td>A</td><td>Component</td><td>Checked items show a checkmark, not only a colour.</td><td><a href="./?path=/story/components-menu-interaction-tests--checkable-light" target="_top">Checkable</a> (checkmark painted)</td></tr>
+    <tr><td>1.4.3 Contrast (minimum)</td><td>AA</td><td>Component</td><td>Item and supporting text on the menu surface, at rest, hover and pressed, in both themes.</td><td>Contrast record; axe <code>color-contrast</code></td></tr>
+    <tr><td>1.4.4 Resize text</td><td>AA</td><td>Component</td><td>Rem-based type and icons, minimum heights, wrapping labels.</td><td><strong>Manual</strong>: 200% zoom</td></tr>
+    <tr><td>1.4.10 Reflow</td><td>AA</td><td>Component</td><td>At most 280px wide and never wider or taller than the viewport; long menus scroll.</td><td><strong>Manual</strong>: 320px wide viewport</td></tr>
+    <tr><td>1.4.11 Non-text contrast</td><td>AA</td><td>Component</td><td>Focus ring and checkmark against the menu surface, in both themes.</td><td>Contrast record</td></tr>
+    <tr><td>1.4.12 Text spacing</td><td>AA</td><td>Component</td><td>No fixed heights on text.</td><td><strong>Manual</strong></td></tr>
+    <tr><td>1.4.13 Content on hover or focus</td><td>AA</td><td>Component</td><td>The menu opens on activation, not on hover, and stays until it is closed with Escape, Tab, a choice or a click outside.</td><td><a href="./?path=/story/components-menu-interaction-tests--closing-light" target="_top">Closing</a></td></tr>
+    <tr><td>2.1.1 Keyboard</td><td>A</td><td>Component</td><td>Every function works from the keyboard (APG menu button).</td><td>Keyboard table above</td></tr>
+    <tr><td>2.1.2 No keyboard trap</td><td>A</td><td>Component</td><td>Escape and Tab always leave the menu.</td><td><a href="./?path=/story/components-menu-interaction-tests--closing-light" target="_top">Closing</a>, <a href="./?path=/story/components-menu-interaction-tests--trigger-keys-light" target="_top">Trigger keys</a></td></tr>
+    <tr><td>2.4.3 Focus order</td><td>A</td><td>Component</td><td>Focus moves into the menu on open and back to the trigger on close.</td><td><a href="./?path=/story/components-menu-interaction-tests--select-action-light" target="_top">Select action</a>, <a href="./?path=/story/components-menu-interaction-tests--for-trigger-light" target="_top">For trigger</a></td></tr>
+    <tr><td>2.4.7 Focus visible</td><td>AA</td><td>Component</td><td>The focus ring on every keyboard-focused item.</td><td><code>:focus-visible</code> asserted in the keyboard tests</td></tr>
+    <tr><td>2.4.11 Focus not obscured (minimum)</td><td>AA</td><td>Shared</td><td>The menu is in the top layer, next to its trigger; the focused item scrolls into view in a long menu.</td><td><strong>Manual</strong>: sticky headers on your page</td></tr>
+    <tr><td>2.5.3 Label in name</td><td>A</td><td>Component</td><td>An item's name starts with its visible label.</td><td><a href="./?path=/story/components-menu-interaction-tests--renders-light" target="_top">Renders</a></td></tr>
+    <tr><td>2.5.8 Target size (minimum)</td><td>AA</td><td>Component</td><td>Items are at least 44px high and as wide as the menu (at least 112px).</td><td>Styles; <strong>Manual</strong></td></tr>
+    <tr><td>3.2.1 On focus</td><td>A</td><td>Component</td><td>Moving focus between items changes nothing.</td><td><a href="./?path=/story/components-menu-interaction-tests--arrow-keys-light" target="_top">Arrow keys</a></td></tr>
+    <tr><td>4.1.2 Name, role, value</td><td>A</td><td>Shared</td><td>Roles, names, <code>aria-checked</code> and the trigger's <code>aria-expanded</code> on a native button trigger. With a KPZI button trigger the expanded state is missing.</td><td><a href="./?path=/story/components-menu-interaction-tests--renders-light" target="_top">Renders</a>, <a href="./?path=/story/components-menu-interaction-tests--trigger-keys-light" target="_top">Trigger keys</a>; <strong>Gap</strong> for KPZI button triggers (<a href="https://github.com/maikel-bakker/kpz-design-system/issues/166">#166</a>)</td></tr>
+  </tbody>
+</table>
+</div>
+
+Items are 44px high, which also meets 2.5.5 Target size (enhanced, AAA) at the menu's minimum width.
+
+## Contrast record
+
+The menu surface is `surface-overlay`. The hover and focus layer is `text` at 8% over it, the pressed layer `text` at 12%.
+
+**Light theme** (`surface-overlay` #ECE6F0)
+
+| Pair | Ratio | Requirement |
+| --- | --- | --- |
+| Item text (`text` #1D1B20) on the surface | 13.94:1 | 4.5:1 |
+| Item text on the hover or focus layer | 11.94:1 | 4.5:1 |
+| Item text on the pressed layer | 11.02:1 | 4.5:1 |
+| Supporting text and icon (`text-muted` #49454F) on the surface | 7.63:1 | 4.5:1 |
+| Supporting text on the hover layer | 6.54:1 | 4.5:1 |
+| Checkmark (`text`) on the surface | 13.94:1 | 3:1 |
+| Focus ring (`focus` #6750A4) on the surface | 5.26:1 | 3:1 |
+| Focus ring on the focus layer | 4.51:1 | 3:1 |
+| Disabled text (`text-disabled` #938F99) | 2.59:1 | None (inactive) |
+| Divider (`border` #CAC4D0) | 1.39:1 | None (decorative) |
+
+**Dark theme** (`surface-overlay` #2B2930)
+
+| Pair | Ratio | Requirement |
+| --- | --- | --- |
+| Item text (`text` #E6E0E9) on the surface | 11.08:1 | 4.5:1 |
+| Item text on the hover or focus layer | 8.95:1 | 4.5:1 |
+| Item text on the pressed layer | 7.99:1 | 4.5:1 |
+| Supporting text and icon (`text-muted` #CAC4D0) on the surface | 8.42:1 | 4.5:1 |
+| Supporting text on the hover layer | 6.81:1 | 4.5:1 |
+| Checkmark (`text`) on the surface | 11.08:1 | 3:1 |
+| Focus ring (`focus` #D0BCFF) on the surface | 8.42:1 | 3:1 |
+| Focus ring on the focus layer | 6.81:1 | 3:1 |
+| Disabled text (`text-disabled` #79747E) | 3.15:1 | None (inactive) |
+| Divider (`border` #49454F) | 1.54:1 | None (decorative) |
+
+The menu surface against the canvas is 1.19:1 (light) and 1.29:1 (dark); the elevation shadow and, in forced colours, the border mark its edge.
+
+## Your responsibilities
+
+- Use a native `<button>` trigger (with `class="kpzi-button"` or `class="kpzi-icon-button"`) where screen-reader users need the popup and expanded state, until [#166](https://github.com/maikel-bakker/kpz-design-system/issues/166) is settled.
+- Give the trigger a name that describes the menu ("Sort", "More actions"), or set `label`.
+- Write specific item labels, and label disabled items so their state makes sense, or leave unavailable actions out: screen-reader users moving with the arrow keys do not reach disabled items.
+- After an action, announce its result when it is not visible (a snackbar or live region of your page).
+- With the plain HTML/CSS layer, you provide all of the behaviour: `aria-expanded`, focus on open, roving focus, the arrow keys, typeahead, Escape and focus return.
+
+## Testing record
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Check</th><th>Scope</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Interaction tests (component object)</td><td>Chromium, Firefox, WebKit; light and dark; keyboard, typeahead, placement and the <code>for</code> trigger also right-to-left</td><td>Passing, 2026-12-20</td></tr>
+    <tr><td>axe</td><td>Every Menu story, both themes; no per-story exceptions</td><td>Passing, 2026-12-20</td></tr>
+    <tr><td>Visual review</td><td>Every story, light and dark, left-to-right and right-to-left</td><td>Done, 2026-12-20</td></tr>
+    <tr><td>Screen readers (VoiceOver, NVDA, JAWS)</td><td>Opening, moving, checked state, closing</td><td>Not run</td></tr>
+    <tr><td>Forced colours</td><td>Windows High Contrast, both themes</td><td>Not run</td></tr>
+    <tr><td>Speech input</td><td>"Click Sort", "Click Rename"</td><td>Not run</td></tr>
+  </tbody>
+</table>
+</div>
+
+## Known gaps
+
+- A `<kpzi-button>` or `<kpzi-icon-button>` trigger exposes no popup or expanded state ([#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)).
+- `aria-controls` is set only with `for` and a menu id.
+- Disabled items are not reachable with the arrow keys, by decision ([#150](https://github.com/maikel-bakker/kpz-design-system/issues/150)).
+- No screen-reader, forced-colours, zoom or speech-input pass yet.
+- Without CSS anchor positioning the menu opens in the centre of the viewport ([#118](https://github.com/maikel-bakker/kpz-design-system/issues/118)).
+
+<Canvas of={MenuStories.Playground} />

@@ -115,6 +115,14 @@
       "types": "./dist/types/components/progress/react.d.ts",
       "default": "./dist/progress-react.js"
     },
+    "./menu": {
+      "types": "./dist/types/components/menu/index.d.ts",
+      "default": "./dist/menu.js"
+    },
+    "./menu/react": {
+      "types": "./dist/types/components/menu/react.d.ts",
+      "default": "./dist/menu-react.js"
+    },
     "./icons/*.svg": "./dist/icons/*.svg",
     "./icons/*": {
       "types": "./dist/types/icons/*.d.ts",
@@ -165,7 +173,9 @@
     "./dist/dialog.js",
     "./dist/dialog-react.js",
     "./dist/progress.js",
-    "./dist/progress-react.js"
+    "./dist/progress-react.js",
+    "./dist/menu.js",
+    "./dist/menu-react.js"
   ],
   "engines": {
     "node": ">=20"

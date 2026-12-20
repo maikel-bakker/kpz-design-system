@@ -1,0 +1,349 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as MenuStories from './KpziMenu.stories';
+
+<Meta of={MenuStories} />
+
+# Menu
+
+**Status:** Draft. A menu is a temporary list of actions or choices that opens from a button: an overflow ("More") menu, sort options, context actions. It follows the [APG menu button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/). It comes in three layers: the `.kpzi-menu` HTML/CSS classes on native elements, the `<kpzi-menu>` and `<kpzi-menu-item>` Web Components, which add the keyboard behaviour, and their React adapters.
+
+<Canvas of={MenuStories.Playground} />
+
+<Controls of={MenuStories.Playground} />
+
+## When to use
+
+- A set of actions that does not fit on screen, behind a "More actions" icon button (overflow menu).
+- A choice that changes a view, such as sorting or display options, with radio or checkbox items.
+- Actions on one object, opened from a button next to it.
+
+## When not to use
+
+- **Choosing a form value.** Use [Select](?path=/docs/components-select--select): it submits with the form and shows the value when closed.
+- **Site navigation.** Use links in a navigation region. Menu items are commands, not links.
+- **More than about ten items without grouping.** Split them with dividers, or rethink the page.
+- **A single action.** Show a button.
+- **Content other than items** (forms, text, pictures). Use a popover or a dialog.
+
+### Anti-patterns
+
+- Hiding the one action most people need in an overflow menu. Keep primary actions visible.
+- Putting a destructive action first, or next to a frequent one, without a divider.
+- Disabling items without saying why. Prefer a label that explains it ("Save (no changes)"), or leave the item out.
+- Using a checkbox item for a command, or an action item for an on/off setting.
+
+## Anatomy
+
+| Part | Element | Required | Notes |
+| --- | --- | --- | --- |
+| Trigger | `<button>`, `<kpzi-button>` or `<kpzi-icon-button>` | Yes | Wrapped in `slot="trigger"`, or named with `for`. Its name names the menu. |
+| Container | `<div class="kpzi-menu" role="menu">` | Yes | `surface-overlay`, elevation 2, the small radius (4px), 8px block padding, a border that only shows in forced colours. 112px to 280px wide. |
+| Item | `<kpzi-menu-item>` (a `<button class="kpzi-menu__item">`) | Yes | 44px minimum height, 12px inline padding. |
+| Checkmark | `::before` of a checked checkbox or radio item | For checked items | The Material "check" shape, at the inline start. Not colour alone. |
+| Leading icon | `slot="icon"` (`.kpzi-menu__icon`) | No | 24px, decorative. |
+| Supporting text | `slot="supporting"` (`.kpzi-menu__supporting`) | No | Trailing, such as a keyboard shortcut. Stays on one line. |
+| Divider | `<hr>` (`.kpzi-menu__divider`) | No | A 1px `border` line with 8px above and below, between groups. |
+
+## Variants
+
+Items come in three types (`type` on `<kpzi-menu-item>`):
+
+| Type | Role | Activation |
+| --- | --- | --- |
+| `action` (default) | `menuitem` | Fires `select` and closes the menu. |
+| `checkbox` | `menuitemcheckbox` | Toggles `checked`, fires `select` and `change`, and keeps the menu open. |
+| `radio` | `menuitemradio` | Checks this item and unchecks the other radio items with the same `group`, fires `select` and `change`, and closes the menu. |
+
+<Canvas of={MenuStories.Overflow} />
+
+<Canvas of={MenuStories.SortRadio} />
+
+<Canvas of={MenuStories.Checkboxes} />
+
+<Canvas of={MenuStories.IconsAndShortcuts} />
+
+## States
+
+Every state comes from native semantics, in both themes:
+
+- **Hover:** a state layer of `text` at 8%.
+- **Focus (keyboard):** the same state layer, plus the 3px focus ring drawn inside the item, so the scrolling container never clips it.
+- **Pressed:** a state layer of `text` at 12%.
+- **Checked** (`aria-checked="true"`): the checkmark at the inline start. Checkbox and radio items keep that column empty while unchecked, so labels line up.
+- **Disabled** (`disabled`): `text-disabled`, no state layers, cannot be activated, and skipped by the arrow keys and typeahead.
+
+<Canvas of={MenuStories.Disabled} />
+
+## Behaviour
+
+### Opening and closing
+
+The menu opens from its trigger on a click, Enter, Space or ArrowDown (focus on the first item) or ArrowUp (focus on the last item), in the top layer (the Popover API, `auto`). It closes when an action or radio item is chosen, on Escape, on Tab, on a click outside it, and on a click on the trigger. Escape and choosing an item return focus to the trigger. Setting `open` opens or closes it from code, without moving focus.
+
+### Keyboard
+
+| Key | On the trigger | In the menu |
+| --- | --- | --- |
+| Enter, Space | Open, focus the first item | Activate the item (action and radio items close the menu) |
+| ArrowDown | Open, focus the first item | Next item, wrapping to the first |
+| ArrowUp | Open, focus the last item | Previous item, wrapping to the last |
+| Home, End | | First, last item |
+| A printable character | | The next item whose label starts with it. Characters typed within 500ms build one search; one character repeated cycles through the matches. |
+| Escape | | Close, focus returns to the trigger |
+| Tab, Shift+Tab | | Close; focus moves on from the trigger |
+
+The menu is vertical, so the arrow keys do not change right-to-left. ArrowLeft and ArrowRight do nothing (no submenus, [#149](https://github.com/maikel-bakker/kpz-design-system/issues/149)).
+
+### Placement
+
+The menu opens below the trigger, aligned to its inline start (`placement="block-end-start"`, the left edge left-to-right and the right edge right-to-left), and flips to the other side when it does not fit. It never grows wider or taller than the viewport minus 8px on each side; a long menu scrolls. Placement uses CSS anchor positioning through the core anchor helper.
+
+<Canvas of={MenuStories.Edges} />
+
+### Trigger
+
+Wrap the trigger in `slot="trigger"`. When a wrapper would break a flex or grid row, give the trigger an id and name it with `for` instead: the `<kpzi-menu>` host then becomes the popover. A slotted trigger wins over `for`.
+
+The menu sets `aria-haspopup="menu"` and `aria-expanded` on a native `<button>` trigger, and `aria-controls` too when it uses `for` and the menu has an id. On a `<kpzi-button>` or `<kpzi-icon-button>` trigger it sets none of them: their host does not forward ARIA to the button inside, so the open state is not exposed yet ([#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)). Prefer a native `<button class="kpzi-button">` or `<button class="kpzi-icon-button">` trigger until that is settled.
+
+<Canvas of={MenuStories.ForTrigger} />
+
+## Content
+
+- Label items with a verb or a short noun phrase, in sentence case: "Rename", "Download", "Newest first".
+- Keep labels short. Long labels wrap within the 280px maximum; supporting text never wraps.
+- End a label with an ellipsis (…) when the item opens a dialog that asks for more ("Save as…").
+- Order items by frequency or by a natural sequence; put destructive actions last, after a divider.
+- The menu's name comes from the trigger ("Sort", "More actions"). Set `label` when the trigger's name does not describe the menu.
+
+<Canvas of={MenuStories.LongLabels} />
+
+## Responsive
+
+The menu is 112px to 280px wide and as tall as its items, within the viewport. Items keep a 44px minimum height for touch. Near an edge the menu flips to the side that fits.
+
+## Accessibility
+
+The container is a `menu` named by its trigger (or `label`), and items are `menuitem`, `menuitemcheckbox` or `menuitemradio` buttons with `aria-checked`. Focus moves to an item when the menu opens and returns to the trigger when it closes. Item text meets 4.5:1 and the focus ring and checkmark meet 3:1 on the menu surface in both themes (light: text 13.94:1, focus ring 5.26:1; dark: text 11.08:1, focus ring 8.42:1).
+
+The **[Menu accessibility](?path=/docs/components-menu-accessibility--docs)** page has the full record: keyboard and screen-reader behaviour, the WCAG 2.2 mapping with evidence, the contrast record for both themes, consumer responsibilities, the testing record and known gaps.
+
+## HTML/CSS usage
+
+<Canvas of={MenuStories.HtmlCss} />
+
+The classes give the look. The keyboard behaviour of the menu button pattern (focus on open, the arrow keys, typeahead, Escape, `aria-expanded`) is JavaScript: use the Web Component, or write it yourself. A popover opens with `popovertarget`; position it yourself, for example with CSS anchor positioning.
+
+```html
+<button
+  class="kpzi-button"
+  aria-haspopup="menu"
+  aria-expanded="false"
+  aria-controls="sort-menu"
+  popovertarget="sort-menu"
+>
+  Sort
+</button>
+<div class="kpzi-menu" id="sort-menu" popover role="menu" aria-label="Sort">
+  <button class="kpzi-menu__item" role="menuitemradio" aria-checked="true" tabindex="-1">
+    Newest first
+  </button>
+  <button class="kpzi-menu__item" role="menuitemradio" aria-checked="false" tabindex="-1">
+    Oldest first
+  </button>
+  <hr class="kpzi-menu__divider" />
+  <button class="kpzi-menu__item" role="menuitem" tabindex="-1">
+    <span class="kpzi-menu__icon"><svg aria-hidden="true">…</svg></span>
+    <span class="kpzi-menu__label">Rename</span>
+    <span class="kpzi-menu__supporting">F2</span>
+  </button>
+  <button class="kpzi-menu__item" role="menuitem" disabled>Archive</button>
+</div>
+```
+
+<Canvas of={MenuStories.HtmlVsWebComponent} />
+
+## Web Component usage
+
+```js
+import '@kpzi/design-system/menu';
+```
+
+```html
+<kpzi-menu>
+  <button slot="trigger" class="kpzi-icon-button" aria-label="More actions">…</button>
+  <kpzi-menu-item>
+    <kpzi-icon slot="icon" name="edit"></kpzi-icon>
+    Rename
+    <span slot="supporting">F2</span>
+  </kpzi-menu-item>
+  <kpzi-menu-item value="delete">Delete</kpzi-menu-item>
+</kpzi-menu>
+
+<!-- With for, when a wrapper would break the row -->
+<button id="export" class="kpzi-button">Export</button>
+<kpzi-menu for="export" placement="block-end-end">
+  <kpzi-menu-item type="radio" group="format" checked>PDF</kpzi-menu-item>
+  <kpzi-menu-item type="radio" group="format">Plain text</kpzi-menu-item>
+</kpzi-menu>
+```
+
+```js
+menu.addEventListener('select', (event) => {
+  const { item, value } = event.detail;
+  if (value === 'delete' && !confirm('Delete?')) event.preventDefault(); // keeps the menu open
+});
+```
+
+## React usage
+
+```jsx
+import { KpziMenu, KpziMenuItem } from '@kpzi/design-system/menu/react';
+
+function Sort({ order, onOrder }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const menu = ref.current;
+    const onSelect = (event) => onOrder(event.detail.value);
+    menu.addEventListener('select', onSelect);
+    return () => menu.removeEventListener('select', onSelect);
+  }, [onOrder]);
+  return (
+    <KpziMenu ref={ref}>
+      <button slot="trigger" className="kpzi-button">
+        Sort
+      </button>
+      <KpziMenuItem type="radio" value="newest" checked={order === 'newest'}>
+        Newest first
+      </KpziMenuItem>
+      <KpziMenuItem type="radio" value="oldest" checked={order === 'oldest'}>
+        Oldest first
+      </KpziMenuItem>
+    </KpziMenu>
+  );
+}
+```
+
+`select` and `toggle` are custom element events: listen with a ref. `onChange` on a `KpziMenuItem` receives its `change` event.
+
+## API
+
+### `<kpzi-menu>` attributes and properties
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Attribute and property</th><th>Type</th><th>Default</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>for</code></td><td><code>string</code></td><td><code>''</code></td><td>Id of the trigger in the menu's tree scope, instead of wrapping it. The host becomes the popover. A slotted trigger wins.</td></tr>
+    <tr><td><code>label</code></td><td><code>string</code></td><td><code>''</code></td><td>Accessible name of the menu. Without it, the trigger's <code>aria-label</code>, <code>label</code> or text.</td></tr>
+    <tr><td><code>placement</code></td><td><code>'block-end-start' | 'block-end-center' | 'block-end-end' | 'block-start-…' | 'inline-end-…' | 'inline-start-…'</code></td><td><code>'block-end-start'</code></td><td>Where the menu opens relative to the trigger, in logical terms. Flips when it does not fit. Invalid values fall back to the default.</td></tr>
+    <tr><td><code>open</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Opens and closes the menu. Reflects: updated however the menu opens or closes.</td></tr>
+    <tr><td><code>aria-label</code> (host)</td><td><code>string</code></td><td>none</td><td>Not supported, with a one-time console warning. Use <code>label</code>.</td></tr>
+    <tr><td><code>trigger</code> (property)</td><td><code>HTMLElement | null</code></td><td>none</td><td>The trigger, read-only.</td></tr>
+    <tr><td><code>items</code> (property)</td><td><code>KpziMenuItem[]</code></td><td>none</td><td>The menu's items, in order, read-only.</td></tr>
+    <tr><td><code>show(focus?)</code></td><td><code>{"(focus?: 'first' | 'last' | null) => void"}</code></td><td>none</td><td>Opens the menu, and moves focus to the first or last item when asked.</td></tr>
+    <tr><td><code>hide(restoreFocus?)</code></td><td><code>{'(restoreFocus?: boolean) => void'}</code></td><td>none</td><td>Closes the menu; with <code>true</code>, focus returns to the trigger.</td></tr>
+    <tr><td><code>toggle()</code></td><td>method</td><td>none</td><td>Opens a closed menu and closes an open one.</td></tr>
+  </tbody>
+</table>
+</div>
+
+### `<kpzi-menu-item>` attributes and properties
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Attribute and property</th><th>Type</th><th>Default</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>type</code></td><td><code>'action' | 'checkbox' | 'radio'</code></td><td><code>'action'</code></td><td>The item's role and what activation does (see Variants).</td></tr>
+    <tr><td><code>checked</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Checked state of a checkbox or radio item. Ignored for actions.</td></tr>
+    <tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Cannot be activated; skipped by the arrow keys and typeahead.</td></tr>
+    <tr><td><code>value</code></td><td><code>string</code></td><td><code>''</code></td><td><code>detail.value</code> of <code>select</code>. Defaults to the label text.</td></tr>
+    <tr><td><code>group</code></td><td><code>string</code></td><td><code>''</code></td><td>Radio items with the same group are exclusive. Without a group, all radio items of the menu form one group.</td></tr>
+    <tr><td><code>labelText</code> (property)</td><td><code>string</code></td><td>none</td><td>The label without icon and supporting text, read-only. Typeahead matches it.</td></tr>
+  </tbody>
+</table>
+</div>
+
+### Slots, CSS parts and events
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Element</th><th>Kind</th><th>Name</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>kpzi-menu</code></td><td>Slot</td><td>(default)</td><td>The items, and <code>{'<hr>'}</code> dividers.</td></tr>
+    <tr><td><code>kpzi-menu</code></td><td>Slot</td><td><code>trigger</code></td><td>The trigger button.</td></tr>
+    <tr><td><code>kpzi-menu</code></td><td>CSS part</td><td><code>menu</code>, <code>trigger</code></td><td>The container, and the wrapper around the trigger slot (the anchor when wrapping).</td></tr>
+    <tr><td><code>kpzi-menu</code></td><td>Event</td><td><code>select</code></td><td>When the user activates an item: <code>{'detail: { item, value }'}</code>. Bubbles, composed, cancelable: <code>preventDefault()</code> keeps the menu open and the item unchanged.</td></tr>
+    <tr><td><code>kpzi-menu</code></td><td>Event</td><td><code>toggle</code></td><td>A <code>ToggleEvent</code> when the menu opens or closes (<code>newState</code>). Does not bubble.</td></tr>
+    <tr><td><code>kpzi-menu-item</code></td><td>Slot</td><td>(default), <code>icon</code>, <code>supporting</code></td><td>The label, a leading icon, and trailing supporting text.</td></tr>
+    <tr><td><code>kpzi-menu-item</code></td><td>CSS part</td><td><code>item</code>, <code>icon</code>, <code>label</code>, <code>supporting</code></td><td>The inner <code>{'<button>'}</code> and its parts.</td></tr>
+    <tr><td><code>kpzi-menu-item</code></td><td>Event</td><td><code>change</code></td><td>After the user toggles a checkbox item or checks a radio item. Bubbles, composed. Not for changes from code.</td></tr>
+  </tbody>
+</table>
+</div>
+
+### Exports
+
+HTML/CSS layer: `src/components/menu/menu.css` (also in `src/styles/components.css`).
+
+From `@kpzi/design-system/menu` (and the package root): `KpziMenu`, `KpziMenuItem` (classes), `KPZI_MENU_TAG`, `KPZI_MENU_ITEM_TAG`, `KPZI_MENU_DEFAULT_PLACEMENT`, `KPZI_MENU_ITEM_DEFAULT_TYPE`, and the types `KpziMenuPlacement`, `KpziMenuItemType` and `KpziMenuSelectDetail`. From `@kpzi/design-system/menu/react`: `KpziMenu`, `KpziMenuItem` (React components), `KpziMenuProps` and `KpziMenuItemProps`.
+
+## Styling hooks
+
+The `--kpzi-menu-*` component tokens alias semantic tokens:
+
+| Token | Alias | Use |
+| --- | --- | --- |
+| `--kpzi-menu-background` | `color.surface-overlay` | Container |
+| `--kpzi-menu-border`, `--kpzi-menu-border-width` | `color.transparent`, `border-width.thin` | Border, visible only in forced colours |
+| `--kpzi-menu-radius` | `radius.sm` | Corners (4px) |
+| `--kpzi-menu-elevation` | `elevation.2` | Shadow |
+| `--kpzi-menu-padding-block` | `space.2` | Above the first and below the last item |
+| `--kpzi-menu-viewport-margin` | `space.2` | Smallest space to the viewport edges |
+| `--kpzi-menu-item-min-height` | `control.height-md` | Item height (44px) |
+| `--kpzi-menu-item-padding-inline`, `--kpzi-menu-item-gap` | `space.3` | Item padding and the gap between its parts |
+| `--kpzi-menu-item-icon-size` | `icon.size.md` | Icon and checkmark (24px) |
+| `--kpzi-menu-item-text`, `--kpzi-menu-item-check` | `color.text` | Label and checkmark |
+| `--kpzi-menu-item-icon`, `--kpzi-menu-item-supporting-text` | `color.text-muted` | Icon and supporting text |
+| `--kpzi-menu-item-disabled` | `color.text-disabled` | Disabled item |
+| `--kpzi-menu-state-layer` | `color.text` | Hover, focus and pressed layers |
+| `--kpzi-menu-focus-ring-color`, `--kpzi-menu-focus-ring-width` | `focus.ring-color`, `focus.ring-width` | Focus ring |
+| `--kpzi-menu-divider`, `--kpzi-menu-divider-width`, `--kpzi-menu-divider-margin-block` | `color.border`, `border-width.thin`, `space.2` | Divider |
+| `--kpzi-menu-transition-duration`, `--kpzi-menu-transition-easing` | `motion.duration.fast`, `motion.easing.standard` | State layer transition |
+
+## Light and dark
+
+<Canvas of={MenuStories.Themes} />
+
+## Known limitations
+
+- Without CSS anchor positioning the menu opens where the Popover API puts it (the centre of the viewport); the fallback is open in [#118](https://github.com/maikel-bakker/kpz-design-system/issues/118).
+- `aria-controls` is set only with `for` and a menu id: an id reference on a wrapped trigger cannot reach the menu in the shadow root.
+- A `<kpzi-button>` or `<kpzi-icon-button>` trigger does not expose `aria-haspopup` or `aria-expanded` ([#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)).
+- Items are 44px high (the KPZI touch target), not M3's 48px: there is no 48px control height token.
+- Supporting text (a shortcut) is part of the item's accessible name; the menu does not set `aria-keyshortcuts`.
+- No enter or exit animation.
+
+## Related
+
+- [Button](?path=/docs/components-button--button) and [Icon button](?path=/docs/components-icon-button--iconbutton): the triggers.
+- [Select](?path=/docs/components-select--select): for choosing a form value.
+- [Dialog](?path=/docs/components-dialog--dialog): for content other than items.
+
+## Open decisions
+
+- Submenus: [#149](https://github.com/maikel-bakker/kpz-design-system/issues/149)
+- How overlays set `aria-expanded` on a KPZI button trigger: [#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)
+- Size tokens for overlays (the menu's 112px and 280px widths are composed from the spacing scale, as the dialog's): [#107](https://github.com/maikel-bakker/kpz-design-system/issues/107)
+- A focus state-layer opacity (items reuse the hover opacity for focus): [#83](https://github.com/maikel-bakker/kpz-design-system/issues/83)
+
+## Resolved decisions
+
+- **2026-12-20: Disabled items are skipped.** Disabled items use the native `disabled` attribute, as in the HTML/CSS layer: they cannot take focus, and the arrow keys, Home, End and typeahead skip them. APG allows both; this keeps the plain HTML and the Web Component identical and needs no `aria-disabled` handling. The cost: a screen reader user moving through the menu does not hear the disabled items, so label the available items well, or leave unavailable ones out. [#150](https://github.com/maikel-bakker/kpz-design-system/issues/150)
+- **2026-12-20: Trigger association.** Wrap the trigger in `slot="trigger"`, or name it with `for`, as for every overlay. [#142](https://github.com/maikel-bakker/kpz-design-system/issues/142)

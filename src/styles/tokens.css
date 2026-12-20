@@ -788,6 +788,35 @@
     --kpzi-dialog-focus-ring-width: var(--kpzi-focus-ring-width);
     --kpzi-dialog-focus-ring-offset: var(--kpzi-focus-ring-offset);
 
+    /*
+     * Menu (M3 menu). Component tokens alias semantic tokens only. The minimum (112px) and maximum
+     * (280px) inline sizes are composed from space.4 and space.10 in menu.css.
+     */
+    --kpzi-menu-background: var(--kpzi-color-surface-overlay);
+    --kpzi-menu-border: var(--kpzi-color-transparent);
+    --kpzi-menu-border-width: var(--kpzi-border-width-thin);
+    --kpzi-menu-radius: var(--kpzi-radius-sm);
+    --kpzi-menu-elevation: var(--kpzi-elevation-2);
+    --kpzi-menu-padding-block: var(--kpzi-space-2);
+    --kpzi-menu-viewport-margin: var(--kpzi-space-2);
+    --kpzi-menu-item-min-height: var(--kpzi-control-height-md);
+    --kpzi-menu-item-padding-inline: var(--kpzi-space-3);
+    --kpzi-menu-item-gap: var(--kpzi-space-3);
+    --kpzi-menu-item-icon-size: var(--kpzi-icon-size-md);
+    --kpzi-menu-item-text: var(--kpzi-color-text);
+    --kpzi-menu-item-icon: var(--kpzi-color-text-muted);
+    --kpzi-menu-item-supporting-text: var(--kpzi-color-text-muted);
+    --kpzi-menu-item-check: var(--kpzi-color-text);
+    --kpzi-menu-item-disabled: var(--kpzi-color-text-disabled);
+    --kpzi-menu-state-layer: var(--kpzi-color-text);
+    --kpzi-menu-focus-ring-color: var(--kpzi-focus-ring-color);
+    --kpzi-menu-focus-ring-width: var(--kpzi-focus-ring-width);
+    --kpzi-menu-divider: var(--kpzi-color-border);
+    --kpzi-menu-divider-width: var(--kpzi-border-width-thin);
+    --kpzi-menu-divider-margin-block: var(--kpzi-space-2);
+    --kpzi-menu-transition-duration: var(--kpzi-motion-duration-fast);
+    --kpzi-menu-transition-easing: var(--kpzi-motion-easing-standard);
+
     /* grid: the current window size class's values. */
     --kpzi-grid-columns: var(--kpzi-grid-compact-columns);
     --kpzi-grid-margin: var(--kpzi-grid-compact-margin);

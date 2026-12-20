@@ -147,5 +147,16 @@
     "path": "dist/progress-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/menu",
+    "path": "dist/menu.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/menu/react",
+    "path": "dist/menu-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
   }
 ]
