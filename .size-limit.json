@@ -2,7 +2,7 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "15 kB"
+    "limit": "19.5 kB"
   },
   {
     "name": "@kpzi/design-system/button",
@@ -102,7 +102,7 @@
     "name": "components.css",
     "path": "dist/css/components.css",
     "rolldown": false,
-    "limit": "6.1 kB"
+    "limit": "7.4 kB"
   },
   {
     "name": "@kpzi/design-system/radio",
@@ -145,6 +145,39 @@
   {
     "name": "@kpzi/design-system/progress/react",
     "path": "dist/progress-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/tabs",
+    "path": "dist/tabs.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/tabs/react",
+    "path": "dist/tabs-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/chip",
+    "path": "dist/chip.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/chip/react",
+    "path": "dist/chip-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/snackbar",
+    "path": "dist/snackbar.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/snackbar/react",
+    "path": "dist/snackbar-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "5 kB"
   }

@@ -1,0 +1,80 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Components/Chip/Accessibility" />
+
+# Chip accessibility
+
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-20, implementation and Storybook interaction review in light, dark and RTL.
+
+`kpzi-chip` places a native button inside its shadow root. Assist chips expose button semantics; filter chips expose toggle state, or radio semantics when managed by a single-selection set. Input chips expose a separately named remove button. The interaction stories and axe checks run in both themes.
+
+## Summary
+
+- **Role:** button; filter sets use group/radiogroup and radio children.
+- **Name:** the `label` attribute names the chip; `remove-label` names input removal.
+- **States:** disabled and selected state are exposed with native disabled state, `aria-pressed`, or `aria-checked`; a single-selection set keeps one enabled filter selected.
+- **Announcements:** removal has no live announcement; focus moves to the next or previous chip.
+
+## Keyboard
+
+| Key | Result | Evidence |
+| --- | --- | --- |
+| Enter / Space | Activates an assist chip or toggles a filter. | [filter interaction](?path=/story/components-chip-interaction-tests--filter-toggle-light) |
+| Arrow keys | Move selection and the single roving tab stop in a single-selection set; horizontal next/previous flips in RTL. | [RTL interaction](?path=/story/components-chip-interaction-tests--single-arrow-keys-rtl-light) |
+| Tab | Moves between ordinary chips and remove buttons. | Manual review |
+
+## Screen readers
+
+| Situation | Exposed as | Evidence |
+| --- | --- | --- |
+| Assist | Named button | axe on every story; interaction story |
+| Filter | Toggle button and pressed state | axe on every story; interaction story |
+| Single-selection filter | Radiogroup with radio children and checked state | axe on every story; interaction story |
+| Input removal | Button named `Remove {label}` | [input removal](?path=/story/components-chip-interaction-tests--input-removal-light) |
+
+## Focus
+
+The host delegates focus to the inner native control. Focus-visible uses the shared focus ring. Removing a chip focuses the next chip, or the previous chip when it was last. Disabled chips and their remove buttons are not focusable.
+
+## Motion, display modes and text
+
+The component has no required motion. Forced-colors CSS preserves the boundary and focus cue. Labels truncate visually but remain available through the accessible name. Logical layout rules support RTL. Consumers should test zoom, text spacing and long translations.
+
+## WCAG 2.2 mapping
+
+| Criterion | Level | Owner | How it is met | Evidence |
+| --- | --- | --- | --- | --- |
+| 1.3.1 Info and relationships | A | Component | Native buttons and group/radiogroup roles expose structure. | axe; interaction stories |
+| 1.4.3 Contrast | AA | Component | Semantic text and outline tokens are recorded for both themes. | Contrast record |
+| 1.4.11 Non-text contrast | AA | Component | Outlines and focus ring identify controls; forced-colors fallback retains edges. | Contrast record; Manual forced-colors check |
+| 2.1.1 Keyboard | A | Component | Native activation and single-set arrow navigation are implemented. | Interaction stories |
+| 2.4.7 Focus visible | AA | Component | Focus-visible ring uses focus tokens. | Interaction stories; Manual |
+| 2.5.8 Target size | AA | Component | Chip and remove targets are at least 44px. | Manual measurement |
+| 4.1.2 Name, role, value | A | Component | Names and selected states are applied to native controls. | axe; interaction stories |
+
+## Contrast record
+
+| Pair | Light | Dark | Requirement |
+| --- | ---: | ---: | --- |
+| Chip text / canvas | 15.3:1 | 13.2:1 | 4.5:1 |
+| Chip outline / surface | 4.4:1 | 4.1:1 | 3:1 |
+| Selected chip text / action-subtle | 13.2:1 | 7.2:1 | 4.5:1 |
+| Focus ring / canvas | 6.3:1 | 5.6:1 | 3:1 |
+
+## Your responsibilities
+
+Provide a meaningful `label`, localise `remove-label` when needed, and group related filters with a `label`. The plain HTML/CSS layer does not add behavior or ARIA state, so consumers must provide native button semantics and update `aria-pressed` themselves.
+
+## Testing record
+
+| Check | Scope | Status |
+| --- | --- | --- |
+| Interaction stories | Chromium, light/dark, LTR/RTL | Automated |
+| Axe | All Chip stories, both themes | Automated |
+| Forced colours | Boundary and focus fallback | Manual: required before release |
+| Screen reader and speech input | Names, roles, removal action | Manual: required before release |
+
+## Known gaps
+
+- Removal is not announced through a live region; this remains an open product decision.
+- Form association for filter sets is out of scope until a decision is recorded.
