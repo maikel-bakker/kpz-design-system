@@ -2,6 +2,29 @@
 
 All notable changes to the Karpouzi (KPZI) design system are recorded here. The project uses semantic versioning; before 1.0, a breaking change bumps the minor version. From 0.1.0 on, [release-please](https://github.com/googleapis/release-please) writes each entry from the Conventional Commits merged to `main` (see "Releases" in `AGENTS.md`). Do not edit entries by hand; put migration steps in the commit's `BREAKING CHANGE:` footer. The 0.1.0 entry below was written by hand.
 
+## [0.7.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.6.0...v0.7.0) (2026-12-20)
+
+
+### Features
+
+* **button:** match the loading spinner to the circular progress indicator ([#169](https://github.com/maikel-bakker/kpz-design-system/issues/169)) ([98bfafe](https://github.com/maikel-bakker/kpz-design-system/commit/98bfafe31f1b4a10e49fcaa5aab936bcde6da6b6))
+* **core:** add a positioning fallback and keep overlays in the viewport ([#183](https://github.com/maikel-bakker/kpz-design-system/issues/183)) ([2ca43c0](https://github.com/maikel-bakker/kpz-design-system/commit/2ca43c085805193db1d995d69e7473adc6a4384b)), refs [#118](https://github.com/maikel-bakker/kpz-design-system/issues/118) [#172](https://github.com/maikel-bakker/kpz-design-system/issues/172)
+* **menu:** add accessible anchored menu ([#174](https://github.com/maikel-bakker/kpz-design-system/issues/174)) ([e71338d](https://github.com/maikel-bakker/kpz-design-system/commit/e71338d54ea5e615fe0409dfdb3eba7cecf20bb5))
+* **popover:** add anchored rich popover ([#175](https://github.com/maikel-bakker/kpz-design-system/issues/175)) ([8872150](https://github.com/maikel-bakker/kpz-design-system/commit/88721501fc30191c342ef7b5f5e538237be3d568))
+* **tokens:** add a 320px overlay width for popovers ([#181](https://github.com/maikel-bakker/kpz-design-system/issues/181)) ([1f7952f](https://github.com/maikel-bakker/kpz-design-system/commit/1f7952fda6585d80bf423488db34f8a9e872086c)), refs [#180](https://github.com/maikel-bakker/kpz-design-system/issues/180)
+* **tokens:** add thick border, xs and xl radius, focus layer, overlay widths and placeholder colour ([#178](https://github.com/maikel-bakker/kpz-design-system/issues/178)) ([822106b](https://github.com/maikel-bakker/kpz-design-system/commit/822106b358fb1ebee265f92f1dab6d45e6eba5a9))
+
+
+### Bug fixes
+
+* **menu:** keep disabled items focusable ([#182](https://github.com/maikel-bakker/kpz-design-system/issues/182)) ([2b537e3](https://github.com/maikel-bakker/kpz-design-system/commit/2b537e3f56598a9141bf2a977294a6e228b72bba)), refs [#150](https://github.com/maikel-bakker/kpz-design-system/issues/150)
+
+
+### Documentation
+
+* **foundations:** settle disabled menu items and submenus ([#164](https://github.com/maikel-bakker/kpz-design-system/issues/164)) ([289eb0d](https://github.com/maikel-bakker/kpz-design-system/commit/289eb0d75c99b8665ae6044339108ef36b713843))
+* **foundations:** settle overlay trigger association and menu rules ([289eb0d](https://github.com/maikel-bakker/kpz-design-system/commit/289eb0d75c99b8665ae6044339108ef36b713843)), refs [#142](https://github.com/maikel-bakker/kpz-design-system/issues/142) [#149](https://github.com/maikel-bakker/kpz-design-system/issues/149) [#150](https://github.com/maikel-bakker/kpz-design-system/issues/150) [#151](https://github.com/maikel-bakker/kpz-design-system/issues/151)
+
 ## [0.6.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.5.0...v0.6.0) (2026-12-20)
 
 
