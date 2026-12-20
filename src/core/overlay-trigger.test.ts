@@ -119,6 +119,24 @@ describe('OverlayTriggerController', () => {
     expect(host.controller.mode).toBe('wrap');
   });
 
+  it('reports a mode change for the same trigger', async () => {
+    const host = overlay();
+    host.setAttribute('for', 'moving');
+    const trigger = button({ id: 'moving' });
+    document.body.append(trigger, host);
+    await nextTask();
+    expect(host.controller.mode).toBe('for');
+    const before = host.changes.length;
+
+    trigger.slot = 'trigger';
+    host.append(trigger);
+    await nextTask();
+
+    expect(host.controller.mode).toBe('wrap');
+    expect(host.changes.length).toBe(before + 1);
+    expect(host.changes.at(-1)).toEqual([trigger, trigger]);
+  });
+
   it('finds a for trigger rendered after the overlay', async () => {
     const host = overlay();
     host.setAttribute('for', 'late');

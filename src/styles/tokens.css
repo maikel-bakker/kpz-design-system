@@ -460,6 +460,30 @@
     --kpzi-motion-easing-emphasized-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
     --kpzi-motion-easing-emphasized-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
 
+    /* Chip and chip set. Component tokens alias semantic tokens only. */
+    --kpzi-chip-min-height: var(--kpzi-control-height-sm);
+    --kpzi-chip-state-layer-size: var(--kpzi-control-height-md);
+    --kpzi-chip-padding-inline: var(--kpzi-space-3);
+    --kpzi-chip-gap: var(--kpzi-space-2);
+    --kpzi-chip-radius: var(--kpzi-radius-md);
+    --kpzi-chip-label: var(--kpzi-type-label);
+    --kpzi-chip-text: var(--kpzi-color-text);
+    --kpzi-chip-text-hover: var(--kpzi-color-text);
+    --kpzi-chip-text-selected: var(--kpzi-color-on-action-subtle);
+    --kpzi-chip-text-disabled: var(--kpzi-color-text-disabled);
+    --kpzi-chip-border: var(--kpzi-color-border-strong);
+    --kpzi-chip-border-hover: var(--kpzi-color-text);
+    --kpzi-chip-border-selected: var(--kpzi-color-action-subtle);
+    --kpzi-chip-border-disabled: var(--kpzi-color-border);
+    --kpzi-chip-selected: var(--kpzi-color-action-subtle);
+    --kpzi-chip-state-layer: var(--kpzi-color-text);
+    --kpzi-chip-icon-size: var(--kpzi-icon-size-sm);
+    --kpzi-chip-focus-ring-color: var(--kpzi-focus-ring-color);
+    --kpzi-chip-focus-ring-width: var(--kpzi-focus-ring-width);
+    --kpzi-chip-transition-duration: var(--kpzi-motion-duration-fast);
+    --kpzi-chip-transition-easing: var(--kpzi-motion-easing-standard);
+    --kpzi-chip-set-gap: var(--kpzi-space-2);
+
     /* Button. Component tokens alias semantic tokens only. */
     --kpzi-button-gap: var(--kpzi-space-2);
     --kpzi-button-radius: var(--kpzi-radius-pill);
@@ -760,6 +784,28 @@
     --kpzi-progress-transition-duration: var(--kpzi-motion-duration-fast);
     --kpzi-progress-transition-easing: var(--kpzi-motion-easing-standard);
 
+    /* Tabs. Component tokens alias semantic tokens only. */
+    --kpzi-tabs-height: var(--kpzi-control-height-md);
+    --kpzi-tabs-min-width: var(--kpzi-space-16);
+    --kpzi-tabs-padding-block: var(--kpzi-space-2);
+    --kpzi-tabs-padding-inline: var(--kpzi-space-4);
+    --kpzi-tabs-label: var(--kpzi-type-label);
+    --kpzi-tabs-divider: var(--kpzi-color-border);
+    --kpzi-tabs-divider-width: var(--kpzi-border-width-thin);
+    --kpzi-tabs-text: var(--kpzi-color-text-muted);
+    --kpzi-tabs-text-selected: var(--kpzi-color-action);
+    --kpzi-tabs-text-disabled: var(--kpzi-color-text-disabled);
+    --kpzi-tabs-indicator: var(--kpzi-color-action);
+    --kpzi-tabs-indicator-height: var(--kpzi-space-1);
+    --kpzi-tabs-secondary-indicator-height: var(--kpzi-border-width-thin);
+    --kpzi-tabs-indicator-inset: var(--kpzi-space-4);
+    --kpzi-tabs-state-layer: var(--kpzi-color-action);
+    --kpzi-tabs-focus-ring-color: var(--kpzi-focus-ring-color);
+    --kpzi-tabs-focus-ring-width: var(--kpzi-focus-ring-width);
+    --kpzi-tabs-focus-ring-offset: var(--kpzi-focus-ring-offset);
+    --kpzi-tabs-panel-padding-block: var(--kpzi-space-6);
+    --kpzi-tabs-panel-padding-inline: var(--kpzi-space-1);
+
     /*
      * Dialog (M3 basic dialog). Component tokens alias semantic tokens only. The minimum (280px)
      * and maximum (560px) inline sizes are composed from space.10 in dialog.css.
@@ -787,6 +833,28 @@
     --kpzi-dialog-focus-ring-color: var(--kpzi-focus-ring-color);
     --kpzi-dialog-focus-ring-width: var(--kpzi-focus-ring-width);
     --kpzi-dialog-focus-ring-offset: var(--kpzi-focus-ring-offset);
+
+    /* Snackbar. Component tokens alias semantic tokens only. */
+    --kpzi-snackbar-background: var(--kpzi-color-surface-inverse);
+    --kpzi-snackbar-text: var(--kpzi-color-text-inverse);
+    --kpzi-snackbar-action: var(--kpzi-color-action-inverse);
+    --kpzi-snackbar-radius: var(--kpzi-radius-sm);
+    --kpzi-snackbar-elevation: var(--kpzi-elevation-3);
+    --kpzi-snackbar-padding-inline: var(--kpzi-space-4);
+    --kpzi-snackbar-padding-block: var(--kpzi-space-3);
+    --kpzi-snackbar-gap: var(--kpzi-space-3);
+    --kpzi-snackbar-min-inline-size: 21.5rem;
+    --kpzi-snackbar-max-inline-size: 42rem;
+    --kpzi-snackbar-text-style: var(--kpzi-type-body);
+    --kpzi-snackbar-action-style: var(--kpzi-type-label);
+    --kpzi-snackbar-close-size: var(--kpzi-control-height-sm);
+    --kpzi-snackbar-focus-ring-color: var(--kpzi-color-text-inverse);
+    --kpzi-snackbar-focus-ring-width: var(--kpzi-focus-ring-width);
+    --kpzi-snackbar-focus-ring-offset: var(--kpzi-focus-ring-offset);
+    --kpzi-snackbar-enter-duration: var(--kpzi-motion-duration-fast);
+    --kpzi-snackbar-enter-easing: var(--kpzi-motion-easing-emphasized-enter);
+    --kpzi-snackbar-exit-duration: var(--kpzi-motion-duration-fast);
+    --kpzi-snackbar-exit-easing: var(--kpzi-motion-easing-emphasized-exit);
 
     /*
      * Popover (M3 rich tooltip and anchored surfaces). Component tokens alias semantic tokens only.

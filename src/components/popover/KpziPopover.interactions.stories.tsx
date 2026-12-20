@@ -292,6 +292,71 @@ const forAttribute: Story = {
 export const ForAttributeLight = inTheme('light', forAttribute);
 export const ForAttributeDark = inTheme('dark', forAttribute);
 
+// ---- The same trigger switches from for to wrap ----
+
+const modeChange: Story = {
+  render: () => (
+    <div style={{ display: 'flex', gap: 'var(--kpzi-space-2)' }}>
+      <button type="button" className="kpzi-button" id="mode-test-trigger">
+        Text size
+      </button>
+      <kpzi-popover heading="Text size" for="mode-test-trigger" id="mode-test-popover">
+        Sizes follow the type scale.
+        <kpzi-button slot="actions" variant="tertiary">
+          Reset
+        </kpzi-button>
+      </kpzi-popover>
+    </div>
+  ),
+  play: async ({ canvasElement, userEvent, step }) => {
+    const popover = await KpziPopoverObject.find(canvasElement, 'Text size', {
+      user: userEvent,
+    });
+    const trigger = popover.trigger;
+
+    await step('Open with the trigger named by for', async () => {
+      await expect(popover.mode).toBe('for');
+      await popover.clickTrigger();
+      await popover.waitForOpen();
+      await expect(popover.popoverElement).toBe(popover.host);
+      await expect(popover.triggerControls).toBe('mode-test-popover');
+    });
+
+    await step('Move the trigger into slot="trigger" (app markup changes)', async () => {
+      trigger?.setAttribute('slot', 'trigger');
+      if (trigger) popover.host.prepend(trigger);
+      await waitFor(() => expect(popover.mode).toBe('wrap'));
+    });
+
+    await step('Still open, now on the inner popup; ARIA follows the mode', async () => {
+      await popover.waitForOpen();
+      await expect(popover.host.hasAttribute('popover')).toBe(false);
+      await expect(popover.popoverElement).toBe(popover.dialog);
+      await expect(popover.triggerExpanded).toBe('true');
+      await expect(popover.triggerControls).toBeNull();
+    });
+
+    await step('Anchored again: below the trigger, aligned to its start edge', async () => {
+      if (!anchorPositioning()) return; // Progressive enhancement until #118.
+      const box = popover.popoverRect;
+      const triggerBox = popover.triggerRect;
+      await expect(box.top).toBeGreaterThanOrEqual(triggerBox.bottom);
+      await expect(Math.abs(box.left - triggerBox.left)).toBeLessThan(EDGE);
+    });
+
+    await step('Escape closes it and returns focus to the trigger', async () => {
+      await popover.focusTrigger();
+      await popover.pressEscape();
+      await popover.waitForClosed();
+      await expect(popover.triggerHasFocus).toBe(true);
+      await expect(popover.triggerExpanded).toBe('false');
+    });
+  },
+};
+
+export const ModeChangeLight = inTheme('light', modeChange);
+export const ModeChangeDark = inTheme('dark', modeChange);
+
 // ---- KPZI button trigger ----
 
 const kpziButtonTrigger: Story = {

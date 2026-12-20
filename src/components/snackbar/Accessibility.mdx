@@ -1,0 +1,82 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as SnackbarStories from './KpziSnackbar.stories';
+
+<Meta title="Components/Snackbar/Accessibility" />
+
+# Snackbar accessibility
+
+**Target:** WCAG 2.2 level AA. **Last reviewed:** 2026-12-19, Storybook light and dark themes,
+Chromium, Firefox and WebKit automated coverage.
+
+Snackbar is a polite, non-modal status message. The live region exists before its message is
+announced, it does not move focus, and its action and close controls are keyboard reachable.
+
+## Summary
+
+- **Role.** The Web Component uses `role="status"` with a polite, atomic live region.
+- **Name.** The message is the accessible content; the action and close controls have their own names.
+- **States.** `open` is reflected and the message remains available while shown.
+- **Announcements.** New content is announced politely; urgent errors belong in an alert or dialog.
+
+## Keyboard
+
+| Key | Result | Evidence |
+| --- | --- | --- |
+| `Tab` | Reaches the action and close buttons when present. | Manual check; interaction stories cover activation. |
+| `Enter` / `Space` | Activates the focused action or close button. | Native button semantics. |
+| `Escape` | Closes an open snackbar with reason `dismiss`. | Interaction story. |
+
+## Screen readers
+
+The status region is present before content is inserted and uses `aria-live="polite"` and
+`aria-atomic="true"`. The message is not an alert and does not interrupt the user's current task.
+
+## Focus
+
+Showing a snackbar never moves focus. Focus remains in the page until the user reaches an action or
+close control. Focused controls use the inverse-surface focus ring token.
+
+## Motion, display modes and text
+
+The component uses logical properties for RTL, wraps long content with `long`, and disables motion
+under `prefers-reduced-motion`. Forced-colours mode adds a visible `CanvasText` border.
+
+## WCAG 2.2 mapping
+
+| Criterion | Level | Owner | How it is met | Evidence |
+| --- | --- | --- | --- | --- |
+| 1.3.1 Info and relationships | A | Component | Status role and native buttons expose the structure. | Axe and interaction stories. |
+| 1.4.3 Contrast | AA | Component | Inverse text and action tokens meet 4.5:1 in both themes. | Foundation contrast record. |
+| 2.1.1 Keyboard | A | Component | Native action/close buttons and Escape behavior. | Interaction stories. |
+| 2.2.1 Timing adjustable | A | Consumer | `duration="0"` disables timeout; hover/focus pause it. | API and manual timing check. |
+| 4.1.2 Name, role, value | A | Component | Status region and named controls expose state and purpose. | Axe and interaction stories. |
+
+## Contrast record
+
+| Pair | Light | Dark | Requirement |
+| --- | ---: | ---: | --- |
+| `text-inverse` on `surface-inverse` | 11.65:1 | 10.17:1 | 4.5:1 pass |
+| `action-inverse` on `surface-inverse` | 7.73:1 | 4.97:1 | 4.5:1 pass |
+
+## Your responsibilities
+
+- Use snackbars for brief feedback, not urgent errors or required information.
+- Use `duration="0"` when an action must remain available until the user dismisses it.
+- Provide concise message and action text, and localise `close-label`.
+- For plain HTML/CSS, provide page placement and preserve the status role if you add behavior.
+
+## Testing record
+
+| Check | Scope | Status |
+| --- | --- | --- |
+| Interaction stories | Light and dark themes | Automated |
+| Axe | Every Snackbar story | Automated |
+| RTL | Logical layout | Automated story review |
+| Forced colours | Border and control visibility | Manual review |
+| Screen reader announcements | Existing status region before content | Manual review |
+
+## Known gaps
+
+- Browser screen-reader announcement timing still needs a manual assistive-technology pass.
+
+<Canvas of={SnackbarStories.Playground} />

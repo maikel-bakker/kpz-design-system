@@ -18,7 +18,11 @@ export interface KpziOverlayTriggerOptions {
    * below the trigger, and never `contents`, which has no box to anchor to.
    */
   readonly wrapper: HTMLElement;
-  /** Called after the trigger changes, with the new and the previous trigger. */
+  /**
+   * Called after the trigger or the mode changes, with the new and the previous trigger. The same
+   * trigger can switch mode (a `for` target that gets `slot="trigger"`), so read `mode` here too:
+   * the positioned element differs between modes.
+   */
   readonly onChange?: (trigger: HTMLElement | null, previous: HTMLElement | null) => void;
 }
 
@@ -123,10 +127,10 @@ export class OverlayTriggerController {
   };
 
   #set(trigger: HTMLElement | null, mode: KpziOverlayTriggerMode | null): void {
-    this.#mode = mode;
-    if (trigger === this.#trigger) return;
+    if (trigger === this.#trigger && mode === this.#mode) return;
     const previous = this.#trigger;
     this.#trigger = trigger;
+    this.#mode = mode;
     this.#onChange?.(trigger, previous);
   }
 

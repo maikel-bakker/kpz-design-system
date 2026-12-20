@@ -424,6 +424,7 @@ export class KpziPopover extends KpziElement({
     this.#ariaTrigger = null;
   }
 
+  /** Called when the trigger changes, or when the same trigger switches between wrap and `for`. */
   #onTriggerChange = (trigger: HTMLElement | null, previous: HTMLElement | null): void => {
     if (previous) {
       previous.removeEventListener('pointerdown', this.#onTriggerPointerDown);
@@ -434,8 +435,14 @@ export class KpziPopover extends KpziElement({
       trigger.addEventListener('pointerdown', this.#onTriggerPointerDown);
       trigger.addEventListener('click', this.#onTriggerClick);
     }
+    // A new trigger, or the same one switching between wrap and `for`: the anchor pair changes
+    // (the wrapper and inner popup, or the trigger and host), so drop the old one. An open popover
+    // is anchored again as #syncOpen reopens it.
+    this.#disposeAnchor();
+    this.#disposeAnchor = () => {};
     if (this.isConnected) {
-      // Moving the popover to another element (the mode changed) reopens it without moving focus.
+      // Moving the `popover` attribute to the other element closes the popover; reopen it there
+      // without moving focus.
       this.#syncMode();
       this.#syncOpen(false);
       this.#syncTriggerAria();
