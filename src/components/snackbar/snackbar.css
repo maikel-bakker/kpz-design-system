@@ -15,13 +15,15 @@
   box-shadow: var(--kpzi-snackbar-elevation);
   color: var(--kpzi-snackbar-text);
   font: var(--kpzi-snackbar-text-style);
-  inset: auto;
-  inset-block-end: var(--kpzi-space-4);
-  margin-inline: auto;
-  margin-block-end: var(--kpzi-space-4);
   transition:
     opacity var(--kpzi-snackbar-enter-duration) var(--kpzi-snackbar-enter-easing),
     translate var(--kpzi-snackbar-enter-duration) var(--kpzi-snackbar-enter-easing);
+}
+
+.kpzi-snackbar:popover-open {
+  inset-inline: 0;
+  inset-block-end: var(--kpzi-space-4);
+  margin-inline: auto;
 }
 
 .kpzi-snackbar__message {
