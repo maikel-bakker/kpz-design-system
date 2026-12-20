@@ -48,7 +48,7 @@ export const RendersDark = inTheme('dark', renders);
 
 const actionAndClose: Story = {
   render: () => (
-    <kpzi-snackbar open duration={10} action-label="Undo" closable>
+    <kpzi-snackbar open duration={50} action-label="Undo" closable>
       Photo deleted
     </kpzi-snackbar>
   ),
@@ -56,7 +56,7 @@ const actionAndClose: Story = {
     const component = await KpziSnackbarObject.find(canvasElement, 'Photo deleted', {
       user: userEvent,
     });
-    await new Promise((resolve) => window.setTimeout(resolve, 20));
+    await new Promise((resolve) => window.setTimeout(resolve, 150));
     await expect(component.isOpen).toBe(true);
     await step('Action closes with the action reason', async () => {
       const onClose = fn();

@@ -126,6 +126,7 @@ export class KpziSnackbar extends KpziElement({
     this.#action = action;
     this.#close = close;
 
+    slot.addEventListener('slotchange', () => this.updateAll());
     action.addEventListener('click', this.#onAction);
     close.addEventListener('click', () => this.close('dismiss'));
     inner.addEventListener('pointerenter', this.#pauseTimer);
