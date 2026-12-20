@@ -149,7 +149,7 @@ export class KpziTooltip extends KpziElement({
     trigger.setAttribute('aria-describedby', [...describedBy].join(' '));
     this.addEventListener('pointerenter', this.#onTooltipEnter);
     this.addEventListener('pointerleave', this.#onTooltipLeave);
-    document.addEventListener('keydown', this.#onKeyDown);
+    document.addEventListener('keydown', this.#onKeyDown, { capture: true });
   }
 
   #detachTrigger(): void {
@@ -169,7 +169,7 @@ export class KpziTooltip extends KpziElement({
     }
     this.removeEventListener('pointerenter', this.#onTooltipEnter);
     this.removeEventListener('pointerleave', this.#onTooltipLeave);
-    document.removeEventListener('keydown', this.#onKeyDown);
+    document.removeEventListener('keydown', this.#onKeyDown, { capture: true });
     this.#trigger = null;
     this.#describedId = '';
   }
@@ -198,6 +198,7 @@ export class KpziTooltip extends KpziElement({
   #onKeyDown = (event: KeyboardEvent): void => {
     if (event.key === 'Escape' && this.#open) {
       event.stopPropagation();
+      event.preventDefault();
       this.hide();
     }
   };
