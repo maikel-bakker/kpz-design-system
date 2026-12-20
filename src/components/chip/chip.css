@@ -50,20 +50,22 @@
   pointer-events: none;
 }
 
-.kpzi-chip:hover:not(:disabled)::before,
-.kpzi-chip__remove:hover::before {
-  background: color-mix(
-    in sRGB,
-    var(--kpzi-chip-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
-    transparent
-  );
-}
-
+/* Focus before hover: the remove button's hover and focus rules have equal specificity, and
+   hover wins when both apply, as in the other selection controls. */
 .kpzi-chip:focus-visible::before,
 .kpzi-chip__remove:focus-visible::before {
   background: color-mix(
     in sRGB,
     var(--kpzi-chip-state-layer) calc(var(--kpzi-state-layer-focus) * 100%),
+    transparent
+  );
+}
+
+.kpzi-chip:hover:not(:disabled)::before,
+.kpzi-chip__remove:hover::before {
+  background: color-mix(
+    in sRGB,
+    var(--kpzi-chip-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
     transparent
   );
 }
