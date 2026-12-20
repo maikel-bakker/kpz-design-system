@@ -105,6 +105,8 @@ const loadingBlocksActivation: Story = {
       await expect(args.onClick).toHaveBeenCalledTimes(1);
       await save.waitForLoading(true);
       await expect(save.announcement).toBe('Saving invoice');
+      await expect(save.isSpinnerShown).toBe(true);
+      await expect(save.accessibleName).toBe('Save invoice');
     });
 
     await step('While loading, pointer and keyboard activation are suppressed', async () => {
@@ -125,6 +127,7 @@ const loadingBlocksActivation: Story = {
         await finish.click();
         await save.waitForLoading(false);
         await expect(save.announcement).toBe('');
+        await expect(save.isSpinnerShown).toBe(false);
         await save.click();
         await expect(args.onClick).toHaveBeenCalledTimes(2);
       },
@@ -142,6 +145,129 @@ export const LoadingBlocksActivationDangerDark = inTheme('dark', {
   ...loadingBlocksActivation,
   args: { variant: 'danger' },
 });
+
+// ---- Loading spinner ----
+
+/** One realistic action per variant, so the spinner is checked on every fill. */
+const SPINNER_ACTIONS: readonly { variant: KpziButtonVariant; name: string }[] = [
+  { variant: 'primary', name: 'Publish post' },
+  { variant: 'secondary', name: 'Save draft' },
+  { variant: 'tertiary', name: 'Preview' },
+  { variant: 'danger', name: 'Delete post' },
+];
+
+function SpinnerDemo() {
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="sb-column">
+      <div className="sb-row">
+        {SPINNER_ACTIONS.map(({ variant, name }) => (
+          <kpzi-button
+            key={variant}
+            variant={variant}
+            loading={busy || undefined}
+            loading-label={`${name}: working`}
+          >
+            {name}
+          </kpzi-button>
+        ))}
+      </div>
+      <kpzi-button variant="secondary" onClick={() => setBusy((value) => !value)}>
+        {busy ? 'Stop loading' : 'Start loading'}
+      </kpzi-button>
+    </div>
+  );
+}
+
+/** The pixel size `width: var(<token>)` computes to next to `host`. */
+function tokenLength(host: Element, token: string): number {
+  const probe = document.createElement('span');
+  probe.style.display = 'block';
+  probe.style.width = `var(${token})`;
+  host.after(probe);
+  const width = probe.getBoundingClientRect().width;
+  probe.remove();
+  return width;
+}
+
+const loadingSpinner: Story = {
+  render: () => <SpinnerDemo />,
+  play: async ({ canvasElement, userEvent, step }) => {
+    const buttons = SPINNER_ACTIONS.map(({ variant, name }) => ({
+      variant,
+      name,
+      button: KpziButtonObject.get(canvasElement, name, { user: userEvent }),
+    }));
+    const start = KpziButtonObject.get(canvasElement, 'Start loading', { user: userEvent });
+
+    await step(
+      'At rest, no spinner is drawn and it is hidden from assistive technology',
+      async () => {
+        for (const { variant, button } of buttons) {
+          await expect(button.renderedVariant).toBe(variant);
+          await expect(button.isSpinnerShown).toBe(false);
+          await expect(button.isSpinnerHidden).toBe(true);
+        }
+      },
+    );
+
+    await step(
+      "Loading shows the spinner; the name and busy announcement are the button's",
+      async () => {
+        await start.click();
+        for (const { name, button } of buttons) {
+          await button.waitForLoading(true);
+          await expect(button.isSpinnerShown).toBe(true);
+          await expect(button.isSpinnerHidden).toBe(true);
+          await expect(button.accessibleName).toBe(name);
+          await expect(button.announcement).toBe(`${name}: working`);
+        }
+      },
+    );
+
+    await step("The spinner is drawn in the variant's text colour on every variant", async () => {
+      for (const { variant, button } of buttons) {
+        const text = tokenColor(button.host, `--kpzi-button-${variant}-text`);
+        await expect(button.textColor).toBe(text);
+        await expect(button.spinnerColor).toBe(text);
+        await expect(button.spinnerDrawing).toMatch(/^conic-gradient\(/);
+        await expect(['currentcolor', text]).toContain(button.spinnerArcColor);
+      }
+    });
+
+    await step('The spinner is the compact circular progress size', async () => {
+      const [{ button }] = buttons;
+      const size = tokenLength(button.host, '--kpzi-progress-circular-size-sm');
+      for (const { button: each } of buttons) {
+        await expect(each.renderedSpinnerSize).toEqual({ width: size, height: size });
+      }
+    });
+
+    await step(
+      'Reduced motion stops the arc at a static quarter turn, as progress does',
+      async () => {
+        const [{ button }] = buttons;
+        const reduced = button.reducedMotionSpinnerStyle;
+        await expect(reduced?.animationName).toBe('none');
+        await expect(reduced?.background).toContain('0.25turn');
+      },
+    );
+
+    await step('When loading ends, the spinner goes and the announcement clears', async () => {
+      const stop = KpziButtonObject.get(canvasElement, 'Stop loading', { user: userEvent });
+      await stop.click();
+      for (const { name, button } of buttons) {
+        await button.waitForLoading(false);
+        await expect(button.isSpinnerShown).toBe(false);
+        await expect(button.accessibleName).toBe(name);
+        await expect(button.announcement).toBe('');
+      }
+    });
+  },
+};
+
+export const LoadingSpinnerLight = inTheme('light', loadingSpinner);
+export const LoadingSpinnerDark = inTheme('dark', loadingSpinner);
 
 // ---- Disabled ----
 
