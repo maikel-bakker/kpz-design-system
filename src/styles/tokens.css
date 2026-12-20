@@ -856,6 +856,26 @@
     --kpzi-snackbar-exit-duration: var(--kpzi-motion-duration-fast);
     --kpzi-snackbar-exit-easing: var(--kpzi-motion-easing-emphasized-exit);
 
+    /*
+     * Plain text tooltip. Component tokens alias semantic tokens only; positioning is supplied by
+     * the shared anchor helper in issue #136.
+     */
+    --kpzi-tooltip-background: var(--kpzi-color-surface-inverse);
+    --kpzi-tooltip-text: var(--kpzi-color-text-inverse);
+    --kpzi-tooltip-radius: var(--kpzi-radius-sm);
+    --kpzi-tooltip-elevation: var(--kpzi-elevation-2);
+    --kpzi-tooltip-padding-inline: var(--kpzi-space-3);
+    --kpzi-tooltip-padding-block: var(--kpzi-space-2);
+    --kpzi-tooltip-border-width: var(--kpzi-border-width-thin);
+    --kpzi-tooltip-border: var(--kpzi-color-transparent);
+    --kpzi-tooltip-text-style: var(--kpzi-type-body-sm);
+    --kpzi-tooltip-enter-offset: var(--kpzi-space-1);
+    --kpzi-tooltip-enter-duration: var(--kpzi-motion-duration-moderate);
+    --kpzi-tooltip-enter-easing: var(--kpzi-motion-easing-standard-enter);
+    --kpzi-tooltip-exit-duration: var(--kpzi-motion-duration-normal);
+    --kpzi-tooltip-exit-easing: var(--kpzi-motion-easing-standard-exit);
+    --kpzi-tooltip-fallback-inset-block-start: var(--kpzi-space-6);
+
     /* grid: the current window size class's values. */
     --kpzi-grid-columns: var(--kpzi-grid-compact-columns);
     --kpzi-grid-margin: var(--kpzi-grid-compact-margin);
