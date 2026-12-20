@@ -27,8 +27,9 @@ export const menuItemProps = {
   /** Checked state of a `checkbox` or `radio` item, shown with a checkmark. Ignored for actions. */
   checked: bool(),
   /**
-   * Disables the item: it cannot be activated, and the arrow keys and typeahead skip it (#150).
-   * Prefer leaving an unavailable action out, unless its absence would confuse.
+   * Disables the item: it cannot be activated, but it stays focusable, so the arrow keys and
+   * typeahead reach it and screen readers announce it as unavailable (`aria-disabled`, APG menu
+   * pattern, #150). Prefer leaving an unavailable action out, unless its absence would confuse.
    */
   disabled: bool(),
   /** Passed as `detail.value` of the menu's `select` event. Defaults to the item's label text. */
@@ -143,7 +144,9 @@ export class KpziMenuItem extends KpziElement({
     button.setAttribute('role', ROLES[type]);
     if (type === 'action') button.removeAttribute('aria-checked');
     else button.setAttribute('aria-checked', String(this.checked));
-    button.disabled = this.disabled;
+    // aria-disabled, not the disabled attribute: the item keeps roving focus (#150).
+    if (this.disabled) button.setAttribute('aria-disabled', 'true');
+    else button.removeAttribute('aria-disabled');
   }
 }
 

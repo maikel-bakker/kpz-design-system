@@ -213,8 +213,8 @@ export const IconsAndShortcuts: Story = {
 };
 
 /**
- * Disabled items stay visible but cannot be activated, and the arrow keys and typeahead skip them
- * (#150).
+ * Disabled items stay visible and focusable (`aria-disabled`), so the arrow keys and typeahead
+ * reach them, but they cannot be activated (#150).
  */
 export const Disabled: Story = {
   name: 'Disabled items',
@@ -332,7 +332,7 @@ export const HtmlCss: Story = {
         <span className="kpzi-menu__label">Rename</span>
         <span className="kpzi-menu__supporting">F2</span>
       </button>
-      <button className="kpzi-menu__item" role="menuitem" disabled>
+      <button className="kpzi-menu__item" role="menuitem" aria-disabled="true">
         <span className="kpzi-menu__icon">
           <SvgIcon name="delete" />
         </span>
@@ -429,7 +429,7 @@ export const Themes: Story = {
               Show archived
             </button>
             <hr className="kpzi-menu__divider" />
-            <button className="kpzi-menu__item" role="menuitem" disabled>
+            <button className="kpzi-menu__item" role="menuitem" aria-disabled="true">
               Archive
             </button>
           </div>
