@@ -26,7 +26,7 @@ describe('positionAnchor()', () => {
 
     expect(anchor.getAttribute('style')).toBeNull();
     expect(overlay.getAttribute('style')).toBeNull();
-    expect(overlay.dataset.kpziAnchorPositioned).toBeUndefined();
+    expect(overlay.classList.contains('kpzi-anchor-positioned')).toBe(false);
     dispose();
   });
 
@@ -66,10 +66,10 @@ describe('positionAnchor()', () => {
 
     positionAnchor(anchor, overlay, { placement, offset: '8px' });
 
-    expect(overlay.dataset.kpziAnchorPositioned).toBe('');
-    expect(overlay.dataset.kpziAnchorPlacement).toBe(placement);
+    expect(overlay.classList.contains('kpzi-anchor-positioned')).toBe(true);
+    expect(overlay.classList.contains(`kpzi-anchor-placement-${placement}`)).toBe(true);
     expect(overlay.style.getPropertyValue('--kpzi-anchor-offset')).toBe('8px');
-    expect(anchorPositioningStyles).toContain(`[data-kpzi-anchor-placement='${placement}']`);
+    expect(anchorPositioningStyles).toContain(`.kpzi-anchor-placement-${placement}`);
   });
 
   it('restores existing inline properties and attributes when disposed', () => {
@@ -78,8 +78,7 @@ describe('positionAnchor()', () => {
     anchor.style.setProperty('anchor-name', '--existing-anchor');
     overlay.style.setProperty('position-anchor', '--existing-anchor');
     overlay.style.setProperty('--kpzi-anchor-offset', '2px');
-    overlay.setAttribute('data-kpzi-anchor-positioned', 'existing');
-    overlay.setAttribute('data-kpzi-anchor-placement', 'inline-start-end');
+    overlay.classList.add('kpzi-anchor-positioned', 'kpzi-anchor-placement-inline-start-end');
 
     const dispose = positionAnchor(anchor, overlay, { offset: '8px' });
     dispose();
@@ -88,8 +87,8 @@ describe('positionAnchor()', () => {
     expect(anchor.style.getPropertyValue('anchor-name')).toBe('--existing-anchor');
     expect(overlay.style.getPropertyValue('position-anchor')).toBe('--existing-anchor');
     expect(overlay.style.getPropertyValue('--kpzi-anchor-offset')).toBe('2px');
-    expect(overlay.dataset.kpziAnchorPositioned).toBe('existing');
-    expect(overlay.dataset.kpziAnchorPlacement).toBe('inline-start-end');
+    expect(overlay.classList.contains('kpzi-anchor-positioned')).toBe(true);
+    expect(overlay.classList.contains('kpzi-anchor-placement-inline-start-end')).toBe(true);
   });
 
   it('warns and leaves a cross-shadow-tree pair untouched', () => {
@@ -109,6 +108,6 @@ describe('positionAnchor()', () => {
     );
     expect(anchor.getAttribute('style')).toBeNull();
     expect(overlay.getAttribute('style')).toBeNull();
-    expect(overlay.dataset.kpziAnchorPositioned).toBeUndefined();
+    expect(overlay.classList.contains('kpzi-anchor-positioned')).toBe(false);
   });
 });
