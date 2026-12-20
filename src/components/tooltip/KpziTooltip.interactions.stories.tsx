@@ -167,7 +167,9 @@ function TooltipInDialog() {
   const dialog = useRef<KpziDialog>(null);
   return (
     <>
-      <kpzi-button onClick={() => dialog.current?.show()}>Open dialog</kpzi-button>
+      <button className="kpzi-button kpzi-button--secondary" onClick={() => dialog.current?.show()}>
+        Open dialog
+      </button>
       <kpzi-dialog ref={dialog} headline="Edit draft">
         <button id="tooltip-dialog-trigger" className="kpzi-button kpzi-button--secondary">
           Format
