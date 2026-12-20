@@ -42,10 +42,13 @@
 .kpzi-menu {
   box-sizing: border-box;
 
-  /* M3: 112px to 280px wide, never wider or taller than the viewport (the containing block of a
-     popover) minus a margin. Composed from the spacing scale (7 times space-4 and space-10). */
-  min-inline-size: calc(var(--kpzi-space-4) * 7);
-  max-inline-size: min(calc(var(--kpzi-space-10) * 7), 100% - var(--kpzi-menu-viewport-margin) * 2);
+  /* M3: 112px to 280px wide (overlay-width xs and md), never wider or taller than the viewport
+     (the containing block of a popover) minus a margin. */
+  min-inline-size: var(--kpzi-menu-min-inline-size);
+  max-inline-size: min(
+    var(--kpzi-menu-max-inline-size),
+    100% - var(--kpzi-menu-viewport-margin) * 2
+  );
   max-block-size: calc(100% - var(--kpzi-menu-viewport-margin) * 2);
   margin: 0;
   padding-block: var(--kpzi-menu-padding-block);

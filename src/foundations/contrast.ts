@@ -128,7 +128,10 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
     note: 'Text field value, label and hover outline on surface',
   }),
   ...pairs('text-muted', ['surface'], 'text', {
-    note: 'Text field placeholder, helper text and icons on surface',
+    note: 'Text field helper text and icons on surface',
+  }),
+  ...pairs('text-placeholder', SURFACES, 'text', {
+    note: 'Placeholder in an empty text field, textarea or select',
   }),
   ...pairs(
     'text-muted',
