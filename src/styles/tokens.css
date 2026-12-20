@@ -140,6 +140,10 @@
       var(--kpzi-palette-neutral-variant-30),
       var(--kpzi-palette-neutral-variant-80)
     );
+    --kpzi-color-text-placeholder: light-dark(
+      var(--kpzi-palette-neutral-variant-30),
+      var(--kpzi-palette-neutral-variant-60)
+    );
     --kpzi-color-text-disabled: light-dark(
       var(--kpzi-palette-neutral-variant-60),
       var(--kpzi-palette-neutral-variant-50)
@@ -237,6 +241,7 @@
      */
     --kpzi-state-layer-hover: 0.08;
     --kpzi-state-layer-pressed: 0.12;
+    --kpzi-state-layer-focus: 0.1;
 
     /* Spacing, on a 4px base. */
     --kpzi-space-1: 4px;
@@ -251,13 +256,16 @@
     --kpzi-space-16: 64px;
 
     /* Corner radii. */
+    --kpzi-radius-xs: 2px;
     --kpzi-radius-sm: 4px;
     --kpzi-radius-md: 8px;
     --kpzi-radius-lg: 12px;
+    --kpzi-radius-xl: 28px;
     --kpzi-radius-pill: 999px;
 
     /* Border widths. */
     --kpzi-border-width-thin: 1px;
+    --kpzi-border-width-thick: 2px;
 
     /*
      * Elevation shadows, Material 3 levels 1 to 5 (level 0 is no shadow: box-shadow: none). A key
@@ -449,6 +457,15 @@
     --kpzi-container-lg: 1200px;
     --kpzi-container-xl: 1600px;
 
+    /*
+     * Inline sizes of overlays in the top layer (M3 menus, plain tooltips, basic dialogs). Use as
+     * min-inline-size or max-inline-size; the content decides the width between them.
+     */
+    --kpzi-overlay-width-xs: 112px;
+    --kpzi-overlay-width-sm: 200px;
+    --kpzi-overlay-width-md: 280px;
+    --kpzi-overlay-width-lg: 560px;
+
     /* Durations and easing (Material 3 curves). */
     --kpzi-motion-duration-fast: 100ms;
     --kpzi-motion-duration-normal: 200ms;
@@ -562,8 +579,8 @@
     --kpzi-button-tertiary-border-disabled: var(--kpzi-color-transparent);
 
     /*
-     * Checkbox (M3 checkbox). Component tokens alias semantic tokens only. The 2px outline and 2px
-     * corners are derived in checkbox.css from border-width.thin and radius.sm.
+     * Checkbox (M3 checkbox). Component tokens alias semantic tokens only. The 2px outline is
+     * border-width.thick and the 2px corners radius.xs.
      */
     --kpzi-checkbox-size: var(--kpzi-icon-size-sm);
     --kpzi-checkbox-state-layer-size: var(--kpzi-space-10);
@@ -588,8 +605,8 @@
 
     /*
      * Switch (M3 switch). Component tokens alias semantic tokens only. The track width
-     * (track-height + track-travel), the 28px pressed handle (handle-size-selected + space.1) and
-     * the 2px track outline (border-width.thin x 2) are derived in switch.css.
+     * (track-height + track-travel), the 28px pressed handle (handle-size-selected + space.1) are
+     * derived in switch.css; the 2px track outline is border-width.thick.
      */
     --kpzi-switch-track-height: var(--kpzi-space-8);
     --kpzi-switch-track-travel: var(--kpzi-space-5);
@@ -622,7 +639,7 @@
 
     /*
      * Radio button (M3 radio). Component tokens alias semantic tokens only. The 2px outline is
-     * derived in radio.css from border-width.thin, and the 10px dot from half the radio size.
+     * border-width.thick, and the 10px dot from half the radio size.
      */
     --kpzi-radio-size: var(--kpzi-space-5);
     --kpzi-radio-state-layer-size: var(--kpzi-space-10);
@@ -680,7 +697,7 @@
     --kpzi-text-field-text: var(--kpzi-color-text);
     --kpzi-text-field-label-text: var(--kpzi-color-text);
     --kpzi-text-field-label-focus: var(--kpzi-color-action);
-    --kpzi-text-field-placeholder: var(--kpzi-color-text-muted);
+    --kpzi-text-field-placeholder: var(--kpzi-color-text-placeholder);
     --kpzi-text-field-icon: var(--kpzi-color-text-muted);
     --kpzi-text-field-helper-text: var(--kpzi-color-text-muted);
     --kpzi-text-field-error: var(--kpzi-color-danger);
@@ -806,16 +823,15 @@
     --kpzi-tabs-panel-padding-block: var(--kpzi-space-6);
     --kpzi-tabs-panel-padding-inline: var(--kpzi-space-1);
 
-    /*
-     * Dialog (M3 basic dialog). Component tokens alias semantic tokens only. The minimum (280px)
-     * and maximum (560px) inline sizes are composed from space.10 in dialog.css.
-     */
+    /* Dialog (M3 basic dialog). Component tokens alias semantic tokens only.  */
+    --kpzi-dialog-min-inline-size: var(--kpzi-overlay-width-md);
+    --kpzi-dialog-max-inline-size: var(--kpzi-overlay-width-lg);
     --kpzi-dialog-padding: var(--kpzi-space-6);
     --kpzi-dialog-gap: var(--kpzi-space-4);
     --kpzi-dialog-actions-margin: var(--kpzi-space-2);
     --kpzi-dialog-actions-gap: var(--kpzi-space-2);
     --kpzi-dialog-viewport-margin: var(--kpzi-space-6);
-    --kpzi-dialog-radius: var(--kpzi-radius-lg);
+    --kpzi-dialog-radius: var(--kpzi-radius-xl);
     --kpzi-dialog-border-width: var(--kpzi-border-width-thin);
     --kpzi-dialog-elevation: var(--kpzi-elevation-3);
     --kpzi-dialog-headline: var(--kpzi-type-heading-md);
@@ -860,6 +876,7 @@
      * Plain text tooltip. Component tokens alias semantic tokens only; positioning is supplied by
      * the shared anchor helper in issue #136.
      */
+    --kpzi-tooltip-max-inline-size: var(--kpzi-overlay-width-sm);
     --kpzi-tooltip-background: var(--kpzi-color-surface-inverse);
     --kpzi-tooltip-text: var(--kpzi-color-text-inverse);
     --kpzi-tooltip-radius: var(--kpzi-radius-sm);
@@ -875,6 +892,60 @@
     --kpzi-tooltip-exit-duration: var(--kpzi-motion-duration-normal);
     --kpzi-tooltip-exit-easing: var(--kpzi-motion-easing-standard-exit);
     --kpzi-tooltip-fallback-inset-block-start: var(--kpzi-space-6);
+
+    /*
+     * Popover (M3 rich tooltip and anchored surfaces). Component tokens alias semantic tokens only.
+     * The maximum inline size (320px) is composed from space.10 in popover.css until overlay size
+     * tokens are decided (#107).
+     */
+    --kpzi-popover-padding: var(--kpzi-space-4);
+    --kpzi-popover-gap: var(--kpzi-space-1);
+    --kpzi-popover-actions-margin: var(--kpzi-space-3);
+    --kpzi-popover-actions-gap: var(--kpzi-space-2);
+    --kpzi-popover-viewport-margin: var(--kpzi-space-2);
+    --kpzi-popover-radius: var(--kpzi-radius-md);
+    --kpzi-popover-border-width: var(--kpzi-border-width-thin);
+    --kpzi-popover-elevation: var(--kpzi-elevation-2);
+    --kpzi-popover-heading: var(--kpzi-type-title);
+    --kpzi-popover-body: var(--kpzi-type-body);
+    --kpzi-popover-enter-duration: var(--kpzi-motion-duration-normal);
+    --kpzi-popover-enter-easing: var(--kpzi-motion-easing-standard-enter);
+    --kpzi-popover-exit-duration: var(--kpzi-motion-duration-fast);
+    --kpzi-popover-exit-easing: var(--kpzi-motion-easing-standard-exit);
+    --kpzi-popover-background: var(--kpzi-color-surface-overlay);
+    --kpzi-popover-border: var(--kpzi-color-transparent);
+    --kpzi-popover-heading-text: var(--kpzi-color-text);
+    --kpzi-popover-body-text: var(--kpzi-color-text-muted);
+    --kpzi-popover-focus-ring-color: var(--kpzi-focus-ring-color);
+    --kpzi-popover-focus-ring-width: var(--kpzi-focus-ring-width);
+
+    /* Menu (M3 menu). Component tokens alias semantic tokens only. */
+    --kpzi-menu-background: var(--kpzi-color-surface-overlay);
+    --kpzi-menu-border: var(--kpzi-color-transparent);
+    --kpzi-menu-border-width: var(--kpzi-border-width-thin);
+    --kpzi-menu-radius: var(--kpzi-radius-sm);
+    --kpzi-menu-elevation: var(--kpzi-elevation-2);
+    --kpzi-menu-padding-block: var(--kpzi-space-2);
+    --kpzi-menu-viewport-margin: var(--kpzi-space-2);
+    --kpzi-menu-item-min-height: var(--kpzi-control-height-md);
+    --kpzi-menu-item-padding-inline: var(--kpzi-space-3);
+    --kpzi-menu-item-gap: var(--kpzi-space-3);
+    --kpzi-menu-item-icon-size: var(--kpzi-icon-size-md);
+    --kpzi-menu-item-text: var(--kpzi-color-text);
+    --kpzi-menu-item-icon: var(--kpzi-color-text-muted);
+    --kpzi-menu-item-supporting-text: var(--kpzi-color-text-muted);
+    --kpzi-menu-item-check: var(--kpzi-color-text);
+    --kpzi-menu-item-disabled: var(--kpzi-color-text-disabled);
+    --kpzi-menu-state-layer: var(--kpzi-color-text);
+    --kpzi-menu-focus-ring-color: var(--kpzi-focus-ring-color);
+    --kpzi-menu-focus-ring-width: var(--kpzi-focus-ring-width);
+    --kpzi-menu-divider: var(--kpzi-color-border);
+    --kpzi-menu-divider-width: var(--kpzi-border-width-thin);
+    --kpzi-menu-divider-margin-block: var(--kpzi-space-2);
+    --kpzi-menu-transition-duration: var(--kpzi-motion-duration-fast);
+    --kpzi-menu-transition-easing: var(--kpzi-motion-easing-standard);
+    --kpzi-menu-min-inline-size: var(--kpzi-overlay-width-xs);
+    --kpzi-menu-max-inline-size: var(--kpzi-overlay-width-md);
 
     /* grid: the current window size class's values. */
     --kpzi-grid-columns: var(--kpzi-grid-compact-columns);

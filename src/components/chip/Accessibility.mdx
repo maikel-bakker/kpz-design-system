@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Chip accessibility
 
-**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-20, implementation and Storybook interaction review in light, dark and RTL.
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-20, implementation and Storybook interaction review in light, dark and RTL; then the focus state layer (`state-layer-focus`, [#83](https://github.com/maikel-bakker/kpz-design-system/issues/83)) and the contrast record, in light and dark.
 
 `kpzi-chip` places a native button inside its shadow root. Assist chips expose button semantics; filter chips expose toggle state, or radio semantics when managed by a single-selection set. Input chips expose a separately named remove button. The interaction stories and axe checks run in both themes.
 
@@ -34,7 +34,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 ## Focus
 
-The host delegates focus to the inner native control. Focus-visible uses the shared focus ring. Removing a chip focuses the next chip, or the previous chip when it was last. Disabled chips and their remove buttons are not focusable.
+The host delegates focus to the inner native control. Focus-visible uses the shared focus ring plus a state layer of `text` at 10% (`state-layer-focus`) on the chip or remove button. Hovered and focused at once shows the hover layer (8%); pressed shows 12%. Removing a chip focuses the next chip, or the previous chip when it was last. Disabled chips and their remove buttons are not focusable.
 
 ## Motion, display modes and text
 
@@ -56,10 +56,14 @@ The component has no required motion. Forced-colors CSS preserves the boundary a
 
 | Pair | Light | Dark | Requirement |
 | --- | ---: | ---: | --- |
-| Chip text / canvas | 15.3:1 | 13.2:1 | 4.5:1 |
-| Chip outline / surface | 4.4:1 | 4.1:1 | 3:1 |
-| Selected chip text / action-subtle | 13.2:1 | 7.2:1 | 4.5:1 |
-| Focus ring / canvas | 6.3:1 | 5.6:1 | 3:1 |
+| Chip text (`text`) / canvas | 16.65:1 | 14.35:1 | 4.5:1 |
+| Chip text / canvas + focus layer (10%) | 13.64:1 | 11.44:1 | 4.5:1 |
+| Chip outline (`border-strong`) / canvas / surface | 4.44 / 4.55:1 | 5.87 / 6.10:1 | 3:1 |
+| Chip outline / canvas + focus layer (10%) | 3.64:1 | 4.68:1 | 3:1 |
+| Selected chip text (`on-action-subtle`) / `action-subtle` | 13.24:1 | 7.19:1 | 4.5:1 |
+| Selected chip text / `action-subtle` + focus layer (10%) | 10.92:1 | 5.64:1 | 4.5:1 |
+| Focus ring (`focus`) / canvas | 6.28:1 | 10.91:1 | 3:1 |
+| Focus ring / canvas + focus layer (10%) | 5.14:1 | 8.69:1 | 3:1 |
 
 ## Your responsibilities
 
@@ -73,6 +77,7 @@ Provide a meaningful `label`, localise `remove-label` when needed, and group rel
 | Axe | All Chip stories, both themes | Automated |
 | Forced colours | Boundary and focus fallback | Manual: required before release |
 | Screen reader and speech input | Names, roles, removal action | Manual: required before release |
+| 2026-12-20 visual pass, no AT: keyboard focus, hover while focused, both themes | Playwright headless Chromium, macOS, computed `::before` colours on Chip/HTML CSS and Chip/States | Pass: focus layer 10% on chip and remove button; hover while focused 8% after the rule-order fix in `chip.css` |
 
 ## Known gaps
 

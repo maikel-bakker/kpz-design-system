@@ -13,7 +13,7 @@ A 4px base unit. Use the scale for padding, gaps and margins; don't invent in-be
 
 ## Radius
 
-A small radius scale. Buttons are fully rounded (`radius-pill`), following Material 3.
+A small radius scale, following Material 3: `radius-xs` for selection controls, `radius-sm` for fields, `radius-md` for chips, `radius-lg` for cards, `radius-xl` for dialogs and sheets, and fully rounded buttons (`radius-pill`).
 
 <RadiusScale />
 
@@ -24,6 +24,14 @@ A small radius scale. Buttons are fully rounded (`radius-pill`), following Mater
 Borders and surface contrast do most of the grouping work; shadows are for layering, not decoration. See [Elevation and layering](?path=/docs/foundations-elevation-and-layering--docs).
 
 <TokenTable prefix="border-width" />
+
+`border-width-thin` is the default border; `border-width-thick` is the outline of selection controls (checkbox, radio, switch track).
+
+## Overlay widths
+
+Menus, tooltips and dialogs size between two steps of this scale and let their content decide the width in between: a menu from `xs` to `md`, a plain tooltip up to `sm`, a dialog from `md` to `lg`.
+
+<TokenTable prefix="overlay-width" />
 
 ## Control heights and targets
 

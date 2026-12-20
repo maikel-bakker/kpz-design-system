@@ -157,13 +157,12 @@ const labelFocusesTextarea: Story = {
     await step('Clicking the label focuses the textarea', async () => {
       await field.clickLabel();
       await expect(field.isFocused).toBe(true);
-      await expect(field.isTextareaFocused).toBe(true);
     });
 
     await step('Keyboard focus lands on the textarea and shows the focus outline', async () => {
       await field.blur();
       await field.focus();
-      await expect(field.isTextareaFocused).toBe(true);
+      await expect(field.isFocused).toBe(true);
       await expect(field.isFocusVisible).toBe(true);
     });
 
@@ -391,7 +390,7 @@ const disabledAndReadonly: Story = {
     await step('Read-only is focusable and submitted, but typing does not change it', async () => {
       await expect(readonly.isReadOnly).toBe(true);
       await readonly.focus();
-      await expect(readonly.isTextareaFocused).toBe(true);
+      await expect(readonly.isFocused).toBe(true);
       await readonly.type('!{Enter}');
       await expect(readonly.value).toBe('Delivered on 12 December.\nSigned for.');
       await expect(args.onInput).not.toHaveBeenCalled();

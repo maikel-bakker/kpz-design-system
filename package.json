@@ -157,6 +157,22 @@
     "./tooltip/react": {
       "types": "./dist/types/components/tooltip/react.d.ts",
       "default": "./dist/tooltip-react.js"
+    },
+    "./popover": {
+      "types": "./dist/types/components/popover/index.d.ts",
+      "default": "./dist/popover.js"
+    },
+    "./popover/react": {
+      "types": "./dist/types/components/popover/react.d.ts",
+      "default": "./dist/popover-react.js"
+    },
+    "./menu": {
+      "types": "./dist/types/components/menu/index.d.ts",
+      "default": "./dist/menu.js"
+    },
+    "./menu/react": {
+      "types": "./dist/types/components/menu/react.d.ts",
+      "default": "./dist/menu-react.js"
     }
   },
   "module": "./dist/index.js",
@@ -205,7 +221,11 @@
     "./dist/snackbar.js",
     "./dist/snackbar-react.js",
     "./dist/tooltip.js",
-    "./dist/tooltip-react.js"
+    "./dist/tooltip-react.js",
+    "./dist/popover.js",
+    "./dist/popover-react.js",
+    "./dist/menu.js",
+    "./dist/menu-react.js"
   ],
   "engines": {
     "node": ">=20"
@@ -231,9 +251,10 @@
     "size": "size-limit",
     "tokens": "node scripts/build-tokens.mjs",
     "icons": "node scripts/build-icons.mjs",
-    "lint": "npm run lint-tokens && npm run lint-icons && npm run lint-js && npm run lint-css && npm run format-check",
+    "lint": "npm run lint-tokens && npm run lint-icons && npm run lint-a11y && npm run lint-js && npm run lint-css && npm run format-check",
     "lint-tokens": "node scripts/build-tokens.mjs --check",
     "lint-icons": "node scripts/build-icons.mjs --check",
+    "lint-a11y": "node scripts/check-a11y-exceptions.mjs",
     "lint-js": "eslint .",
     "lint-css": "stylelint \"**/*.css\"",
     "lint-fix": "npm run tokens && npm run icons && eslint . --fix && stylelint \"**/*.css\" --fix && prettier --write .",

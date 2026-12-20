@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn } from 'storybook/test';
-import { inTheme } from '../../testing';
+import { expect, fn, waitFor } from 'storybook/test';
+import { inTheme, tokenColor } from '../../testing';
 import '../button/index';
 import type {} from '../button/jsx';
 import { KpziButtonObject } from '../button/kpzi-button.object';
@@ -65,9 +65,17 @@ const toggleByClick: Story = {
       await expect(args.onChange).toHaveBeenLastCalledWith(true);
     });
 
+    await step('The checked box is filled with the selected colour', async () => {
+      // Rendered output; waitFor rides out the fill's colour transition.
+      const selected = tokenColor(box.host, '--kpzi-checkbox-selected');
+      await waitFor(() => expect(box.boxColor).toBe(selected));
+    });
+
     await step('Clicking the label text unchecks it', async () => {
       await box.clickLabel();
       await expect(box.isChecked).toBe(false);
+      const empty = tokenColor(box.host, '--kpzi-color-transparent');
+      await waitFor(() => expect(box.boxColor).toBe(empty));
       await expect(box.host.checked).toBe(false);
       await expect(args.onChange).toHaveBeenCalledTimes(2);
       await expect(args.onChange).toHaveBeenLastCalledWith(false);

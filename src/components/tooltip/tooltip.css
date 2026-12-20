@@ -2,7 +2,7 @@
 
 .kpzi-tooltip {
   box-sizing: border-box;
-  max-inline-size: calc(var(--kpzi-space-10) * 5);
+  max-inline-size: var(--kpzi-tooltip-max-inline-size);
   padding-block: var(--kpzi-tooltip-padding-block);
   padding-inline: var(--kpzi-tooltip-padding-inline);
   border: var(--kpzi-tooltip-border-width) solid var(--kpzi-tooltip-border);

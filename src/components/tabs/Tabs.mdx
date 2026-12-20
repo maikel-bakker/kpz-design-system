@@ -102,11 +102,11 @@ The plain HTML/CSS layer does not provide selection behavior; consumers must sup
 ## Open decisions
 
 - [Filled icons for selected states (#101)](https://github.com/maikel-bakker/kpz-design-system/issues/101)
-- [Focus state layer (#83)](https://github.com/maikel-bakker/kpz-design-system/issues/83)
 - [Overflow positioning (#98)](https://github.com/maikel-bakker/kpz-design-system/issues/98)
 
 ## Resolved decisions
 
 - Disabled tabs are skipped by directional navigation.
 - The indicator has no slide animation; reduced motion and cross-browser consistency take priority.
+- **2026-12-20, focus state layer.** Tabs keep the focus ring alone on focus; the new `state-layer-focus` (0.10) is for controls that already draw a state layer on focus (checkbox, radio, switch, chip). [#83](https://github.com/maikel-bakker/kpz-design-system/issues/83)
 

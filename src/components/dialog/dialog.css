@@ -37,14 +37,14 @@
   flex-direction: column;
   gap: var(--kpzi-dialog-gap);
 
-  /* M3: 280px to 560px wide, never closer than the viewport margin to the edges. The sizes are
-     composed from the spacing scale (7 and 14 times space-10); there are no size tokens for them. */
+  /* M3: 280px to 560px wide (overlay-width md and lg), never closer than the viewport margin to
+     the edges. */
   min-inline-size: min(
-    calc(var(--kpzi-space-10) * 7),
+    var(--kpzi-dialog-min-inline-size),
     100% - var(--kpzi-dialog-viewport-margin) * 2
   );
   max-inline-size: min(
-    calc(var(--kpzi-space-10) * 14),
+    var(--kpzi-dialog-max-inline-size),
     100% - var(--kpzi-dialog-viewport-margin) * 2
   );
   max-block-size: calc(100% - var(--kpzi-dialog-viewport-margin) * 2);

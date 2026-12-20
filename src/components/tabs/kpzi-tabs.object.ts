@@ -89,11 +89,9 @@ export class KpziTabObject extends KpziComponentObject<KpziTab> {
   get isDisabled(): boolean {
     return this.host.getAttribute('aria-disabled') === 'true';
   }
-  get isFocused(): boolean {
-    return this.host.matches(':focus');
-  }
-  get isFocusVisible(): boolean {
-    return this.host.matches(':focus-visible');
+  /** Computed colour of the selected-tab indicator (the tab button's `::after`). */
+  get indicatorColor(): string {
+    return getComputedStyle(this.host.button, '::after').backgroundColor;
   }
   async click(): Promise<void> {
     await this.user.click(this.host.button);

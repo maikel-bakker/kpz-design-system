@@ -287,8 +287,21 @@ export class ${Class}Object extends KpziComponentObject<${Class}> {
     return this.host.variant;
   }
 
+  /**
+   * Computed text colour of the inner element: a rendered-output check that the HTML/CSS layer
+   * applied. TODO: replace or add a getter for the component's key visual (indicator colour,
+   * selected state, placement).
+   */
+  get textColor(): string {
+    return getComputedStyle(this.inner).color;
+  }
+
+  // TODO: if the host delegates focus to an inner control, override \`focusTarget\` to return
+  // it, so \`isFocused\` and \`isFocusVisible\` check the control and not the host.
+
   // ---- Actions ----
-  // TODO: click, keyboard and other user actions, through \`this.user\`.
+  // TODO: click, keyboard and other user actions, through \`this.user\` only: never
+  // \`dispatchEvent\` or \`new KeyboardEvent()\` (ESLint rejects them).
 }
 `,
 
@@ -370,7 +383,7 @@ export const Themes: Story = {
 
   [`${Class}.interactions.stories.tsx`]: `import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
-import { inTheme } from '../../testing';
+import { inTheme, tokenColor } from '../../testing';
 import './index';
 import type {} from './jsx';
 import { ${Class}Object } from './kpzi-${name}.object';
@@ -398,6 +411,9 @@ const renders: Story = {
       await expect(component.inner.classList.contains('${cls}')).toBe(true);
       await expect(component.variant).toBe('default');
     });
+    await step('The HTML/CSS layer applies: the text colour comes from its token', async () => {
+      await expect(component.textColor).toBe(tokenColor(component.host, '--kpzi-color-text'));
+    });
   },
 };
 
@@ -405,7 +421,9 @@ export const RendersLight = inTheme('light', renders);
 export const RendersDark = inTheme('dark', renders);
 
 // TODO: one behaviour per block (keyboard, focus, states, form behaviour, announcements), each
-// exported for both themes.
+// exported for both themes. Every focus or keyboard step asserts where focus is
+// (\`component.isFocused\`, \`isFocusVisible\`), and the component's key visual gets a
+// computed-style or geometry check.
 `,
 
   // ---- Docs ----

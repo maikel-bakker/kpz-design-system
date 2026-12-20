@@ -59,8 +59,13 @@ export class KpziChipObject extends KpziComponentObject<KpziChip> {
   get isDisabled(): boolean {
     return this.inner.disabled;
   }
-  get isFocusVisible(): boolean {
-    return this.inner.matches(':focus-visible');
+  /** Focus is delegated to the inner chip button: `isFocused` and `isFocusVisible` check it. */
+  protected override get focusTarget(): Element {
+    return this.inner;
+  }
+  /** Computed fill of the chip (`background-color`): the selected colour when selected. */
+  get containerColor(): string {
+    return getComputedStyle(this.inner).backgroundColor;
   }
   get tabIndex(): number {
     return this.host.tabIndex;

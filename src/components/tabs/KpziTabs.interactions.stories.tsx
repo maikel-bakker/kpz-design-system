@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor } from 'storybook/test';
-import { inDirection, inTheme, type KpziDirection } from '../../testing';
+import { inDirection, inTheme, tokenColor, type KpziDirection } from '../../testing';
 import '../button/index';
 import type {} from '../button/jsx';
 import './index';
@@ -50,6 +50,11 @@ const selection: Story = {
       );
       await expect(args.onChange).toHaveBeenCalledTimes(1);
     });
+    await step('The selected tab shows the indicator in its token colour', async () => {
+      // Rendered output: the indicator is drawn, in the theme's colour.
+      const indicator = tokenColor(tabs.host, '--kpzi-tabs-indicator');
+      await waitFor(() => expect(tabs.tab('Activity').indicatorColor).toBe(indicator));
+    });
     await step('Disabled tabs are not selectable', async () => {
       await expect(tabs.tab('Files').isDisabled).toBe(true);
       await tabs.tab('Files').click();
@@ -93,12 +98,15 @@ function arrowKeys(direction: KpziDirection): Story {
         await expect(tabs.tab('Activity').isFocusVisible).toBe(true);
         await expect(tabs.selectedTab?.accessibleName).toBe('Activity');
         await tabs.tab('Activity').press(forward);
+        await expect(tabs.tab('Overview').isFocused).toBe(true);
         await expect(tabs.selectedTab?.accessibleName).toBe('Overview');
       });
       await step('Home and End remain available', async () => {
         await tabs.tab('Overview').press('End');
+        await expect(tabs.tab('Activity').isFocused).toBe(true);
         await expect(tabs.selectedTab?.accessibleName).toBe('Activity');
         await tabs.tab('Activity').press('Home');
+        await expect(tabs.tab('Overview').isFocused).toBe(true);
         await expect(tabs.selectedTab?.accessibleName).toBe('Overview');
       });
     },
