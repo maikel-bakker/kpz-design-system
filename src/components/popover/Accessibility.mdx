@@ -78,7 +78,7 @@ The keys don't depend on direction. Placement does: <code>start</code> and <code
 
 - **Reduced motion:** the popover fades in and out (opacity only). Every duration token is 0ms under `prefers-reduced-motion`, so it then appears and disappears at once.
 - **Forced colours:** the transparent border is drawn in `CanvasText`, so the surface keeps an edge without its shadow, and the container's focus ring uses `Highlight`. On 2026-12-20, Chromium's forced-colors emulation confirmed the `CanvasText` border. **Manual:** a real Windows High Contrast pass.
-- **Text resize and spacing:** the width grows with the content up to 320px, then text wraps. Long words wrap (`overflow-wrap: anywhere`). **Gap:** when neither the preferred placement nor a flip fits, the popover isn't pulled back into the viewport. The review measured 68px cut off at a 320px-wide viewport, and the popover pushed below a 400px-tall viewport. Because it is fixed in the top layer, it can't be scrolled into view. The cause is the shared anchor helper (`src/core/anchor.css.ts`), so the fix belongs there for every overlay.
+- **Text resize and spacing:** the width grows with the content up to 320px, then text wraps. Long words wrap (`overflow-wrap: anywhere`). When neither the preferred placement nor a flip fits, the shared anchor helper clamps the popover into the viewport and caps it to the viewport size, so its content scrolls.
 - **Right-to-left:** placement, alignment and the actions row use logical properties and flip on their own. <a href="./?path=/story/components-popover-interaction-tests--flip-rtl-light" target="_top">Flip RTL</a> checks the start alignment and the flip at the edge right-to-left.
 
 ## WCAG 2.2 mapping
@@ -94,7 +94,7 @@ The keys don't depend on direction. Placement does: <code>start</code> and <code
     <tr><td>1.3.1 Info and Relationships</td><td>A</td><td>Shared</td><td><code>role="dialog"</code> with a heading. The trigger's relationship to the popover is shown with <code>aria-expanded</code>. <code>aria-controls</code> is possible only with <code>for</code>.</td><td>axe on every story; <a href="./?path=/story/components-popover-interaction-tests--pointer-light" target="_top">Pointer</a></td></tr>
     <tr><td>1.3.2 Meaningful Sequence</td><td>A</td><td>Component</td><td>When the trigger is wrapped, the popover's content follows the trigger in DOM and focus order.</td><td><strong>Manual:</strong> read in order with a screen reader.</td></tr>
     <tr><td>1.4.3 Contrast (Minimum)</td><td>AA</td><td>Component</td><td>Heading, body and action text meet 4.5:1 on <code>surface-overlay</code> in both themes.</td><td>Contrast record; axe <code>color-contrast</code></td></tr>
-    <tr><td>1.4.4 Resize Text, 1.4.10 Reflow, 1.4.12 Text Spacing</td><td>AA</td><td>Component</td><td>Content-sized up to 320px, capped at the viewport width, with wrapping text. Not met yet: when no flip fits, part of the popover falls outside the viewport.</td><td><strong>Gap:</strong> the shared anchor helper has no fallback that keeps the overlay in the viewport (see Known gaps). Measured off-screen at 320 CSS px wide and at 400 CSS px tall.</td></tr>
+    <tr><td>1.4.4 Resize Text, 1.4.10 Reflow, 1.4.12 Text Spacing</td><td>AA</td><td>Component</td><td>Content-sized up to 320px, capped at the viewport width, with wrapping text. When no flip fits, it is clamped into the viewport ([#172](https://github.com/maikel-bakker/kpz-design-system/issues/172)).</td><td><code>positionAnchor()</code> viewport tests at 320 CSS px wide and 400 CSS px tall, native and fallback, LTR and RTL (<code>src/core/anchor.test.ts</code>)</td></tr>
     <tr><td>1.4.11 Non-text Contrast</td><td>AA</td><td>Component</td><td>The container's focus ring is 5.26:1 (light) and 8.42:1 (dark) on <code>surface-overlay</code>. The surface relies on its shadow and tone, plus a border in forced colours.</td><td>Contrast record</td></tr>
     <tr><td>1.4.13 Content on Hover or Focus</td><td>AA</td><td>—</td><td>Doesn't apply: the popover never opens on hover or focus, only on activation.</td><td>—</td></tr>
     <tr><td>2.1.1 Keyboard, 2.1.2 No Keyboard Trap</td><td>A</td><td>Component</td><td><kbd>Enter</kbd>, <kbd>Space</kbd> and <kbd>Escape</kbd> do what a pointer can. Non-modal, no trap.</td><td><a href="./?path=/story/components-popover-interaction-tests--keyboard-light" target="_top">Keyboard</a></td></tr>
@@ -171,10 +171,8 @@ The surface isn't a control, so it has no 3:1 requirement against the page. Its 
 - A `<kpzi-button>` or `<kpzi-icon-button>` trigger doesn't expose `aria-expanded`. [#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)
 - `aria-controls` is impossible when wrapping: an idref can't cross into the shadow root.
 - Focus on open and Tab out are provisional. [#167](https://github.com/maikel-bakker/kpz-design-system/issues/167), [#168](https://github.com/maikel-bakker/kpz-design-system/issues/168)
-- When no placement fits, the popover is partly off-screen (1.4.10, 1.4.4). The fix is a fallback in the shared anchor helper, reported to the overlay coordinator.
 - With `for`, `aria-controls` points at the host, which contains the dialog, not at the dialog element itself.
 - The heading is always an `<h2>`. [#171](https://github.com/maikel-bakker/kpz-design-system/issues/171)
-- Without CSS anchor positioning, the popover opens centred, away from its trigger. [#118](https://github.com/maikel-bakker/kpz-design-system/issues/118)
 - No screen-reader, forced-colours or speech-input pass yet.
 
 <Canvas of={PopoverStories.Open} />

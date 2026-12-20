@@ -4,10 +4,20 @@ import '../src/styles/tokens.css';
 import '../src/styles/components.css';
 import './canvas.css';
 import './specimens.css';
+import { setAnchorPositioningSupport } from '../src/core/anchor';
 import { kpziDarkTheme, kpziLightTheme, prefersDark } from './kpzi-storybook-themes';
 
 type KpziTheme = 'system' | 'light' | 'dark';
 type KpziDirection = 'ltr' | 'rtl';
+type KpziAnchoring = 'native' | 'fallback';
+
+/**
+ * `VITE_KPZI_ANCHORING=fallback` starts every story with the positioning fallback forced on, so
+ * the overlay interaction tests can run through it in engines that support anchor positioning
+ * (#118): `VITE_KPZI_ANCHORING=fallback npm run test-storybook`.
+ */
+const defaultAnchoring: KpziAnchoring =
+  import.meta.env.VITE_KPZI_ANCHORING === 'fallback' ? 'fallback' : 'native';
 
 /**
  * Applies the toolbar theme to the preview document. `system` removes the attribute so the
@@ -27,6 +37,17 @@ const withKpziTheme: Decorator = (Story, context) => {
  */
 const withKpziDirection: Decorator = (Story, context) => {
   document.documentElement.dir = (context.globals.kpziDirection ?? 'ltr') as KpziDirection;
+  return Story();
+};
+
+/**
+ * Chooses how overlays are positioned: CSS anchor positioning where the browser supports it, or
+ * the JavaScript fallback that browsers without it get. Overlays bind when they connect, so the
+ * choice applies to the story rendered after it changes.
+ */
+const withKpziAnchoring: Decorator = (Story, context) => {
+  const anchoring = (context.globals.kpziAnchoring ?? defaultAnchoring) as KpziAnchoring;
+  setAnchorPositioningSupport(anchoring === 'fallback' ? false : undefined);
   return Story();
 };
 
@@ -70,13 +91,26 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    kpziAnchoring: {
+      description: 'Overlay positioning: native CSS anchor positioning or the JavaScript fallback',
+      toolbar: {
+        title: 'Anchoring',
+        icon: 'location',
+        items: [
+          { value: 'native', title: 'Native (where supported)' },
+          { value: 'fallback', title: 'Fallback (forced)' },
+        ],
+        dynamicTitle: true,
+      },
+    },
   },
   initialGlobals: {
     backgrounds: { value: 'canvas' },
     kpziTheme: 'system',
     kpziDirection: 'ltr',
+    kpziAnchoring: defaultAnchoring,
   },
-  decorators: [withKpziTheme, withKpziDirection],
+  decorators: [withKpziTheme, withKpziDirection, withKpziAnchoring],
 };
 
 export default preview;

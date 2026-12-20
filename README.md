@@ -73,7 +73,7 @@ KPZI supports browsers that Baseline calls [widely available](https://web.dev/ba
 
 - Core behaviour uses only widely available web platform features. That includes `light-dark()` for the themes, so older browsers without it get no colours.
 - Newer features are progressive enhancements: without them a component still works, with less polish (for example no enter and exit transitions).
-- One exception: menus, tooltips and popovers will use CSS anchor positioning, which is not widely available yet. Until a fallback lands ([#118](https://github.com/maikel-bakker/kpz-design-system/issues/118)), they can open in the wrong place in Safari 18 and older, Firefox before 147 and Chromium before 125.
+- Menus, tooltips and popovers use CSS anchor positioning where the browser supports it, and a JavaScript fallback where it doesn't (Safari 18 and older, Firefox before 147, Chromium before 125; [#118](https://github.com/maikel-bakker/kpz-design-system/issues/118)).
 - Every component is tested in Chromium, Firefox and WebKit, in both themes.
 
 The full policy, and how a new feature is checked, is in [foundations](.agents/design-system/foundations.md#browser-support).

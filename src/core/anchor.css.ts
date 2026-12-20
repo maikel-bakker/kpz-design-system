@@ -2,7 +2,9 @@
  * Shared CSS for overlays positioned by `positionAnchor`.
  *
  * The helper owns the anchor-name and position-anchor declarations because those values are
- * generated at runtime. The placement rules stay here so Tooltip, Menu and Popover can adopt the
+ * generated at runtime. Where anchor positioning is unsupported the `anchor()` declarations are
+ * dropped and the helper's fallback sets the position inline; it does the same, in every browser,
+ * when no `position-try` option fits the viewport (#172). The placement rules stay here so Tooltip, Menu and Popover can adopt the
  * same stylesheet without duplicating the positioning contract.
  */
 export const anchorPositioningStyles = `
@@ -14,6 +16,8 @@ export const anchorPositioningStyles = `
   max-block-size: 100%;
   overflow: auto;
   position-try: flip-block, flip-inline, flip-block flip-inline;
+  /* Not for scrolling: positionAnchor() reads the resolved offset from it. */
+  scroll-margin: var(--kpzi-anchor-offset, var(--kpzi-space-1));
 }
 
 .kpzi-anchor-positioned.kpzi-anchor-placement-block-end-start {

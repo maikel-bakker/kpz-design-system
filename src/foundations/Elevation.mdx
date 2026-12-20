@@ -54,22 +54,22 @@ So overlays take no z-index token. Only stacking inside the page does:
 
 Menus, tooltips and popovers sit next to the control that opens them. KPZI places them with **CSS anchor positioning** and puts them in the top layer with the **native Popover API**:
 
-- The trigger gets an `anchor-name`, the overlay a matching `position-anchor`, and `position-try` lists the fallback positions for when it would overflow the viewport.
+- The trigger gets an `anchor-name`, the overlay a matching `position-anchor`, and `position-try` lists the fallback positions for when it would overflow the viewport: the other side, the other alignment, then both.
+- When none of those fits (a narrow or short viewport), the overlay is shifted and clamped into the viewport, and its size is capped to the viewport so long content scrolls. Nothing is cut off at 320 CSS px wide or 400 CSS px tall ([#172](https://github.com/maikel-bakker/kpz-design-system/issues/172)).
+- Browsers without anchor positioning get a JavaScript fallback that does the same: placement, flips, then the clamp ([#118](https://github.com/maikel-bakker/kpz-design-system/issues/118)). The Storybook toolbar's **Anchoring** switch forces it on, to review it in any browser.
 - Keep the anchor and the positioned element in the same tree scope: both in the same shadow root, or both in the light DOM. Anchoring across shadow boundaries is uneven between browsers.
-- Components anchor through `positionAnchor()` in `src/core`, adopting the exported `anchorPositioningStyles` stylesheet. The helper accepts logical placements such as `block-end-start` and defaults to `space.1` (4px) of separation. It warns and leaves the pair untouched when the trigger and overlay cross a shadow boundary, so keep them in the same tree scope.
+- Components anchor through `positionAnchor()` in `src/core`, adopting the exported `anchorPositioningStyles` stylesheet (`anchorPositioningHostStyles` when the overlay is the component's host). The helper accepts logical placements such as `block-end-start` and defaults to `space.1` (4px) of separation. It warns and leaves the pair untouched when the trigger and overlay cross a shadow boundary, so keep them in the same tree scope.
 
 Plain HTML users can use the same contract by loading the shared stylesheet and setting the two runtime properties themselves:
 
 ```html
 <button id="open-menu" style="anchor-name: --menu-anchor">Open menu</button>
-<div id="menu" popover style="position-anchor: --menu-anchor" data-kpzi-anchor-positioned data-kpzi-anchor-placement="block-end-start">
+<div id="menu" popover style="position-anchor: --menu-anchor" class="kpzi-anchor-positioned kpzi-anchor-placement-block-end-start">
   Menu contents
 </div>
 ```
 
-Component implementations import `positionAnchor` and `anchorPositioningStyles` from KPZI's `src/core`. Plain HTML consumers can copy the generated stylesheet into the page and call `menu.showPopover()` from the button. The helper is a no-op when the browser lacks anchor positioning, leaving #118 as the single fallback extension point.
-
-This is a deliberate exception to the browser support policy, which builds core behaviour on Baseline widely available features ([#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)). Anchor positioning is missing in Safari 18 and older (iOS before 26) and in Firefox before 147. Decided in [#98](https://github.com/maikel-bakker/kpz-design-system/issues/98).
+Component implementations import `positionAnchor` and `anchorPositioningStyles` from KPZI's `src/core`. Plain HTML consumers can copy the generated stylesheet into the page and call `menu.showPopover()` from the button. That markup gets neither the JavaScript fallback nor the viewport clamp: those come from `positionAnchor()`. Decided in [#98](https://github.com/maikel-bakker/kpz-design-system/issues/98); fallback and clamp in [#118](https://github.com/maikel-bakker/kpz-design-system/issues/118) and [#172](https://github.com/maikel-bakker/kpz-design-system/issues/172).
 
 ## Forced colors
 

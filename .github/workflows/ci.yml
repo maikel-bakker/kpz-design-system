@@ -128,6 +128,13 @@ jobs:
         run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run test-unit
       - run: npm run test-storybook
+      # The anchored overlays again, through the positioning fallback that browsers without CSS
+      # anchor positioning get (#118). All three engines here support it, so force it on. Add
+      # every component that uses positionAnchor() from src/core.
+      - name: Overlay tests with the positioning fallback
+        env:
+          VITE_KPZI_ANCHORING: fallback
+        run: npx vitest run --project=storybook src/core src/components/tooltip src/components/menu src/components/popover
 
   # The required status check for main. It keeps the name the branch protection rule expects and
   # passes only when the tests passed in every browser, or were skipped because the pull request

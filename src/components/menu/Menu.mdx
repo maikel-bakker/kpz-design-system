@@ -323,7 +323,6 @@ The `--kpzi-menu-*` component tokens alias semantic tokens:
 
 ## Known limitations
 
-- Without CSS anchor positioning the menu opens where the Popover API puts it (the centre of the viewport); the fallback is open in [#118](https://github.com/maikel-bakker/kpz-design-system/issues/118).
 - `aria-controls` is set only with `for` and a menu id: an id reference on a wrapped trigger cannot reach the menu in the shadow root.
 - A `<kpzi-button>` or `<kpzi-icon-button>` trigger does not expose `aria-haspopup` or `aria-expanded` ([#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)).
 - Items are 44px high (the KPZI touch target), not M3's 48px: there is no 48px control height token.

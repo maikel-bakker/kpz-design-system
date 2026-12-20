@@ -86,7 +86,7 @@ The focus ring is the 3px `focus` ring, drawn inside the item so the scrolling c
     <tr><td>1.4.1 Use of colour</td><td>A</td><td>Component</td><td>Checked items show a checkmark, not only a colour.</td><td><a href="./?path=/story/components-menu-interaction-tests--checkable-light" target="_top">Checkable</a> (checkmark painted)</td></tr>
     <tr><td>1.4.3 Contrast (minimum)</td><td>AA</td><td>Component</td><td>Item and supporting text on the menu surface, at rest, hover and pressed, in both themes.</td><td>Contrast record; axe <code>color-contrast</code></td></tr>
     <tr><td>1.4.4 Resize text</td><td>AA</td><td>Component</td><td>Rem-based type and icons, minimum heights, wrapping labels.</td><td><strong>Manual</strong>: 200% zoom</td></tr>
-    <tr><td>1.4.10 Reflow</td><td>AA</td><td>Component</td><td>At most 280px wide and never wider or taller than the viewport; long menus scroll.</td><td><strong>Manual</strong>: 320px wide viewport</td></tr>
+    <tr><td>1.4.10 Reflow</td><td>AA</td><td>Component</td><td>At most 280px wide and never wider or taller than the viewport; long menus scroll. When no flip fits, the menu is clamped into the viewport.</td><td><code>positionAnchor()</code> viewport tests at 320 CSS px wide and 400 CSS px tall (<code>src/core/anchor.test.ts</code>); <strong>manual</strong>: 320px wide viewport</td></tr>
     <tr><td>1.4.11 Non-text contrast</td><td>AA</td><td>Component</td><td>Focus ring and checkmark against the menu surface, in both themes.</td><td>Contrast record</td></tr>
     <tr><td>1.4.12 Text spacing</td><td>AA</td><td>Component</td><td>No fixed heights on text.</td><td><strong>Manual</strong></td></tr>
     <tr><td>1.4.13 Content on hover or focus</td><td>AA</td><td>Component</td><td>The menu opens on activation, not on hover, and stays until it is closed with Escape, Tab, a choice or a click outside.</td><td><a href="./?path=/story/components-menu-interaction-tests--closing-light" target="_top">Closing</a></td></tr>
@@ -178,6 +178,5 @@ The menu surface against the canvas is 1.19:1 (light) and 1.29:1 (dark); the ele
 - No screen-reader, forced-colours, zoom or speech-input pass yet. Manual passes are recorded in the testing record as one row each (date, assistive technology, browser, operating system, result) once they have run.
 - Forced colours show no hover cue (the state layer is removed); the focus ring and the checkmark remain.
 - While the pointer rests on one item and the keyboard focus is on another, both are highlighted.
-- Without CSS anchor positioning the menu opens in the centre of the viewport ([#118](https://github.com/maikel-bakker/kpz-design-system/issues/118)).
 
 <Canvas of={MenuStories.Playground} />
