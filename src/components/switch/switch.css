@@ -89,7 +89,7 @@
   margin-block: calc((var(--kpzi-switch-min-height) - var(--kpzi-switch-track-height)) / 2);
   margin-inline: calc((var(--kpzi-switch-state-layer-size) - var(--kpzi-switch-track-height)) / 2);
   padding: 0;
-  border: calc(var(--kpzi-border-width-thin) * 2) solid var(--kpzi-switch-outline);
+  border: var(--kpzi-border-width-thick) solid var(--kpzi-switch-outline);
   border-radius: var(--kpzi-radius-pill);
   background-color: var(--kpzi-switch-track);
   color: var(--kpzi-switch-handle);
@@ -167,11 +167,18 @@
 
 /* ---- Hover, pressed and focus: the M3 state layer ---- */
 
-.kpzi-switch:hover > .kpzi-switch__input:not(:disabled)::before,
-.kpzi-switch__input:not(:disabled):focus-visible::before {
+.kpzi-switch:hover > .kpzi-switch__input:not(:disabled)::before {
   background-color: color-mix(
     in sRGB,
     var(--kpzi-switch-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
+.kpzi-switch__input:not(:disabled):focus-visible::before {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-switch-state-layer) calc(var(--kpzi-state-layer-focus) * 100%),
     transparent
   );
 }
@@ -228,11 +235,18 @@
   color: var(--kpzi-switch-handle-error-selected);
 }
 
-.kpzi-switch:hover > .kpzi-switch__input[aria-invalid='true']:not(:disabled)::before,
-.kpzi-switch__input[aria-invalid='true']:not(:disabled):focus-visible::before {
+.kpzi-switch:hover > .kpzi-switch__input[aria-invalid='true']:not(:disabled)::before {
   background-color: color-mix(
     in sRGB,
     var(--kpzi-switch-error) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
+.kpzi-switch__input[aria-invalid='true']:not(:disabled):focus-visible::before {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-switch-error) calc(var(--kpzi-state-layer-focus) * 100%),
     transparent
   );
 }

@@ -56,7 +56,7 @@ A dialog interrupts the task to ask for a decision or show information the user 
   </thead>
   <tbody>
     <tr><td>Host</td><td><code>{'<kpzi-dialog>'}</code></td><td>Yes</td><td>Takes no space in the page (<code>display: contents</code>). The dialog renders in the browser's top layer.</td></tr>
-    <tr><td>Container</td><td>Native <code>{'<dialog class="kpzi-dialog">'}</code>, CSS part <code>dialog</code></td><td>Yes</td><td><code>surface-overlay</code> with elevation level 3, 12px corners, 24px padding. 280px to 560px wide, centred, never closer than 24px to the viewport edges.</td></tr>
+    <tr><td>Container</td><td>Native <code>{'<dialog class="kpzi-dialog">'}</code>, CSS part <code>dialog</code></td><td>Yes</td><td><code>surface-overlay</code> with elevation level 3, 28px corners, 24px padding. 280px to 560px wide, centred, never closer than 24px to the viewport edges.</td></tr>
     <tr><td>Scrim</td><td><code>::backdrop</code></td><td>Yes</td><td><code>scrim</code>: black at 32% in light, 50% in dark. Fades with the dialog.</td></tr>
     <tr><td>Headline</td><td><code>{'<h2 class="kpzi-dialog__headline">'}</code>, CSS part <code>headline</code></td><td>Yes, unless <code>label</code> is set</td><td>From the <code>headline</code> attribute, <code>heading-md</code> (24/32) in <code>text</code>. Names the dialog. Hidden when empty.</td></tr>
     <tr><td>Content</td><td>Default slot in <code>{'<div class="kpzi-dialog__content">'}</code>, CSS part <code>content</code></td><td>Yes</td><td>Supporting text in <code>body</code> and <code>text-muted</code>, or a form. 16px below the headline. Scrolls when the dialog is tall.</td></tr>
@@ -379,7 +379,7 @@ Style the dialog by overriding component tokens, not by targeting the internals.
   </thead>
   <tbody>
     <tr><td>Space</td><td><code>--kpzi-dialog-padding</code> (24px), <code>-gap</code> (16px, headline to content), <code>-actions-margin</code> (8px, added to the gap above the actions), <code>-actions-gap</code> (8px), <code>-viewport-margin</code> (24px)</td></tr>
-    <tr><td>Shape and elevation</td><td><code>--kpzi-dialog-radius</code> (<code>radius-lg</code>), <code>-border-width</code>, <code>-elevation</code> (level 3)</td></tr>
+    <tr><td>Shape and elevation</td><td><code>--kpzi-dialog-radius</code> (<code>radius-xl</code>), <code>-min-inline-size</code> (<code>overlay-width-md</code>), <code>-max-inline-size</code> (<code>overlay-width-lg</code>), <code>-border-width</code>, <code>-elevation</code> (level 3)</td></tr>
     <tr><td>Type</td><td><code>--kpzi-dialog-headline</code> (<code>heading-md</code>), <code>-content</code> (<code>body</code>)</td></tr>
     <tr><td>Colour</td><td><code>--kpzi-dialog-background</code> (<code>surface-overlay</code>), <code>-border</code> (transparent), <code>-headline-text</code> (<code>text</code>), <code>-content-text</code> (<code>text-muted</code>), <code>-scrim</code> (<code>scrim</code>)</td></tr>
     <tr><td>Motion</td><td><code>--kpzi-dialog-enter-duration</code> (<code>slow</code>), <code>-enter-easing</code> (<code>emphasized-enter</code>), <code>-exit-duration</code> (<code>moderate</code>), <code>-exit-easing</code> (<code>emphasized-exit</code>), <code>-enter-offset</code> (8px)</td></tr>
@@ -388,7 +388,7 @@ Style the dialog by overriding component tokens, not by targeting the internals.
 </table>
 </div>
 
-The 280px and 560px inline sizes are 7 and 14 times `space-10`; override `min-inline-size` and `max-inline-size` on `.kpzi-dialog` (or `::part(dialog)`) for a wider dialog. KPZI's cascade layers let app styles win without extra specificity.
+The 280px and 560px inline sizes are `overlay-width-md` and `overlay-width-lg`; set `--kpzi-dialog-max-inline-size` (or override `max-inline-size` on `.kpzi-dialog` or `::part(dialog)`) for a wider dialog. KPZI's cascade layers let app styles win without extra specificity.
 
 ## Known limitations
 
@@ -413,11 +413,11 @@ These are recorded, not settled. Do not build on them as conventions until they 
 
 1. **Action order and alignment.** The dialog puts the confirming action last, at the inline end (M3); the general rule for action groups is open. [#2](https://github.com/maikel-bakker/kpz-design-system/issues/2)
 2. **Tertiary inline padding.** The dialog's text buttons have 24px inline padding, where M3 uses 12px, so the last label sits further from the edge. [#8](https://github.com/maikel-bakker/kpz-design-system/issues/8)
-3. **Extra-large corner radius.** M3 dialogs have 28px corners; KPZI's largest radius token is 12px (`radius-lg`), which the dialog uses. Proposed: add a `radius-xl` foundation token. [#105](https://github.com/maikel-bakker/kpz-design-system/issues/105).
-4. **Page scroll lock.** Whether an open modal should stop the page scrolling. Proposed: no, document the one-line app style. [#106](https://github.com/maikel-bakker/kpz-design-system/issues/106).
-5. **Overlay size tokens.** The 280px and 560px widths are composed from `space-10`; there are no size tokens for overlays. Proposed: keep the composition until a second overlay needs them. [#107](https://github.com/maikel-bakker/kpz-design-system/issues/107).
+3. **Page scroll lock.** Whether an open modal should stop the page scrolling. Proposed: no, document the one-line app style. [#106](https://github.com/maikel-bakker/kpz-design-system/issues/106).
 
 ## Resolved decisions
 
+- **2026-12-20: Extra-large corner radius.** The dialog's corners are the new `radius-xl` (28px, M3 extra-large) instead of `radius-lg` (12px). [#105](https://github.com/maikel-bakker/kpz-design-system/issues/105)
+- **2026-12-20: Overlay width tokens.** The 280px and 560px inline sizes come from a new `overlay-width` scale (`xs` 112px, `sm` 200px, `md` 280px, `lg` 560px) through `--kpzi-dialog-min-inline-size` and `--kpzi-dialog-max-inline-size`, instead of 7 and 14 times `space-10`. Menus and tooltips use the same scale. [#107](https://github.com/maikel-bakker/kpz-design-system/issues/107)
 - **2026-12-19: Browser support.** KPZI supports Baseline widely available browsers. `@starting-style`, `overlay` and `closedby` stay as progressive enhancements (no motion and no plain-HTML light dismiss without them), and the interaction tests run in Chromium, Firefox and WebKit. [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)
 - **2026-12-19, Destructive confirmations:** the confirming action of a destructive choice uses the Button `danger` variant, next to a normal Cancel; the wording rules stay. See [Button](?path=/docs/components-button--button). [#4](https://github.com/maikel-bakker/kpz-design-system/issues/4)

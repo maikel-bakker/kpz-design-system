@@ -85,7 +85,7 @@ The class names mirror the text field's, with `__input` on the `<select>` so the
     <tr><th>State</th><th>Outline</th><th>Label</th><th>Selected text and chevron</th></tr>
   </thead>
   <tbody>
-    <tr><td>Rest</td><td>1px <code>border-strong</code></td><td><code>text</code></td><td><code>text</code>; an empty-value placeholder option <code>text-muted</code>; chevron <code>text-muted</code></td></tr>
+    <tr><td>Rest</td><td>1px <code>border-strong</code></td><td><code>text</code></td><td><code>text</code>; an empty-value placeholder option <code>text-placeholder</code>; chevron <code>text-muted</code></td></tr>
     <tr><td>Hover</td><td>1px <code>text</code> (M3 on-surface)</td><td>unchanged</td><td>unchanged</td></tr>
     <tr><td>Focus (keyboard)</td><td>2px <code>focus</code> (the 1px border plus a 1px inset outline: the text does not move)</td><td><code>action</code></td><td>unchanged</td></tr>
     <tr><td>Error</td><td>1px <code>danger</code> at rest and on hover, 2px with focus</td><td><code>danger</code></td><td>unchanged; the message below is <code>danger</code></td></tr>
@@ -126,7 +126,7 @@ Group related options with `<optgroup label="…">`. The browser shows the group
 
 ### Placeholder option
 
-To ask for a choice with nothing chosen yet, start with an empty-value option: `<option value="">Choose a country</option>`. While it is selected, the field shows it in the placeholder colour (`text-muted`), and with `required` the select is invalid (`valueMissing`), because the HTML spec treats an empty-value first option of a required select as a placeholder. There is no `placeholder` attribute: the option is real content that needs translating with the others, and keeping it in the markup works the same in the HTML/CSS layer. Leave the placeholder option enabled, so a non-required choice can be undone.
+To ask for a choice with nothing chosen yet, start with an empty-value option: `<option value="">Choose a country</option>`. While it is selected, the field shows it in the placeholder colour (`text-placeholder`), and with `required` the select is invalid (`valueMissing`), because the HTML spec treats an empty-value first option of a required select as a placeholder. There is no `placeholder` attribute: the option is real content that needs translating with the others, and keeping it in the markup works the same in the HTML/CSS layer. Leave the placeholder option enabled, so a non-required choice can be undone.
 
 ### Form association
 
@@ -198,7 +198,7 @@ Light theme:
     <tr><td>Hover outline, selected text and label: <code>text</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>16.65 / 17.07 / 14.85 / 13.94:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Focus outline: <code>focus</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>6.28 / 6.44 / 5.60 / 5.26:1</td><td>3:1 pass</td></tr>
     <tr><td>Focused label: <code>action</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>6.28 / 6.44 / 5.60 / 5.26:1</td><td>4.5:1 pass</td></tr>
-    <tr><td>Placeholder option, chevron and helper: <code>text-muted</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>9.11 / 9.34 / 8.13 / 7.63:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Placeholder option (<code>text-placeholder</code>, the same tone in light), chevron and helper: <code>text-muted</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>9.11 / 9.34 / 8.13 / 7.63:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Error outline, label and message: <code>danger</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>6.38 / 6.54 / 5.69 / 5.34:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Disabled text, label and chevron: <code>text-disabled</code> on <code>canvas</code></td><td>3.09:1</td><td>Exempt (disabled)</td></tr>
   </tbody>
@@ -217,14 +217,15 @@ Dark theme:
     <tr><td>Hover outline, selected text and label: <code>text</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>14.35 / 14.90 / 12.57 / 11.08:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Focus outline: <code>focus</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>10.91 / 11.33 / 9.56 / 8.42:1</td><td>3:1 pass</td></tr>
     <tr><td>Focused label: <code>action</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>10.91 / 11.33 / 9.56 / 8.42:1</td><td>4.5:1 pass</td></tr>
-    <tr><td>Placeholder option, chevron and helper: <code>text-muted</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>10.91 / 11.33 / 9.56 / 8.42:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Chevron and helper: <code>text-muted</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>10.91 / 11.33 / 9.56 / 8.42:1</td><td>4.5:1 pass</td></tr>
+    <tr><td>Placeholder option: <code>text-placeholder</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>5.87 / 6.10 / 5.14 / 4.53:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Error outline, label and message: <code>danger</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code> / <code>surface-overlay</code></td><td>10.89 / 11.31 / 9.54 / 8.41:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Disabled text, label and chevron: <code>text-disabled</code> on <code>canvas</code></td><td>4.08:1</td><td>Exempt (disabled)</td></tr>
   </tbody>
 </table>
 </div>
 
-The disabled outline (`border`) is decorative and exempt with the disabled control. As in the text field, the placeholder option (`text-muted`) is close in lightness to a chosen option in the dark theme; its wording (**Choose a country**) is what tells them apart ([#95](https://github.com/maikel-bakker/kpz-design-system/issues/95)).
+The disabled outline (`border`) is decorative and exempt with the disabled control. As in the text field, the placeholder option (`text-placeholder`) is 1.83:1 from a chosen option in light and 2.44:1 in dark; its wording (**Choose a country**) still does most of the work of telling them apart ([#95](https://github.com/maikel-bakker/kpz-design-system/issues/95)).
 
 ## HTML/CSS usage
 
@@ -478,3 +479,4 @@ Style the select by overriding component tokens, not by targeting the internals.
 - The label-above layout and the non-reflecting `value` follow the text field's resolved decisions.
 - **2026-12-19, errors come from the app.** A KPZI form control shows an error only when the app sets `error`. Native constraints (`required`, `minlength`, the input type) still block submission and set `validity`, but never turn the field red or announce on their own, and the field is not marked invalid until `error` is set. Recommended: validate on submit, move focus to the first invalid field, then update errors live as each field is fixed (see the [validation pattern](?path=/docs/components-text-field--textfield)). [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)
 - **2026-12-19, popover positioning.** KPZI menus, tooltips and popovers use CSS anchor positioning with the native Popover API, so a customisable select's open list would too. Today's native picker is positioned by the browser and is not affected. [#98](https://github.com/maikel-bakker/kpz-design-system/issues/98)
+- **2026-12-20, placeholder colour.** Placeholders use the new `text-placeholder` colour. Light keeps the `text-muted` tone; dark is `#938F99`, which passes 4.5:1 on every surface (4.53:1 on `surface-overlay`) and sits 2.44:1 from a typed value instead of 1.32:1, so an empty field no longer looks filled. Starting the placeholder with **For example,** stays the content rule. [#95](https://github.com/maikel-bakker/kpz-design-system/issues/95)

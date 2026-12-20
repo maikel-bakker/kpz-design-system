@@ -51,12 +51,19 @@
 }
 
 .kpzi-chip:hover:not(:disabled)::before,
-.kpzi-chip:focus-visible::before,
-.kpzi-chip__remove:hover::before,
-.kpzi-chip__remove:focus-visible::before {
+.kpzi-chip__remove:hover::before {
   background: color-mix(
     in sRGB,
     var(--kpzi-chip-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
+.kpzi-chip:focus-visible::before,
+.kpzi-chip__remove:focus-visible::before {
+  background: color-mix(
+    in sRGB,
+    var(--kpzi-chip-state-layer) calc(var(--kpzi-state-layer-focus) * 100%),
     transparent
   );
 }
