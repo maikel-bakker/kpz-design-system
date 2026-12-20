@@ -1,4 +1,4 @@
-import { KpziElement, oneOf, str } from '../../core';
+import { KpziElement, num, oneOf, str } from '../../core';
 import { TOOLTIP_VARIANTS, tooltipHostStyles, tooltipStyles } from './kpzi-tooltip.css';
 import { attachTooltipAnchor, type TooltipAnchorHandle } from './tooltip-anchor';
 
@@ -19,11 +19,9 @@ export const tooltipProps = {
     'block-start',
   ),
   /** Hover delay in milliseconds. Focus opens immediately. */
-  // Numeric values are parsed from string attributes locally because the shared numeric prop
-  // helper is part of the unmerged Progress work, not this Tooltip branch.
-  showDelay: str('500'),
-  /** Delay before hiding after pointer leave. */
-  hideDelay: str('100'),
+  showDelay: num(500),
+  /** Delay in milliseconds before hiding after the pointer leaves. */
+  hideDelay: num(100),
   /** Placeholder variant. Invalid values fall back to `default`. */
   variant: oneOf(TOOLTIP_VARIANTS, KPZI_TOOLTIP_DEFAULT_VARIANT),
 };
@@ -54,16 +52,11 @@ export class KpziTooltip extends KpziElement({
   }
 
   get #showDelayMs(): number {
-    return this.#milliseconds((this as unknown as { showDelay: string }).showDelay, 500);
+    return Math.max(0, this.showDelay);
   }
 
   get #hideDelayMs(): number {
-    return this.#milliseconds((this as unknown as { hideDelay: string }).hideDelay, 100);
-  }
-
-  #milliseconds(value: string, fallback: number): number {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
+    return Math.max(0, this.hideDelay);
   }
 
   constructor() {

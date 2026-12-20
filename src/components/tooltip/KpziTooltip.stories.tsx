@@ -49,8 +49,8 @@ export const Playground: Story = {
       <kpzi-tooltip
         for="tooltip-playground-trigger"
         placement={placement}
-        show-delay={`${showDelay}`}
-        hide-delay={`${hideDelay}`}
+        show-delay={showDelay}
+        hide-delay={hideDelay}
       >
         {text}
       </kpzi-tooltip>

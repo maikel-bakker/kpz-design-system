@@ -22,10 +22,14 @@ type Story = StoryObj;
 const focusAndDescription: Story = {
   render: () => (
     <>
-      <button id="tooltip-focus-trigger" className="kpzi-button" aria-label="Edit">
+      <button
+        id="tooltip-focus-trigger"
+        className="kpzi-button kpzi-button--secondary"
+        aria-label="Edit"
+      >
         Edit
       </button>
-      <kpzi-tooltip for="tooltip-focus-trigger" show-delay="500">
+      <kpzi-tooltip for="tooltip-focus-trigger" show-delay={500}>
         Edit draft
       </kpzi-tooltip>
     </>
@@ -47,10 +51,10 @@ export const FocusAndDescriptionDark = inTheme('dark', focusAndDescription);
 const hoverDelayAndDismiss: Story = {
   render: () => (
     <>
-      <button id="tooltip-hover-trigger" className="kpzi-button">
+      <button id="tooltip-hover-trigger" className="kpzi-button kpzi-button--secondary">
         Edit
       </button>
-      <kpzi-tooltip for="tooltip-hover-trigger" show-delay="20" hide-delay="20">
+      <kpzi-tooltip for="tooltip-hover-trigger" show-delay={20} hide-delay={20}>
         Edit draft
       </kpzi-tooltip>
     </>
@@ -78,10 +82,10 @@ export const HoverDelayAndDismissDark = inTheme('dark', hoverDelayAndDismiss);
 const hoverable: Story = {
   render: () => (
     <>
-      <button id="tooltip-hoverable-trigger" className="kpzi-button">
+      <button id="tooltip-hoverable-trigger" className="kpzi-button kpzi-button--secondary">
         Edit
       </button>
-      <kpzi-tooltip for="tooltip-hoverable-trigger" show-delay="0" hide-delay="40">
+      <kpzi-tooltip for="tooltip-hoverable-trigger" show-delay={0} hide-delay={40}>
         Edit draft
       </kpzi-tooltip>
     </>
@@ -111,18 +115,18 @@ const positioned: Story = {
     <div style={{ blockSize: '60vh', display: 'grid', placeItems: 'center' }}>
       <button
         id="tooltip-top-trigger"
-        className="kpzi-button"
+        className="kpzi-button kpzi-button--secondary"
         style={{ position: 'fixed', insetBlockStart: 0, insetInlineStart: '40%' }}
       >
         Top
       </button>
-      <kpzi-tooltip for="tooltip-top-trigger" show-delay="0">
+      <kpzi-tooltip for="tooltip-top-trigger" show-delay={0}>
         Flipped below
       </kpzi-tooltip>
-      <button id="tooltip-centre-trigger" className="kpzi-button">
+      <button id="tooltip-centre-trigger" className="kpzi-button kpzi-button--secondary">
         Centre
       </button>
-      <kpzi-tooltip for="tooltip-centre-trigger" show-delay="0">
+      <kpzi-tooltip for="tooltip-centre-trigger" show-delay={0}>
         Above and centred
       </kpzi-tooltip>
     </div>
@@ -135,8 +139,8 @@ const positioned: Story = {
     await step('Opens visibly above the trigger, centred on it', async () => {
       centre.host.show();
       await expect(await centre.settledOpacity()).toBe(1);
-      near(centre.rect.bottom, centre.triggerRect.top - OFFSET);
-      near(
+      await near(centre.rect.bottom, centre.triggerRect.top - OFFSET);
+      await near(
         centre.rect.left + centre.rect.width / 2,
         centre.triggerRect.left + centre.triggerRect.width / 2,
       );
@@ -144,8 +148,11 @@ const positioned: Story = {
     });
     await step('Flips below a trigger at the top edge', async () => {
       top.host.show();
-      near(top.rect.top, top.triggerRect.bottom + OFFSET);
-      near(top.rect.left + top.rect.width / 2, top.triggerRect.left + top.triggerRect.width / 2);
+      await near(top.rect.top, top.triggerRect.bottom + OFFSET);
+      await near(
+        top.rect.left + top.rect.width / 2,
+        top.triggerRect.left + top.triggerRect.width / 2,
+      );
       top.hide();
     });
   },
@@ -162,10 +169,10 @@ function TooltipInDialog() {
     <>
       <kpzi-button onClick={() => dialog.current?.show()}>Open dialog</kpzi-button>
       <kpzi-dialog ref={dialog} headline="Edit draft">
-        <button id="tooltip-dialog-trigger" className="kpzi-button">
+        <button id="tooltip-dialog-trigger" className="kpzi-button kpzi-button--secondary">
           Format
         </button>
-        <kpzi-tooltip for="tooltip-dialog-trigger" show-delay="0">
+        <kpzi-tooltip for="tooltip-dialog-trigger" show-delay={0}>
           Text formatting
         </kpzi-tooltip>
       </kpzi-dialog>

@@ -81,9 +81,14 @@ focusable, dismisses with Escape, remains open while the pointer moves from the 
 surface, and preserves focus on the trigger. See the full WCAG record in
 [Tooltip accessibility](?path=/docs/components-tooltip-accessibility).
 
+## Known limitations
+
+- Placement needs CSS anchor positioning. Browsers without it open the tooltip in the wrong place until the fallback lands ([#118](https://github.com/maikel-bakker/kpz-design-system/issues/118)).
+- In Firefox, a centred tooltip whose direction differs from the page's (for example `dir="rtl"` on a section of an LTR page) is misplaced ([#156](https://github.com/maikel-bakker/kpz-design-system/issues/156)). Setting the direction on `<html>` works in every engine.
+
 ## Open decisions
 
-- Trigger association (`for` versus wrapping the trigger): [#152](https://github.com/maikel-bakker/kpz-design-system/issues/152).
+- How overlays reference their trigger (`for` versus wrapping it): [#142](https://github.com/maikel-bakker/kpz-design-system/issues/142).
 - `popover="hint"` versus `manual` under the browser policy: [#153](https://github.com/maikel-bakker/kpz-design-system/issues/153).
 
 ## Related
