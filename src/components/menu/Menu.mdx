@@ -70,7 +70,7 @@ Every state comes from native semantics, in both themes:
 - **Focus (keyboard):** the same state layer, plus the 3px focus ring drawn inside the item, so the scrolling container never clips it.
 - **Pressed:** a state layer of `text` at 12%.
 - **Checked** (`aria-checked="true"`): the checkmark at the inline start. Checkbox and radio items keep that column empty while unchecked, so labels line up.
-- **Disabled** (`disabled`): `text-disabled`, no state layers, cannot be activated, and skipped by the arrow keys and typeahead.
+- **Disabled** (`disabled`): `text-disabled`, no hover or pressed layer, and cannot be activated. It stays focusable: the arrow keys and typeahead reach it, and screen readers announce it as unavailable (`aria-disabled="true"`).
 
 <Canvas of={MenuStories.Disabled} />
 
@@ -157,7 +157,7 @@ The classes give the look. The keyboard behaviour of the menu button pattern (fo
     <span class="kpzi-menu__label">Rename</span>
     <span class="kpzi-menu__supporting">F2</span>
   </button>
-  <button class="kpzi-menu__item" role="menuitem" disabled>Archive</button>
+  <button class="kpzi-menu__item" role="menuitem" aria-disabled="true">Archive</button>
 </div>
 ```
 
@@ -260,7 +260,7 @@ function Sort({ order, onOrder }) {
   <tbody>
     <tr><td><code>type</code></td><td><code>'action' | 'checkbox' | 'radio'</code></td><td><code>'action'</code></td><td>The item's role and what activation does (see Variants).</td></tr>
     <tr><td><code>checked</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Checked state of a checkbox or radio item. Ignored for actions.</td></tr>
-    <tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Cannot be activated; skipped by the arrow keys and typeahead.</td></tr>
+    <tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Cannot be activated; stays focusable (<code>aria-disabled</code>), so the arrow keys and typeahead reach it.</td></tr>
     <tr><td><code>value</code></td><td><code>string</code></td><td><code>''</code></td><td><code>detail.value</code> of <code>select</code>. Defaults to the label text.</td></tr>
     <tr><td><code>group</code></td><td><code>string</code></td><td><code>''</code></td><td>Radio items with the same group are exclusive. Without a group, all radio items of the menu form one group.</td></tr>
     <tr><td><code>labelText</code> (property)</td><td><code>string</code></td><td>none</td><td>The label without icon and supporting text, read-only. Typeahead matches it.</td></tr>
@@ -339,7 +339,6 @@ The `--kpzi-menu-*` component tokens alias semantic tokens:
 
 ## Open decisions
 
-- Disabled items: skipped by focus and the arrow keys (the current behaviour, with the native `disabled` attribute, so plain HTML and the Web Component match), or focusable with `aria-disabled` as the APG also allows. [#150](https://github.com/maikel-bakker/kpz-design-system/issues/150)
 - Submenus: [#149](https://github.com/maikel-bakker/kpz-design-system/issues/149)
 - How overlays set `aria-expanded` on a KPZI button trigger: [#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)
 - Keyboard shortcuts in items: supporting text in the name, or `aria-keyshortcuts`: [#173](https://github.com/maikel-bakker/kpz-design-system/issues/173)
@@ -347,4 +346,5 @@ The `--kpzi-menu-*` component tokens alias semantic tokens:
 
 ## Resolved decisions
 
+- **2026-12-20: Disabled items stay focusable.** A disabled item uses `aria-disabled="true"` instead of the native `disabled` attribute: the arrow keys, Home, End and typeahead reach it, and Enter, Space and clicks do nothing, so screen reader users can discover the option (APG menu pattern). In plain HTML, put `aria-disabled="true"` on the item and ignore its activation in your script. [#150](https://github.com/maikel-bakker/kpz-design-system/issues/150)
 - **2026-12-20: Trigger association.** Wrap the trigger in `slot="trigger"`, or name it with `for`, as for every overlay. [#142](https://github.com/maikel-bakker/kpz-design-system/issues/142)

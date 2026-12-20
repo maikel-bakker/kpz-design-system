@@ -201,9 +201,9 @@ export class KpziMenuObject extends KpziComponentObject<KpziMenu> {
     return this.itemButton(name).getAttribute('aria-checked');
   }
 
-  /** True when an item's button is disabled. */
+  /** True when an item is disabled: `aria-disabled="true"` on its button, which stays focusable. */
   itemDisabled(name: string | RegExp): boolean {
-    return this.itemButton(name).disabled;
+    return this.itemButton(name).getAttribute('aria-disabled') === 'true';
   }
 
   /** True when an item's button shows the checkmark (a painted `::before`). */
