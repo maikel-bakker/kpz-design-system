@@ -16,7 +16,7 @@ Tick what applies; strike through (`~~ ~~`) what doesn't and say why.
 - [ ] Component object and interaction tests updated; they pass in both themes (`npm run test-storybook`)
 - [ ] Unit tests for changes to `src/core/` or utils (`npm run test-unit`)
 - [ ] Docs updated from the implementation (purpose, usage, API, accessibility, contrast in both themes)
-- [ ] Accessibility checked: keyboard, focus, names, announcements; axe passes in both themes, and any per-story axe exception has its reason next to it
+- [ ] Accessibility checked: keyboard, focus, names, announcements; axe passes in both themes, and any per-story axe exception has its reason and a linked issue on the line above (`npm run lint` checks it)
 - [ ] Open questions filed as `decision` issues, not invented as conventions
 - [ ] Title written for the changelog (release-please builds it from commits; don't edit `CHANGELOG.md`); a breaking change has `!` and a `BREAKING CHANGE:` footer with migration steps
 - [ ] New public files are in the package (`vite.lib.config.ts` entry and `package.json` "exports"; `npm run check-package` passes)

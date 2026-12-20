@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor } from 'storybook/test';
-import { inTheme } from '../../testing';
+import { inTheme, tokenColor } from '../../testing';
 import './index';
 import type {} from './jsx';
 import type { KpziButtonVariant } from './kpzi-button';
@@ -55,6 +55,10 @@ const click: Story = {
     await expect(save.renderedVariant).toBe(args.variant);
     await expect(save.isDisabled).toBe(false);
     await expect(save.isLoading).toBe(false);
+    // Rendered output: the variant's fill reaches the screen, not just its class.
+    await expect(save.containerColor).toBe(
+      tokenColor(save.host, `--kpzi-button-${args.variant}-background`),
+    );
     await save.click();
     await expect(args.onClick).toHaveBeenCalledTimes(1);
   },
@@ -152,6 +156,11 @@ const disabled: Story = {
     await expect(save.renderedVariant).toBe(args.variant);
     await expect(save.isDisabled).toBe(true);
     await expect(save.isFocusable).toBe(false);
+    await waitFor(() =>
+      expect(save.containerColor).toBe(
+        tokenColor(save.host, `--kpzi-button-${args.variant}-background-disabled`),
+      ),
+    );
 
     await save.click();
     await expect(args.onClick).not.toHaveBeenCalled();

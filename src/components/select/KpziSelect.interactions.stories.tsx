@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor } from 'storybook/test';
-import { inTheme } from '../../testing';
+import { inTheme, tokenColor } from '../../testing';
 import '../button/index';
 import type {} from '../button/jsx';
 import { KpziButtonObject } from '../button/kpzi-button.object';
@@ -131,14 +131,16 @@ const labelAndFocus: Story = {
     await step('Clicking the label focuses the select', async () => {
       await country.clickLabel();
       await expect(country.isFocused).toBe(true);
-      await expect(country.isSelectFocused).toBe(true);
     });
 
     await step('Keyboard focus lands on the select and shows the focus outline', async () => {
       await country.blur();
       await country.focus();
-      await expect(country.isSelectFocused).toBe(true);
+      await expect(country.isFocused).toBe(true);
       await expect(country.isFocusVisible).toBe(true);
+      // Rendered output; waitFor rides out the outline's colour transition.
+      const focusOutline = tokenColor(country.host, '--kpzi-select-outline-focus');
+      await waitFor(() => expect(country.outlineColor).toBe(focusOutline));
     });
   },
 };

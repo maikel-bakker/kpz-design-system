@@ -81,6 +81,7 @@ Rules:
 - Follow `.agents/skills/interaction-testing/SKILL.md`.
 - Every component has a component object (`src/components/<name>/kpzi-<name>.object.ts`, extending `KpziComponentObject` from `src/testing/`) and an interaction stories file (`Kpzi<Name>.interactions.stories.tsx`). Play functions reach the component only through its object.
 - Test the behavior contract as users meet it: pointer, Enter and Space activation, disabled and loading blocking, focus and focus visibility, form submit and reset, announcements and accessible names.
+- Drive input only through user-event, never with synthetic events (`new KeyboardEvent()`, `dispatchEvent`, `fireEvent`; ESLint rejects them). Assert focus after every focus or keyboard step with the component object's focus getters, which see through shadow roots. Give each component at least one rendered-output assertion (computed style or geometry of its key visual). Switch off an axe rule only for a limitation with a linked issue on the line above (`npm run lint` checks it). See "Real input", "Focus", "Rendered output" and "Accessibility checks" in the interaction-testing skill.
 - Run every behavior in both the light and the dark theme (`inTheme`).
 - Cover `src/core/` and utils with Vitest unit tests next to the code (`<file>.test.ts`), see "Unit tests" in `AGENTS.md`.
 - Test the implemented contract. When the code and the documented contract disagree, report the gap to the coordinator instead of changing the component or weakening the test.

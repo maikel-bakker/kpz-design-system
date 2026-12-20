@@ -149,14 +149,9 @@ export class KpziTextareaObject extends KpziComponentObject<KpziTextarea> {
     return this.host.form;
   }
 
-  /** True when focus is in the textarea itself (not only on the host). */
-  get isTextareaFocused(): boolean {
-    return this.shadow.activeElement === this.textarea;
-  }
-
-  /** True when the textarea shows the focus outline (`:focus-visible`). */
-  get isFocusVisible(): boolean {
-    return this.textarea.matches(':focus-visible');
+  /** Focus is delegated to the inner textarea: `isFocused` and `isFocusVisible` check it. */
+  protected override get focusTarget(): Element {
+    return this.textarea;
   }
 
   /** The selected range of the text, `[start, end]`. */
@@ -253,6 +248,9 @@ export class KpziTextareaObject extends KpziComponentObject<KpziTextarea> {
    * re-dispatch of the native event is what this exercises.
    */
   async commit(): Promise<void> {
+    // No user action fires this \`change\` in a test (see above), so it is dispatched by hand; it
+    // is not an input event and moves no focus. Typing itself goes through user-event.
+    // eslint-disable-next-line no-restricted-syntax
     this.textarea.dispatchEvent(new Event('change', { bubbles: true }));
     await this.blur();
   }

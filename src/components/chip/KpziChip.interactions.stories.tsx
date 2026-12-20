@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn } from 'storybook/test';
-import { inDirection, inTheme } from '../../testing';
+import { expect, fn, waitFor } from 'storybook/test';
+import { inDirection, inTheme, tokenColor } from '../../testing';
 import './index';
 import type {} from './jsx';
 import { KpziChipObject } from './kpzi-chip.object';
@@ -43,8 +43,14 @@ const filterToggle: Story = {
       await expect(chip.isSelected).toBe(true);
       await expect(args.onChange).toHaveBeenCalledTimes(1);
     });
+    await step('The selected filter is filled with the selected colour', async () => {
+      // Rendered output; waitFor rides out the fill's colour transition.
+      const selected = tokenColor(chip.host, '--kpzi-chip-selected');
+      await waitFor(() => expect(chip.containerColor).toBe(selected));
+    });
     await step('Space toggles the filter back off', async () => {
       await chip.press(' ');
+      await expect(chip.isFocused).toBe(true);
       await expect(chip.isSelected).toBe(false);
     });
   },

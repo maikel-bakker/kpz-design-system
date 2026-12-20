@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor } from 'storybook/test';
-import { inDirection, inTheme, type KpziDirection } from '../../testing';
+import { inDirection, inTheme, tokenColor, type KpziDirection } from '../../testing';
 import '../button/index';
 import type {} from '../button/jsx';
 import { KpziButtonObject } from '../button/kpzi-button.object';
@@ -115,6 +115,14 @@ const selectByClick: Story = {
       await expect(args.onInput).toHaveBeenCalledExactlyOnceWith('express');
       await expect(args.onChange).toHaveBeenCalledExactlyOnceWith('express');
       await expect(delivery.tabStops.map((r) => r.accessibleName)).toEqual(['Express']);
+    });
+
+    await step('The selected circle is outlined in the selected colour', async () => {
+      // Rendered output; waitFor rides out the outline's colour transition.
+      const selected = tokenColor(express.host, '--kpzi-radio-selected');
+      const outline = tokenColor(standard.host, '--kpzi-radio-outline');
+      await waitFor(() => expect(express.outlineColor).toBe(selected));
+      await expect(standard.outlineColor).toBe(outline);
     });
 
     await step('Clicking the other label moves the selection', async () => {
