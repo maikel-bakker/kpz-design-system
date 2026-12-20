@@ -254,6 +254,8 @@
   margin: auto;
   border-radius: var(--kpzi-radius-pill);
   background: conic-gradient(from 0turn, currentColor 0.1turn, transparent 0.1turn 1turn);
+
+  /* The mask uses only alpha, so CanvasText (any opaque colour) is not a colour choice. */
   mask: radial-gradient(
     farthest-side,
     transparent calc(100% - var(--kpzi-button-spinner-thickness)),
