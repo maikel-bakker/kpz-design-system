@@ -114,5 +114,21 @@ export class KpziTooltipObject extends KpziComponentObject<KpziTooltip> {
     this.host.hide();
   }
 
+  /** The tooltip's rendered box (the host is the popover). */
+  get rect(): DOMRect {
+    return this.host.getBoundingClientRect();
+  }
+
+  /** The trigger's rendered box. */
+  get triggerRect(): DOMRect {
+    return this.trigger.getBoundingClientRect();
+  }
+
+  /** The rendered opacity of the visual surface, once its transition has finished. */
+  async settledOpacity(): Promise<number> {
+    await Promise.all(this.inner.getAnimations().map((animation) => animation.finished));
+    return Number(getComputedStyle(this.inner).opacity);
+  }
+
   // ---- Actions ----
 }
