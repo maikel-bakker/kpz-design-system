@@ -43,11 +43,8 @@
   content: '';
   position: absolute;
   z-index: -1;
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
-  inline-size: var(--kpzi-chip-state-layer-size);
-  block-size: var(--kpzi-chip-state-layer-size);
-  border-radius: var(--kpzi-radius-pill);
+  inset: 0;
+  border-radius: inherit;
   background: var(--kpzi-color-transparent);
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -144,10 +141,6 @@
 
 .kpzi-chip__remove:disabled {
   cursor: default;
-}
-
-.kpzi-chip__remove span {
-  font: var(--kpzi-chip-label);
 }
 
 @media (forced-colors: active) {

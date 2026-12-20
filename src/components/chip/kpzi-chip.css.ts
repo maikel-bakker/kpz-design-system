@@ -2,7 +2,6 @@ import chipLayerStyles from './chip.css?inline';
 
 export const CHIP_TYPES = ['assist', 'filter', 'input'] as const;
 export const CHIP_SELECTIONS = ['none', 'single', 'multiple'] as const;
-export const CHIP_VARIANTS = ['default', 'assist', 'filter', 'input'] as const;
 export const chipStyles = chipLayerStyles;
 export const chipHostStyles = `
 :host { display: inline-block; max-inline-size: 100%; }

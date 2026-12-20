@@ -20,7 +20,6 @@ export class KpziChipSet extends KpziElement({
 }) {
   readonly #group: HTMLDivElement;
   readonly #slot: HTMLSlotElement;
-  readonly #boundChipRoots = new WeakSet<ShadowRoot>();
 
   constructor() {
     super();
@@ -33,7 +32,7 @@ export class KpziChipSet extends KpziElement({
     this.#slot = slot;
     slot.addEventListener('slotchange', this.#sync);
     this.addEventListener('change', this.#onChange);
-    this.addEventListener('keydown', this.#onKeyDown, { capture: true });
+    this.addEventListener('keydown', this.#onKeyDown);
     this.updateAll();
   }
 
@@ -52,21 +51,33 @@ export class KpziChipSet extends KpziElement({
     this.#group.setAttribute('role', this.selection === 'single' ? 'radiogroup' : 'group');
     if (this.label) this.#group.setAttribute('aria-label', this.label);
     else this.#group.removeAttribute('aria-label');
-    for (const chip of this.chips) {
-      if (chip.shadowRoot && !this.#boundChipRoots.has(chip.shadowRoot)) {
-        chip.shadowRoot.addEventListener('keydown', this.#onKeyDown as EventListener);
-        this.#boundChipRoots.add(chip.shadowRoot);
-      }
-      chip.setSelectionRole(this.selection === 'single' && chip.type === 'filter' ? 'radio' : null);
-      chip.tabIndex = chip.disabled ? -1 : 0;
+    const filters = this.chips.filter((chip) => chip.type === 'filter' && !chip.disabled);
+    const selected =
+      this.selection === 'single'
+        ? (filters.find((chip) => chip.value === this.value) ??
+          filters.find((chip) => chip.selected) ??
+          filters[0])
+        : undefined;
+    if (this.selection === 'single') {
+      for (const chip of filters) chip.selected = chip === selected;
+      this.value = selected?.value ?? '';
+    } else if (this.selection === 'multiple' && this.value) {
+      const values = new Set(this.value.split(/\s+/));
+      for (const chip of filters) chip.selected = values.has(chip.value);
+      this.value = filters
+        .filter((chip) => chip.selected)
+        .map((chip) => chip.value)
+        .join(' ');
     }
-    if (this.selection === 'single') this.#enforceSingle();
+    for (const chip of this.chips) {
+      chip.setSelectionRole(this.selection === 'single' && chip.type === 'filter' ? 'radio' : null);
+      chip.tabIndex =
+        chip.disabled ||
+        (this.selection === 'single' && chip.type === 'filter' && chip !== selected)
+          ? -1
+          : 0;
+    }
   };
-
-  #enforceSingle(): void {
-    const selected = this.chips.filter((chip) => chip.type === 'filter' && chip.selected);
-    for (const chip of selected.slice(1)) chip.selected = false;
-  }
 
   #onChange = (event: Event): void => {
     const chip = event.target;
@@ -76,8 +87,14 @@ export class KpziChipSet extends KpziElement({
       for (const other of this.chips)
         if (other !== changed && other.type === 'filter') other.selected = false;
     }
+    if (this.selection === 'single' && changed.type === 'filter') this.value = changed.value;
+    if (this.selection === 'multiple') {
+      this.value = this.chips
+        .filter((candidate) => candidate.type === 'filter' && candidate.selected)
+        .map((candidate) => candidate.value)
+        .join(' ');
+    }
     this.#sync();
-    this.dispatchEvent(new Event('change', { bubbles: true }));
   };
 
   #onKeyDown = (event: KeyboardEvent): void => {

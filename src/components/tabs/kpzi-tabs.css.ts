@@ -18,4 +18,8 @@ export const tabHostStyles = `
 :host { display: block; flex: 1 1 0; min-inline-size: 0; }
 :host([data-scrollable]) { flex: 0 0 auto; }
 :host([hidden]) { display: none; }
+:host(:focus-visible) {
+  outline: var(--kpzi-tabs-focus-ring-width) solid var(--kpzi-tabs-focus-ring-color);
+  outline-offset: var(--kpzi-tabs-focus-ring-offset);
+}
 `;

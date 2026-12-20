@@ -40,7 +40,7 @@ export class KpziTabsObject extends KpziComponentObject<KpziTabs> {
     return new KpziTabsObject(host, user);
   }
   get list(): HTMLElement {
-    return this.host;
+    return this.host.shadowRoot?.querySelector<HTMLElement>('[role="tablist"]') ?? this.host;
   }
   get accessibleName(): string {
     return normaliseText(this.list.getAttribute('aria-label'));
@@ -96,13 +96,10 @@ export class KpziTabObject extends KpziComponentObject<KpziTab> {
     return this.host.matches(':focus-visible');
   }
   async click(): Promise<void> {
-    await this.user.click(this.host.shadowRoot?.querySelector('.kpzi-tabs__tab') ?? this.host);
+    await this.user.click(this.host.button);
   }
-  press(key: string): Promise<void> {
+  async press(key: string): Promise<void> {
     this.host.focus();
-    this.host.dispatchEvent(
-      new KeyboardEvent('keydown', { key, bubbles: true, composed: true, cancelable: true }),
-    );
-    return Promise.resolve();
+    await this.user.keyboard(`{${key}}`);
   }
 }

@@ -34,6 +34,7 @@ export class KpziTabs extends KpziElement({
   shadow: { mode: 'open' },
 }) {
   readonly #inner: HTMLElement;
+  readonly #list: HTMLDivElement;
   readonly #tabSlot: HTMLSlotElement;
   readonly #panelSlot: HTMLSlotElement;
   readonly #observer = new MutationObserver(() => this.#sync());
@@ -48,6 +49,7 @@ export class KpziTabs extends KpziElement({
     const list = document.createElement('div');
     list.className = 'kpzi-tabs__list';
     list.setAttribute('part', 'list');
+    list.setAttribute('role', 'tablist');
     const tabSlot = document.createElement('slot');
     tabSlot.name = 'tab';
     list.append(tabSlot);
@@ -60,6 +62,7 @@ export class KpziTabs extends KpziElement({
     inner.append(list, panels);
     this.renderRoot.append(inner);
     this.#inner = inner;
+    this.#list = list;
     this.#tabSlot = tabSlot;
     this.#panelSlot = panelSlot;
     this.addEventListener('kpzi-tab-activate', this.#onActivate as EventListener);
@@ -74,7 +77,6 @@ export class KpziTabs extends KpziElement({
     this.#observer.observe(this, {
       childList: true,
       attributes: true,
-      subtree: true,
       attributeFilter: ['value', 'disabled', 'hidden'],
     });
     this.#sync();
@@ -91,8 +93,8 @@ export class KpziTabs extends KpziElement({
   }
 
   #updateLabel(): void {
-    if (this.label) this.setAttribute('aria-label', this.label);
-    else this.removeAttribute('aria-label');
+    if (this.label) this.#list.setAttribute('aria-label', this.label);
+    else this.#list.removeAttribute('aria-label');
   }
 
   #tabs(): KpziTab[] {

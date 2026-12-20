@@ -7,7 +7,7 @@ export const tabProps = { value: str(), disabled: bool() };
 export class KpziTab extends KpziElement({
   props: tabProps,
   styles: [tabsStyles, tabHostStyles],
-  shadow: { mode: 'open', delegatesFocus: true },
+  shadow: { mode: 'open' },
 }) {
   readonly #button: HTMLDivElement;
 
@@ -25,19 +25,16 @@ export class KpziTab extends KpziElement({
     button.append(icon, label);
     this.renderRoot.append(button);
     this.#button = button;
-    button.addEventListener(
-      'click',
-      () => (
-        this.focus(),
-        this.dispatchEvent(
-          new CustomEvent('kpzi-tab-activate', {
-            bubbles: true,
-            composed: true,
-            detail: { tab: this },
-          }),
-        )
-      ),
-    );
+    button.addEventListener('click', () => {
+      this.focus();
+      this.dispatchEvent(
+        new CustomEvent('kpzi-tab-activate', {
+          bubbles: true,
+          composed: true,
+          detail: { tab: this },
+        }),
+      );
+    });
     this.updateAll();
   }
 

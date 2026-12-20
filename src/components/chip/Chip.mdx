@@ -60,13 +60,15 @@ import { KpziChip, KpziChipSet } from '@kpzi/design-system/chip/react';
 
 ## API
 
-`kpzi-chip`: `type`, `label`, `selected`, `disabled`, `value`, and `remove-label`. It emits `change` for filter toggles and a cancelable `remove` event for input chips. `kpzi-chip-set` accepts `label`, `selection="none|single|multiple"`, `scroll`, and a space-separated `value` string. It emits `change` when a managed selection changes.
+`kpzi-chip`: `type`, `label`, `selected`, `disabled`, `value`, and `remove-label`. It emits `change` for filter toggles and a cancelable `remove` event for input chips. `kpzi-chip-set` accepts `label`, `selection="none|single|multiple"`, `scroll`, and a space-separated `value` string. Single selection uses one roving tab stop and radio semantics; multiple selection keeps the selected values in `value`. It emits the native bubbling `change` when a managed selection changes.
 
 ## Light, dark and RTL
 
 <Canvas of={ChipStories.Themes} />
 
 All visual values use semantic/component tokens. Styles use logical properties, and single-selection arrow navigation flips in RTL.
+
+Use the named `icon` slot for an optional leading icon. The `label` prop is required for an accessible name; the component warns when it is missing.
 
 ## Open decisions
 

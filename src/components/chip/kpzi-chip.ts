@@ -1,4 +1,7 @@
 import { KpziElement, bool, oneOf, str } from '../../core';
+import '../icon';
+import '../../icons/check';
+import '../../icons/close';
 import { CHIP_TYPES, chipHostStyles, chipStyles } from './kpzi-chip.css';
 
 export type KpziChipType = (typeof CHIP_TYPES)[number];
@@ -24,7 +27,6 @@ export class KpziChip extends KpziElement({
   readonly #icon: HTMLSpanElement;
   readonly #check: HTMLSpanElement;
   readonly #remove: HTMLButtonElement;
-  #formDisabled = false;
   #managedRole: 'radio' | null = null;
 
   constructor() {
@@ -35,11 +37,16 @@ export class KpziChip extends KpziElement({
     const icon = document.createElement('span');
     icon.className = 'kpzi-chip__icon';
     icon.setAttribute('aria-hidden', 'true');
-    icon.append(document.createElement('slot'));
+    const iconSlot = document.createElement('slot');
+    iconSlot.name = 'icon';
+    icon.append(iconSlot);
     const check = document.createElement('span');
     check.className = 'kpzi-chip__check';
     check.setAttribute('aria-hidden', 'true');
-    check.textContent = '✓';
+    const checkIcon = document.createElement('kpzi-icon');
+    checkIcon.name = 'check';
+    checkIcon.size = 'sm';
+    check.append(checkIcon);
     const label = document.createElement('span');
     label.className = 'kpzi-chip__label';
     label.setAttribute('part', 'label');
@@ -49,7 +56,11 @@ export class KpziChip extends KpziElement({
     remove.className = 'kpzi-chip__remove';
     remove.setAttribute('part', 'remove');
     remove.setAttribute('aria-hidden', 'true');
-    remove.innerHTML = '<span aria-hidden="true">×</span>';
+    const removeIcon = document.createElement('kpzi-icon');
+    removeIcon.name = 'close';
+    removeIcon.size = 'sm';
+    removeIcon.setAttribute('aria-hidden', 'true');
+    remove.append(removeIcon);
     this.renderRoot.append(control, remove);
     this.#control = control;
     this.#label = label;
@@ -70,14 +81,21 @@ export class KpziChip extends KpziElement({
     this.#control.focus();
   }
   get #isDisabled(): boolean {
-    return this.disabled || this.#formDisabled;
+    return this.disabled;
   }
 
   protected override update(): void {
     const type = this.type;
     this.#control.className = `kpzi-chip kpzi-chip--${type}`;
     this.#control.disabled = this.#isDisabled;
-    this.#control.setAttribute('aria-label', this.label || 'Chip');
+    if (this.label) this.#control.setAttribute('aria-label', this.label);
+    else {
+      this.#control.removeAttribute('aria-label');
+      if (!warnedMissingLabel.has(this.localName)) {
+        warnedMissingLabel.add(this.localName);
+        console.warn('<kpzi-chip> needs a `label` for an accessible name.', this);
+      }
+    }
     if (type === 'filter' && this.#managedRole === 'radio') {
       this.#control.setAttribute('role', 'radio');
       this.#control.setAttribute('aria-checked', String(this.selected));
@@ -97,7 +115,9 @@ export class KpziChip extends KpziElement({
     this.#remove.hidden = type !== 'input';
     this.#remove.disabled = this.#isDisabled;
     this.#remove.removeAttribute('aria-hidden');
-    this.#remove.setAttribute('aria-label', this.removeLabel || `Remove ${this.label}`);
+    const removeLabel = this.removeLabel || (this.label ? `Remove ${this.label}` : '');
+    if (removeLabel) this.#remove.setAttribute('aria-label', removeLabel);
+    else this.#remove.removeAttribute('aria-label');
   }
 
   #onClickCapture = (event: MouseEvent): void => {
@@ -131,12 +151,9 @@ export class KpziChip extends KpziElement({
     this.remove();
     next?.focusControl();
   }
-
-  formDisabledCallback(disabled: boolean): void {
-    this.#formDisabled = disabled;
-    this.update();
-  }
 }
+
+const warnedMissingLabel = new Set<string>();
 
 declare global {
   interface HTMLElementTagNameMap {

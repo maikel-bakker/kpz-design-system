@@ -8,12 +8,7 @@ import { KpziTabsObject } from './kpzi-tabs.object';
 const meta: Meta<{ onChange: (value: string) => void }> = {
   title: 'Components/Tabs/Interaction tests',
   tags: ['!autodocs'],
-  parameters: {
-    controls: { disable: true },
-    // axe cannot resolve the tablist parent across a shadow root and slotted tab hosts.
-    // The light-DOM contract still exposes role="tab" and aria-controls on each host.
-    a11y: { config: { rules: [{ id: 'aria-required-parent', enabled: false }] } },
-  },
+  parameters: { controls: { disable: true } },
   args: { onChange: fn() },
 };
 export default meta;

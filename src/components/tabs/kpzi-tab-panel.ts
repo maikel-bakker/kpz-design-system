@@ -10,15 +10,18 @@ export class KpziTabPanel extends KpziElement({
   shadow: { mode: 'open' },
 }) {
   readonly #panel: HTMLElement;
+  readonly #slot: HTMLSlotElement;
 
   constructor() {
     super();
     const panel = document.createElement('section');
     panel.className = 'kpzi-tabs__panel';
     panel.setAttribute('part', 'panel');
-    panel.append(document.createElement('slot'));
+    const slot = document.createElement('slot');
+    panel.append(slot);
     this.renderRoot.append(panel);
     this.#panel = panel;
+    this.#slot = slot;
     this.updateAll();
   }
 
@@ -32,13 +35,16 @@ export class KpziTabPanel extends KpziElement({
     if (tabId) this.setAttribute('aria-labelledby', tabId);
     else this.removeAttribute('aria-labelledby');
     this.#panel.hidden = !selected;
-    if (tabId) this.#panel.setAttribute('aria-labelledby', tabId);
-    else this.#panel.removeAttribute('aria-labelledby');
-    this.#panel.tabIndex =
-      selected &&
-      !this.#panel.querySelector('a,button,input,select,textarea,[tabindex]:not([tabindex="-1"])')
-        ? 0
-        : -1;
+    const hasFocusableContent = this.#slot
+      .assignedElements({ flatten: true })
+      .some(
+        (element) =>
+          element.matches('a,button,input,select,textarea,[tabindex]:not([tabindex="-1"])') ||
+          Boolean(
+            element.querySelector('a,button,input,select,textarea,[tabindex]:not([tabindex="-1"])'),
+          ),
+      );
+    this.tabIndex = selected && !hasFocusableContent ? 0 : -1;
   }
 
   protected override update(): void {}
