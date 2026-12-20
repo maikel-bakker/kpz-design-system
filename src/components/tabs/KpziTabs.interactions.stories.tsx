@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor } from 'storybook/test';
 import { inDirection, inTheme, type KpziDirection } from '../../testing';
+import '../button/index';
+import type {} from '../button/jsx';
 import './index';
 import type {} from './jsx';
 import { KpziTabsObject } from './kpzi-tabs.object';
@@ -71,7 +73,7 @@ function arrowKeys(direction: KpziDirection): Story {
   return {
     render: () => (
       <>
-        <button type="button">Before tabs</button>
+        <kpzi-button>Before tabs</kpzi-button>
         {renderTabs()}
       </>
     ),
@@ -81,7 +83,7 @@ function arrowKeys(direction: KpziDirection): Story {
       });
       await tabs.tab('Overview').click();
       await step('Tab reaches the selected tab from the preceding control', async () => {
-        await userEvent.click(canvasElement.querySelector('button')!);
+        await userEvent.click(canvasElement.querySelector('kpzi-button')!);
         await userEvent.tab();
         await expect(tabs.tab('Overview').isFocused).toBe(true);
       });
