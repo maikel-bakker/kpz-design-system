@@ -4,6 +4,7 @@ import { inTheme } from '../../testing';
 import './index';
 import type {} from './jsx';
 import { KpziSnackbarObject } from './kpzi-snackbar.object';
+import { showSnackbar } from './kpzi-snackbar';
 
 /**
  * Interaction tests for `<kpzi-snackbar>`. Each behaviour is exported once per theme (`inTheme`). All
@@ -93,3 +94,37 @@ const escape: Story = {
 
 export const EscapeLight = inTheme('light', escape);
 export const EscapeDark = inTheme('dark', escape);
+
+const declarativeCloseDoesNotAdvanceQueue: Story = {
+  render: () => (
+    <kpzi-snackbar open duration={0} closable>
+      Declarative message
+    </kpzi-snackbar>
+  ),
+  play: async ({ canvasElement, userEvent }) => {
+    const declarative = await KpziSnackbarObject.find(canvasElement, 'Declarative message', {
+      user: userEvent,
+    });
+    const first = showSnackbar({ message: 'Queued first', duration: 0, closable: true });
+    const second = showSnackbar({ message: 'Queued second', duration: 0, closable: true });
+    await declarative.clickClose();
+    const helper = await KpziSnackbarObject.find(document.body, 'Queued first', {
+      user: userEvent,
+    });
+    await expect(helper.isOpen).toBe(true);
+    await helper.clickClose();
+    await expect(await first).toBe('dismiss');
+    const next = await KpziSnackbarObject.find(document.body, 'Queued second', { user: userEvent });
+    await next.clickClose();
+    await expect(await second).toBe('dismiss');
+  },
+};
+
+export const DeclarativeCloseDoesNotAdvanceQueueLight = inTheme(
+  'light',
+  declarativeCloseDoesNotAdvanceQueue,
+);
+export const DeclarativeCloseDoesNotAdvanceQueueDark = inTheme(
+  'dark',
+  declarativeCloseDoesNotAdvanceQueue,
+);
