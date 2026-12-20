@@ -37,6 +37,21 @@ const states: Story = {
       await expect(circular.shape).toBe('circular');
       await expect(circular.size).toBe('sm');
       await expect(circular.inner.classList.contains('kpzi-progress--circular')).toBe(true);
+      await expect(circular.inner.style.getPropertyValue('--kpzi-progress-value')).toBe('0.4');
+    });
+    await step('The indicator token reaches the rendered output', async () => {
+      // Resolve the token independently of the component, in the same theme.
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--kpzi-progress-indicator)';
+      canvasElement.append(probe);
+      const indicator = getComputedStyle(probe).color;
+      probe.remove();
+      await expect(determinate.renderedIndicatorColor).toBe(indicator);
+      // The native fill rule survives parsing in this engine and uses the token.
+      await expect(determinate.nativeFillBackground).toContain('--kpzi-progress-indicator');
+      // The circular arc is a conic gradient drawn in the indicator colour.
+      await expect(circular.renderedBackgroundImage).toContain('conic-gradient');
+      await expect(circular.renderedBackgroundImage).toContain(indicator);
     });
     await step('Absence of value produces an indeterminate progressbar', async () => {
       await expect(indeterminate.isIndeterminate).toBe(true);

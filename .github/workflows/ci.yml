@@ -16,6 +16,50 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Decides whether the change can affect the tests or the builds. A pull request that only touches
+  # agent and contributor docs skips the test matrix and the build; everything else, every push to
+  # main and every manual run, runs all of it. The list is an allowlist on purpose: a path that is
+  # not on it counts as code, so a new kind of file never skips a check by accident.
+  # Not on the list, because code reads them: .agents/design-system/ (foundations.md is checked by
+  # src/foundations/*.test.ts), README.md (its links are checked by check-storybook), *.mdx
+  # (Storybook docs pages), CHANGELOG.md and LICENSE (in the package).
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT" != pull_request ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # A failing diff fails this step, and then the tests and the build still run.
+          git diff --name-only "$BASE...$HEAD" > "$RUNNER_TEMP/changed-files"
+          code=false
+          while IFS= read -r file; do
+            case "$file" in
+              AGENTS.md | CLAUDE.md | CONTRIBUTING.md) ;;
+              .agents/design-system/*) code=true ;;
+              .agents/*) ;;
+              .claude/*) ;;
+              .github/pull_request_template.md | .github/ISSUE_TEMPLATE/*) ;;
+              *) code=true ;;
+            esac
+            echo "$file"
+          done < "$RUNNER_TEMP/changed-files"
+          echo "Affects tests or builds: $code"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
   commitlint:
     name: Conventional commits
     runs-on: ubuntu-latest
@@ -41,6 +85,7 @@ jobs:
         if: github.event_name != 'pull_request'
         run: npx commitlint --last --verbose
 
+  # Always runs: Prettier checks Markdown too, and the job is quick.
   # lint, test and build run in parallel: each pays for its own npm ci, but the
   # run finishes sooner and reports every failing check at once.
   lint:
@@ -61,6 +106,9 @@ jobs:
   # the browser in vitest.config.ts.
   test:
     name: Tests (${{ matrix.browser }})
+    needs: changes
+    # `!= 'false'` rather than `== 'true'`: if detecting the changes fails, the tests still run.
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     strategy:
       # Report every browser's failures, not only the first.
@@ -82,22 +130,28 @@ jobs:
       - run: npm run test-storybook
 
   # The required status check for main. It keeps the name the branch protection rule expects and
-  # passes only when the tests passed in every browser.
+  # passes only when the tests passed in every browser, or were skipped because the pull request
+  # only changes docs that no test reads.
   test-all:
     name: Unit and interaction tests
-    needs: test
+    needs: [changes, test]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Check that the tests passed in every browser
         env:
           RESULT: ${{ needs.test.result }}
+          CODE: ${{ needs.changes.outputs.code }}
         run: |
-          echo "Tests in Chromium, Firefox and WebKit: $RESULT"
-          test "$RESULT" = success
+          echo "Tests in Chromium, Firefox and WebKit: $RESULT (affects tests: $CODE)"
+          test "$RESULT" = success || { test "$RESULT" = skipped && test "$CODE" = false; }
 
+  # A skipped job counts as passing for the required check, so a docs-only pull request is not
+  # blocked by it.
   build:
     name: Build package and Storybook
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

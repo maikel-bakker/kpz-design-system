@@ -115,6 +115,7 @@ Rules:
 - Run `npm run check-package` and check that every public entry is in `vite.lib.config.ts` and `package.json` "exports".
 - Review the release-please PR: the version bump and the generated changelog must match what changed, and every breaking change needs a `BREAKING CHANGE:` footer with migration steps. Fix wording in the commit history's follow-ups, not by hand-editing the changelog.
 - Call out generated artifacts and large-bundle warnings without hiding them.
+- Follow `.agents/skills/contributing-and-release/SKILL.md`.
 - Do not publish or make external changes without explicit user authorization.
 
 Output: release checklist, verification results, migration notes, and unresolved risks.
@@ -128,3 +129,7 @@ For a new component:
 The interaction testing agent may write the component object and tests from the approved API contract while implementation is underway, but the tests must pass against the final code before accessibility review.
 
 Documentation may begin from the approved API contract while implementation is underway, but it must be reconciled against the final code before release.
+
+### Scale the handoff to the change
+
+Every role reads the instructions, its skills and the component files again from the start, so each handoff has a cost. Use the full chain for a new component, a new foundation, or a change that alters a component's API or tokens across components. For a smaller change (a bug fix, a docs or copy edit, a story, a single variant or state on one component), one agent does the work and gathers the same evidence: type check, lint, the component's interaction tests, both themes and right-to-left. Hand off only where a second view adds something, usually accessibility and visual QA when the change is visible. The completion rule does not change with the size of the change.
