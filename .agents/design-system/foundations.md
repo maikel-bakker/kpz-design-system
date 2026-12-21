@@ -187,7 +187,7 @@ Elevation is a shadow and a surface tone together ([#30](https://github.com/maik
   is resolved only in the caller's tree scope and re-resolved when removed and added again.
 - The helper reports state without animating or reading layout in a scroll handler. Consumers use
   the motion tokens for state transitions. Under reduced motion the state still changes, with every
-  motion duration resolving to `0ms`. The component behavior is an open decision in [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208).
+  motion duration resolving to `0ms`.
 
 ## Icons
 
