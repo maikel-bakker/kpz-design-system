@@ -43,8 +43,14 @@ Keep counts short and localise any label. Counts below zero are displayed as zer
 ## Accessibility
 
 The marker is hidden from assistive technology unless `label` is provided. The anchor's accessible
-name should carry the meaning, for example `Notifications, 3 new`. The danger/on-danger pair meets
-text contrast in both themes, and the forced-colours rule adds a visible CanvasText border.
+name should carry the meaning, for example `Notifications, 3 new`. The `on-danger` text on `danger`
+is 6.54:1 (light) and 7.66:1 (dark); the `danger` fill against `canvas` is 6.38:1 and 10.89:1, and
+against `surface-raised` 5.69:1 and 9.54:1. In forced colours the badge gets a `CanvasText` border.
+
+Wrap the icon, not the whole button, in `.kpzi-badge-anchor`, so the badge sits on the icon's corner as in Material 3. On the anchor, a count starts `badge.overlap` (12px, the middle of a 24px icon) inside its inline-end
+edge and grows outward, and overhangs its block-start edge by `badge.offset` (6px). A dot overhangs the
+block-start, inline-end corner by `badge.dot-offset` (2px). The insets are logical, so the badge sits
+on the left right-to-left.
 
 The **[Badge accessibility](?path=/docs/components-badge-accessibility--docs)** page has the full
 WCAG 2.2 record, contrast evidence, consumer responsibilities, and testing record.
@@ -54,10 +60,12 @@ WCAG 2.2 record, contrast evidence, consumer responsibilities, and testing recor
 <Canvas of={BadgeStories.HtmlCss} />
 
 ```html
-<span class="kpzi-badge-anchor">
-  <button class="kpzi-icon-button" type="button" aria-label="Notifications, 3 new">…</button>
-  <span class="kpzi-badge" aria-hidden="true">3</span>
-</span>
+<button class="kpzi-icon-button" type="button" aria-label="Notifications, 3 new">
+  <span class="kpzi-badge-anchor">
+    <kpzi-icon name="notifications"></kpzi-icon>
+    <span class="kpzi-badge" aria-hidden="true">3</span>
+  </span>
+</button>
 ```
 
 ## Web Component usage
@@ -105,7 +113,7 @@ in right-to-left layouts. The semantic danger tokens provide light and dark valu
 
 ## Open decisions
 
-- Badge uses `danger` only, per issue [#143](https://github.com/maikel-bakker/kpz-design-system/issues/143).
+- None. Badge uses `danger` only, as specified in [#143](https://github.com/maikel-bakker/kpz-design-system/issues/143).
 
 ## Resolved decisions
 

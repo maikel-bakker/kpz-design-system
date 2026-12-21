@@ -1,7 +1,7 @@
 import { defineElement } from '../../core';
 import { KpziBadge } from './kpzi-badge';
 
-export { KpziBadge, KPZI_BADGE_DEFAULT_VARIANT } from './kpzi-badge';
+export { KpziBadge } from './kpzi-badge';
 export type { KpziBadgeVariant } from './kpzi-badge';
 // Re-exported so the declaration output keeps the import that loads the `<kpzi-badge>` JSX typings.
 export type { KpziBadgeJsxAttributes } from './jsx';

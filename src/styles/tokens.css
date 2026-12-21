@@ -511,7 +511,9 @@
     --kpzi-badge-label: var(--kpzi-type-label-sm);
     --kpzi-badge-background: var(--kpzi-color-danger);
     --kpzi-badge-text: var(--kpzi-color-on-danger);
-    --kpzi-badge-forced-colour-border: var(--kpzi-color-text);
+    --kpzi-badge-offset: 6px;
+    --kpzi-badge-overlap: 12px;
+    --kpzi-badge-dot-offset: 2px;
 
     /* Button. Component tokens alias semantic tokens only. */
     --kpzi-button-gap: var(--kpzi-space-2);

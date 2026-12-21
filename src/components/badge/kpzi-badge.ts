@@ -4,8 +4,6 @@ import type { BADGE_VARIANTS } from './kpzi-badge.css';
 
 export type KpziBadgeVariant = (typeof BADGE_VARIANTS)[number];
 
-export const KPZI_BADGE_DEFAULT_VARIANT: KpziBadgeVariant = 'dot';
-
 /**
  * The public attribute/property API of `<kpzi-badge>`. Each key is a reflecting property; its attribute
  * is the kebab-case form. The React adapter props and the JSX attribute types are derived from this

@@ -82,19 +82,43 @@ export class KpziBadgeObject extends KpziComponentObject<KpziBadge> {
     return this.inner.getAttribute('aria-hidden') === 'true';
   }
 
-  /**
-   * Computed text colour of the inner element: a rendered-output check that the HTML/CSS layer
-   * applied. TODO: replace or add a getter for the component's key visual (indicator colour,
-   * selected state, placement).
-   */
-  get textColor(): string {
-    return getComputedStyle(this.inner).color;
+  /** Computed fill of the badge: the rendered-output check that the HTML/CSS layer applied. */
+  get backgroundColor(): string {
+    return getComputedStyle(this.inner).backgroundColor;
   }
 
-  // TODO: if the host delegates focus to an inner control, override `focusTarget` to return
-  // it, so `isFocused` and `isFocusVisible` check the control and not the host.
+  /**
+   * How far the badge sticks out past its anchor's inline-end edge, in CSS px, in the anchor's
+   * direction (right edge left-to-right, left edge right-to-left). The anchor is the badge's
+   * `.kpzi-badge-anchor` parent.
+   */
+  get inlineEndOverhang(): number {
+    const anchor = this.host.parentElement?.firstElementChild;
+    if (!anchor || anchor === this.host) throw new Error('<kpzi-badge> has no anchor before it.');
+    const a = anchor.getBoundingClientRect();
+    const b = this.host.getBoundingClientRect();
+    return getComputedStyle(this.host).direction === 'rtl' ? a.left - b.left : b.right - a.right;
+  }
 
-  // ---- Actions ----
-  // TODO: click, keyboard and other user actions, through `this.user` only: never
-  // `dispatchEvent` or `new KeyboardEvent()` (ESLint rejects them).
+  /**
+   * How far the badge's inline-start edge sits inside its anchor's inline-end edge, in CSS px, in
+   * the anchor's direction.
+   */
+  get inlineOverlap(): number {
+    const anchor = this.host.parentElement?.firstElementChild;
+    if (!anchor || anchor === this.host) throw new Error('<kpzi-badge> has no anchor before it.');
+    const a = anchor.getBoundingClientRect();
+    const b = this.host.getBoundingClientRect();
+    return getComputedStyle(this.host).direction === 'rtl' ? b.right - a.left : a.right - b.left;
+  }
+
+  /** How far the badge sticks out above its anchor's block-start edge, in CSS px. */
+  get blockStartOverhang(): number {
+    const anchor = this.host.parentElement?.firstElementChild;
+    if (!anchor || anchor === this.host) throw new Error('<kpzi-badge> has no anchor before it.');
+    return anchor.getBoundingClientRect().top - this.host.getBoundingClientRect().top;
+  }
+
+  // No focus target and no actions: the badge is never focusable or interactive. Its meaning is
+  // part of its anchor's accessible name.
 }

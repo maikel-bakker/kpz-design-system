@@ -9,10 +9,11 @@
  * stylesheet, so both look identical.
  *
  * Classes (BEM):
- *   .kpzi-badge                 block; on its own it is the default variant and size
- *   .kpzi-badge--<modifier>     modifiers match the Web Component's attribute values
- *   .kpzi-badge__<element>      inner elements
- * States come from native semantics (:disabled, [aria-invalid='true'], ...), not state classes.
+ *   .kpzi-badge          a count badge (the bare block): a number or short text
+ *   .kpzi-badge--dot     the small dot, with no content
+ *   .kpzi-badge-anchor   a wrapper around the badge's anchor (an icon button, a destination)
+ *                        that places the badge on its block-start, inline-end corner
+ * The badge has no states. It is decorative (aria-hidden): its meaning goes in the anchor's name.
  *
  * Rules:
  * - Only `--kpzi-badge-*` component tokens and semantic `--kpzi-*` tokens. No palette primitives.
@@ -53,9 +54,17 @@
 .kpzi-badge-anchor > kpzi-badge {
   position: absolute;
   z-index: 1;
-  inset-block-start: 0;
-  inset-inline-end: 0;
-  transform: translate(35%, -35%);
+
+  /* Logical insets, so it works right-to-left too. A count starts inside the anchor's inline end
+     and grows outward, so a longer count never covers more of the icon. */
+  inset-block-start: calc(var(--kpzi-badge-offset) * -1);
+  inset-inline-start: calc(100% - var(--kpzi-badge-overlap));
+}
+
+.kpzi-badge-anchor > .kpzi-badge--dot,
+.kpzi-badge-anchor > kpzi-badge:not([value]) {
+  inset-block-start: calc(var(--kpzi-badge-dot-offset) * -1);
+  inset-inline: auto calc(var(--kpzi-badge-dot-offset) * -1);
 }
 
 .kpzi-badge--dot {
@@ -69,7 +78,7 @@
 @media (forced-colors: active) {
   .kpzi-badge {
     forced-color-adjust: none;
-    border: var(--kpzi-border-width-thin) solid var(--kpzi-badge-forced-colour-border);
+    border: var(--kpzi-border-width-thin) solid CanvasText;
     background: Canvas;
     color: CanvasText;
   }

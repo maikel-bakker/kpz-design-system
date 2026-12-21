@@ -1,4 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import '../icon/index';
+import type {} from '../icon/jsx';
+import '../../icons/favorite';
 import './index';
 import type {} from './jsx';
 interface BadgeArgs {
@@ -62,12 +65,12 @@ export const Themes: Story = {
             color: 'var(--kpzi-color-text)',
           }}
         >
-          <div className="kpzi-badge-anchor">
-            <button className="kpzi-icon-button" type="button" aria-label="Notifications, 3 new">
-              ●
-            </button>
-            <kpzi-badge value={3} label="3 new notifications" />
-          </div>
+          <button className="kpzi-icon-button" type="button" aria-label="Saved items, 3 new">
+            <span className="kpzi-badge-anchor">
+              <kpzi-icon name="favorite" />
+              <kpzi-badge value={3} />
+            </span>
+          </button>
           <span className="kpzi-badge" aria-hidden="true">
             3
           </span>
@@ -80,19 +83,19 @@ export const Themes: Story = {
 export const Examples: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
-    <div className="sb-column">
-      <span className="kpzi-badge" aria-hidden="true" />
+    <div className="sb-column" style={{ justifyItems: 'start' }}>
+      <span className="kpzi-badge kpzi-badge--dot" aria-hidden="true" />
       <span className="kpzi-badge">1</span>
       <span className="kpzi-badge">42</span>
       <span className="kpzi-badge">999+</span>
-      <div className="kpzi-badge-anchor">
-        <button className="kpzi-icon-button" type="button" aria-label="Notifications, 3 new">
-          ●
-        </button>
-        <span className="kpzi-badge" aria-hidden="true">
-          3
+      <button className="kpzi-icon-button" type="button" aria-label="Saved items, 3 new">
+        <span className="kpzi-badge-anchor">
+          <kpzi-icon name="favorite" />
+          <span className="kpzi-badge" aria-hidden="true">
+            3
+          </span>
         </span>
-      </div>
+      </button>
     </div>
   ),
 };
@@ -101,14 +104,14 @@ export const RightToLeft: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
     <div dir="rtl">
-      <div className="kpzi-badge-anchor">
-        <button className="kpzi-icon-button" type="button" aria-label="إشعارات، 3 جديدة">
-          ●
-        </button>
-        <span className="kpzi-badge" aria-hidden="true">
-          3
+      <button className="kpzi-icon-button" type="button" aria-label="العناصر المحفوظة، 3 جديدة">
+        <span className="kpzi-badge-anchor">
+          <kpzi-icon name="favorite" />
+          <span className="kpzi-badge" aria-hidden="true">
+            3
+          </span>
         </span>
-      </div>
+      </button>
     </div>
   ),
 };
