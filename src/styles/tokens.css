@@ -1008,6 +1008,16 @@
     --kpzi-menu-min-inline-size: var(--kpzi-overlay-width-xs);
     --kpzi-menu-max-inline-size: var(--kpzi-overlay-width-md);
 
+    /* Top app bar. Component tokens alias semantic tokens only. */
+    --kpzi-top-app-bar-height: var(--kpzi-space-16);
+    --kpzi-top-app-bar-padding-inline: var(--kpzi-space-4);
+    --kpzi-top-app-bar-gap: var(--kpzi-space-2);
+    --kpzi-top-app-bar-title: var(--kpzi-type-heading-sm);
+    --kpzi-top-app-bar-text: var(--kpzi-color-text);
+    --kpzi-top-app-bar-background: var(--kpzi-color-surface);
+    --kpzi-top-app-bar-background-scrolled: var(--kpzi-color-surface-raised);
+    --kpzi-top-app-bar-elevation-scrolled: var(--kpzi-elevation-2);
+
     /* Navigation bar and rail. Component tokens alias semantic tokens only. */
     --kpzi-navigation-background-bar: var(--kpzi-color-surface-raised);
     --kpzi-navigation-background-rail: var(--kpzi-color-surface);

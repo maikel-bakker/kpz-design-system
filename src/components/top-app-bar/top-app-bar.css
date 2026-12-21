@@ -1,0 +1,98 @@
+/*
+ * KPZI Top app bar: HTML/CSS layer.
+ *
+ * Standalone, class-based styles for a native <header>. No JavaScript and no shadow DOM needed:
+ *
+ *   <header class="kpzi-top-app-bar">…</header>
+ *
+ * The <kpzi-top-app-bar> Web Component renders the same markup in its shadow root and adopts this exact
+ * stylesheet, so both look identical.
+ *
+ * Classes (BEM):
+ *   .kpzi-top-app-bar                 block; on its own it is the default variant and size
+ *   .kpzi-top-app-bar--<modifier>     modifiers match the Web Component's attribute values
+ *   .kpzi-top-app-bar__<element>      inner elements
+ * States come from native semantics (:disabled, [aria-invalid='true'], ...), not state classes.
+ *
+ * Rules:
+ * - Only `--kpzi-top-app-bar-*` component tokens and semantic `--kpzi-*` tokens. No palette primitives.
+ * - No shadow-only selectors (:host, ::slotted, :host-context). Those live in kpzi-top-app-bar.css.ts.
+ * - No theme-specific CSS: both themes come from the tokens.
+ * - Logical properties and values only (padding-inline, inset-inline-start, text-align: start),
+ *   so it works right-to-left.
+ *
+ */
+
+.kpzi-top-app-bar {
+  display: grid;
+
+  /* Small (the default): the title takes the space between the navigation and the actions, starting
+     at the inline start; the side columns keep their content's width so the title truncates first. */
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  min-block-size: var(--kpzi-top-app-bar-height);
+  padding-inline: var(--kpzi-top-app-bar-padding-inline);
+  gap: var(--kpzi-top-app-bar-gap);
+  box-sizing: border-box;
+  margin: 0;
+  background: var(--kpzi-top-app-bar-background);
+  color: var(--kpzi-top-app-bar-text);
+  font: var(--kpzi-type-body);
+  transition:
+    background-color var(--kpzi-motion-duration-fast) var(--kpzi-motion-easing-standard),
+    box-shadow var(--kpzi-motion-duration-fast) var(--kpzi-motion-easing-standard);
+}
+
+/* The one state class: scrolling has no native state the CSS could select. */
+.kpzi-top-app-bar--scrolled {
+  background: var(--kpzi-top-app-bar-background-scrolled);
+  box-shadow: var(--kpzi-top-app-bar-elevation-scrolled);
+}
+
+@media (forced-colors: active) {
+  .kpzi-top-app-bar--scrolled {
+    box-shadow: none;
+    border-block-end: var(--kpzi-border-width-thin) solid CanvasText;
+  }
+}
+
+.kpzi-top-app-bar__navigation,
+.kpzi-top-app-bar__actions {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  gap: var(--kpzi-top-app-bar-gap);
+}
+
+.kpzi-top-app-bar__navigation {
+  grid-column: 1;
+  justify-content: flex-start;
+}
+
+.kpzi-top-app-bar__title {
+  grid-column: 2;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin: 0;
+  color: inherit;
+  font: var(--kpzi-top-app-bar-title);
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.kpzi-top-app-bar__actions {
+  grid-column: 3;
+  justify-content: flex-end;
+}
+
+/* Centre-aligned: two equal flexible side columns that never shrink below their content, so the title
+   centres in the space left between them and truncates instead of covering the buttons. */
+.kpzi-top-app-bar--center-aligned {
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+}
+
+.kpzi-top-app-bar--center-aligned .kpzi-top-app-bar__title {
+  text-align: center;
+}

@@ -32,3 +32,4 @@
 @import '../components/segmented-button/segmented-button.css' layer(kpzi.components);
 @import '../components/search/search.css' layer(kpzi.components);
 @import '../components/slider/slider.css' layer(kpzi.components);
+@import '../components/top-app-bar/top-app-bar.css' layer(kpzi.components);
