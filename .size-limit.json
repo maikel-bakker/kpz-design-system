@@ -2,7 +2,7 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "28.6 kB"
+    "limit": "29.8 kB"
   },
   {
     "name": "@kpzi/design-system/badge",
@@ -101,7 +101,7 @@
     "name": "tokens.css",
     "path": "dist/css/tokens.css",
     "rolldown": false,
-    "limit": "4.7 kB"
+    "limit": "4.85 kB"
   },
   {
     "name": "fonts.css",
@@ -113,7 +113,7 @@
     "name": "components.css",
     "path": "dist/css/components.css",
     "rolldown": false,
-    "limit": "9.1 kB"
+    "limit": "9.6 kB"
   },
   {
     "name": "@kpzi/design-system/radio",
@@ -255,6 +255,17 @@
   {
     "name": "@kpzi/design-system/menu/react",
     "path": "dist/menu-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "6.5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/navigation",
+    "path": "dist/navigation.js",
+    "limit": "6.5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/navigation/react",
+    "path": "dist/navigation-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "6.5 kB"
   }

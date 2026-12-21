@@ -24,7 +24,8 @@
 @import '../components/tabs/tabs.css' layer(kpzi.components);
 @import '../components/popover/popover.css' layer(kpzi.components);
 @import '../components/tooltip/tooltip.css' layer(kpzi.components);
+@import '../components/badge/badge.css' layer(kpzi.components);
+@import '../components/navigation/navigation.css' layer(kpzi.components);
 @import '../components/list/list.css' layer(kpzi.components);
 @import '../components/list-item/list-item.css' layer(kpzi.components);
 @import '../components/card/card.css' layer(kpzi.components);
-@import '../components/badge/badge.css' layer(kpzi.components);

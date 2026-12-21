@@ -1,0 +1,237 @@
+/*
+ * KPZI Navigation: HTML/CSS layer.
+ *
+ * Standalone classes for a native <nav> of links. No JavaScript needed:
+ *
+ *   <nav class="kpzi-navigation kpzi-navigation--bar" aria-label="Main">
+ *     <div class="kpzi-navigation__list">
+ *       <a class="kpzi-navigation__item" href="/" aria-current="page">
+ *         <span class="kpzi-navigation__indicator">…home-filled icon…</span>
+ *         <span class="kpzi-navigation__label">Home</span>
+ *       </a>
+ *       <a class="kpzi-navigation__item" href="/inbox">
+ *         <span class="kpzi-navigation__indicator">
+ *           <span class="kpzi-badge-anchor">…inbox icon… <span class="kpzi-badge" aria-hidden="true">3</span></span>
+ *         </span>
+ *         <span class="kpzi-navigation__label">Inbox</span>
+ *         <span class="kpzi-navigation__badge-label">, 3 new</span>
+ *       </a>
+ *     </div>
+ *   </nav>
+ *
+ * Classes (BEM):
+ *   .kpzi-navigation               the <nav>; the bare block is the bar
+ *   .kpzi-navigation--bar          a bar along the bottom (compact windows)
+ *   .kpzi-navigation--rail         a rail along the inline-start (medium windows and up)
+ *   .kpzi-navigation--auto         a bar below 600px of its own inline size, a rail from it up
+ *   .kpzi-navigation__leading      rail only: a menu button or FAB above the destinations
+ *   .kpzi-navigation__list         the destinations
+ *   .kpzi-navigation__item         a destination link; the active one has aria-current='page'
+ *   .kpzi-navigation__indicator    the pill behind the icon (filled on the active destination)
+ *   .kpzi-navigation__label        the visible label
+ *   .kpzi-navigation__badge-label  visually hidden text that adds the badge to the link's name
+ *
+ * Badges are the Badge component's .kpzi-badge in a .kpzi-badge-anchor around the icon (#143).
+ * The active state comes from aria-current='page', never a class.
+ */
+
+.kpzi-navigation {
+  display: block;
+  box-sizing: border-box;
+  background: var(--kpzi-navigation-background-bar);
+  color: var(--kpzi-color-text);
+  font: var(--kpzi-type-body);
+}
+
+.kpzi-navigation__list {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  min-block-size: var(--kpzi-navigation-min-target);
+  padding-block: var(--kpzi-navigation-padding-block);
+  padding-block-end: max(var(--kpzi-navigation-padding-block), env(safe-area-inset-bottom));
+  padding-inline: var(--kpzi-navigation-padding-inline);
+  gap: var(--kpzi-navigation-gap);
+}
+
+.kpzi-navigation__leading {
+  display: none;
+}
+
+.kpzi-navigation__item {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--kpzi-navigation-min-target);
+  min-inline-size: var(--kpzi-navigation-min-target);
+  padding-block: var(--kpzi-navigation-item-padding);
+  padding-inline: var(--kpzi-navigation-item-padding);
+  border: 0;
+  border-radius: var(--kpzi-navigation-item-radius);
+  color: var(--kpzi-navigation-text);
+  font: var(--kpzi-navigation-label);
+  gap: var(--kpzi-navigation-item-padding);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kpzi-navigation__item:hover {
+  background: color-mix(
+    in sRGB,
+    var(--kpzi-navigation-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
+.kpzi-navigation__item:active {
+  background: color-mix(
+    in sRGB,
+    var(--kpzi-navigation-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
+    transparent
+  );
+}
+
+.kpzi-navigation__item:focus {
+  outline: none;
+}
+
+.kpzi-navigation__item:focus-visible {
+  outline: var(--kpzi-focus-ring-width) solid var(--kpzi-focus-ring-color);
+  outline-offset: var(--kpzi-focus-ring-offset);
+}
+
+.kpzi-navigation__indicator {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--kpzi-navigation-indicator-size);
+  min-inline-size: var(--kpzi-navigation-indicator-size);
+  padding-inline: var(--kpzi-navigation-indicator-padding-inline);
+  border-radius: var(--kpzi-radius-pill);
+  color: var(--kpzi-navigation-icon);
+}
+
+.kpzi-navigation__item[aria-current='page'] .kpzi-navigation__indicator {
+  background: var(--kpzi-navigation-indicator);
+  color: var(--kpzi-navigation-icon-selected);
+}
+
+.kpzi-navigation__label {
+  max-inline-size: 100%;
+  color: var(--kpzi-navigation-text);
+  text-wrap: balance;
+}
+
+.kpzi-navigation__item[aria-current='page'] .kpzi-navigation__label {
+  color: var(--kpzi-navigation-text-selected);
+  font: var(--kpzi-navigation-label-selected);
+}
+
+.kpzi-navigation__badge-label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.kpzi-navigation--rail,
+.kpzi-navigation--auto {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+}
+
+.kpzi-navigation--rail {
+  inline-size: fit-content;
+  background: var(--kpzi-navigation-background-rail);
+}
+
+/*
+ * Only auto queries its size. Size containment would collapse a bar or rail in a shrink-to-fit
+ * parent, so the fixed layouts don't have it; auto fills its container's inline size instead, and
+ * paints the rail on its column (leading and list), not across that whole size.
+ */
+.kpzi-navigation--auto {
+  container-type: inline-size;
+  inline-size: 100%;
+  background: none;
+}
+
+.kpzi-navigation--auto .kpzi-navigation__leading,
+.kpzi-navigation--auto .kpzi-navigation__list {
+  background: var(--kpzi-navigation-background-rail);
+}
+
+.kpzi-navigation--rail .kpzi-navigation__list,
+.kpzi-navigation--auto .kpzi-navigation__list {
+  flex: 1 0 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  inline-size: var(--kpzi-navigation-rail-width);
+  padding-block: var(--kpzi-space-3);
+}
+
+.kpzi-navigation--rail .kpzi-navigation__leading,
+.kpzi-navigation--auto .kpzi-navigation__leading {
+  display: flex;
+  justify-content: center;
+  inline-size: var(--kpzi-navigation-rail-width);
+  padding-block: var(--kpzi-space-2);
+  padding-inline: var(--kpzi-navigation-padding-inline);
+}
+
+.kpzi-navigation--rail .kpzi-navigation__item,
+.kpzi-navigation--auto .kpzi-navigation__item {
+  flex: 0 0 auto;
+  inline-size: 100%;
+}
+
+/*
+ * Auto layout: a bar below the medium window size class (breakpoint.medium, 600px; #31), a rail from
+ * it up. .kpzi-navigation is the query container, so the compact rules restyle its children only
+ * (an element can't query its own size): the list takes the bar background and covers the rail one.
+ * Container queries can't read custom properties, hence the literal.
+ */
+@container (width < 600px) {
+  .kpzi-navigation--auto .kpzi-navigation__list {
+    flex: none;
+    flex-direction: row;
+    justify-content: space-around;
+    inline-size: auto;
+    min-block-size: var(--kpzi-navigation-min-target);
+    padding-block: var(--kpzi-navigation-padding-block);
+    background: var(--kpzi-navigation-background-bar);
+  }
+
+  .kpzi-navigation--auto .kpzi-navigation__leading {
+    display: none;
+  }
+
+  .kpzi-navigation--auto .kpzi-navigation__item {
+    flex: 1 1 0;
+    inline-size: auto;
+  }
+}
+
+@media (forced-colors: active) {
+  .kpzi-navigation__item[aria-current='page'] .kpzi-navigation__indicator {
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .kpzi-navigation__item:focus-visible {
+    outline-color: Highlight;
+  }
+}

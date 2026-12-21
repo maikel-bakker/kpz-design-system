@@ -19,6 +19,7 @@ export * from './components/chip';
 export * from './components/badge';
 export * from './components/popover';
 export * from './components/tooltip';
+export * from './components/navigation';
 export * from './components/list';
 export * from './components/list-item';
 export * from './components/card';
