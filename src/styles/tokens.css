@@ -842,6 +842,26 @@
     --kpzi-progress-transition-duration: var(--kpzi-motion-duration-fast);
     --kpzi-progress-transition-easing: var(--kpzi-motion-easing-standard);
 
+    /* Slider. Component tokens alias semantic tokens only. */
+    --kpzi-slider-track-height: var(--kpzi-space-1);
+    --kpzi-slider-thumb-width: var(--kpzi-space-1);
+    --kpzi-slider-thumb-height: var(--kpzi-space-10);
+    --kpzi-slider-hit-size: var(--kpzi-control-height-sm);
+    --kpzi-slider-track: var(--kpzi-color-action-subtle);
+    --kpzi-slider-active-track: var(--kpzi-color-action);
+    --kpzi-slider-thumb: var(--kpzi-color-action);
+    --kpzi-slider-disabled: var(--kpzi-color-text-disabled);
+    --kpzi-slider-label-background: var(--kpzi-color-surface-inverse);
+    --kpzi-slider-label-text: var(--kpzi-color-text-inverse);
+    --kpzi-slider-focus-ring-color: var(--kpzi-focus-ring-color);
+    --kpzi-slider-focus-ring-width: var(--kpzi-focus-ring-width);
+    --kpzi-slider-transition-duration: var(--kpzi-motion-duration-fast);
+    --kpzi-slider-transition-easing: var(--kpzi-motion-easing-standard);
+    --kpzi-slider-tick-size: 2px;
+    --kpzi-slider-tick-active: var(--kpzi-color-on-action);
+    --kpzi-slider-tick-inactive: var(--kpzi-color-action);
+    --kpzi-slider-disabled-track: var(--kpzi-color-surface-disabled);
+
     /* Tabs. Component tokens alias semantic tokens only. */
     --kpzi-tabs-height: var(--kpzi-control-height-md);
     --kpzi-tabs-min-width: var(--kpzi-space-16);
