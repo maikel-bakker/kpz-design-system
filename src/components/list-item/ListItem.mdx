@@ -5,46 +5,46 @@ import * as ListItemStories from './KpziListItem.stories';
 
 # List item
 
-**Status:** Ready for review. A row presents a headline with optional overline, supporting text,
-leading content and a trailing control. Its primary action is a native link or button when interactive.
+**Status:** Ready for review. `<kpzi-list-item>` is a row in a `<kpzi-list>`. Usage, anatomy,
+behaviour and the full API are on the [List](?path=/docs/components-list--docs) page.
 
 <Canvas of={ListItemStories.Playground} />
 <Controls of={ListItemStories.Playground} />
 
-## Usage and anatomy
+## Summary
 
-Use `headline` for the short primary label, `supporting-text` for one or two lines of context and
-`overline` for a category or eyebrow. Put icons, avatars and controls in `leading` or `trailing`.
-Never nest a button inside the primary link/button; secondary actions are separate targets.
+- `type` sets the row's one primary target: `link` (with `href`), `button`, or `static`. A static row
+  with a slotted checkbox, radio or switch toggles it from anywhere on the row.
+- The headline is that target, and it covers the row (stretched link,
+  [#147](https://github.com/maikel-bakker/kpz-design-system/issues/147)). The `leading` and `trailing`
+  slots are outside it; trailing content sits above it, so a secondary action there is its own target.
+- `headline`, `supporting-text` and `overline` are text. The default slot is headline text when
+  `headline` is empty; never put a control in it.
+- `disabled` removes the target and dims the row.
 
-The primary target follows the shared stretched-target proposal in [#184](https://github.com/maikel-bakker/kpz-design-system/issues/184).
+## HTML/CSS usage
 
-## API
-
-`headline`, `supporting-text`, `overline`, `type`, `href`, `disabled` and `selected` are reflecting
-properties. `type="static"` has no primary target; `link` renders an anchor and `button` renders a
-button. Slots are `leading`, `trailing` and the default headline content.
-
-## HTML/CSS
+<Canvas of={ListItemStories.HtmlCss} />
 
 ```html
-<li class="kpzi-list-item">
-  <a class="kpzi-list-item__action" href="/account">
-    <span class="kpzi-list-item__content">
-      <span class="kpzi-list-item__headline">Account</span>
-      <span class="kpzi-list-item__supporting">Name and email</span>
-    </span>
-  </a>
+<li class="kpzi-list-item kpzi-list-item--two-line">
+  <span class="kpzi-list-item__leading">…</span>
+  <span class="kpzi-list-item__content">
+    <a class="kpzi-list-item__action" href="/ana">Ana Silva</a>
+    <span class="kpzi-list-item__supporting">Design lead</span>
+  </span>
+  <span class="kpzi-list-item__trailing">
+    <button class="kpzi-icon-button" type="button" aria-label="More for Ana Silva">…</button>
+  </span>
 </li>
 ```
 
 ## Accessibility
 
-Use the native target and give secondary controls their own accessible names. Disabled and selected
-states are exposed separately from colour. See the [List item accessibility](?path=/docs/components-list-item-accessibility--docs)
-record for WCAG evidence and consumer responsibilities.
+The host is a `listitem` (through `ElementInternals`); the record is on the
+[List item accessibility](?path=/docs/components-list-item-accessibility--docs) page and the
+[List accessibility](?path=/docs/components-list-accessibility--docs) page.
 
-## Light, dark, RTL and forced colours
+## Open decisions
 
-The layer uses semantic tokens and logical properties. Check long labels, 200% text size, both themes,
-RTL and forced colours in the Storybook specimens.
+- None.

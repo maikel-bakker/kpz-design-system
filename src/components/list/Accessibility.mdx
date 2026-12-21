@@ -6,66 +6,86 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-20, implementation and automated Storybook review.
 
-The list keeps native `ul`/`li` semantics and leaves focus on native links, buttons and form controls.
-It is not a composite widget, so users do not need arrow-key navigation.
+Lists keep list semantics across the shadow boundary and leave focus on native links, buttons and
+controls. A list is not a composite widget.
 
 ## Summary
 
-- **Role:** list and listitem.
-- **Name:** `label` or the consumer-provided visible context.
-- **States:** disabled and selected are exposed on rows; controls retain their own state.
-- **Announcements:** no custom live region; native control and navigation announcements apply.
+- **Role:** the `<kpzi-list>` host is a `list` and each `<kpzi-list-item>` host a `listitem`, set through
+  `ElementInternals`; plain HTML uses `ul`/`li`.
+- **Name:** the list is named by `subheader` or `label`. Each row's target is named by its headline
+  alone; secondary actions are outside it.
+- **States:** disabled rows have `aria-disabled="true"` and native disabled targets. Controls keep
+  their own checked state.
+- **Announcements:** none of its own.
 
 ## Keyboard
 
 | Key | Result | Evidence |
 | --- | --- | --- |
-| Tab | Moves through links, buttons and slotted controls in DOM order. | [interaction story](?path=/story/components-list-item-interaction-tests--actions-light) |
-| Enter/Space | Native primary links/buttons activate. | Manual: verify with the rendered story. |
-| Arrow keys | No list-level behavior. | Component contract. |
+| Tab / Shift+Tab | Moves through row targets and secondary actions in order. | Checked in Chromium, Firefox and WebKit with real key presses (Testing Library's `tab()` doesn't enter shadow roots); [keyboard story](?path=/story/components-list-interaction-tests--keyboard-light) checks the separate focus stops |
+| Enter | Follows a link row, presses a button row. | Native `a` and `button` |
+| Space | Presses a button row; toggles a focused control. | Native controls |
+| Arrow keys | Nothing. | [keyboard story](?path=/story/components-list-interaction-tests--keyboard-light) |
+
+## Pointer
+
+A click anywhere on an interactive row activates its target (stretched link, CSS only), except on the
+trailing part, which keeps its own targets. Evidence: [kinds story](?path=/story/components-list-item-interaction-tests--kinds-light)
+(hit testing) and the plain HTML checked in three browsers.
 
 ## Screen readers
 
-| Situation | Exposed as | Evidence |
-| --- | --- | --- |
-| Group | Named list with listitem children. | [list interaction](?path=/story/components-list-interaction-tests--renders-light) |
-| Disabled row | `aria-disabled="true"`. | [item interaction](?path=/story/components-list-item-interaction-tests--actions-light) |
-| Selection | `aria-selected` plus the slotted control's native state. | Manual: verify with a screen reader. |
+| Situation | Exposed as |
+| --- | --- |
+| List | "Settings, list, 3 items" |
+| Link row | "Account, link" (supporting text follows as text) |
+| Control row | The control with its own name, for example "Wi-Fi, switch, on" |
+| Disabled row | "dimmed" or "unavailable" on button rows; a disabled link row reads as text |
 
 ## Focus, motion and display
 
-Primary targets receive the focus ring. There is no component animation. Logical properties support RTL;
-the layout should be checked at 200% text size and in forced colours.
+The row target draws the focus ring around the whole row (`list-item.focus-ring-*`, `Highlight` in
+forced colours). There is no motion. Rows grow with text size and wrap long text.
 
 ## WCAG 2.2 mapping
 
-| Criterion | Level | Owner | How it is met | Evidence |
-| --- | --- | --- | --- | --- |
-| 1.3.1 Info and relationships | A | Component | Native list structure is retained. | Interaction story; axe |
-| 2.1.1 Keyboard | A | Shared | Native targets remain keyboard accessible. | Interaction story; Manual |
-| 2.4.7 Focus visible | AA | Component | Primary targets use the focus ring token. | Manual |
-| 1.4.3 Contrast | AA | Component | Semantic text tokens are recorded for both themes. | Contrast record |
+| Criterion | Level | How it is met | Evidence |
+| --- | --- | --- | --- |
+| 1.3.1 Info and relationships | A | List and list item roles; subheader names the list. | [structure story](?path=/story/components-list-interaction-tests--structure-light); axe |
+| 1.3.2 Meaningful sequence | A | DOM order is reading and focus order, in both directions. | [right-to-left story](?path=/story/components-list-interaction-tests--rtl-light) |
+| 1.4.3 Contrast (Minimum) | AA | See the contrast record. Disabled rows are exempt as inactive. | Contrast record; axe |
+| 1.4.11 Non-text Contrast | AA | Dividers are decorative; the focus ring uses the focus token. | Foundations record |
+| 2.1.1 Keyboard | A | Every target is a native link, button or control. | Keyboard story |
+| 2.4.3 Focus order | A | Row target, then its secondary action, row by row. | Browser check |
+| 2.4.7 Focus visible | AA | Focus ring around the row. | Manual, light and dark |
+| 2.5.8 Target size (Minimum) | AA | Rows are at least 56px tall and full width. | Anatomy |
+| 4.1.2 Name, role, value | A | Native targets; host roles through `ElementInternals`. | axe; interaction stories |
 
 ## Contrast record
 
-The row uses `--kpzi-color-text` on the consumer surface and `--kpzi-color-text-muted` for supporting
-text. Both are semantic light/dark tokens; verify the actual surface pair in the consuming canvas.
+| Pair | Light | Dark | Requirement |
+| --- | ---: | ---: | --- |
+| `text` (headline) on `canvas` / `surface-raised` | 16.65 / 14.85:1 | 14.35 / 12.57:1 | 4.5:1 pass |
+| `text-muted` (supporting, overline, trailing text) on `canvas` / `surface-raised` | 9.11 / 8.13:1 | 10.91 / 9.56:1 | 4.5:1 pass |
+| `text-disabled` | | | Exempt: inactive |
 
 ## Your responsibilities
 
-Use a real `ul`/`li` structure in plain HTML/CSS, provide an accessible list label when context is not
-visible, give every link/button an accessible name, and keep secondary controls outside the primary target.
+- Name each list with `subheader` or `label` (or `aria-label` on the `ul`).
+- Give secondary actions and slotted controls their own names.
+- In plain HTML, keep controls out of the headline target and mark disabled rows.
 
 ## Testing record
 
 | Check | Scope | Status |
 | --- | --- | --- |
-| Interaction tests | Chromium, Firefox and WebKit; light/dark | Automated in CI |
-| Axe | Every story, light/dark | Automated in CI |
-| Screen reader | VoiceOver/NVDA pass | Manual follow-up |
-| Forced colours | Native controls and focus | Manual follow-up |
+| Interaction tests | Structure, dividers, line height, focus stops, hit testing, control rows, disabled, right-to-left; Chromium, Firefox, WebKit; light and dark | Passing |
+| axe | Every story, light and dark | Passing, no exceptions |
+| Tab order with real keys | Chromium, Firefox, WebKit | Checked 2026-12-20 |
+| Screen readers | VoiceOver and NVDA | Manual follow-up |
+| Forced colours | Focus ring | Manual follow-up |
 
 ## Known gaps
 
-- The shared whole-surface decision is proposed in [#184](https://github.com/maikel-bakker/kpz-design-system/issues/184), linked to #147.
-- Manual assistive-technology and forced-colours passes must be recorded before merge.
+- Screen reader and Windows forced-colours passes are still to be done by hand.

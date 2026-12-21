@@ -4,63 +4,28 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # List item accessibility
 
-**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-20, implementation and automated interaction review.
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-20.
 
-Rows use native links/buttons for primary actions. Static rows can host native checkbox, radio or switch
-controls; the row can forward a click to that control without replacing its accessible name.
+The row is a `listitem` inside a `<kpzi-list>`. Its keyboard, screen reader, contrast and WCAG 2.2
+record is shared with the list: see [List accessibility](?path=/docs/components-list-accessibility--docs).
 
 ## Summary
 
-- **Role:** listitem host containing a native primary target where configured.
-- **Name:** headline or fallback visible text.
-- **States:** `aria-disabled` and `aria-selected` on the row; native control states remain native.
-- **Announcements:** native link/button/control announcements; no custom live region.
+- **Role:** `listitem` on the host, through `ElementInternals`.
+- **Name:** the row's target (link, button or label) is named by the headline alone. Leading and
+  trailing content is outside it.
+- **States:** `aria-disabled="true"` on a disabled row, with a native disabled button or no `href`.
+- **Control rows:** the slotted checkbox, radio or switch keeps its own role, name and checked state.
 
-## Keyboard
+## Evidence
 
-| Key | Result | Evidence |
-| --- | --- | --- |
-| Tab | Focuses the native primary target and then secondary controls. | [interaction story](?path=/story/components-list-item-interaction-tests--actions-light) |
-| Enter/Space | Activates the native target according to its semantics. | Manual |
-
-## Screen readers and focus
-
-The headline is the primary accessible name. A secondary action is a separate control and must have its
-own name. Focus stays on the native target and uses the list-item focus ring.
-
-## Motion, display modes and text
-
-No motion is required. Logical properties support RTL; check forced colours and 200% text size manually.
-
-## WCAG 2.2 mapping
-
-| Criterion | Level | Owner | How it is met | Evidence |
-| --- | --- | --- | --- | --- |
-| 1.3.1 Info and relationships | A | Shared | Native row and target structure is retained. | Interaction story; axe |
-| 2.1.1 Keyboard | A | Component | Native link/button targets are keyboard reachable. | Interaction story |
-| 2.4.7 Focus visible | AA | Component | Focus ring is visible on primary targets. | Manual |
-| 2.5.3 Label in Name | A | Consumer | Visible headline remains the accessible label. | Manual |
-
-## Contrast record
-
-Headline uses `--kpzi-color-text`; supporting and overline text use `--kpzi-list-item-supporting-text`.
-Both resolve through semantic light/dark tokens and must be checked against the consuming surface.
+| Behaviour | Evidence |
+| --- | --- |
+| Native targets per kind; trailing action outside the target; hit testing | [kinds story](?path=/story/components-list-item-interaction-tests--kinds-light) |
+| A click anywhere on a control row toggles its control once | [control row story](?path=/story/components-list-item-interaction-tests--control-row-light) |
+| Disabled rows: no target, disabled colour | [disabled story](?path=/story/components-list-item-interaction-tests--disabled-light) |
 
 ## Your responsibilities
 
-Supply meaningful headlines, names for trailing controls, valid `href` values, and native form-control
-labels. Do not nest interactive elements inside the primary target.
-
-## Testing record
-
-| Check | Scope | Status |
-| --- | --- | --- |
-| Interaction tests | Chromium, Firefox and WebKit; light/dark | Automated in CI |
-| Axe | Every story, light/dark | Automated in CI |
-| Screen reader | VoiceOver/NVDA pass | Manual follow-up |
-| Forced colours | Focus and disabled states | Manual follow-up |
-
-## Known gaps
-
-- The shared target contract remains under review in [#184](https://github.com/maikel-bakker/kpz-design-system/issues/184).
-- Manual assistive-technology passes remain to be recorded.
+- Give a slotted control a name, normally the headline.
+- Give a trailing secondary action a name that includes the row, for example "More for Report".
