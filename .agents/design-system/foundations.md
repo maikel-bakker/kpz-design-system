@@ -179,6 +179,16 @@ Elevation is a shadow and a surface tone together ([#30](https://github.com/maik
 - Under `prefers-reduced-motion: reduce` every duration token resolves to 0ms at `:root`, enter and exit included. Components must use the duration tokens rather than literal durations so the override applies automatically.
 - Do not animate layout (size, position) for control state changes; transition colour, background and border only. Focus rings appear immediately. No ripple effect.
 
+## Scroll-driven chrome
+
+- The shared `observeScroll()` helper in `src/core/scroll.ts` reports `scrolled` past the top edge
+  and `collapsed` past a caller-provided threshold. It uses `IntersectionObserver` on a sentinel
+  inside the scrolling element, or inside the document body for viewport scrolling. A string target
+  is resolved only in the caller's tree scope and re-resolved when removed and added again.
+- The helper reports state without animating or reading layout in a scroll handler. Consumers use
+  the motion tokens for state transitions. Under reduced motion the state still changes, with every
+  motion duration resolving to `0ms`. The component behavior is an open decision in [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208).
+
 ## Icons
 
 Full rules: Storybook Foundations/Icons (`src/foundations/Icons.mdx`); component: `src/components/icon/Icon.mdx`.
