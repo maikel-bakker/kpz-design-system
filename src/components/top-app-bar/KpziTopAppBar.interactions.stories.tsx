@@ -208,7 +208,9 @@ const tabOrder: Story = {
         Drafts
         <Actions count={2} />
       </kpzi-top-app-bar>
-      <button type="button">First draft</button>
+      <button type="button" className="kpzi-button">
+        First draft
+      </button>
     </div>
   ),
   play: async ({ canvasElement, userEvent }) => {
