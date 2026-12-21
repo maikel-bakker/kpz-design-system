@@ -33,14 +33,14 @@ The calendar opens below the field (docked). With `modal` it opens in a [dialog]
 - **Text that is not a date** stays in the field. The value is empty, and the field fails validity (`badInput`).
 - **Choosing a day** in the docked calendar sets the value, closes it and returns focus to the calendar button. In the modal, a day is marked and OK commits it; Cancel, Escape or the scrim keep the old value.
 - **Keyboard in the calendar:** arrow keys move by a day and a week (Left and Right swap right-to-left), Home and End go to the start and end of the week, Page Up and Page Down by month, with Shift by year. Enter or Space chooses, Escape closes. Alt+Down Arrow in the field opens it.
-- **Limits:** `min` and `max` (ISO) and `disable-weekends` make days unavailable. Unavailable days can still be focused, so keyboard users move through them, but they cannot be chosen. A typed date outside the limits fails validity (`rangeUnderflow`, `rangeOverflow`).
+- **Limits:** `min` and `max` (ISO), `disable-weekends` and the `isDateDisabled` callback make days unavailable. Say why in the helper text. Unavailable days can still be focused, so keyboard users move through them, but they cannot be chosen. A typed date outside the limits fails validity (`rangeUnderflow`, `rangeOverflow`; an unavailable day is a custom error).
 - **Validity** works like the native date input's: it blocks form submission and `reportValidity()` shows the message. The field only shows an error your app sets in `error`, as every KPZI field does.
 
 <Canvas of={DatePickerStories.MinMaxAndDisabledDays} />
 
 ## Locale
 
-Month and weekday names, the field's format and the first day of the week come from `Intl` for `locale`, or else the nearest `lang`. KPZI ships no translations. Set the labels KPZI writes itself (`choose-label`, `previous-month-label`, `next-month-label`, `cancel-label`, `confirm-label`, and `helper`) in the page's language.
+Month and weekday names, the field's format and the first day of the week come from `Intl` for `locale`, or else the nearest `lang`. Where the browser has no week data (Firefox), the week starts on Monday; set `first-day-of-week` to override the locale. KPZI ships no translations. Set the labels KPZI writes itself (`choose-label`, `previous-month-label`, `next-month-label`, `cancel-label`, `confirm-label`, and `helper`) in the page's language.
 
 <Canvas of={DatePickerStories.ArabicRTL} />
 
@@ -106,6 +106,8 @@ import { KpziDatePicker } from '@kpzi/design-system/date-picker/react';
 | `required`, `disabled` | boolean | `false` | As on a native input. |
 | `modal` | boolean | `false` | Choose in a modal dialog with Cancel and OK. |
 | `disable-weekends` | boolean | `false` | Saturdays and Sundays cannot be chosen. |
+| `first-day-of-week` | number | the locale's | 0 (Sunday) to 6 (Saturday); 7 is also Sunday. |
+| `isDateDisabled` | `(date: string) => boolean` | — | JavaScript property only (not an attribute): returns `true` for an ISO date that cannot be chosen, such as a holiday. Set it again when its data changes. |
 | `locale` | string | nearest `lang` | BCP 47 locale for the format, names and first day of the week. |
 | `helper` | string | "Format: …" | Helper text. |
 | `error` | string | — | Error text from your app; marks the field invalid. |
@@ -129,8 +131,7 @@ See [Date picker accessibility](?path=/docs/components-date-picker-accessibility
 - Typed dates use Western digits; a locale that formats with other digits (Arabic-Indic) shows them but cannot read them back when typed.
 - The validity messages ("Enter a valid date.") are English; they show only in the browser's validation bubble.
 - No year picker: Shift+Page Up and Page Down move by year.
-- Only weekends can be excluded besides `min` and `max`; there is no callback for other unavailable days yet.
 
-## Open decisions
+## Resolved decisions
 
-- Date value, formatting and parsing: [#190](https://github.com/maikel-bakker/kpz-design-system/issues/190). The date picker implements its recommendation: an ISO value, `Intl` formatting with `locale` or the nearest `lang`, the first day of the week from `Intl.Locale`, typed input in the locale's numeric order, and no time zones.
+- **2026-12-21: Date value, formatting and parsing.** The value is an ISO `yyyy-mm-dd` string, never a `Date`, with no time and no time zone. Formatting, month and weekday names come from `Intl.DateTimeFormat` for `locale` or the nearest `lang`, so KPZI ships no translations. The first day of the week comes from `Intl.Locale` week info, Monday where the browser has none, and `first-day-of-week` overrides it. Typed input accepts ISO and three numbers in the locale's order, never free text. `min`, `max`, `disable-weekends` and an `isDateDisabled` callback make days unavailable. Gregorian only. The date range and time pickers follow the same rules. [#190](https://github.com/maikel-bakker/kpz-design-system/issues/190)
