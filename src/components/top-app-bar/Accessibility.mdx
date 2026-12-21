@@ -1,0 +1,79 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as TopAppBarStories from './KpziTopAppBar.stories';
+
+<Meta title="Components/Top app bar/Accessibility" />
+
+# Top app bar accessibility
+
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-21; implementation, Storybook axe checks, light/dark themes and RTL were reviewed.
+
+The component exposes a real heading and named slots for controls. It does not invent a landmark role: consumers choose `banner` or a named region based on page context. Every icon button remains responsible for its accessible name.
+
+## Summary
+
+- **Role:** native `header` with a heading; landmark context is chosen by the consumer.
+- **Name:** the default-slot title is the heading's accessible name.
+- **States:** `scrolled` changes surface and elevation; it is not announced because it is visual context.
+- **Announcements:** no live region; navigation and actions announce their own button names.
+
+## Keyboard
+
+| Key | Result | Evidence |
+| --- | --- | --- |
+| Tab | Focus moves through slotted navigation and action controls in DOM order. | [Storybook interaction tests](?path=/story/components-top-app-bar-interaction-tests--renders-light) |
+| Enter / Space | Activates the focused slotted control using its own native/component semantics. | Manual: verify the supplied control. |
+| Arrow keys | No app-bar-level behaviour; controls own their patterns. | Manual: verify a menu or other slotted composite. |
+
+## Screen readers
+
+| Situation | Exposed as | Evidence |
+| --- | --- | --- |
+| Page title | Real `h1` by default, or the configured `h2`–`h6`. | Interaction story and DOM inspection. |
+| Navigation/action control | Its supplied native or Web Component accessible name. | Consumer responsibility; axe checks the story. |
+| Scrolled state | Visual surface change only. | Component state story. |
+
+## Focus
+
+The app bar itself is not focusable. Focus stays on the slotted controls and their own visible focus indicators. The component does not move or trap focus.
+
+## Motion, display modes and text
+
+The elevation transition uses motion tokens, which resolve to zero under reduced motion. Forced-colours mode replaces the scrolled shadow with a `CanvasText` bottom border. The title truncates on one line; consumers should provide a concise title and can use a tooltip or page content for the full text. Logical layout supports RTL without a direction-specific stylesheet.
+
+## WCAG 2.2 mapping
+
+| Criterion | Level | Owner | How it is met | Evidence |
+| --- | --- | --- | --- | --- |
+| 1.3.1 Info and Relationships | A | Component | Title is a real heading and slots preserve semantic controls. | DOM inspection and interaction story. |
+| 1.4.3 Contrast | AA | Component | Text and surfaces use semantic theme tokens. | Contrast record; axe on every story. |
+| 2.1.1 Keyboard | A | Shared | Component does not intercept focus; supplied controls remain keyboard-operable. | Manual control pass. |
+| 2.4.6 Headings and Labels | AA | Shared | Configurable heading level and consumer-provided control names. | DOM inspection; axe. |
+| 2.4.7 Focus Visible | AA | Shared | Slotted controls provide their own focus indicators. | Manual control pass. |
+
+## Contrast record
+
+The bar introduces `surface` / `text` and `surface-raised` / `text` pairs. Both are semantic token pairs maintained in the foundation contrast record: light and dark themes are resolved through `light-dark()` and axe runs in both themes. The icon-button controls use their own component contrast record.
+
+## Your responsibilities
+
+- Provide one concise title in the default slot.
+- Give every navigation and action icon button an accessible name.
+- Choose `banner` only when this is the page header; otherwise use a suitable named region.
+- Keep action count small and use the Menu pattern for overflow.
+- Make the host sticky only when the page layout calls for it.
+
+## Testing record
+
+| Check | Scope | Status |
+| --- | --- | --- |
+| Storybook interaction tests | Default, scrolled, centre-aligned, light/dark and RTL | Automated; axe runs with each story. |
+| Contrast | Surface/text and raised surface/text, light and dark | Token-backed; verify in the rendered themes. |
+| Forced colours | Scrolled bar border | Manual check required in a forced-colours browser mode. |
+| Screen reader | Heading and named controls | Manual check required with a screen reader. |
+
+## Known gaps
+
+- No automated assistive-technology pass is available in this repository; the manual screen-reader and forced-colours checks above remain required before release.
+- Medium/large collapsing and hide-on-scroll variants are intentionally out of scope for issue #191.
+
+<Canvas of={TopAppBarStories.Playground} />

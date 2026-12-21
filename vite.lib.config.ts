@@ -81,6 +81,8 @@ export default defineConfig({
         'segmented-button-react': 'src/components/segmented-button/react.tsx',
         search: 'src/components/search/index.ts',
         'search-react': 'src/components/search/react.tsx',
+        'top-app-bar': 'src/components/top-app-bar/index.ts',
+        'top-app-bar-react': 'src/components/top-app-bar/react.tsx',
         ...iconEntries,
       },
     },

@@ -1,0 +1,104 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as TopAppBarStories from './KpziTopAppBar.stories';
+
+<Meta of={TopAppBarStories} />
+
+# Top app bar
+
+**Status:** Stable. The top app bar frames an app screen with a navigation control, a real page heading and up to three actions. It is available as standalone HTML/CSS, a Web Component and a thin React adapter.
+
+<Canvas of={TopAppBarStories.Playground} />
+<Controls of={TopAppBarStories.Playground} />
+
+## When to use
+
+Use it once at the top of an app screen. Put the menu or back control in `navigation`, the page title in the default slot, and icon buttons in `actions`.
+
+## When not to use
+
+Do not use it for an in-content heading, a formatting toolbar, tabs, or a medium/large collapsing header. Use the navigation component below it when the screen needs destinations.
+
+## Anatomy and variants
+
+| Part | Required | Notes |
+| --- | --- | --- |
+| Navigation | No | One named `navigation` control, such as menu or back. |
+| Title | Yes | Default slot, rendered as `h1` by default; one line with ellipsis. |
+| Actions | No | Named `actions` slot; keep to three controls and use Menu for more. |
+
+`small` is the default and aligns the title at the inline start. `center-aligned` centres the title in the space between the navigation and action columns. Both are 64px high.
+
+## States and behaviour
+
+Set `scrolled` when content moves under the bar; it changes the fill to `surface-raised` and adds elevation. Set `scroll-target` to the id of a scrolling element to let the component observe a top sentinel instead. The host can be made sticky by the app with `position: sticky`.
+
+The `heading-level` property accepts 1–6 and defaults to 1. Invalid or out-of-range values are clamped to that range.
+
+## Accessibility
+
+The title is a real heading. Consumers must give every icon button an accessible name and choose the appropriate landmark context: use the bar as the page `banner` when it is the page header, or place it in a named region when it is not. Surface/text contrast is recorded for both themes on the [accessibility record](?path=/docs/components-top-app-bar-accessibility--docs).
+
+## HTML/CSS usage
+
+<Canvas of={TopAppBarStories.HtmlCss} />
+
+```html
+<header class="kpzi-top-app-bar">
+  <div class="kpzi-top-app-bar__navigation"><button aria-label="Open navigation">…</button></div>
+  <h1 class="kpzi-top-app-bar__title">Inbox</h1>
+  <div class="kpzi-top-app-bar__actions"><button aria-label="Search">…</button></div>
+</header>
+```
+
+## Web Component usage
+
+```js
+import '@kpzi/design-system/top-app-bar';
+```
+
+```html
+<kpzi-top-app-bar variant="center-aligned">
+  <kpzi-icon-button slot="navigation" label="Open navigation">…</kpzi-icon-button>
+  Inbox
+  <span slot="actions">…</span>
+</kpzi-top-app-bar>
+```
+
+## React usage
+
+```jsx
+import { KpziTopAppBar } from '@kpzi/design-system/top-app-bar/react';
+
+<KpziTopAppBar headingLevel={1}>Inbox</KpziTopAppBar>;
+```
+
+## API
+
+| Attribute / prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `small \| center-aligned` | `small` | Title placement. |
+| `scrolled` | boolean | `false` | Raised visual state. |
+| `scroll-target` | string | — | Id of the scrolling element to observe. |
+| `heading-level` | 1–6 | `1` | Heading element level. |
+
+Slots are `navigation`, default (title), and `actions`. Styling hooks are `--kpzi-top-app-bar-height`, `--kpzi-top-app-bar-padding-inline`, `--kpzi-top-app-bar-gap`, `--kpzi-top-app-bar-title`, `--kpzi-top-app-bar-text`, `--kpzi-top-app-bar-background`, `--kpzi-top-app-bar-background-scrolled`, and `--kpzi-top-app-bar-elevation-scrolled`.
+
+## Light, dark and RTL
+
+<Canvas of={TopAppBarStories.Themes} />
+
+The component uses semantic tokens, logical properties and inherited direction, so the same markup works in light, dark and right-to-left layouts.
+
+## Related
+
+- Navigation for destinations below or beside the app bar.
+- Menu for more than three actions.
+- Search when the screen needs a search field rather than an app-bar action.
+
+## Open decisions
+
+- Medium and large collapsing variants and hide-on-scroll remain out of scope; track them in the iteration 7 design discussion.
+
+## Resolved decisions
+
+- Small and center-aligned variants are the initial contract from [issue #191](https://github.com/maikel-bakker/kpz-design-system/issues/191).

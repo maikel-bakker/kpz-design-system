@@ -222,6 +222,14 @@
       "types": "./dist/types/components/search/react.d.ts",
       "default": "./dist/search-react.js"
     },
+    "./top-app-bar": {
+      "types": "./dist/types/components/top-app-bar/index.d.ts",
+      "default": "./dist/top-app-bar.js"
+    },
+    "./top-app-bar/react": {
+      "types": "./dist/types/components/top-app-bar/react.d.ts",
+      "default": "./dist/top-app-bar-react.js"
+    },
     "./list": {
       "types": "./dist/types/components/list/index.d.ts",
       "default": "./dist/list.js"
@@ -302,6 +310,8 @@
     "./dist/segmented-button-react.js",
     "./dist/search.js",
     "./dist/search-react.js",
+    "./dist/top-app-bar.js",
+    "./dist/top-app-bar-react.js",
     "./dist/list.js",
     "./dist/list-react.js",
     "./dist/list-item.js",

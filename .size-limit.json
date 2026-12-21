@@ -301,5 +301,16 @@
     "path": "dist/segmented-button-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/top-app-bar",
+    "path": "dist/top-app-bar.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/top-app-bar/react",
+    "path": "dist/top-app-bar-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
   }
 ]
