@@ -2,7 +2,7 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "29.8 kB"
+    "limit": "31.6 kB"
   },
   {
     "name": "@kpzi/design-system/badge",
@@ -113,7 +113,7 @@
     "name": "components.css",
     "path": "dist/css/components.css",
     "rolldown": false,
-    "limit": "9.6 kB"
+    "limit": "10.2 kB"
   },
   {
     "name": "@kpzi/design-system/radio",
@@ -156,6 +156,17 @@
   {
     "name": "@kpzi/design-system/progress/react",
     "path": "dist/progress-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/slider",
+    "path": "dist/slider.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/slider/react",
+    "path": "dist/slider-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "5 kB"
   },
