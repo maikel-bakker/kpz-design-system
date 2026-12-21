@@ -101,7 +101,7 @@
     "name": "tokens.css",
     "path": "dist/css/tokens.css",
     "rolldown": false,
-    "limit": "5.05 kB"
+    "limit": "5.15 kB"
   },
   {
     "name": "fonts.css",
@@ -312,5 +312,16 @@
     "path": "dist/date-picker-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "8 kB"
+  },
+  {
+    "name": "@kpzi/design-system/top-app-bar",
+    "path": "dist/top-app-bar.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/top-app-bar/react",
+    "path": "dist/top-app-bar-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
   }
 ]

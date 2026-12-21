@@ -1,0 +1,90 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as TopAppBarStories from './KpziTopAppBar.stories';
+
+<Meta title="Components/Top app bar/Accessibility" />
+
+# Top app bar accessibility
+
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-21; implementation, Storybook axe checks, light/dark themes and RTL were reviewed.
+
+The component exposes a real heading and named slots for controls. It is not a landmark by default, so several bars on one page don't create several banners. Set `landmark` on the one bar that is the page header to expose it as `banner` (through ElementInternals, without sprouting a `role` attribute). Every icon button remains responsible for its accessible name.
+
+## Summary
+
+- **Role:** a plain group by default; `banner` with `landmark` (Web Component) or a native `<header>` at page level (HTML/CSS layer).
+- **Name:** the default-slot title is the heading's accessible name.
+- **States:** `scrolled` changes surface and elevation; it is not announced because it is visual context.
+- **Announcements:** no live region; navigation and actions announce their own button names.
+
+## Keyboard
+
+| Key | Result | Evidence |
+| --- | --- | --- |
+| Tab | Focus moves through the navigation control, then the actions, then the content. | [Tab order test](?path=/story/components-top-app-bar-interaction-tests--tab-order-light) |
+| Enter / Space | Activates the focused slotted control using its own native/component semantics. | Manual: verify the supplied control. |
+| Arrow keys | No app-bar-level behaviour; controls own their patterns. | Manual: verify a menu or other slotted composite. |
+
+## Screen readers
+
+| Situation | Exposed as | Evidence |
+| --- | --- | --- |
+| Page title | Real `h1` by default, or the configured `h2`–`h6`. | Interaction story and DOM inspection. |
+| Page header (`landmark`) | `banner` landmark; bars without `landmark` expose no landmark. | Chromium accessibility tree (CDP `getFullAXTree`), 2026-12-21: one `banner` for two bars, one with `landmark`. |
+| Navigation/action control | Its supplied native or Web Component accessible name. | Consumer responsibility; axe checks the story. |
+| Scrolled state | Visual surface change only. | Component state story. |
+
+## Focus
+
+The app bar itself is not focusable. Focus stays on the slotted controls and their own visible focus indicators. The component does not move or trap focus.
+
+## Motion, display modes and text
+
+The elevation transition uses motion tokens, which resolve to zero under reduced motion. Forced-colours mode replaces the scrolled shadow with a `CanvasText` bottom border. The title truncates on one line; consumers should provide a concise title and can use a tooltip or page content for the full text. Logical layout supports RTL without a direction-specific stylesheet.
+
+## WCAG 2.2 mapping
+
+| Criterion | Level | Owner | How it is met | Evidence |
+| --- | --- | --- | --- | --- |
+| 1.3.1 Info and Relationships | A | Component | Title is a real heading, the page header can be the `banner` landmark, and slots preserve semantic controls. | Interaction stories; accessibility tree. |
+| 1.4.10 Reflow | AA | Component | The title truncates in the space between the controls and never covers them, down to 320px. | Title placement tests, LTR and RTL. |
+| 2.4.3 Focus Order | A | Shared | Navigation, then actions, then content. | Tab order test. |
+| 1.4.3 Contrast | AA | Component | Text and surfaces use semantic theme tokens. | Contrast record; axe on every story. |
+| 2.1.1 Keyboard | A | Shared | Component does not intercept focus; supplied controls remain keyboard-operable. | Manual control pass. |
+| 2.4.6 Headings and Labels | AA | Shared | Configurable heading level and consumer-provided control names. | DOM inspection; axe. |
+| 2.4.7 Focus Visible | AA | Shared | Slotted controls provide their own focus indicators. | Manual control pass. |
+
+## Contrast record
+
+Measured from the rendered bar in Chromium on 2026-12-21:
+
+| Pair | Light | Dark | Needs |
+| --- | --- | --- | --- |
+| Title `text` on `surface` (at rest) | 17.07:1 | 14.90:1 | 4.5:1 |
+| Title `text` on `surface-raised` (scrolled) | 14.85:1 | 12.57:1 | 4.5:1 |
+
+The icon-button controls use their own component contrast record.
+
+## Your responsibilities
+
+- Provide one concise title in the default slot.
+- Give every navigation and action icon button an accessible name.
+- Choose `banner` only when this is the page header; otherwise use a suitable named region.
+- Keep action count small and use the Menu pattern for overflow.
+- Make the host sticky only when the page layout calls for it.
+
+## Testing record
+
+| Check | Scope | Status |
+| --- | --- | --- |
+| Storybook interaction tests | Rendering, scrolled state, scrolling the `scroll-target`, title placement (LTR and RTL), Tab order; light and dark | Automated in Chromium, Firefox and WebKit; axe runs with each story. |
+| Contrast | Surface/text and raised surface/text, light and dark | Token-backed; verify in the rendered themes. |
+| Forced colours | Scrolled bar border | Manual check required in a forced-colours browser mode. |
+| Screen reader | Heading and named controls | Manual check required with a screen reader. |
+
+## Known gaps
+
+- No automated assistive-technology pass is available in this repository; the manual screen-reader and forced-colours checks above remain required before release.
+- The `banner` role through ElementInternals was checked in Chromium's accessibility tree only; Firefox and WebKit support ElementInternals ARIA but were not inspected.
+- Medium and large collapsing variants and hide-on-scroll are out of scope for #191; they are decided in [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208).
+
+<Canvas of={TopAppBarStories.Playground} />

@@ -230,6 +230,14 @@
       "types": "./dist/types/components/date-picker/react.d.ts",
       "default": "./dist/date-picker-react.js"
     },
+    "./top-app-bar": {
+      "types": "./dist/types/components/top-app-bar/index.d.ts",
+      "default": "./dist/top-app-bar.js"
+    },
+    "./top-app-bar/react": {
+      "types": "./dist/types/components/top-app-bar/react.d.ts",
+      "default": "./dist/top-app-bar-react.js"
+    },
     "./list": {
       "types": "./dist/types/components/list/index.d.ts",
       "default": "./dist/list.js"
@@ -312,6 +320,8 @@
     "./dist/search-react.js",
     "./dist/date-picker.js",
     "./dist/date-picker-react.js",
+    "./dist/top-app-bar.js",
+    "./dist/top-app-bar-react.js",
     "./dist/list.js",
     "./dist/list-react.js",
     "./dist/list-item.js",
