@@ -115,6 +115,10 @@
   line-height: 1;
 }
 
+.kpzi-navigation__badge[hidden] {
+  display: none;
+}
+
 .kpzi-navigation__badge:empty {
   min-inline-size: var(--kpzi-space-2);
   min-block-size: var(--kpzi-space-2);
