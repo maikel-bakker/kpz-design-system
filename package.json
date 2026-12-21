@@ -115,6 +115,14 @@
       "types": "./dist/types/components/progress/react.d.ts",
       "default": "./dist/progress-react.js"
     },
+    "./slider": {
+      "types": "./dist/types/components/slider/index.d.ts",
+      "default": "./dist/slider.js"
+    },
+    "./slider/react": {
+      "types": "./dist/types/components/slider/react.d.ts",
+      "default": "./dist/slider-react.js"
+    },
     "./tabs": {
       "types": "./dist/types/components/tabs/index.d.ts",
       "default": "./dist/tabs.js"
@@ -254,6 +262,8 @@
     "./dist/dialog-react.js",
     "./dist/progress.js",
     "./dist/progress-react.js",
+    "./dist/slider.js",
+    "./dist/slider-react.js",
     "./dist/tabs.js",
     "./dist/tabs-react.js",
     "./dist/chip.js",

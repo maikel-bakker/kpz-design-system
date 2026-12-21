@@ -1,0 +1,110 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as SliderStories from './KpziSlider.stories';
+
+<Meta of={SliderStories} />
+
+# Slider
+
+**Status:** Ready for review. Slider chooses a relative value on a continuous or discrete scale;
+use a number field when the exact value is the primary task.
+
+<Canvas of={SliderStories.Playground} />
+
+## When to use
+
+- Choose volume, brightness, zoom or a price interval where relative position matters.
+- Use `step` and `ticks` when values have meaningful increments.
+
+## When not to use
+
+- Do not use for precise numeric entry; pair with a number field when precision matters.
+- Do not use for a few named choices, or to show progress.
+
+## Anatomy and variants
+
+The slider has a visible label, active and inactive track, a native range thumb, optional ticks,
+optional value label, and helper or error text. `range` renders two thumbs whose values cannot cross.
+Continuous sliders use the default `step=1`; discrete sliders set a larger step and may set `ticks`.
+
+<Canvas of={SliderStories.DiscreteTicks} />
+<Canvas of={SliderStories.Range} />
+
+## Behaviour
+
+Arrow keys change by `step`; Page Up and Page Down change by 10% of the range; Home and End go to
+the minimum and maximum. In RTL, Arrow Left increases and Arrow Right decreases. Each thumb is a
+native range control, so pointer clicks and keyboard input work without custom event simulation.
+
+## HTML/CSS usage
+
+The standalone layer styles one native range input. JavaScript authors set `--kpzi-slider-value`
+on the track when they want an active fill; the control remains usable without the fill.
+
+<Canvas of={SliderStories.HtmlCss} />
+
+```html
+<label class="kpzi-slider">
+  <span class="kpzi-slider__label">Volume</span>
+  <span class="kpzi-slider__track" style="--kpzi-slider-value: 40%">
+    <input class="kpzi-slider__input" type="range" min="0" max="100" value="40">
+  </span>
+</label>
+```
+
+## Web Component usage
+
+```js
+import '@kpzi/design-system/slider';
+```
+
+```html
+<kpzi-slider label="Volume" value="40" min="0" max="100"></kpzi-slider>
+<kpzi-slider label="Price" range value-start="20" value-end="80"></kpzi-slider>
+```
+
+## React usage
+
+```jsx
+import { KpziSlider } from '@kpzi/design-system/slider/react';
+
+<KpziSlider label="Volume" value={40} onInput={(event) => console.log(event.currentTarget.value)} />
+```
+
+## API
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | string | `""` | Visible accessible name; required. |
+| `value` | number | `0` | Single-thumb value. |
+| `value-start`, `value-end` | number | `0`, `100` | Range-thumb values. |
+| `range` | boolean | `false` | Enables two thumbs. |
+| `min`, `max`, `step` | number | `0`, `100`, `1` | Scale and increment. |
+| `ticks` | boolean | `false` | Adds native tick marks for each step. |
+| `labeled` | boolean | `false` | Shows the current value while focused. |
+| `value-text` | string | `""` | Optional `aria-valuetext`. |
+| `name` | string | `""` | Form name. Range submits two values under this name; see decision [#201](https://github.com/maikel-bakker/kpz-design-system/issues/201). |
+| `disabled`, `required`, `helper`, `error` | boolean/string | — | Form and validation states. |
+
+The component dispatches `input` while moving and `change` when the native control commits a value.
+It exports `KpziSlider`, `KPZI_SLIDER_TAG`, and the `sliderProps` contract from the core entry.
+
+## Accessibility
+
+Each thumb remains a native `input[type=range]` with a visible label, min, max and current value.
+Focus is visible, forced-colours rules use system colours, and keyboard behavior is tested in LTR
+and RTL in both themes. See the full [Slider accessibility](?path=/docs/components-slider-accessibility--docs)
+record.
+
+## Light and dark
+
+<Canvas of={SliderStories.Themes} />
+
+## Open decisions
+
+- Range form submission uses two entries under one name pending [#201](https://github.com/maikel-bakker/kpz-design-system/issues/201).
+- Range has no standalone HTML/CSS equivalent pending [#202](https://github.com/maikel-bakker/kpz-design-system/issues/202).
+
+## Related
+
+- [Progress](?path=/docs/components-progress--progress) shows progress rather than choosing a value.
+- [Text field](?path=/docs/components-text-field--textfield) is the precise-entry alternative.
