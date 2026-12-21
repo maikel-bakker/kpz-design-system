@@ -84,7 +84,7 @@ import { KpziFab } from '@kpzi/design-system/fab/react';
 | `variant` | `subtle \| strong` | `subtle` | Action emphasis. |
 | `size` | `default \| medium \| large` | `default` | 56px, 80px or 96px. |
 | `extended` | boolean | `false` | Shows the label. |
-| `scroll-target` | string id | `''` | Observes the target's top sentinel and shrinks an extended FAB after scrolling. The id is resolved in the FAB's own document or shadow-root tree scope. |
+| `scroll-target` | string id | `''` | Observes the target's top sentinel and shrinks an extended FAB after scrolling. The id is resolved in the FAB's own document or shadow-root tree scope, including targets added later. |
 | `disabled` | boolean | `false` | Blocks activation. |
 
 The native `click` event bubbles from the host. The inner button is exposed as `part="button"`.
@@ -103,10 +103,9 @@ layer.
 
 ## Open decisions
 
-- The shared scroll-driven app-chrome contract, including whether FAB shrinking uses the shared helper,
-  remains open in [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208). This PR keeps
-  the app-controlled `extended` attribute and the id-based scroll-target contract; helper integration
-  is staged for the #242 landing.
+- Whether an extended FAB should shrink on scroll remains open in
+  [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208). The current implementation
+  uses the shared `observeScroll()` helper and retains the app-controlled `extended` attribute.
 
 The two shipped emphasis levels intentionally cover the primary and secondary FAB roles. Tertiary and
 surface FAB roles remain unimplemented; no additional colour decision is needed for this two-level API.

@@ -152,7 +152,7 @@ export class KpziFab extends KpziElement({
     this.#observedScrollTargetId = id;
     this.#scrolled = false;
     this.#button.removeAttribute('data-shrunk');
-    if (!id) return;
+    if (!id || typeof IntersectionObserver === 'undefined') return;
     this.#disposeScroll = observeScroll(id, {
       root: this.getRootNode() as Document | ShadowRoot,
       onChange: ({ scrolled }) => {
