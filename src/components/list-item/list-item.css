@@ -1,0 +1,134 @@
+/*
+ * KPZI List item: HTML/CSS layer.
+ *
+ * Standalone, class-based styles for a native <li>. No JavaScript and no shadow DOM needed:
+ *
+ *   <li class="kpzi-list-item">…</li>
+ *
+ * The <kpzi-list-item> Web Component renders the same markup in its shadow root and adopts this exact
+ * stylesheet, so both look identical.
+ *
+ * Classes (BEM):
+ *   .kpzi-list-item                 block; on its own it is the default variant and size
+ *   .kpzi-list-item--<modifier>     modifiers match the Web Component's attribute values
+ *   .kpzi-list-item__<element>      inner elements
+ * States come from native semantics (:disabled, [aria-invalid='true'], ...), not state classes.
+ *
+ * Rules:
+ * - Only `--kpzi-list-item-*` component tokens and semantic `--kpzi-*` tokens. No palette primitives.
+ * - No shadow-only selectors (:host, ::slotted, :host-context). Those live in kpzi-list-item.css.ts.
+ * - No theme-specific CSS: both themes come from the tokens.
+ * - Logical properties and values only (padding-inline, inset-inline-start, text-align: start),
+ *   so it works right-to-left.
+ *
+ * TODO: add component tokens to src/tokens/tokens.json (then npm run tokens), and style the anatomy.
+ */
+
+.kpzi-list-item {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  min-block-size: var(--kpzi-list-item-min-height);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--kpzi-color-text);
+  font: var(--kpzi-type-body);
+}
+
+.kpzi-list-item__action {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  min-block-size: inherit;
+  align-items: center;
+  gap: var(--kpzi-list-item-gap);
+  padding-block: var(--kpzi-list-item-padding-block);
+  padding-inline: var(--kpzi-list-item-padding-inline);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+
+.kpzi-list-item__action--interactive::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: var(--kpzi-list-item-radius);
+  pointer-events: none;
+}
+
+.kpzi-list-item__action--interactive:hover::after {
+  background: color-mix(
+    in sRGB,
+    var(--kpzi-list-item-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
+.kpzi-list-item__action--interactive:active::after {
+  background: color-mix(
+    in sRGB,
+    var(--kpzi-list-item-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
+    transparent
+  );
+}
+
+.kpzi-list-item__action--interactive:focus-visible {
+  outline: var(--kpzi-list-item-focus-ring-width) solid var(--kpzi-list-item-focus-ring-color);
+  outline-offset: calc(var(--kpzi-list-item-focus-ring-width) * -1);
+}
+
+.kpzi-list-item__leading,
+.kpzi-list-item__content,
+.kpzi-list-item__trailing {
+  position: relative;
+  z-index: 1;
+  min-inline-size: 0;
+}
+
+.kpzi-list-item__leading,
+.kpzi-list-item__trailing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-inline-size: var(--kpzi-list-item-icon-size);
+  min-block-size: var(--kpzi-list-item-icon-size);
+}
+
+.kpzi-list-item__content {
+  display: flex;
+  min-block-size: var(--kpzi-list-item-content-min-height);
+  flex-direction: column;
+  justify-content: center;
+}
+
+.kpzi-list-item__overline,
+.kpzi-list-item__supporting {
+  color: var(--kpzi-list-item-supporting-text);
+  font: var(--kpzi-list-item-supporting-label);
+}
+
+.kpzi-list-item__headline {
+  overflow-wrap: anywhere;
+}
+
+.kpzi-list-item[aria-disabled='true'] {
+  color: var(--kpzi-color-text-disabled);
+}
+
+.kpzi-list-item[aria-disabled='true'] .kpzi-list-item__action {
+  cursor: default;
+}
+
+@media (forced-colors: active) {
+  .kpzi-list-item__action--interactive:hover::after,
+  .kpzi-list-item__action--interactive:active::after {
+    background: transparent;
+  }
+}

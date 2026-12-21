@@ -1,0 +1,49 @@
+/*
+ * KPZI List: HTML/CSS layer.
+ *
+ * Standalone, class-based styles for a native <ul>. No JavaScript and no shadow DOM needed:
+ *
+ *   <ul class="kpzi-list">…</ul>
+ *
+ * The <kpzi-list> Web Component renders the same markup in its shadow root and adopts this exact
+ * stylesheet, so both look identical.
+ *
+ * Classes (BEM):
+ *   .kpzi-list                 block; on its own it is the default variant and size
+ *   .kpzi-list--<modifier>     modifiers match the Web Component's attribute values
+ *   .kpzi-list__<element>      inner elements
+ * States come from native semantics (:disabled, [aria-invalid='true'], ...), not state classes.
+ *
+ * Rules:
+ * - Only `--kpzi-list-*` component tokens and semantic `--kpzi-*` tokens. No palette primitives.
+ * - No shadow-only selectors (:host, ::slotted, :host-context). Those live in kpzi-list.css.ts.
+ * - No theme-specific CSS: both themes come from the tokens.
+ * - Logical properties and values only (padding-inline, inset-inline-start, text-align: start),
+ *   so it works right-to-left.
+ *
+ * TODO: add component tokens to src/tokens/tokens.json (then npm run tokens), and style the anatomy.
+ */
+
+.kpzi-list {
+  box-sizing: border-box;
+  display: block;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--kpzi-color-text);
+  font: var(--kpzi-type-body);
+}
+
+.kpzi-list--divided > .kpzi-list-item + .kpzi-list-item,
+.kpzi-list--divided > li + li {
+  border-block-start: var(--kpzi-list-divider-width) solid var(--kpzi-list-divider);
+}
+
+.kpzi-list__subheader {
+  padding-block: var(--kpzi-list-subheader-padding-block);
+  padding-inline: var(--kpzi-list-padding-inline);
+  color: var(--kpzi-list-subheader-text);
+  font: var(--kpzi-list-subheader-label);
+  text-transform: none;
+}

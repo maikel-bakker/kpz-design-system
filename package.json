@@ -173,6 +173,22 @@
     "./menu/react": {
       "types": "./dist/types/components/menu/react.d.ts",
       "default": "./dist/menu-react.js"
+    },
+    "./list": {
+      "types": "./dist/types/components/list/index.d.ts",
+      "default": "./dist/list.js"
+    },
+    "./list/react": {
+      "types": "./dist/types/components/list/react.d.ts",
+      "default": "./dist/list-react.js"
+    },
+    "./list-item": {
+      "types": "./dist/types/components/list-item/index.d.ts",
+      "default": "./dist/list-item.js"
+    },
+    "./list-item/react": {
+      "types": "./dist/types/components/list-item/react.d.ts",
+      "default": "./dist/list-item-react.js"
     }
   },
   "module": "./dist/index.js",
@@ -225,7 +241,11 @@
     "./dist/popover.js",
     "./dist/popover-react.js",
     "./dist/menu.js",
-    "./dist/menu-react.js"
+    "./dist/menu-react.js",
+    "./dist/list.js",
+    "./dist/list-react.js",
+    "./dist/list-item.js",
+    "./dist/list-item-react.js"
   ],
   "engines": {
     "node": ">=20"

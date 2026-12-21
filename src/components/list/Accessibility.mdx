@@ -1,0 +1,71 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Components/List/Accessibility" />
+
+# List accessibility
+
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-20, implementation and automated Storybook review.
+
+The list keeps native `ul`/`li` semantics and leaves focus on native links, buttons and form controls.
+It is not a composite widget, so users do not need arrow-key navigation.
+
+## Summary
+
+- **Role:** list and listitem.
+- **Name:** `label` or the consumer-provided visible context.
+- **States:** disabled and selected are exposed on rows; controls retain their own state.
+- **Announcements:** no custom live region; native control and navigation announcements apply.
+
+## Keyboard
+
+| Key | Result | Evidence |
+| --- | --- | --- |
+| Tab | Moves through links, buttons and slotted controls in DOM order. | [interaction story](?path=/story/components-list-item-interaction-tests--actions-light) |
+| Enter/Space | Native primary links/buttons activate. | Manual: verify with the rendered story. |
+| Arrow keys | No list-level behavior. | Component contract. |
+
+## Screen readers
+
+| Situation | Exposed as | Evidence |
+| --- | --- | --- |
+| Group | Named list with listitem children. | [list interaction](?path=/story/components-list-interaction-tests--renders-light) |
+| Disabled row | `aria-disabled="true"`. | [item interaction](?path=/story/components-list-item-interaction-tests--actions-light) |
+| Selection | `aria-selected` plus the slotted control's native state. | Manual: verify with a screen reader. |
+
+## Focus, motion and display
+
+Primary targets receive the focus ring. There is no component animation. Logical properties support RTL;
+the layout should be checked at 200% text size and in forced colours.
+
+## WCAG 2.2 mapping
+
+| Criterion | Level | Owner | How it is met | Evidence |
+| --- | --- | --- | --- | --- |
+| 1.3.1 Info and relationships | A | Component | Native list structure is retained. | Interaction story; axe |
+| 2.1.1 Keyboard | A | Shared | Native targets remain keyboard accessible. | Interaction story; Manual |
+| 2.4.7 Focus visible | AA | Component | Primary targets use the focus ring token. | Manual |
+| 1.4.3 Contrast | AA | Component | Semantic text tokens are recorded for both themes. | Contrast record |
+
+## Contrast record
+
+The row uses `--kpzi-color-text` on the consumer surface and `--kpzi-color-text-muted` for supporting
+text. Both are semantic light/dark tokens; verify the actual surface pair in the consuming canvas.
+
+## Your responsibilities
+
+Use a real `ul`/`li` structure in plain HTML/CSS, provide an accessible list label when context is not
+visible, give every link/button an accessible name, and keep secondary controls outside the primary target.
+
+## Testing record
+
+| Check | Scope | Status |
+| --- | --- | --- |
+| Interaction tests | Chromium, Firefox and WebKit; light/dark | Automated in CI |
+| Axe | Every story, light/dark | Automated in CI |
+| Screen reader | VoiceOver/NVDA pass | Manual follow-up |
+| Forced colours | Native controls and focus | Manual follow-up |
+
+## Known gaps
+
+- The shared whole-surface decision is proposed in [#184](https://github.com/maikel-bakker/kpz-design-system/issues/184), linked to #147.
+- Manual assistive-technology and forced-colours passes must be recorded before merge.

@@ -1,0 +1,50 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as ListItemStories from './KpziListItem.stories';
+
+<Meta of={ListItemStories} />
+
+# List item
+
+**Status:** Ready for review. A row presents a headline with optional overline, supporting text,
+leading content and a trailing control. Its primary action is a native link or button when interactive.
+
+<Canvas of={ListItemStories.Playground} />
+<Controls of={ListItemStories.Playground} />
+
+## Usage and anatomy
+
+Use `headline` for the short primary label, `supporting-text` for one or two lines of context and
+`overline` for a category or eyebrow. Put icons, avatars and controls in `leading` or `trailing`.
+Never nest a button inside the primary link/button; secondary actions are separate targets.
+
+The primary target follows the shared stretched-target proposal in [#184](https://github.com/maikel-bakker/kpz-design-system/issues/184).
+
+## API
+
+`headline`, `supporting-text`, `overline`, `type`, `href`, `disabled` and `selected` are reflecting
+properties. `type="static"` has no primary target; `link` renders an anchor and `button` renders a
+button. Slots are `leading`, `trailing` and the default headline content.
+
+## HTML/CSS
+
+```html
+<li class="kpzi-list-item">
+  <a class="kpzi-list-item__action" href="/account">
+    <span class="kpzi-list-item__content">
+      <span class="kpzi-list-item__headline">Account</span>
+      <span class="kpzi-list-item__supporting">Name and email</span>
+    </span>
+  </a>
+</li>
+```
+
+## Accessibility
+
+Use the native target and give secondary controls their own accessible names. Disabled and selected
+states are exposed separately from colour. See the [List item accessibility](?path=/docs/components-list-item-accessibility--docs)
+record for WCAG evidence and consumer responsibilities.
+
+## Light, dark, RTL and forced colours
+
+The layer uses semantic tokens and logical properties. Check long labels, 200% text size, both themes,
+RTL and forced colours in the Storybook specimens.

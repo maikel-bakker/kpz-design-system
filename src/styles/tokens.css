@@ -929,6 +929,28 @@
     --kpzi-popover-focus-ring-width: var(--kpzi-focus-ring-width);
     --kpzi-popover-max-inline-size: var(--kpzi-overlay-width-lg);
 
+    /* List container tokens. Component tokens alias semantic tokens only. */
+    --kpzi-list-padding-inline: var(--kpzi-space-4);
+    --kpzi-list-divider: var(--kpzi-color-border);
+    --kpzi-list-divider-width: var(--kpzi-border-width-thin);
+    --kpzi-list-subheader-padding-block: var(--kpzi-space-2);
+    --kpzi-list-subheader-text: var(--kpzi-color-text-muted);
+    --kpzi-list-subheader-label: var(--kpzi-type-body-sm);
+
+    /* List item tokens. Component tokens alias semantic tokens only. */
+    --kpzi-list-item-min-height: var(--kpzi-control-height-md);
+    --kpzi-list-item-content-min-height: var(--kpzi-control-height-md);
+    --kpzi-list-item-padding-block: var(--kpzi-space-2);
+    --kpzi-list-item-padding-inline: var(--kpzi-space-4);
+    --kpzi-list-item-gap: var(--kpzi-space-3);
+    --kpzi-list-item-icon-size: var(--kpzi-icon-size-md);
+    --kpzi-list-item-radius: var(--kpzi-radius-sm);
+    --kpzi-list-item-state-layer: var(--kpzi-color-text);
+    --kpzi-list-item-focus-ring-color: var(--kpzi-focus-ring-color);
+    --kpzi-list-item-focus-ring-width: var(--kpzi-focus-ring-width);
+    --kpzi-list-item-supporting-text: var(--kpzi-color-text-muted);
+    --kpzi-list-item-supporting-label: var(--kpzi-type-body-sm);
+
     /* Menu (M3 menu). Component tokens alias semantic tokens only. */
     --kpzi-menu-background: var(--kpzi-color-surface-overlay);
     --kpzi-menu-border: var(--kpzi-color-transparent);

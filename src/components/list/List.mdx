@@ -1,0 +1,92 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as ListStories from './KpziList.stories';
+
+<Meta of={ListStories} />
+
+# List
+
+**Status:** Ready for review. A list is a vertical stack of related rows for settings, contacts,
+files and selection controls. It is not a table, navigation landmark or action menu.
+
+<Canvas of={ListStories.Playground} />
+<Controls of={ListStories.Playground} />
+
+## When to use
+
+Use a list when each row shares a structure and the items form one meaningful group. Use `lines="2"`
+or `lines="3"` for supporting content and keep each row's headline concise.
+
+## When not to use
+
+Use a table for columns, `kpzi-menu` for a temporary action list, and navigation for top-level destinations.
+
+## Anatomy and behavior
+
+`<kpzi-list>` renders a native `<ul>` with list semantics. Its children are `<kpzi-list-item>` rows;
+focus remains on their native links, buttons and slotted form controls. There is no roving focus or
+arrow-key interaction. `variant="divided"` adds separators between rows.
+
+The shared surface-target decision uses a real primary target with a stretched hit area and separate
+secondary controls; see [decision #184](https://github.com/maikel-bakker/kpz-design-system/issues/184),
+which resolves the dependency tracked by [#147](https://github.com/maikel-bakker/kpz-design-system/issues/147).
+
+## HTML/CSS usage
+
+<Canvas of={ListStories.HtmlCss} />
+
+```html
+<ul class="kpzi-list" aria-label="Settings">
+  <li class="kpzi-list-item">
+    <a class="kpzi-list-item__action" href="/account">
+      <span class="kpzi-list-item__content">
+        <span class="kpzi-list-item__headline">Account</span>
+        <span class="kpzi-list-item__supporting">Name and email</span>
+      </span>
+    </a>
+  </li>
+</ul>
+```
+
+The plain layer supplies visuals only. Consumers must provide valid `ul`/`li` semantics, labels,
+native controls and disabled behavior themselves.
+
+## Web Component and React
+
+```js
+import '@kpzi/design-system/list';
+```
+
+```html
+<kpzi-list label="Settings" variant="divided">
+  <kpzi-list-item headline="Account" type="link" href="/account" />
+</kpzi-list>
+```
+
+```jsx
+import { KpziList, KpziListItem } from '@kpzi/design-system/list/react';
+
+<KpziList label="Settings"><KpziListItem headline="Account" type="link" href="/account" /></KpziList>;
+```
+
+## API
+
+`kpzi-list`: `label`, `lines` (`1`, `2`, `3`) and `variant` (`default`, `divided`). Slot: list rows
+and subheaders. `kpzi-list-item`: `headline`, `supporting-text`, `overline`, `type` (`static`,
+`link`, `button`), `href`, `disabled`, `selected`; slots `leading`, `trailing` and the fallback headline.
+
+## Accessibility
+
+The component preserves list semantics, native tab order and native link/button behavior. Disabled
+rows expose `aria-disabled`; selected state is exposed separately and never relies on colour alone.
+The full WCAG 2.2 evidence record is on the [List accessibility](?path=/docs/components-list-accessibility--docs)
+and [List item accessibility](?path=/docs/components-list-item-accessibility--docs) pages.
+
+## Light, dark, RTL and forced colours
+
+All component colours use semantic tokens and adapt to light and dark themes. Logical properties make
+the layout RTL-safe. Review forced-colours behavior with the native controls and focus ring visible.
+
+## Known limitations and decisions
+
+Listbox-style arrow-key selection is intentionally out of scope; use checkbox/radio/switch controls
+for selection. The shared stretched-target contract is proposed in #184 and remains open for review.
