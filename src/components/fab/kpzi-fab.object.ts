@@ -80,7 +80,7 @@ export class KpziFabObject extends KpziComponentObject<KpziFab> {
   }
 
   get iconElement(): HTMLElement | undefined {
-    return this.shadow.querySelector<HTMLElement>('.kpzi-fab__icon > kpzi-icon');
+    return this.shadow.querySelector<HTMLElement>('.kpzi-fab__icon > kpzi-icon') ?? undefined;
   }
 
   get iconSlot(): HTMLSlotElement {
