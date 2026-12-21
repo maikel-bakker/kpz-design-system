@@ -25,10 +25,11 @@ action instead.
 
 ## Anatomy and variants
 
-The icon is optional and decorative; the label is the accessible name. `subtle` uses the
-`action-subtle` container and `strong` uses `action`. `default`, `medium` and `large` are 56px,
-80px and 96px targets. `extended` adds the short visible label to the default-size icon button;
-`scroll-target` can shrink it back to the icon-only presentation without changing its name.
+The icon is optional and decorative; the label is the accessible name. `subtle` maps to the
+Material 3 secondary-container role through `action-subtle`; `strong` maps to the primary-container
+role through `action`. `default`, `medium` and `large` are 56px, 80px and 96px targets. `extended`
+adds the short visible label to the default-size icon button; `scroll-target` is the id of a scrolling
+element and can shrink it back to the icon-only presentation without changing its name.
 
 ## Behaviour and content
 
@@ -78,12 +79,12 @@ import { KpziFab } from '@kpzi/design-system/fab/react';
 
 | Attribute / prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | string | `''` | Required accessible name and extended label. |
+| `label` | string | `''` | Required accessible name and extended label. A missing label warns once per element. |
 | `icon` | string | `''` | Registered icon name. Use the `icon` slot for custom icon content. |
 | `variant` | `subtle \| strong` | `subtle` | Action emphasis. |
 | `size` | `default \| medium \| large` | `default` | 56px, 80px or 96px. |
 | `extended` | boolean | `false` | Shows the label. |
-| `scroll-target` | CSS selector | `''` | Observes the target's top sentinel and shrinks an extended FAB after scrolling. |
+| `scroll-target` | string id | `''` | Observes the target's top sentinel and shrinks an extended FAB after scrolling. The id is resolved in the FAB's own document or shadow-root tree scope. |
 | `disabled` | boolean | `false` | Blocks activation. |
 
 The native `click` event bubbles from the host. The inner button is exposed as `part="button"`.
@@ -102,8 +103,10 @@ layer.
 
 ## Open decisions
 
-- The scroll-driven app-chrome decision is settled by [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208): FAB shrinking uses an IntersectionObserver top sentinel, the `extended` attribute remains the app-controlled source of truth, and no hide-on-scroll behavior ships.
+- The shared scroll-driven app-chrome contract, including whether FAB shrinking uses the shared helper,
+  remains open in [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208). This PR keeps
+  the app-controlled `extended` attribute and the id-based scroll-target contract; helper integration
+  is staged for the #242 landing.
 
-## Resolved decisions
-
-- 2026-12-21: Extended FAB shrinking follows the shared app-chrome rule in [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208). The component observes `scroll-target` locally and preserves the accessible name while the label collapses.
+The two shipped emphasis levels intentionally cover the primary and secondary FAB roles. Tertiary and
+surface FAB roles remain unimplemented; no additional colour decision is needed for this two-level API.

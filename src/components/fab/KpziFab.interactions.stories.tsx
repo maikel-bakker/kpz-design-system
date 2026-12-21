@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, spyOn, waitFor } from 'storybook/test';
 import { inDirection, inTheme, tokenColor } from '../../testing';
 import '../../icons/add';
 import '../../icons/edit';
@@ -86,3 +86,77 @@ const disabled: Story = {
 };
 export const DisabledLight = inTheme('light', disabled);
 export const DisabledDark = inTheme('dark', disabled);
+
+const shrinking: Story = {
+  render: () => (
+    <div className="sb-column">
+      <div
+        id="fab-interaction-scroll-target"
+        tabIndex={0}
+        style={{
+          maxBlockSize: 180,
+          overflow: 'auto',
+          padding: 'var(--kpzi-space-4)',
+          border: '1px solid var(--kpzi-color-border)',
+        }}
+      >
+        {Array.from({ length: 12 }, (_, i) => (
+          <p key={i}>Scrollable content {i + 1}</p>
+        ))}
+      </div>
+      <kpzi-fab
+        label="Compose"
+        icon="edit"
+        extended
+        scroll-target="fab-interaction-scroll-target"
+      />
+    </div>
+  ),
+  play: async ({ canvasElement, userEvent, step }) => {
+    const fab = KpziFabObject.get(canvasElement, 'Compose', { user: userEvent });
+    await step('Shrinks after the target scrolls away from its top', async () => {
+      await expect(fab.isExtended).toBe(true);
+      await fab.scrollContentTo(200);
+      await expect(fab.isShrunk).toBe(true);
+      await expect(fab.accessibleName).toBe('Compose');
+    });
+    await step('Restores the extended presentation at the top', async () => {
+      await fab.scrollContentTo(0);
+      await expect(fab.isShrunk).toBe(false);
+      await expect(fab.isExtended).toBe(true);
+    });
+  },
+};
+export const ShrinkingLight = inTheme('light', shrinking);
+export const ShrinkingDark = inTheme('dark', shrinking);
+
+const labelRequired: Story = {
+  render: () => <div className="sb-row" data-testid="slot" />,
+  play: async ({ canvasElement, userEvent, step }) => {
+    const container = canvasElement.querySelector<HTMLElement>('[data-testid="slot"]')!;
+    const warn = spyOn(console, 'warn').mockImplementation(() => {});
+    const unnamed = document.createElement('kpzi-fab');
+    try {
+      await step('An unnamed FAB warns once', async () => {
+        container.append(unnamed);
+        await waitFor(() => expect(warn).toHaveBeenCalledTimes(1));
+        await expect(warn).toHaveBeenCalledWith(
+          expect.stringContaining('missing `label`'),
+          unnamed,
+        );
+        await expect(KpziFabObject.of(unnamed, userEvent).accessibleName).toBe('');
+      });
+
+      await step('Reconnecting the same FAB does not warn again', async () => {
+        unnamed.remove();
+        container.append(unnamed);
+        await waitFor(() => expect(warn).toHaveBeenCalledTimes(1));
+      });
+    } finally {
+      unnamed.remove();
+      warn.mockRestore();
+    }
+  },
+};
+export const LabelRequiredLight = inTheme('light', labelRequired);
+export const LabelRequiredDark = inTheme('dark', labelRequired);

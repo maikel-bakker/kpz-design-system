@@ -7,7 +7,7 @@
  */
 import fabLayerStyles from './fab.css?inline';
 
-// TODO: the real variants. Each value is a `.kpzi-fab--<value>` modifier in fab.css.
+// Each value is a `.kpzi-fab--<value>` modifier in fab.css.
 export const FAB_VARIANTS = ['subtle', 'strong'] as const;
 export const FAB_SIZES = ['default', 'medium', 'large'] as const;
 
@@ -18,7 +18,7 @@ export const fabStyles: string = fabLayerStyles;
 export const fabHostStyles = `
 :host {
   display: inline-block;
-  max-width: 100%;
+  max-inline-size: 100%;
   vertical-align: middle;
 }
 
@@ -27,6 +27,6 @@ export const fabHostStyles = `
 }
 
 .kpzi-fab {
-  width: 100%;
+  inline-size: 100%;
 }
 `;

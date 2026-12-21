@@ -157,7 +157,7 @@ export const Shrinking: Story = {
           <p key={i}>Scrollable content {i + 1}</p>
         ))}
       </div>
-      <kpzi-fab label="Compose" icon="edit" extended scroll-target="#fab-scroll-target" />
+      <kpzi-fab label="Compose" icon="edit" extended scroll-target="fab-scroll-target" />
     </div>
   ),
 };

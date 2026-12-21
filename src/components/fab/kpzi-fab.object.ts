@@ -79,6 +79,15 @@ export class KpziFabObject extends KpziComponentObject<KpziFab> {
     return getComputedStyle(this.button).transitionDuration;
   }
 
+  get scrollTargetElement(): HTMLElement {
+    const root = this.host.getRootNode() as Document | ShadowRoot;
+    const target = root.getElementById(this.host.scrollTarget);
+    if (!(target instanceof HTMLElement)) {
+      throw new Error(`No scroll target with id "${this.host.scrollTarget}".`);
+    }
+    return target;
+  }
+
   protected override get focusTarget(): Element {
     return this.button;
   }
@@ -98,4 +107,18 @@ export class KpziFabObject extends KpziComponentObject<KpziFab> {
     await this.focus();
     await this.user.keyboard(' ');
   }
+
+  async scrollContentTo(top: number): Promise<void> {
+    await nextFrames(2);
+    this.scrollTargetElement.scrollTop = top;
+    await nextFrames(2);
+  }
+}
+
+function nextFrames(count: number): Promise<void> {
+  return new Promise((resolve) => {
+    const step = (left: number) =>
+      left === 0 ? resolve() : requestAnimationFrame(() => step(left - 1));
+    step(count);
+  });
 }
