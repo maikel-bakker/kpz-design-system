@@ -155,11 +155,14 @@ const sidePlacement: Story = {
     await userEvent.click(canvasElement.querySelector('button')!);
     const rtl = getComputedStyle(canvasElement).direction === 'rtl';
     const width = document.documentElement.clientWidth;
-    const box = sheet.placement;
-    // The side sheet sits at the inline end: the right edge left-to-right, the left edge right-to-left.
-    if (rtl) await expect(Math.round(box.left)).toBe(0);
-    else await expect(Math.round(box.right)).toBe(width);
-    await expect(box.width).toBeLessThan(width);
+    // The side sheet slides in to the inline end: the right edge left-to-right, the left edge
+    // right-to-left.
+    await waitFor(() =>
+      rtl
+        ? expect(Math.round(sheet.placement.left)).toBe(0)
+        : expect(Math.round(sheet.placement.right)).toBe(width),
+    );
+    await expect(sheet.placement.width).toBeLessThan(width);
     await sheet.pressEscape();
     await waitFor(() => expect(sheet.isOpen).toBe(false));
   },
