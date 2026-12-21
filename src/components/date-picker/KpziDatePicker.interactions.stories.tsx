@@ -6,6 +6,7 @@ import './index';
 import type { KpziDatePickerJsxAttributes } from './jsx';
 import type { KpziDatePicker } from './kpzi-date-picker';
 import { KpziDatePickerObject } from './kpzi-date-picker.object';
+import { KpziDatePicker as KpziDatePickerReact } from './react';
 
 const meta: Meta = {
   title: 'Components/Date picker/Interaction tests',
@@ -364,3 +365,70 @@ const sundayFirst: Story = {
 };
 export const SundayFirstLight = inTheme('light', sundayFirst);
 export const SundayFirstDark = inTheme('dark', sundayFirst);
+
+// ---- First day of the week, overriding the locale ----
+
+const firstDayOverride: Story = {
+  render: () => (
+    <Picker label="Start date" locale="en-US" value="2026-12-23" first-day-of-week={1} />
+  ),
+  play: async ({ canvasElement, userEvent }) => {
+    const picker = await KpziDatePickerObject.find(canvasElement, 'Start date', {
+      user: userEvent,
+    });
+    await picker.open();
+    // en-US starts on Sunday; first-day-of-week="1" starts the week on Monday instead.
+    await expect(picker.weekdayNames[0]).toBe('Monday');
+    await picker.press('{Home}');
+    await expect(picker.focusedDay).toBe(dayName('2026-12-21', 'en-US'));
+    await picker.press('{End}');
+    await expect(picker.focusedDay).toBe(dayName('2026-12-27', 'en-US'));
+    await picker.press('{Escape}');
+  },
+};
+export const FirstDayOverrideLight = inTheme('light', firstDayOverride);
+export const FirstDayOverrideDark = inTheme('dark', firstDayOverride);
+
+// ---- Other unavailable dates, through the React adapter ----
+
+const HOLIDAYS = new Set(['2026-12-25', '2026-12-26']);
+
+const disabledDates: Story = {
+  render: () => (
+    <form style={{ minBlockSize: 480 }} onSubmit={(event) => event.preventDefault()}>
+      <KpziDatePickerReact
+        label="Delivery date"
+        locale="en-GB"
+        value="2026-12-23"
+        isDateDisabled={(date) => HOLIDAYS.has(date)}
+      />
+    </form>
+  ),
+  play: async ({ canvasElement, userEvent, step }) => {
+    const picker = await KpziDatePickerObject.find(canvasElement, 'Delivery date', {
+      user: userEvent,
+    });
+    await picker.open();
+    await step('The callback marks its dates unavailable', async () => {
+      await expect(picker.isDayDisabled(dayName('2026-12-25'))).toBe(true);
+      await expect(picker.isDayDisabled(dayName('2026-12-26'))).toBe(true);
+      await expect(picker.isDayDisabled(dayName('2026-12-24'))).toBe(false);
+    });
+    await step('Enter on an unavailable day does not choose it', async () => {
+      await picker.press('{ArrowRight}{ArrowRight}');
+      await expect(picker.focusedDay).toBe(dayName('2026-12-25'));
+      await picker.press('{Enter}');
+      await expect(picker.value).toBe('2026-12-23');
+      await picker.press('{Escape}');
+    });
+    await step('A typed unavailable date fails validity', async () => {
+      await picker.type('26/12/2026');
+      await expect(picker.value).toBe('2026-12-26');
+      await expect(picker.isValid).toBe(false);
+      await picker.type('24/12/2026');
+      await expect(picker.isValid).toBe(true);
+    });
+  },
+};
+export const DisabledDatesLight = inTheme('light', disabledDates);
+export const DisabledDatesDark = inTheme('dark', disabledDates);
