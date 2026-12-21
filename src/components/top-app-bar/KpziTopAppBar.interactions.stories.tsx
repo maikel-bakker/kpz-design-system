@@ -308,6 +308,11 @@ const longTitleMediumLarge: Story = {
       await expect(bar.titleTruncated).toBe(true);
       await expect(getComputedStyle(bar.heading).display).toBe('block');
       await expect(getComputedStyle(bar.heading).whiteSpace).toBe('nowrap');
+      await expect(bar.titlePaddingBlockEnd).toBe('0px');
+      const titleCenter = (bar.titleRect.top + bar.titleRect.bottom) / 2;
+      const barCenter =
+        (bar.inner.getBoundingClientRect().top + bar.inner.getBoundingClientRect().bottom) / 2;
+      await expect(Math.abs(titleCenter - barCenter)).toBeLessThanOrEqual(1);
       await expect(bar.titleRect.bottom).toBeLessThanOrEqual(
         bar.inner.getBoundingClientRect().bottom,
       );

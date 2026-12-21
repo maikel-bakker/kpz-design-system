@@ -100,6 +100,7 @@
   font: var(--kpzi-top-app-bar-title);
   white-space: nowrap;
   display: block;
+  padding-block-end: 0;
   /* stylelint-disable-next-line plugin/use-baseline -- reset the unprefixed clamp with its fallback */
   line-clamp: unset;
   -webkit-line-clamp: unset;

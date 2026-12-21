@@ -123,6 +123,11 @@ export class KpziTopAppBarObject extends KpziComponentObject<KpziTopAppBar> {
     return this.heading.getBoundingClientRect();
   }
 
+  /** Computed expanded-title bottom padding, used to verify collapsed alignment resets it. */
+  get titlePaddingBlockEnd(): string {
+    return getComputedStyle(this.heading).paddingBlockEnd;
+  }
+
   /** Rendered box of each slotted navigation control. */
   get navigationRects(): DOMRect[] {
     return this.#slotted('navigation').map((el) => el.getBoundingClientRect());
