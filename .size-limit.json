@@ -2,7 +2,18 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "38.1 kB"
+    "limit": "37.5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/navigation-drawer",
+    "path": "dist/navigation-drawer.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/navigation-drawer/react",
+    "path": "dist/navigation-drawer-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
   },
   {
     "name": "@kpzi/design-system/badge",
@@ -101,7 +112,7 @@
     "name": "tokens.css",
     "path": "dist/css/tokens.css",
     "rolldown": false,
-    "limit": "5.25 kB"
+    "limit": "5.3 kB"
   },
   {
     "name": "fonts.css",
@@ -113,7 +124,7 @@
     "name": "components.css",
     "path": "dist/css/components.css",
     "rolldown": false,
-    "limit": "11.5 kB"
+    "limit": "11.6 kB"
   },
   {
     "name": "@kpzi/design-system/radio",

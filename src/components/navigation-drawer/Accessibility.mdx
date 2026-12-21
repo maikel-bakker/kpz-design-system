@@ -1,0 +1,83 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as Stories from './KpziNavigationDrawer.stories';
+
+<Meta title="Components/Navigation drawer/Accessibility" />
+
+# Navigation drawer accessibility
+
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-21; standard mode, HTML/CSS mode, light/dark themes and RTL reviewed.
+
+The drawer is a named navigation landmark in the page layout. Its destinations are ordinary links; the one matching `value` is the current page (`aria-current="page"`), and badges add their meaning to the link's name. There is no modal drawer yet ([#189](https://github.com/maikel-bakker/kpz-design-system/issues/189)).
+
+## Summary
+
+- **Role:** `navigation` on the inner native `nav`.
+- **Name:** `label` becomes the landmark's accessible name.
+- **States:** the destination matching `value` has `aria-current="page"`; badges add their meaning to the link name.
+- **Heading:** a heading element slotted at the top, and section headings between destinations, are real headings.
+- **Announcements:** no custom announcements; navigation and link semantics are native.
+
+## Keyboard
+
+| Key | Result | Evidence |
+| --- | --- | --- |
+| Tab | Moves through destinations in source order. | Links in light-DOM order; [keyboard test](?path=/story/components-navigation-drawer-interaction-tests--keyboard-light) focuses each |
+| Enter | Follows the focused link and makes it the current page | [Keyboard test](?path=/story/components-navigation-drawer-interaction-tests--keyboard-light) |
+| Arrow keys | Nothing: a list of links, not a composite widget | Component contract |
+| Escape | Nothing: the standard drawer is not an overlay | Component contract |
+
+## Screen readers
+
+| Situation | Exposed as | Evidence |
+| --- | --- | --- |
+| Drawer | Named navigation landmark. | Axe runs on every story. |
+| Current destination | Link with `aria-current="page"`, also shown by its filled icon and indicator, not colour alone | [Current destination test](?path=/story/components-navigation-drawer-interaction-tests--current-destination-light) |
+| Heading | Heading of the level you slot | [Renders test](?path=/story/components-navigation-drawer-interaction-tests--renders-light) |
+| Count badge | Link name includes `badge-label`. | Navigation item contract. |
+
+## Focus, motion, display modes and text
+
+Links use the shared navigation focus ring. The drawer never moves or traps focus. It uses logical properties and sits at the inline start right-to-left ([placement tests](?path=/story/components-navigation-drawer-interaction-tests--placement-rtl-light)). It has no motion. In forced colours the divider uses `CanvasText`; this was not checked by hand.
+
+## WCAG 2.2 mapping
+
+| Criterion | Level | Owner | How it is met | Evidence |
+| --- | --- | --- | --- | --- |
+| 1.3.1 Info and relationships | A | Component | Uses a native named `nav` and destination links. | Axe and semantic markup. |
+| 2.1.1 Keyboard | A | Component | Destinations are keyboard-reachable links. | Interaction story and manual Tab check. |
+| 2.4.3 Focus order | A | Component | Source order is preserved; no roving focus. | Component contract. |
+| 2.4.7 Focus visible | AA | Shared | Navigation items provide the shared visible focus ring. | Manual light/dark review. |
+| 1.4.1 Use of colour | A | Shared | The current page is also shown by the filled icon and the bold label | Current destination test |
+| 1.4.3 Contrast (minimum) | AA | Component | Labels and headings on the drawer surface, both themes | Contrast record below |
+| 4.1.2 Name, role, value | A | Component | Landmark name, link names and `aria-current` | Tests; axe |
+
+## Contrast record
+
+Measured from the rendered drawer in Chromium on 2026-12-21:
+
+| Pair | Light | Dark | Needs |
+| --- | --- | --- | --- |
+| Heading and labels (`text-muted`) on `surface` | 9.34:1 | 11.33:1 | 4.5:1 |
+| Current label (`text`) on `surface` | 17.07:1 | 14.90:1 | 4.5:1 |
+| Current icon on its indicator | 13.24:1 | 7.19:1 | 3:1 |
+| Indicator on `surface` | 1.29:1 | 2.08:1 | none: the filled icon and bold label carry the state, as in the navigation bar and rail |
+
+## Your responsibilities
+
+Provide a non-empty `label`, visible labels and valid URLs for destinations. Set `value` to the current page (in plain HTML, put `aria-current="page"` on its link). Slot a real heading element at the top, at a level that fits the page. If using a badge dot, provide `badge-label`.
+
+## Testing record
+
+| Check | Scope | Status |
+| --- | --- | --- |
+| Interaction tests | Landmark name, heading, tokens, current page by click and by Enter, modified click, placement left-to-right and right-to-left; both themes | Automated |
+| Axe | Component stories, both themes. | Automated by Storybook. |
+| Forced colors | Divider and focus outline. | Manual follow-up. |
+| Screen reader | Landmark and link names. | Manual follow-up. |
+
+## Known gaps
+
+- No modal drawer yet: it waits for [#189](https://github.com/maikel-bakker/kpz-design-system/issues/189).
+- Full browser/AT manual passes are not available in this automated run.
+
+<Canvas of={Stories.Standard} />

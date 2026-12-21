@@ -1,0 +1,104 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './KpziNavigationDrawer.stories';
+
+<Meta of={Stories} />
+
+# Navigation drawer
+
+**Status:** the standard drawer is ready. The modal drawer follows once the shared modal surface ([#189](https://github.com/maikel-bakker/kpz-design-system/issues/189)) is settled.
+
+<Canvas of={Stories.Standard} />
+
+## When to use
+
+Use a drawer for more than seven top-level destinations or for a navigation set with sections. Use navigation bar or rail for three to seven destinations, and tabs for in-page sections.
+
+## Anatomy and content
+
+The drawer is a named `nav` with an optional heading at the top, a list of [`kpzi-navigation-item drawer`](?path=/docs/components-navigation--navigation) destinations, and optional dividers (`<hr>`) and section headings (`<h3>`) between them. Slot a real heading element for the top heading (`<h2 slot="heading">`) so screen reader users can find it in the headings list; the level is yours to fit the page. Give every destination a visible label and a meaningful `href`; add `badge` and `badge-label` when a count or new-item signal is useful.
+
+<Canvas of={Stories.Sections} />
+
+## Current page and behaviour
+
+The drawer sits in the layout at the inline start. Set `value` to the current page's destination: that destination gets `aria-current="page"`, its filled icon and the active indicator, as in the navigation bar and rail. A click on another destination sets `value` and fires `change`; the link still navigates, so routing stays with the app. A click with a modifier key or the middle button opens the link elsewhere and leaves `value` alone.
+
+Destinations remain ordinary links, so Tab moves through them in source order. The destination element's `drawer` prop applies the full-width row treatment without copying navigation styles.
+
+## Accessibility
+
+The component renders a named navigation landmark and reuses the navigation destination's link, current-page and badge-name semantics. Both themes use semantic tokens for the surface, labels, active destination and focus ring. The full evidence record is on the [Navigation drawer accessibility](?path=/docs/components-navigation-drawer-accessibility--docs) page.
+
+## HTML/CSS usage
+
+<Canvas of={Stories.HtmlCss} />
+
+```html
+<nav class="kpzi-navigation-drawer" aria-label="Main navigation">
+  <h2 class="kpzi-navigation-drawer__heading">Workspace</h2>
+  <div class="kpzi-navigation-drawer__list">
+    <a class="kpzi-navigation__item kpzi-navigation__item--drawer" href="/inbox" aria-current="page">
+      <span class="kpzi-navigation__indicator">…icon…</span>
+      <span class="kpzi-navigation__label">Inbox</span>
+    </a>
+  </div>
+</nav>
+```
+
+## Web Component
+
+```js
+import '@kpzi/design-system/navigation-drawer';
+```
+
+```html
+<kpzi-navigation-drawer label="Main navigation" value="home">
+  <h2 slot="heading">Workspace</h2>
+  <kpzi-navigation-item drawer value="home" href="/" label="Home" icon="home"></kpzi-navigation-item>
+  <kpzi-navigation-item drawer value="people" href="/people" label="People" icon="person"></kpzi-navigation-item>
+  <hr />
+  <h3>Support</h3>
+  <kpzi-navigation-item drawer value="help" href="/help" label="Help centre" icon="settings"></kpzi-navigation-item>
+</kpzi-navigation-drawer>
+```
+
+## React
+
+```jsx
+import { KpziNavigationDrawer } from '@kpzi/design-system/navigation-drawer/react';
+
+<KpziNavigationDrawer label="Main navigation" value={page} onChange={(e) => setPage(e.detail.value)}>
+  <h2 slot="heading">Workspace</h2>
+</KpziNavigationDrawer>;
+```
+
+## API
+
+| Attribute / property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | — | Accessible name for the navigation landmark. |
+| `value` | `string` | — | The current page's destination `value`. Empty: none is current. |
+
+Slots: default for destinations, dividers (`<hr>`) and section headings (`<h3>`); `heading` for a heading element at the top. CSS part: `navigation-drawer`. Event: `change`, with `{ value, item }` in `detail`, when a click changes `value`.
+
+## Light, dark and RTL
+
+<Canvas of={Stories.Themes} />
+
+<Canvas of={Stories.RightToLeft} />
+
+The component uses logical properties, so the inline-start placement and item alignment flip under RTL without a direction-specific stylesheet.
+
+## Known limitations
+
+- There is no modal drawer yet: on narrow screens use the navigation bar.
+
+## Open decisions
+
+- One modal surface for dialog, sheets and the modal drawer: [#189](https://github.com/maikel-bakker/kpz-design-system/issues/189). The modal drawer is built on it once settled.
+
+## Related
+
+- [Navigation](?path=/docs/components-navigation--navigation)
+- [Badge](?path=/docs/components-badge--badge)
+- [Shared modal surface decision #189](https://github.com/maikel-bakker/kpz-design-system/issues/189)

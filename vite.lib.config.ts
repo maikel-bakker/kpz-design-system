@@ -77,6 +77,8 @@ export default defineConfig({
         'tooltip-react': 'src/components/tooltip/react.tsx',
         navigation: 'src/components/navigation/index.ts',
         'navigation-react': 'src/components/navigation/react.tsx',
+        'navigation-drawer': 'src/components/navigation-drawer/index.ts',
+        'navigation-drawer-react': 'src/components/navigation-drawer/react.tsx',
         card: 'src/components/card/index.ts',
         'card-react': 'src/components/card/react.tsx',
         'segmented-button': 'src/components/segmented-button/index.ts',

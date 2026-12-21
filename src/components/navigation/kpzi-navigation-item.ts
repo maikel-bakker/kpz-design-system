@@ -1,4 +1,4 @@
-import { KpziElement, str } from '../../core';
+import { KpziElement, bool, str } from '../../core';
 import '../icon';
 import { badgeStyles } from '../badge/kpzi-badge.css';
 import { navigationHostStyles, navigationStyles } from './kpzi-navigation.css';
@@ -18,6 +18,8 @@ export const navigationItemProps = {
   badge: str(),
   /** What the badge means, added to the link's name: "3 new". Required for a `dot`. */
   badgeLabel: str(),
+  /** Uses the full-width horizontal destination treatment inside a navigation drawer. */
+  drawer: bool(),
 };
 
 let warnedMissingLabel = false;
@@ -97,6 +99,7 @@ export class KpziNavigationItem extends KpziElement({
   }
 
   protected override update(): void {
+    this.#link.className = `kpzi-navigation__item${this.drawer ? ' kpzi-navigation__item--drawer' : ''}`;
     if (this.href) this.#link.href = this.href;
     else this.#link.removeAttribute('href');
     if (this.#active) this.#link.setAttribute('aria-current', 'page');
