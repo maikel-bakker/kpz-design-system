@@ -1,0 +1,155 @@
+.kpzi-segmented-button {
+  display: inline-flex;
+  box-sizing: border-box;
+  min-block-size: var(--kpzi-segmented-button-height);
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: var(--kpzi-border-width-thin) solid var(--kpzi-segmented-button-border);
+  border-radius: var(--kpzi-segmented-button-radius);
+  background: var(--kpzi-color-transparent);
+  color: var(--kpzi-segmented-button-text);
+  font: var(--kpzi-segmented-button-label);
+}
+
+.kpzi-segmented-button__segment {
+  position: relative;
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-block-size: var(--kpzi-segmented-button-min-target-size);
+  min-inline-size: 0;
+  padding-block: 0;
+  padding-inline: var(--kpzi-segmented-button-padding-inline);
+  border: 0;
+  border-inline-start: var(--kpzi-border-width-thin) solid var(--kpzi-segmented-button-border);
+  background: var(--kpzi-color-transparent);
+  color: var(--kpzi-segmented-button-text);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kpzi-segmented-button__segment:first-child {
+  border-inline-start: 0;
+}
+
+.kpzi-segmented-button__segment::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: var(--kpzi-color-transparent);
+  pointer-events: none;
+}
+
+.kpzi-segmented-button__segment:hover:not(:disabled)::before {
+  background: color-mix(
+    in sRGB,
+    var(--kpzi-segmented-button-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
+.kpzi-segmented-button__segment:active:not(:disabled)::before {
+  background: color-mix(
+    in sRGB,
+    var(--kpzi-segmented-button-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
+    transparent
+  );
+}
+
+.kpzi-segmented-button__segment:focus-visible {
+  z-index: 1;
+  outline: var(--kpzi-segmented-button-focus-ring-width) solid
+    var(--kpzi-segmented-button-focus-ring-color);
+  outline-offset: calc(var(--kpzi-segmented-button-focus-ring-width) * -1);
+}
+
+.kpzi-segmented-button__segment[aria-checked='true'] {
+  border-color: var(--kpzi-segmented-button-border-selected);
+  background: var(--kpzi-segmented-button-selected);
+  color: var(--kpzi-segmented-button-text-selected);
+}
+
+.kpzi-segmented-button__segment[aria-disabled='true'],
+.kpzi-segmented-button__segment:disabled {
+  border-color: var(--kpzi-segmented-button-border-disabled);
+  color: var(--kpzi-segmented-button-text-disabled);
+  cursor: default;
+}
+
+.kpzi-segmented-button__input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+}
+
+.kpzi-segmented-button__label,
+.kpzi-segmented-button__icon,
+.kpzi-segmented-button__check {
+  position: relative;
+  z-index: 1;
+}
+
+.kpzi-segmented-button__label {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.kpzi-segmented-button__icon,
+.kpzi-segmented-button__check {
+  display: inline-flex;
+  flex: none;
+  margin-inline-end: var(--kpzi-segmented-button-gap);
+}
+
+.kpzi-segmented-button__check[hidden],
+.kpzi-segmented-button__icon[hidden] {
+  display: none;
+}
+
+.kpzi-segmented-button__legend {
+  margin-block-end: var(--kpzi-space-2);
+  color: var(--kpzi-color-text);
+  font: var(--kpzi-type-label);
+}
+
+.kpzi-segmented-button__legend--hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .kpzi-segmented-button,
+  .kpzi-segmented-button__segment {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+
+  .kpzi-segmented-button__segment[aria-checked='true'] {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .kpzi-segmented-button__segment[aria-disabled='true'],
+  .kpzi-segmented-button__segment:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .kpzi-segmented-button__segment:focus-visible {
+    outline-color: Highlight;
+  }
+}

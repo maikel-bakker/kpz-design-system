@@ -198,6 +198,14 @@
       "types": "./dist/types/components/card/react.d.ts",
       "default": "./dist/card-react.js"
     },
+    "./segmented-button": {
+      "types": "./dist/types/components/segmented-button/index.d.ts",
+      "default": "./dist/segmented-button.js"
+    },
+    "./segmented-button/react": {
+      "types": "./dist/types/components/segmented-button/react.d.ts",
+      "default": "./dist/segmented-button-react.js"
+    },
     "./list": {
       "types": "./dist/types/components/list/index.d.ts",
       "default": "./dist/list.js"
@@ -272,6 +280,8 @@
     "./dist/navigation-react.js",
     "./dist/card.js",
     "./dist/card-react.js",
+    "./dist/segmented-button.js",
+    "./dist/segmented-button-react.js",
     "./dist/list.js",
     "./dist/list-react.js",
     "./dist/list-item.js",
