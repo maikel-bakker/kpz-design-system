@@ -31,14 +31,24 @@ Continuous sliders use the default `step=1`; discrete sliders set a larger step 
 
 ## Behaviour
 
-Arrow keys change by `step`; Page Up and Page Down change by 10% of the range; Home and End go to
-the minimum and maximum. In RTL, Arrow Left increases and Arrow Right decreases. Each thumb is a
-native range control, so pointer clicks and keyboard input work without custom event simulation.
+Arrow keys change by `step`: Arrow Up and Arrow Right increase, and right-to-left Arrow Left
+increases instead (normalised across Chromium, Firefox and WebKit). Page Up and Page Down change by
+10% of the range; Home and End go to the minimum and maximum. A press on the track moves the value
+there, so dragging is never the only way; in range mode it moves the nearest thumb, and the thumbs
+can't cross. `input` fires while the value moves and `change` when it is committed, once each, from
+the host. With `labeled`, the value shows above a thumb while it has keyboard focus or is pressed.
 
 ## HTML/CSS usage
 
-The standalone layer styles one native range input. JavaScript authors set `--kpzi-slider-value`
-on the track when they want an active fill; the control remains usable without the fill.
+The standalone layer styles one native range input. Set `--kpzi-slider-value` on the track (the
+value as a percentage of the scale) for the active track, and update it on `input`; without it the
+slider still works, with no active track. The active track uses logical insets, so it flips
+right-to-left on its own. Optional parts: a value label right after the input
+(`<span class="kpzi-slider__value" aria-hidden="true"><span class="kpzi-slider__value-text">40</span></span>`,
+with `--kpzi-slider-value` on it) and tick marks
+(`<span class="kpzi-slider__ticks"><span class="kpzi-slider__tick" style="--kpzi-slider-tick: 50%"></span></span>`,
+`kpzi-slider__tick--active` on the active track). Range mode is Web Component only
+([#202](https://github.com/maikel-bakker/kpz-design-system/issues/202)).
 
 <Canvas of={SliderStories.HtmlCss} />
 
@@ -59,7 +69,8 @@ import '@kpzi/design-system/slider';
 
 ```html
 <kpzi-slider label="Volume" value="40" min="0" max="100"></kpzi-slider>
-<kpzi-slider label="Price" range value-start="20" value-end="80"></kpzi-slider>
+<kpzi-slider label="Price" label-start="Minimum price" label-end="Maximum price"
+  range value-start="20" value-end="80" value-text-start="€20" value-text-end="€80"></kpzi-slider>
 ```
 
 ## React usage
@@ -79,9 +90,11 @@ import { KpziSlider } from '@kpzi/design-system/slider/react';
 | `value-start`, `value-end` | number | `0`, `100` | Range-thumb values. |
 | `range` | boolean | `false` | Enables two thumbs. |
 | `min`, `max`, `step` | number | `0`, `100`, `1` | Scale and increment. |
-| `ticks` | boolean | `false` | Adds native tick marks for each step. |
-| `labeled` | boolean | `false` | Shows the current value while focused. |
-| `value-text` | string | `""` | Optional `aria-valuetext`. |
+| `ticks` | boolean | `false` | A tick mark at each step (up to 100 steps). |
+| `labeled` | boolean | `false` | Shows the value above a thumb while it is focused or pressed. |
+| `value-text` | string | `""` | `aria-valuetext` when the number alone isn't meaningful ("40 percent"). |
+| `value-text-start`, `value-text-end` | string | `""` | Range: each thumb's `aria-valuetext` ("€20", "€80"). |
+| `label-start`, `label-end` | string | `Minimum <label>`, `Maximum <label>` | Range: each thumb's name. Set them in the page's language. |
 | `name` | string | `""` | Form name. Range submits two values under this name; see decision [#201](https://github.com/maikel-bakker/kpz-design-system/issues/201). |
 | `disabled`, `required`, `helper`, `error` | boolean/string | — | Form and validation states. |
 
@@ -95,9 +108,11 @@ Focus is visible, forced-colours rules use system colours, and keyboard behavior
 and RTL in both themes. See the full [Slider accessibility](?path=/docs/components-slider-accessibility--docs)
 record.
 
-## Light and dark
+## Light, dark and right-to-left
 
 <Canvas of={SliderStories.Themes} />
+
+<Canvas of={SliderStories.RightToLeft} />
 
 ## Open decisions
 

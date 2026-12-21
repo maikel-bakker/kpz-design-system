@@ -59,14 +59,17 @@ const keyboard = (direction: KpziDirection): Story => ({
       await expect(slider.value).toBe(direction === 'rtl' ? 30 : 50);
       await slider.press('{ArrowLeft}');
       await expect(slider.value).toBe(40);
-      await expect(args.onInput).toHaveBeenCalled();
     });
-    await step('Home and End use range boundary semantics', async () => {
+    await step('Each key fires input and change once, with the new value', async () => {
+      await expect(args.onInput).toHaveBeenCalledTimes(2);
+      await expect(args.onChange).toHaveBeenCalledTimes(2);
+      await expect(args.onChange).toHaveBeenLastCalledWith(40);
+    });
+    await step('Home and End go to the ends of the scale', async () => {
       await slider.press('{Home}');
       await expect(slider.value).toBe(0);
       await slider.press('{End}');
       await expect(slider.value).toBe(100);
-      await expect(args.onChange).toHaveBeenCalled();
     });
   },
 });
@@ -76,53 +79,122 @@ export const KeyboardDark = inTheme('dark', inDirection('ltr', keyboard('ltr')))
 export const KeyboardRtlLight = inTheme('light', inDirection('rtl', keyboard('rtl')));
 export const KeyboardRtlDark = inTheme('dark', inDirection('rtl', keyboard('rtl')));
 
+const fill = (direction: KpziDirection): Story => ({
+  render: () => (
+    <div style={{ inlineSize: '320px' }}>
+      <kpzi-slider label="Volume" value={25} labeled />
+    </div>
+  ),
+  play: async ({ canvasElement, userEvent, step }) => {
+    const slider = KpziSliderObject.get(canvasElement, 'Volume', { user: userEvent });
+    await step(
+      `The active track runs from the inline start to the thumb (${direction})`,
+      async () => {
+        await expect(slider.isRtl).toBe(direction === 'rtl');
+        const { start, end } = slider.activeTrack;
+        await expect(start).toBe(0);
+        await expect(Math.abs(end - slider.thumbCentre())).toBeLessThanOrEqual(3);
+      },
+    );
+    await step('The value label shows while the thumb is focused, centred over it', async () => {
+      await expect(slider.valueLabelVisible()).toBe(false);
+      await slider.press('{ArrowUp}');
+      await expect(slider.valueLabelVisible()).toBe(true);
+      await expect(slider.valueLabel()).toBe('26');
+      await expect(Math.abs(slider.valueLabelOffset())).toBeLessThanOrEqual(3);
+    });
+  },
+});
+
+export const FillLight = inTheme('light', inDirection('ltr', fill('ltr')));
+export const FillDark = inTheme('dark', inDirection('ltr', fill('ltr')));
+export const FillRtlLight = inTheme('light', inDirection('rtl', fill('rtl')));
+export const FillRtlDark = inTheme('dark', inDirection('rtl', fill('rtl')));
+
 const discrete: Story = {
   render: () => (
     <kpzi-slider label="Brightness" value={50} min={0} max={100} step={25} ticks labeled />
   ),
   play: async ({ canvasElement, userEvent, step }) => {
     const slider = KpziSliderObject.get(canvasElement, 'Brightness', { user: userEvent });
-    await step('Discrete values snap to the configured step', async () => {
+    await step('A tick at each step, marked active up to the value', async () => {
+      await expect(slider.ticks).toEqual({ count: 5, active: 3 });
+    });
+    await step('Discrete values snap to the step', async () => {
       await slider.press('{ArrowRight}');
       await expect(slider.value).toBe(75);
-      await expect(slider.valueLabelHidden).toBe(false);
+      await expect(slider.ticks).toEqual({ count: 5, active: 4 });
+      await expect(slider.valueLabelVisible()).toBe(true);
     });
   },
 };
 export const DiscreteLight = inTheme('light', discrete);
 export const DiscreteDark = inTheme('dark', discrete);
 
-const range: Story = {
-  render: () => (
-    <kpzi-slider label="Price" range value-start={20} value-end={80} min={0} max={100} step={10} />
+const range = (direction: KpziDirection): Story => ({
+  render: ({ onChange }) => (
+    <div style={{ inlineSize: '320px' }}>
+      <kpzi-slider
+        label="Price"
+        label-start="Minimum price"
+        label-end="Maximum price"
+        value-text-start="€20"
+        value-text-end="€80"
+        range
+        value-start={20}
+        value-end={80}
+        min={0}
+        max={100}
+        step={10}
+        onChange={(event) => onChange(event.currentTarget.valueEnd)}
+      />
+    </div>
   ),
-  play: async ({ canvasElement, userEvent, step }) => {
-    const slider = KpziSliderObject.get(canvasElement, 'Price minimum', { user: userEvent });
-    await step('Range mode gives each thumb its own accessible name', async () => {
+  play: async ({ args, canvasElement, userEvent, step }) => {
+    const slider = KpziSliderObject.get(canvasElement, 'Minimum price', { user: userEvent });
+    await step('Each thumb has its own name and value text', async () => {
       await expect(slider.values).toEqual([20, 80]);
-      await expect(slider.inputs[1].getAttribute('aria-label')).toBe('Price maximum');
+      await expect(slider.inputs[1].getAttribute('aria-label')).toBe('Maximum price');
+      await expect(slider.inputs.map((input) => input.getAttribute('aria-valuetext'))).toEqual([
+        '€20',
+        '€80',
+      ]);
+    });
+    await step(`The active track spans the two thumbs (${direction})`, async () => {
+      const { start, end } = slider.activeTrack;
+      await expect(Math.abs(start - slider.thumbCentre(0))).toBeLessThanOrEqual(3);
+      await expect(Math.abs(end - slider.thumbCentre(1))).toBeLessThanOrEqual(3);
+    });
+    await step('Pressing the track moves the nearest thumb there', async () => {
+      await slider.pressTrackAt(0.02);
+      await expect(slider.values).toEqual([0, 80]);
+      await slider.pressTrackAt(0.98);
+      await expect(slider.values).toEqual([0, 100]);
+      await expect(args.onChange).toHaveBeenLastCalledWith(100);
     });
     await step('Thumbs cannot cross', async () => {
       await slider.press('{End}');
-      await expect(slider.values).toEqual([80, 80]);
+      await expect(slider.values).toEqual([100, 100]);
     });
   },
-};
-export const RangeLight = inTheme('light', range);
-export const RangeDark = inTheme('dark', range);
+});
+export const RangeLight = inTheme('light', inDirection('ltr', range('ltr')));
+export const RangeDark = inTheme('dark', inDirection('ltr', range('ltr')));
+export const RangeRtlLight = inTheme('light', inDirection('rtl', range('rtl')));
+export const RangeRtlDark = inTheme('dark', inDirection('rtl', range('rtl')));
 
 const form: Story = {
   render: () => (
     <form>
       <kpzi-slider label="Volume" name="volume" value={40} />
-      <button type="reset">Reset</button>
     </form>
   ),
   play: async ({ canvasElement, userEvent, step }) => {
     const slider = KpziSliderObject.get(canvasElement, 'Volume', { user: userEvent });
     await slider.press('{End}');
+    await expect(slider.value).toBe(100);
     await step('Reset restores the initial value', async () => {
-      await userEvent.click(canvasElement.querySelector('button')!);
+      slider.resetForm();
       await expect(slider.value).toBe(40);
     });
   },

@@ -5,20 +5,21 @@ import * as SliderStories from './KpziSlider.stories';
 
 # Slider accessibility
 
-**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-20, automated interaction and axe coverage in
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-21, automated interaction and axe coverage in
 Chromium, Firefox and WebKit, light/dark themes, and LTR/RTL keyboard behavior.
 
 ## Summary
 
 - **Role:** native `slider` from `input[type=range]`.
-- **Name:** the visible `label` property; range mode adds “minimum” and “maximum” to distinguish thumbs.
+- **Name:** the visible `label` property; in range mode each thumb has its own name (`label-start`, `label-end`; default “Minimum …”, “Maximum …”).
 - **States:** min, max, step, current value, disabled, required and invalid are exposed by the native input.
-- **Announcements:** `value-text` is forwarded as `aria-valuetext` when the numeric value needs context.
+- **Announcements:** `value-text` (range: `value-text-start`, `value-text-end`) is forwarded as `aria-valuetext` when the number needs context. The visible value label is `aria-hidden`.
 
 ## Keyboard
 
 | Key | Result | Evidence |
 | --- | --- | --- |
+| Arrow Up/Down | Changes by `step` in both directions | [fill tests](?path=/story/components-slider-interaction-tests--fill-rtl-light) |
 | Arrow Left/Right | Changes by `step`; direction reverses in RTL | [keyboard tests](?path=/story/components-slider-interaction-tests--keyboard-rtl-light) |
 | Page Up/Page Down | Changes by 10% of the range | [keyboard tests](?path=/story/components-slider-interaction-tests--keyboard-light) |
 | Home/End | Moves to min/max | [keyboard tests](?path=/story/components-slider-interaction-tests--keyboard-light) |
@@ -30,13 +31,14 @@ Chromium, Firefox and WebKit, light/dark themes, and LTR/RTL keyboard behavior.
 | --- | --- | --- |
 | Single slider | Named slider with min, max, step and value | axe on all stories; interaction tests |
 | Range slider | Two named sliders: minimum and maximum | [range tests](?path=/story/components-slider-interaction-tests--range-light) |
-| Custom units | `aria-valuetext` from `value-text` | Manual |
+| Custom units | `aria-valuetext` per thumb | [range tests](?path=/story/components-slider-interaction-tests--range-light) |
 | Disabled/error | Native disabled and `aria-invalid`/description state | axe and form stories |
 
 ## Focus
 
-Focus delegates to the native thumb. The thumb receives the KPZI focus ring, remains visible in
-both themes, and is not focusable while disabled.
+Focus delegates to the native thumb. The thumb gets the KPZI focus ring, written once per engine
+(`::-webkit-slider-thumb`, `::-moz-range-thumb`), so it shows in Chromium, Firefox and WebKit; it is
+not focusable while disabled.
 
 ## Motion, display modes and text
 
@@ -52,17 +54,20 @@ and long labels through wrapping. Review high zoom and unusual writing systems m
 | 1.4.3 Contrast | AA | Component | Semantic tokens for track, thumb and value label | Contrast record below |
 | 2.1.1 Keyboard | A | Component | Native range keyboard behavior, including RTL | Interaction tests |
 | 2.4.7 Focus visible | AA | Component | Focus ring on each thumb | Manual; axe |
-| 2.5.7 Dragging movements | AA | Component | Track click changes the value; dragging is not required | Manual |
-| 2.5.8 Target size | AA | Component | Thumb hit target is at least 24px | Manual; rendered geometry |
+| 2.5.7 Dragging movements | AA | Component | A press on the track moves the (nearest) thumb there; arrow keys | [range tests](?path=/story/components-slider-interaction-tests--range-light) |
+| 2.5.8 Target size | AA | Component | A single slider's whole 44px-tall track is the target. A range thumb is 4 × 44px, and the track around it moves the nearest thumb, an equivalent target | Rendered geometry |
 | 4.1.2 Name, role, value | A | Component | Native input exposes all slider values | axe; interaction tests |
 
 ## Contrast record
 
 | Pair | Light | Dark | Requirement |
-| --- | --- | --- | --- |
-| Thumb/active track against canvas | Semantic `action` | Semantic `action` dark value | 3:1 |
-| Inactive track against canvas | Semantic `action-subtle` | Semantic `action-subtle` dark value | 3:1 |
-| Value label text/background | `text-inverse` / `surface-inverse` | dark values | 4.5:1 |
+| --- | ---: | ---: | --- |
+| Thumb and active track (`action`) vs `canvas` / `surface-raised` | 6.28 / 5.60:1 | 10.91 / 9.56:1 | 3:1 pass |
+| Thumb and active track (`action`) vs inactive track (`action-subtle`) | 4.98:1 | 5.45:1 | 3:1 pass |
+| Ticks on the active track (`on-action` on `action`) | 6.44:1 | 7.71:1 | 3:1 pass |
+| Ticks on the inactive track (`action` on `action-subtle`) | 4.98:1 | 5.45:1 | 3:1 pass |
+| Value label (`text-inverse` on `surface-inverse`) | 11.65:1 | 10.17:1 | 4.5:1 pass |
+| Inactive track (`action-subtle`) vs `canvas` | 1.26:1 | 2.00:1 | Below 3:1 by design (M3): the thumb and active track carry the value |
 
 ## Your responsibilities
 

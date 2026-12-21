@@ -75,12 +75,59 @@ export class KpziSliderObject extends KpziComponentObject<KpziSlider> {
     if (!track) throw new Error('<kpzi-slider> rendered no track.');
     return track;
   }
-  get activeTrackWidth(): number {
-    return this.renderedTrack.getBoundingClientRect().width;
+  /** Whether the track runs right-to-left. */
+  get isRtl(): boolean {
+    return getComputedStyle(this.renderedTrack).direction === 'rtl';
   }
-  get valueLabelHidden(): boolean {
-    return Boolean(this.shadow.querySelector<HTMLElement>('.kpzi-slider__value')?.hidden ?? true);
+
+  /** The active track's start and end, in px from the track's inline-start edge. */
+  get activeTrack(): { start: number; end: number } {
+    const after = getComputedStyle(this.renderedTrack, '::after');
+    const start = parseFloat(after.insetInlineStart);
+    return { start, end: start + parseFloat(after.inlineSize) };
   }
+
+  /** The centre of thumb `index`, in px from the track's inline-start edge. */
+  thumbCentre(index = 0): number {
+    const input = this.inputs[index];
+    const width = this.renderedTrack.getBoundingClientRect().width;
+    const thumb =
+      parseFloat(getComputedStyle(this.host).getPropertyValue('--kpzi-slider-thumb-width')) || 4;
+    const fraction =
+      (input.valueAsNumber - Number(input.min)) / (Number(input.max) - Number(input.min));
+    return thumb / 2 + fraction * (width - thumb);
+  }
+
+  /** Tick marks drawn, and how many of them sit on the active track. */
+  get ticks(): { count: number; active: number } {
+    return {
+      count: this.shadow.querySelectorAll('.kpzi-slider__tick').length,
+      active: this.shadow.querySelectorAll('.kpzi-slider__tick--active').length,
+    };
+  }
+
+  /** Whether thumb `index`'s value label is shown. */
+  valueLabelVisible(index = 0): boolean {
+    const label = this.shadow.querySelectorAll<HTMLElement>('.kpzi-slider__value')[index];
+    return Boolean(label) && getComputedStyle(label).visibility === 'visible';
+  }
+
+  /** The text of thumb `index`'s value label. */
+  valueLabel(index = 0): string {
+    return normaliseText(this.shadow.querySelectorAll('.kpzi-slider__value')[index]?.textContent);
+  }
+
+  /** The value label's centre relative to its thumb's centre, in px (0 when centred). */
+  valueLabelOffset(index = 0): number {
+    const labels = this.shadow.querySelectorAll('.kpzi-slider__value-text');
+    const label = labels[index]?.getBoundingClientRect();
+    const track = this.renderedTrack.getBoundingClientRect();
+    if (!label) return Number.NaN;
+    const centre = label.left + label.width / 2;
+    const fromStart = this.isRtl ? track.right - centre : centre - track.left;
+    return fromStart - this.thumbCentre(index);
+  }
+
   protected override get focusTarget(): Element {
     return this.input;
   }
@@ -95,5 +142,23 @@ export class KpziSliderObject extends KpziComponentObject<KpziSlider> {
   }
   async click(): Promise<void> {
     await this.user.click(this.input);
+  }
+
+  /** Presses the track at `fraction` (0 to 1) of the scale, measured from the inline start. */
+  async pressTrackAt(fraction: number): Promise<void> {
+    const track = this.renderedTrack;
+    const rect = track.getBoundingClientRect();
+    const offset = fraction * rect.width;
+    const clientX = this.isRtl ? rect.right - offset : rect.left + offset;
+    await this.user.pointer({
+      keys: '[MouseLeft]',
+      target: track,
+      coords: { clientX, clientY: rect.top + rect.height / 2 },
+    });
+  }
+
+  /** Resets the slider's form. */
+  resetForm(): void {
+    this.host.form?.reset();
   }
 }

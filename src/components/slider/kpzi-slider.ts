@@ -23,8 +23,16 @@ export const sliderProps = {
   ticks: bool(),
   /** Shows a value label while a thumb is focused. */
   labeled: bool(),
-  /** Human-readable value announced by assistive technology. */
+  /** `aria-valuetext` of a single slider, when the number alone isn't meaningful ("40 percent"). */
   valueText: str(),
+  /** Range mode: `aria-valuetext` of the start thumb ("€20"). */
+  valueTextStart: str(),
+  /** Range mode: `aria-valuetext` of the end thumb ("€80"). */
+  valueTextEnd: str(),
+  /** Range mode: the start thumb's name. Default "Minimum <label>". */
+  labelStart: str(),
+  /** Range mode: the end thumb's name. Default "Maximum <label>". */
+  labelEnd: str(),
   /** Form field name. */
   name: str(),
   /** Disables the control, including through a disabled fieldset. */
@@ -68,6 +76,7 @@ export class KpziSlider extends KpziElement({
   readonly #form: FormControlController;
   readonly #inputs: HTMLInputElement[] = [];
   readonly #values: HTMLSpanElement[] = [];
+  readonly #ticks: HTMLSpanElement;
   #defaultValue: number | undefined;
   #defaultStart: number | undefined;
   #defaultEnd: number | undefined;
@@ -90,6 +99,12 @@ export class KpziSlider extends KpziElement({
     const error = document.createElement('div');
     error.className = 'kpzi-slider__error';
     error.setAttribute('part', 'error');
+    const ticks = document.createElement('span');
+    ticks.className = 'kpzi-slider__ticks';
+    ticks.setAttribute('aria-hidden', 'true');
+    track.append(ticks);
+    track.addEventListener('pointerdown', this.#onTrackPointerDown);
+    this.#ticks = ticks;
     field.append(label, track, helper, error);
     this.renderRoot.append(field);
     this.#field = field;
@@ -114,6 +129,12 @@ export class KpziSlider extends KpziElement({
     input.id = `slider-${index}`;
     input.addEventListener('input', () => this.#syncFromInput(input));
     input.addEventListener('keydown', this.#onKeyDown);
+    // The form controller re-dispatches `change` (which doesn't cross the shadow boundary) from the
+    // first input; the end thumb's is re-dispatched here.
+    if (index > 0)
+      input.addEventListener('change', () =>
+        this.dispatchEvent(new Event('change', { bubbles: true })),
+      );
     this.#inputs.push(input);
     this.#track.append(input);
     return input;
@@ -122,10 +143,12 @@ export class KpziSlider extends KpziElement({
   #makeValue(): HTMLSpanElement {
     const value = document.createElement('span');
     value.className = 'kpzi-slider__value';
-    value.setAttribute('part', 'value');
     value.setAttribute('aria-hidden', 'true');
+    const text = document.createElement('span');
+    text.className = 'kpzi-slider__value-text';
+    text.setAttribute('part', 'value');
+    value.append(text);
     this.#values.push(value);
-    this.#track.append(value);
     return value;
   }
 
@@ -213,6 +236,12 @@ export class KpziSlider extends KpziElement({
     while (this.#inputs.length > (range ? 2 : 1)) this.#inputs.pop()?.remove();
     while (this.#values.length < (range ? 2 : 1)) this.#makeValue();
     while (this.#values.length > (range ? 2 : 1)) this.#values.pop()?.remove();
+    // Each value label follows its input: the CSS shows it while that input is focused or pressed.
+    this.#inputs.forEach((input, index) => {
+      const value = this.#values[index];
+      if (this.labeled) input.after(value);
+      else value.remove();
+    });
 
     this.#field.className = `kpzi-slider${range ? ' kpzi-slider--range' : ''}`;
     this.#label.textContent = this.label;
@@ -229,46 +258,91 @@ export class KpziSlider extends KpziElement({
       input.name = range ? '' : this.name;
       input.setAttribute(
         'aria-label',
-        range ? `${this.label} ${index === 0 ? 'minimum' : 'maximum'}` : this.label,
+        range
+          ? index === 0
+            ? this.labelStart || `Minimum ${this.label}`
+            : this.labelEnd || `Maximum ${this.label}`
+          : this.label,
       );
-      if (this.valueText) input.setAttribute('aria-valuetext', this.valueText);
+      const valueText = range
+        ? index === 0
+          ? this.valueTextStart
+          : this.valueTextEnd
+        : this.valueText;
+      if (valueText) input.setAttribute('aria-valuetext', valueText);
       else input.removeAttribute('aria-valuetext');
       const percent = max === min ? 0 : ((value - min) / (max - min)) * 100;
       input.style.setProperty('--kpzi-slider-value', `${percent}%`);
-      if (this.ticks) input.setAttribute('list', `kpzi-slider-ticks-${this.localName}`);
-      else input.removeAttribute('list');
-      this.#values[index].textContent = String(value);
-      this.#values[index].hidden = !this.labeled;
-      this.#values[index].style.setProperty('--kpzi-slider-value', `${percent}%`);
+      const label = this.#values[index];
+      label.firstElementChild!.textContent = String(value);
+      label.style.setProperty('--kpzi-slider-value', `${percent}%`);
     });
     const startPercent = max === min ? 0 : ((start - min) / (max - min)) * 100;
     const endPercent = max === min ? 100 : ((end - min) / (max - min)) * 100;
-    this.#track.style.setProperty(
-      '--kpzi-slider-value',
-      `${max === min ? 0 : ((current - min) / (max - min)) * 100}%`,
-    );
+    const currentPercent = max === min ? 0 : ((current - min) / (max - min)) * 100;
+    this.#track.style.setProperty('--kpzi-slider-value', `${currentPercent}%`);
     this.#track.style.setProperty('--kpzi-slider-start', `${startPercent}%`);
     this.#track.style.setProperty('--kpzi-slider-end', `${endPercent}%`);
-    if (this.ticks) {
-      let list = this.renderRoot.querySelector<HTMLDataListElement>('datalist');
-      if (!list) {
-        list = document.createElement('datalist');
-        this.renderRoot.append(list);
-      }
-      list.id = `kpzi-slider-ticks-${this.localName}`;
-      list.replaceChildren();
-      for (let tick = min; tick <= max; tick += step) {
-        const option = document.createElement('option');
-        option.value = String(tick);
-        list.append(option);
-      }
-    } else this.renderRoot.querySelector('datalist')?.remove();
+    this.#renderTicks(
+      min,
+      max,
+      step,
+      range ? startPercent : 0,
+      range ? endPercent : currentPercent,
+    );
     this.#form.setFormValue(
       range ? this.#rangeFormValue(start, end) : this.name ? String(current) : null,
       range ? `${start},${end}` : String(current),
     );
     this.#form.sync({ helper: this.helper, error: this.error });
   }
+
+  /** Tick marks at each step (at most 101 of them), marked active inside the active track. */
+  #renderTicks(min: number, max: number, step: number, from: number, to: number): void {
+    const count = Math.floor((max - min) / step);
+    if (!this.ticks || count < 1 || count > 100) {
+      this.#ticks.replaceChildren();
+      return;
+    }
+    const ticks: HTMLSpanElement[] = [];
+    for (let index = 0; index <= count; index++) {
+      const percent = ((index * step) / (max - min)) * 100;
+      const tick = document.createElement('span');
+      tick.className = 'kpzi-slider__tick';
+      tick.classList.toggle('kpzi-slider__tick--active', percent >= from && percent <= to);
+      tick.style.setProperty('--kpzi-slider-tick', `${percent}%`);
+      ticks.push(tick);
+    }
+    this.#ticks.replaceChildren(...ticks);
+  }
+
+  /**
+   * Range mode: the inputs take the pointer only on their thumbs, so a press on the track lands
+   * here. Move the nearest thumb to that point (WCAG 2.5.7: dragging is never the only way).
+   */
+  #onTrackPointerDown = (event: PointerEvent): void => {
+    if (!this.range || this.#form.isDisabled || event.target !== this.#track) return;
+    const min = Math.min(this.min, this.max);
+    const max = Math.max(this.min, this.max);
+    const step = this.step > 0 ? this.step : 1;
+    const rect = this.#track.getBoundingClientRect();
+    const rtl = getComputedStyle(this.#track).direction === 'rtl';
+    const fraction = Math.min(
+      Math.max((rtl ? rect.right - event.clientX : event.clientX - rect.left) / rect.width, 0),
+      1,
+    );
+    const value = Math.min(max, min + Math.round((fraction * (max - min)) / step) * step);
+    const [start, end] = [this.valueStart, this.valueEnd];
+    const index =
+      Math.abs(value - start) < Math.abs(value - end) || (value < start && start === end) ? 0 : 1;
+    const input = this.#inputs[index];
+    event.preventDefault();
+    input.focus();
+    if (input.valueAsNumber === value) return;
+    input.value = String(value);
+    input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  };
 
   #rangeFormValue(start: number, end: number): FormData | null {
     if (!this.name) return null;
@@ -292,7 +366,21 @@ export class KpziSlider extends KpziElement({
   #onKeyDown = (event: KeyboardEvent): void => {
     const input = event.currentTarget as HTMLInputElement;
     const key = event.key;
-    if (!['ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End'].includes(key)) return;
+    // Normalised across engines: Up/Down step in every direction (not all engines handle them on a
+    // horizontal range), Left/Right follow the writing direction.
+    if (
+      ![
+        'ArrowLeft',
+        'ArrowRight',
+        'ArrowUp',
+        'ArrowDown',
+        'PageUp',
+        'PageDown',
+        'Home',
+        'End',
+      ].includes(key)
+    )
+      return;
     const min = Math.min(this.min, this.max);
     const max = Math.max(this.min, this.max);
     const step = this.step > 0 ? this.step : 1;
@@ -303,13 +391,16 @@ export class KpziSlider extends KpziElement({
     else if (key === 'End') value = max;
     else if (key === 'PageUp') value += page;
     else if (key === 'PageDown') value -= page;
+    else if (key === 'ArrowUp') value += step;
+    else if (key === 'ArrowDown') value -= step;
     else value += (rtl ? key === 'ArrowLeft' : key === 'ArrowRight') ? step : -step;
     value = Math.min(Math.max(value, min), max);
     if (value === input.valueAsNumber) return;
     event.preventDefault();
     input.value = String(value);
     input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
-    input.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+    // Not composed, like a native `change`: it is re-dispatched once from the host.
+    input.dispatchEvent(new Event('change', { bubbles: true }));
   };
 }
 
