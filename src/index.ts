@@ -4,6 +4,7 @@
 export * from './components/button';
 export * from './components/checkbox';
 export * from './components/dialog';
+export * from './components/sheet';
 export * from './components/snackbar';
 export * from './components/icon';
 export * from './components/icon-button';
