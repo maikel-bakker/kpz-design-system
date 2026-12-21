@@ -503,6 +503,18 @@
     --kpzi-chip-transition-easing: var(--kpzi-motion-easing-standard);
     --kpzi-chip-set-gap: var(--kpzi-space-2);
 
+    /* Badge. Component tokens alias semantic tokens only. */
+    --kpzi-badge-dot-size: 6px;
+    --kpzi-badge-min-height: 16px;
+    --kpzi-badge-padding-inline: var(--kpzi-space-2);
+    --kpzi-badge-radius: var(--kpzi-radius-pill);
+    --kpzi-badge-label: var(--kpzi-type-label-sm);
+    --kpzi-badge-background: var(--kpzi-color-danger);
+    --kpzi-badge-text: var(--kpzi-color-on-danger);
+    --kpzi-badge-offset: 6px;
+    --kpzi-badge-overlap: 12px;
+    --kpzi-badge-dot-offset: 2px;
+
     /* Button. Component tokens alias semantic tokens only. */
     --kpzi-button-gap: var(--kpzi-space-2);
     --kpzi-button-radius: var(--kpzi-radius-pill);
