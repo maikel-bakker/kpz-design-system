@@ -103,9 +103,19 @@ layer.
 
 ## Open decisions
 
-- Whether an extended FAB should shrink on scroll remains open in
-  [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208). The current implementation
-  uses the shared `observeScroll()` helper and retains the app-controlled `extended` attribute.
+- No scroll-behavior decisions remain open.
+
+## Resolved decisions
+
+- An extended FAB shrinks on scroll through the shared `observeScroll()` helper. The app-controlled
+  `extended` attribute remains available for applications that do not provide a scroll target.
+  [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208)
+
+## Resolved decisions
+
+- An extended FAB shrinks on scroll through the shared `observeScroll()` helper. The app-controlled
+  `extended` attribute remains available for applications that do not provide a scroll target.
+  [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208)
 
 The two shipped emphasis levels intentionally cover the primary and secondary FAB roles. Tertiary and
 surface FAB roles remain unimplemented; no additional colour decision is needed for this two-level API.
