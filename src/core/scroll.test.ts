@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { observeScroll } from './scroll';
+import { type KpziScrollState, observeScroll } from './scroll';
 
 type FakeEntry = { isIntersecting: boolean };
 
@@ -49,7 +49,7 @@ describe('observeScroll()', () => {
     });
 
     expect(changes).toEqual([{ scrolled: false, collapsed: false }]);
-    expect(target.querySelectorAll('[data-kpzi-scroll-sentinel]')).toHaveLength(2);
+    expect(target.querySelectorAll('[data-kpzi-scroll-sentinel]')).toHaveLength(1);
     expect(FakeIntersectionObserver.instances).toHaveLength(2);
     expect(FakeIntersectionObserver.instances[1].options.rootMargin).toBe('48px 0px 0px 0px');
 
@@ -64,17 +64,58 @@ describe('observeScroll()', () => {
     dispose();
   });
 
-  it('uses the document scrolling element when no target is supplied', () => {
+  it('places the sentinel in the body and observes the viewport when no target is supplied', () => {
     vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
-    const scrollingElement = document.scrollingElement as HTMLElement;
     const changes: Array<{ scrolled: boolean; collapsed: boolean }> = [];
 
     const dispose = observeScroll(undefined, { onChange: (state) => changes.push(state) });
 
-    expect(FakeIntersectionObserver.instances[0].observed[0].parentElement).toBe(scrollingElement);
+    expect(FakeIntersectionObserver.instances[0].observed[0].parentElement).toBe(document.body);
+    const viewportRoot = window.parent === window ? null : document;
+    expect(FakeIntersectionObserver.instances[0].options.root).toBe(viewportRoot);
+    expect(FakeIntersectionObserver.instances[1].options.root).toBe(viewportRoot);
     expect(changes[0]).toEqual({ scrolled: false, collapsed: false });
     dispose();
   });
+
+  it.each(['viewport', 'element'] as const)(
+    'reports actual %s scrolling above and below the collapse threshold',
+    async (kind) => {
+      const target = kind === 'element' ? document.createElement('div') : document.body;
+      const content = document.createElement('div');
+      content.style.blockSize = '300vh';
+      target.append(content);
+      if (kind === 'element') {
+        target.style.cssText = 'block-size: 150px; overflow: auto;';
+        document.body.append(target);
+      }
+
+      const scroller = kind === 'element' ? target : window;
+      const onChange = vi.fn<(state: KpziScrollState) => void>();
+      const dispose = observeScroll(kind === 'element' ? target : null, {
+        threshold: 100,
+        onChange,
+      });
+      try {
+        expect(onChange).toHaveBeenLastCalledWith({ scrolled: false, collapsed: false });
+        scroller.scrollTo(0, 50);
+        await expect
+          .poll(() => onChange.mock.lastCall?.[0])
+          .toEqual({ scrolled: true, collapsed: false });
+        scroller.scrollTo(0, 300);
+        await expect
+          .poll(() => onChange.mock.lastCall?.[0])
+          .toEqual({ scrolled: true, collapsed: true });
+        scroller.scrollTo(0, 0);
+        await expect
+          .poll(() => onChange.mock.lastCall?.[0])
+          .toEqual({ scrolled: false, collapsed: false });
+      } finally {
+        dispose();
+        scroller.scrollTo(0, 0);
+      }
+    },
+  );
 
   it('warns once for a missing id and observes it if it is added later', async () => {
     vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
@@ -89,7 +130,7 @@ describe('observeScroll()', () => {
     await new Promise((resolve) => requestAnimationFrame(resolve));
 
     expect(warn).toHaveBeenCalledTimes(1);
-    expect(target.querySelectorAll('[data-kpzi-scroll-sentinel]')).toHaveLength(2);
+    expect(target.querySelectorAll('[data-kpzi-scroll-sentinel]')).toHaveLength(1);
     dispose();
   });
 
@@ -112,7 +153,7 @@ describe('observeScroll()', () => {
     document.body.append(replacement);
     await new Promise<void>((resolve) => queueMicrotask(resolve));
     await new Promise((resolve) => requestAnimationFrame(resolve));
-    expect(replacement.querySelectorAll('[data-kpzi-scroll-sentinel]')).toHaveLength(2);
+    expect(replacement.querySelectorAll('[data-kpzi-scroll-sentinel]')).toHaveLength(1);
     dispose();
   });
 

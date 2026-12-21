@@ -25,14 +25,10 @@ const SENTINEL_STYLE = 'display:block;inline-size:1px;block-size:1px;pointer-eve
 const isElement = (value: unknown): value is HTMLElement => value instanceof HTMLElement;
 
 const getTarget = (
-  target: HTMLElement | string | undefined | null,
+  target: HTMLElement | string,
   root: Document | ShadowRoot,
 ): HTMLElement | undefined => {
-  if (typeof target !== 'string') {
-    if (target) return target;
-    const scrollingElement = root instanceof Document ? root.scrollingElement : undefined;
-    return isElement(scrollingElement) ? scrollingElement : undefined;
-  }
+  if (typeof target !== 'string') return target;
   const found = root.getElementById(target);
   return isElement(found) ? found : undefined;
 };
@@ -40,10 +36,11 @@ const getTarget = (
 /**
  * Observes scroll state without a scroll event listener or layout reads.
  *
- * A pair of sentinels is inserted into the target and watched with `IntersectionObserver`: the
- * first reports `scrolled`, while the second observer expands its top edge by `threshold` pixels
- * and reports `collapsed`. The sentinels are removed by the returned disposer. String targets are
- * resolved in `root`, so an element in a shadow tree cannot accidentally observe an id outside it.
+ * The observers share a sentinel at the start of the scrolling element, or in the owning
+ * document's body for viewport scrolling. One reports `scrolled`; the other expands the top
+ * edge by `threshold` pixels to report `collapsed`. The disposer removes the sentinel.
+ * String targets are resolved by ID in `root` only. A tree-wide child-list observer detects
+ * late or removed targets, and only looks up the ID while there is no attached target.
  *
  * The helper reports state only. It never animates, consults `prefers-reduced-motion`, or changes
  * layout; consumers use the state attributes with motion tokens, which resolve to zero duration
@@ -55,12 +52,15 @@ export function observeScroll(
 ): KpziScrollDisposer {
   const resolvedThreshold = Number.isFinite(threshold) ? Math.max(0, threshold) : 0;
   const state: KpziScrollState = { scrolled: false, collapsed: false };
-  const sentinels = [document.createElement('span'), document.createElement('span')];
-  for (const sentinel of sentinels) {
-    sentinel.setAttribute('aria-hidden', 'true');
-    sentinel.setAttribute('data-kpzi-scroll-sentinel', '');
-    sentinel.style.cssText = SENTINEL_STYLE;
-  }
+  const ownerDocument = root.ownerDocument ?? root;
+  const view = ownerDocument.defaultView;
+  // The implicit root is the top-level viewport. For an embedded document, its own viewport
+  // needs to be the root so the threshold margin applies before the iframe clips the sentinel.
+  const viewportRoot = view && view.parent !== view ? ownerDocument : null;
+  const sentinel = ownerDocument.createElement('span');
+  sentinel.setAttribute('aria-hidden', 'true');
+  sentinel.setAttribute('data-kpzi-scroll-sentinel', '');
+  sentinel.style.cssText = SENTINEL_STYLE;
 
   let observedTarget: HTMLElement | undefined;
   let disposed = false;
@@ -77,7 +77,7 @@ export function observeScroll(
   const stopObserving = (notify = false) => {
     for (const observer of observers) observer.disconnect();
     observers = [];
-    for (const sentinel of sentinels) sentinel.remove();
+    sentinel.remove();
     observedTarget = undefined;
     const changed = state.scrolled || state.collapsed;
     state.scrolled = false;
@@ -97,14 +97,15 @@ export function observeScroll(
     }
 
     observedTarget = next;
-    next.prepend(...sentinels);
+    next.prepend(sentinel);
     const createObserver = (key: keyof KpziScrollState, margin: string) => {
-      const observer = new IntersectionObserver(([entry]) => emit(key, !entry.isIntersecting), {
-        root: next,
-        threshold: 0,
-        rootMargin: margin,
-      });
-      observer.observe(sentinels[key === 'scrolled' ? 0 : 1]);
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (observers.includes(observer)) emit(key, !entry.isIntersecting);
+        },
+        { root: target == null ? viewportRoot : next, threshold: 0, rootMargin: margin },
+      );
+      observer.observe(sentinel);
       observers.push(observer);
     };
     createObserver('scrolled', '0px');
@@ -112,13 +113,13 @@ export function observeScroll(
   };
 
   onChange({ ...state });
-  observeTarget(getTarget(target, root));
+  observeTarget(target == null ? (ownerDocument.body ?? undefined) : getTarget(target, root));
 
-  const mutationObserver =
-    typeof MutationObserver === 'undefined'
-      ? undefined
-      : new MutationObserver(() => observeTarget(getTarget(target, root)));
-  if (typeof target === 'string' && mutationObserver) {
+  let mutationObserver: MutationObserver | undefined;
+  if (typeof target === 'string' && typeof MutationObserver !== 'undefined') {
+    mutationObserver = new MutationObserver(() => {
+      if (observedTarget?.getRootNode() !== root) observeTarget(getTarget(target, root));
+    });
     mutationObserver.observe(root, { childList: true, subtree: true });
   }
 
