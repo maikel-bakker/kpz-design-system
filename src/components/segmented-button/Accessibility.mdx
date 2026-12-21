@@ -1,0 +1,79 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as Stories from './KpziSegmentedButton.stories';
+
+<Meta title="Components/Segmented button/Accessibility" />
+
+# Segmented button accessibility
+
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-21; keyboard, events, forms, light/dark themes, RTL and forced-colours styles reviewed in Storybook.
+
+## Summary
+
+- **Role:** `radiogroup` with native radios in single mode; named checkbox group with native checkboxes in multiple mode.
+- **Name:** required `label`, rendered as the legend that names the fieldset through `aria-labelledby` (no `aria-label`); `label-hidden` only changes presentation. Each input is named by its segment's text, or `label`.
+- **States:** native checked and disabled on the inputs, `aria-required` on a required radiogroup; no ARIA state on the visual rows. A selected segment also shows the check icon.
+- **Announcements:** native inputs expose the option name, role, checked state and keyboard state. Native radios in separate shadow roots don't group, so the group sets `aria-posinset` / `aria-setsize` (“2 of 4”) on each radio, counting shown segments.
+
+## Keyboard
+
+| Key | Result | Evidence |
+| --- | --- | --- |
+| Tab | Single: one stop, the selected (or first enabled) radio. Multiple: every enabled checkbox is a stop. | [Semantics](?path=/story/components-segmented-button-interaction-tests--semantics-light), [Multiple](?path=/story/components-segmented-button-interaction-tests--multiple-light) |
+| Arrow Right/Down, Left/Up | Single: move, wrap and select, skipping disabled segments; one `change` per key. | [Keyboard](?path=/story/components-segmented-button-interaction-tests--keyboard-light) |
+| Arrow Left/Right, right-to-left | Flip: Left is forward. | [Keyboard RTL](?path=/story/components-segmented-button-interaction-tests--keyboard-rtl-light) |
+| Space | Multiple: toggles the focused checkbox. Single: selects the focused radio. | [Multiple](?path=/story/components-segmented-button-interaction-tests--multiple-light) |
+
+## Screen readers and focus
+
+The visible legend names the group. Each segment's `label` is the input's accessible name. Focus is on the native input and the focus ring is drawn on its segment. Disabled options are skipped by single-mode arrows and cannot be selected. Consumers must provide a meaningful `label` and short visible labels.
+
+## Motion, display modes and text
+
+The component uses logical properties and follows RTL without direction selectors. Forced-colours mode uses ButtonText/ButtonFace for the outline and Highlight/HighlightText for selection and focus. Labels truncate on one line to keep the cells equal; segments are at least 44px tall. No essential information depends on motion or colour.
+
+## WCAG 2.2 mapping
+
+| Criterion | Level | Owner | How it is met | Evidence |
+| --- | --- | --- | --- | --- |
+| 1.3.1 Info and relationships | A | Component | Fieldset/legend and native input semantics preserve the group and option relationships. | axe on every story; interaction stories |
+| 1.4.3 Contrast (minimum) | AA | Component | Text 16.65:1 / 14.35:1; selected text 13.24:1 / 7.19:1. | Contrast record |
+| 1.4.11 Non-text contrast | AA | Component | Outline 4.44:1 / 5.87:1; focus ring 6.28:1 / 10.91:1 on the canvas and 4.98:1 / 5.45:1 on a selected segment; selection also shown by the check icon. | Contrast record |
+| 2.1.1 Keyboard | A | Component | Native inputs support Space; single mode adds arrow navigation and RTL reversal. | interaction stories |
+| 2.4.7 Focus visible | AA | Component | Focus-visible outline uses the focus token and Highlight in forced colours. | Manual visual review; axe |
+| 2.5.8 Target Size | AA | Component | Segments are at least 44px tall and as wide as their label plus padding. | Stories |
+| 3.3.2 Labels or Instructions | A | Shared | `label` is required and rendered as the legend. | API and stories |
+| 4.1.2 Name, Role, Value | A | Component | Native radio/checkbox controls expose name, role and checked/disabled state. | axe; interaction stories |
+
+## Contrast record
+
+Measured from the semantic tokens, light / dark.
+
+| Pair | Light | Dark | Need |
+| --- | --- | --- | --- |
+| Label on the canvas | 16.65 | 14.35 | 4.5 |
+| Selected label on its fill | 13.24 | 7.19 | 4.5 |
+| Outline and dividers on the canvas | 4.44 | 5.87 | 3 |
+| Focus ring on the canvas | 6.28 | 10.91 | 3 |
+| Focus ring on a selected segment | 4.98 | 5.45 | 3 |
+| Selected fill on the canvas | 1.26 | 2.00 | — (the check icon marks selection) |
+| Disabled label | 3.09 | 4.08 | exempt |
+
+## Your responsibilities
+
+Use two to five segments, provide a unique group `label`, use unique values, and keep labels parallel and short. In plain HTML/CSS, provide the native fieldset, legend and inputs yourself; the CSS layer does not add form or keyboard behaviour.
+
+## Testing record
+
+| Check | Scope | Status |
+| --- | --- | --- |
+| Component interaction tests | Chromium, Firefox, WebKit; light/dark; LTR/RTL arrows | Automated |
+| Axe | All Segmented button stories in light and dark | Automated |
+| Forced colours | Selected, disabled and focus styles | Manual review |
+| Screen readers | Legend, option names and checked state | Manual follow-up required |
+
+## Known gaps
+
+- A full NVDA/JAWS/VoiceOver pass across shadow-root radio position announcements remains a manual follow-up.
+- Keep the visible label when using an icon; an icon-only segment needs `label`.
+
+<Canvas of={Stories.Playground} />

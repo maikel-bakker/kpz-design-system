@@ -115,6 +115,14 @@
       "types": "./dist/types/components/progress/react.d.ts",
       "default": "./dist/progress-react.js"
     },
+    "./slider": {
+      "types": "./dist/types/components/slider/index.d.ts",
+      "default": "./dist/slider.js"
+    },
+    "./slider/react": {
+      "types": "./dist/types/components/slider/react.d.ts",
+      "default": "./dist/slider-react.js"
+    },
     "./tabs": {
       "types": "./dist/types/components/tabs/index.d.ts",
       "default": "./dist/tabs.js"
@@ -198,6 +206,22 @@
       "types": "./dist/types/components/card/react.d.ts",
       "default": "./dist/card-react.js"
     },
+    "./segmented-button": {
+      "types": "./dist/types/components/segmented-button/index.d.ts",
+      "default": "./dist/segmented-button.js"
+    },
+    "./segmented-button/react": {
+      "types": "./dist/types/components/segmented-button/react.d.ts",
+      "default": "./dist/segmented-button-react.js"
+    },
+    "./search": {
+      "types": "./dist/types/components/search/index.d.ts",
+      "default": "./dist/search.js"
+    },
+    "./search/react": {
+      "types": "./dist/types/components/search/react.d.ts",
+      "default": "./dist/search-react.js"
+    },
     "./list": {
       "types": "./dist/types/components/list/index.d.ts",
       "default": "./dist/list.js"
@@ -254,6 +278,8 @@
     "./dist/dialog-react.js",
     "./dist/progress.js",
     "./dist/progress-react.js",
+    "./dist/slider.js",
+    "./dist/slider-react.js",
     "./dist/tabs.js",
     "./dist/tabs-react.js",
     "./dist/chip.js",
@@ -272,6 +298,10 @@
     "./dist/navigation-react.js",
     "./dist/card.js",
     "./dist/card-react.js",
+    "./dist/segmented-button.js",
+    "./dist/segmented-button-react.js",
+    "./dist/search.js",
+    "./dist/search-react.js",
     "./dist/list.js",
     "./dist/list-react.js",
     "./dist/list-item.js",
