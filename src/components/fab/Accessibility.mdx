@@ -87,6 +87,6 @@ accessible name, disabled behavior and any scroll state themselves.
   `IntersectionObserver`; without it, the FAB stays extended and the app can still control
   `extended` directly.
 - Page placement and avoidance of focused content are consumer responsibilities.
-- The broader app-chrome decision remains open in [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208); hiding the FAB on scroll and FAB menus are out of scope. Integration with the shared `observeScroll()` helper is staged for #242 and is not part of this independent commit.
+- The broader app-chrome decision, including whether the extended FAB should shrink on scroll, remains open in [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208); hiding the FAB on scroll and FAB menus are out of scope. The current implementation uses the shared `observeScroll()` helper.
 
 <Canvas of={FabStories.Playground} />

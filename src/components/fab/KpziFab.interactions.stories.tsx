@@ -117,12 +117,12 @@ const shrinking: Story = {
     await step('Shrinks after the target scrolls away from its top', async () => {
       await expect(fab.isExtended).toBe(true);
       await fab.scrollContentTo(200);
-      await expect(fab.isShrunk).toBe(true);
+      await waitFor(() => expect(fab.isShrunk).toBe(true), { timeout: 5000 });
       await expect(fab.accessibleName).toBe('Compose');
     });
     await step('Restores the extended presentation at the top', async () => {
       await fab.scrollContentTo(0);
-      await expect(fab.isShrunk).toBe(false);
+      await waitFor(() => expect(fab.isShrunk).toBe(false), { timeout: 5000 });
       await expect(fab.isExtended).toBe(true);
     });
   },
@@ -213,7 +213,7 @@ const stableScrollState: Story = {
     await fab.scrollContentTo(200);
     await step('Uses stored scroll state when extended is enabled', async () => {
       fab.host.extended = true;
-      await expect(fab.isShrunk).toBe(true);
+      await waitFor(() => expect(fab.isShrunk).toBe(true), { timeout: 5000 });
       await expect(fab.isExtended).toBe(false);
     });
     await step('Clears the state when the target changes', async () => {
@@ -225,3 +225,85 @@ const stableScrollState: Story = {
 };
 export const StableScrollStateLight = inTheme('light', stableScrollState);
 export const StableScrollStateDark = inTheme('dark', stableScrollState);
+
+const lateShadowTarget: Story = {
+  render: () => (
+    <div>
+      <div id="fab-late-target" style={{ blockSize: 180, overflow: 'auto' }}>
+        <div style={{ blockSize: 600 }} />
+      </div>
+      <div data-testid="shadow-host" />
+    </div>
+  ),
+  play: async ({ canvasElement, userEvent, step }) => {
+    const shadowHost = canvasElement.querySelector<HTMLElement>('[data-testid="shadow-host"]')!;
+    const shadow = shadowHost.attachShadow({ mode: 'open' });
+    const host = document.createElement('kpzi-fab');
+    host.label = 'Compose';
+    host.extended = true;
+    host.scrollTarget = 'fab-late-target';
+    const warn = spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      shadow.append(host);
+      const fab = KpziFabObject.of(host, userEvent);
+      await step('Ignores an id in a different tree scope', async () => {
+        const outside = canvasElement.querySelector<HTMLElement>('#fab-late-target')!;
+        outside.scrollTop = 200;
+        await expect(fab.isExtended).toBe(true);
+        await expect(warn).toHaveBeenCalledWith(
+          expect.stringContaining('was not found in its tree scope'),
+        );
+      });
+      await step('Observes a target added later in the FAB tree', async () => {
+        const target = document.createElement('div');
+        target.id = 'fab-late-target';
+        target.style.cssText = 'block-size: 180px; overflow: auto;';
+        const content = document.createElement('div');
+        content.style.blockSize = '600px';
+        target.append(content);
+        shadow.append(target);
+        await fab.scrollContentTo(200);
+        await waitFor(() => expect(fab.isShrunk).toBe(true), { timeout: 5000 });
+        await expect(fab.isExtended).toBe(false);
+        await expect(fab.accessibleName).toBe('Compose');
+        await fab.scrollContentTo(0);
+        await waitFor(() => expect(fab.isExtended).toBe(true), { timeout: 5000 });
+      });
+    } finally {
+      host.remove();
+      warn.mockRestore();
+    }
+  },
+};
+export const LateShadowTargetLight = inTheme('light', lateShadowTarget);
+export const LateShadowTargetDark = inTheme('dark', lateShadowTarget);
+
+const noIntersectionObserver: Story = {
+  render: () => <div data-testid="observer-fallback" />,
+  play: async ({ canvasElement, userEvent }) => {
+    const container = canvasElement.querySelector<HTMLElement>(
+      '[data-testid="observer-fallback"]',
+    )!;
+    const descriptor = Object.getOwnPropertyDescriptor(window, 'IntersectionObserver');
+    const host = document.createElement('kpzi-fab');
+    host.label = 'Compose';
+    host.extended = true;
+    host.scrollTarget = 'unavailable-target';
+    try {
+      Object.defineProperty(window, 'IntersectionObserver', {
+        configurable: true,
+        value: undefined,
+      });
+      container.append(host);
+      const fab = KpziFabObject.of(host, userEvent);
+      await expect(fab.isExtended).toBe(true);
+      fab.host.extended = false;
+      await expect(fab.isExtended).toBe(false);
+    } finally {
+      host.remove();
+      if (descriptor) Object.defineProperty(window, 'IntersectionObserver', descriptor);
+    }
+  },
+};
+export const NoIntersectionObserverLight = inTheme('light', noIntersectionObserver);
+export const NoIntersectionObserverDark = inTheme('dark', noIntersectionObserver);
