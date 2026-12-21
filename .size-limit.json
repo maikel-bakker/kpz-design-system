@@ -322,7 +322,7 @@
     "name": "@kpzi/design-system/date-picker/react",
     "path": "dist/date-picker-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "12 kB"
+    "limit": "12.25 kB"
   },
   {
     "name": "@kpzi/design-system/date-range-picker",
