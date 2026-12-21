@@ -2,6 +2,21 @@
 
 All notable changes to the Karpouzi (KPZI) design system are recorded here. The project uses semantic versioning; before 1.0, a breaking change bumps the minor version. From 0.1.0 on, [release-please](https://github.com/googleapis/release-please) writes each entry from the Conventional Commits merged to `main` (see "Releases" in `AGENTS.md`). Do not edit entries by hand; put migration steps in the commit's `BREAKING CHANGE:` footer. The 0.1.0 entry below was written by hand.
 
+## [0.9.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.8.0...v0.9.0) (2026-12-21)
+
+
+### Features
+
+* **search:** add accessible search bar ([#206](https://github.com/maikel-bakker/kpz-design-system/issues/206)) ([eea4190](https://github.com/maikel-bakker/kpz-design-system/commit/eea41909ebbe366fcc66f835ec6e8cc43217ba5d))
+* **segmented-button:** add native single and multi selection ([#207](https://github.com/maikel-bakker/kpz-design-system/issues/207)) ([ca41487](https://github.com/maikel-bakker/kpz-design-system/commit/ca414870653b35e54abadf8651e5fd12ff3a650c))
+* **slider:** add continuous and range slider ([#204](https://github.com/maikel-bakker/kpz-design-system/issues/204)) ([bcf8106](https://github.com/maikel-bakker/kpz-design-system/commit/bcf81063cea1ec7348fb4f36f723e5006ae23168))
+
+
+### Documentation
+
+* **governance:** list the iteration 8 open decisions ([#218](https://github.com/maikel-bakker/kpz-design-system/issues/218)) ([b7c0597](https://github.com/maikel-bakker/kpz-design-system/commit/b7c05972baf9a29766473a283cf8a765ff5c6019))
+* **governance:** settle Iteration 6 accessibility contracts ([#200](https://github.com/maikel-bakker/kpz-design-system/issues/200)) ([a19e65f](https://github.com/maikel-bakker/kpz-design-system/commit/a19e65fc2ead7b5220a6c64f03b328ab933a1366))
+
 ## [0.8.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.7.0...v0.8.0) (2026-12-21)
 
 
