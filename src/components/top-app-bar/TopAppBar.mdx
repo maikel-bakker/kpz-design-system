@@ -33,7 +33,7 @@ Do not use it for an in-content heading, a formatting toolbar, tabs, or a medium
 
 ## States and behaviour
 
-Set `scrolled` when content moves under the bar; it changes the fill to `surface-raised` and adds elevation. Set `scroll-target` to the id of a scrolling element to let the component observe it instead: it puts a 1px sentinel at the top of that element and watches it with an `IntersectionObserver` (no scroll listeners), and removes the sentinel again when the bar disconnects or `scroll-target` changes. The id is looked up in the bar's own root (the document, or the shadow root the bar is in). The element must exist when the bar connects or when `scroll-target` is set.
+Set `scrolled` when content moves under the bar; it changes the fill to `surface-raised` and adds elevation. Set `scroll-target` to the id of a scrolling element to let the component observe it instead: it puts a 1px sentinel at the top of that element and watches it with an `IntersectionObserver` (no scroll listeners), and removes the sentinel again when the bar disconnects or `scroll-target` changes. The id is looked up in the bar's own root (the document, or the shadow root the bar is in), including when the target is inserted later.
 
 The host can be made sticky by the app with `position: sticky`.
 
