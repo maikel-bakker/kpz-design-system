@@ -1,0 +1,93 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as SliderStories from './KpziSlider.stories';
+
+<Meta title="Components/Slider/Accessibility" />
+
+# Slider accessibility
+
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-21, automated interaction and axe coverage in
+Chromium, Firefox and WebKit, light/dark themes, and LTR/RTL keyboard behavior.
+
+## Summary
+
+- **Role:** native `slider` from `input[type=range]`.
+- **Name:** the visible `label` property; in range mode each thumb has its own name (`label-start`, `label-end`; default “Minimum …”, “Maximum …”).
+- **States:** min, max, step, current value, disabled, required and invalid are exposed by the native input.
+- **Announcements:** `value-text` (range: `value-text-start`, `value-text-end`) is forwarded as `aria-valuetext` when the number needs context. The visible value label is `aria-hidden`.
+
+## Keyboard
+
+| Key | Result | Evidence |
+| --- | --- | --- |
+| Arrow Up/Down | Changes by `step` in both directions | [fill tests](?path=/story/components-slider-interaction-tests--fill-rtl-light) |
+| Arrow Left/Right | Changes by `step`; direction reverses in RTL | [keyboard tests](?path=/story/components-slider-interaction-tests--keyboard-rtl-light) |
+| Page Up/Page Down | Changes by 10% of the range | [keyboard tests](?path=/story/components-slider-interaction-tests--keyboard-light) |
+| Home/End | Moves to min/max | [keyboard tests](?path=/story/components-slider-interaction-tests--keyboard-light) |
+| Tab | Focuses each thumb; range has two stops | Manual |
+
+## Screen readers
+
+| Situation | Exposed as | Evidence |
+| --- | --- | --- |
+| Single slider | Named slider with min, max, step and value | axe on all stories; interaction tests |
+| Range slider | Two named sliders: minimum and maximum | [range tests](?path=/story/components-slider-interaction-tests--range-light) |
+| Custom units | `aria-valuetext` per thumb | [range tests](?path=/story/components-slider-interaction-tests--range-light) |
+| Disabled/error | Native disabled and `aria-invalid`/description state | axe and form stories |
+
+## Focus
+
+Focus delegates to the native thumb. The thumb gets the KPZI focus ring, written once per engine
+(`::-webkit-slider-thumb`, `::-moz-range-thumb`), so it shows in Chromium, Firefox and WebKit; it is
+not focusable while disabled.
+
+## Motion, display modes and text
+
+There is no required thumb or label animation. The track uses logical insets and inherits direction;
+forced-colours rules use `Highlight`, `CanvasText` and `GrayText`. The component supports text resize
+and long labels through wrapping. Review high zoom and unusual writing systems manually.
+
+## WCAG 2.2 mapping
+
+| Criterion | Level | Owner | How it is met | Evidence |
+| --- | --- | --- | --- | --- |
+| 1.3.1 Info and relationships | A | Component | Native range semantics and visible label | axe; interaction tests |
+| 1.4.3 Contrast | AA | Component | Semantic tokens for track, thumb and value label | Contrast record below |
+| 2.1.1 Keyboard | A | Component | Native range keyboard behavior, including RTL | Interaction tests |
+| 2.4.7 Focus visible | AA | Component | Focus ring on each thumb | Manual; axe |
+| 2.5.7 Dragging movements | AA | Component | A press on the track moves the (nearest) thumb there; arrow keys | [range tests](?path=/story/components-slider-interaction-tests--range-light) |
+| 2.5.8 Target size | AA | Component | A single slider's whole 44px-tall track is the target. A range thumb is 4 × 44px, and the track around it moves the nearest thumb, an equivalent target | Rendered geometry |
+| 4.1.2 Name, role, value | A | Component | Native input exposes all slider values | axe; interaction tests |
+
+## Contrast record
+
+| Pair | Light | Dark | Requirement |
+| --- | ---: | ---: | --- |
+| Thumb and active track (`action`) vs `canvas` / `surface-raised` | 6.28 / 5.60:1 | 10.91 / 9.56:1 | 3:1 pass |
+| Thumb and active track (`action`) vs inactive track (`action-subtle`) | 4.98:1 | 5.45:1 | 3:1 pass |
+| Ticks on the active track (`on-action` on `action`) | 6.44:1 | 7.71:1 | 3:1 pass |
+| Ticks on the inactive track (`action` on `action-subtle`) | 4.98:1 | 5.45:1 | 3:1 pass |
+| Value label (`text-inverse` on `surface-inverse`) | 11.65:1 | 10.17:1 | 4.5:1 pass |
+| Inactive track (`action-subtle`) vs `canvas` | 1.26:1 | 2.00:1 | Below 3:1 by design (M3): the thumb and active track carry the value |
+
+## Your responsibilities
+
+- Provide a meaningful `label`; do not rely on a host `aria-label`.
+- Use `value-text` for units or formatted values that a number alone cannot explain.
+- Use a paired number field when users need exact entry.
+- Plain HTML authors must set the active-fill custom property if they want a filled track.
+
+## Testing record
+
+| Check | Scope | Status |
+| --- | --- | --- |
+| axe | Every Storybook story, light and dark | Automated |
+| Interaction tests | Chromium, Firefox, WebKit; light/dark; LTR/RTL keyboard | Automated |
+| Forced colours | Thumb, active and inactive track system colours | Manual review |
+| Screen readers and speech input | Native slider name/value and range thumb names | Manual review required |
+
+## Known gaps
+
+- Range form submission is tracked in [decision #201](https://github.com/maikel-bakker/kpz-design-system/issues/201).
+- A standalone HTML/CSS range representation is tracked in [decision #202](https://github.com/maikel-bakker/kpz-design-system/issues/202).
+
+<Canvas of={SliderStories.Playground} />

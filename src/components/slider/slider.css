@@ -1,0 +1,277 @@
+/*
+ * Slider: the HTML/CSS layer. Native range inputs, styled; usable without JavaScript.
+ *
+ * <label class="kpzi-slider">
+ *   <span class="kpzi-slider__label">Volume</span>
+ *   <span class="kpzi-slider__track" style="--kpzi-slider-value: 40%">
+ *     <input class="kpzi-slider__input" type="range" value="40">
+ *   </span>
+ * </label>
+ *
+ * The track draws the inactive track (::before) and the active track (::after). The active track
+ * runs from the inline start to --kpzi-slider-value (range: from --kpzi-slider-start to
+ * --kpzi-slider-end), with logical insets, so it flips right-to-left with no direction selector.
+ * Without JavaScript the author sets the custom property; without it the slider works but shows no
+ * active track. Firefox and Chromium/WebKit style the thumb through different pseudo-elements, and
+ * a selector list holding a pseudo-element an engine doesn't know is dropped as a whole, so every
+ * thumb rule is written once per engine.
+ */
+
+.kpzi-slider {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kpzi-space-2);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--kpzi-color-text);
+  font: var(--kpzi-type-body);
+}
+
+.kpzi-slider__label {
+  margin: 0;
+  color: var(--kpzi-color-text);
+  font: var(--kpzi-type-label);
+  overflow-wrap: anywhere;
+}
+
+.kpzi-slider__track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-block-size: var(--kpzi-slider-hit-size);
+}
+
+/* Inactive track: the whole scale. */
+.kpzi-slider__track::before,
+.kpzi-slider__track::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(50% - var(--kpzi-slider-track-height) / 2);
+  block-size: var(--kpzi-slider-track-height);
+  border-radius: var(--kpzi-radius-pill);
+  pointer-events: none;
+}
+
+.kpzi-slider__track::before {
+  inset-inline: 0;
+  background: var(--kpzi-slider-track);
+}
+
+/* Active track: from the inline start to the value. */
+.kpzi-slider__track::after {
+  inset-inline-start: 0;
+  inline-size: var(--kpzi-slider-value, 0%);
+  background: var(--kpzi-slider-active-track);
+}
+
+.kpzi-slider--range .kpzi-slider__track::after {
+  inset-inline-start: var(--kpzi-slider-start, 0%);
+  inline-size: calc(var(--kpzi-slider-end, 100%) - var(--kpzi-slider-start, 0%));
+}
+
+/* Tick marks (discrete). Each tick sits at --kpzi-slider-tick along the scale. */
+.kpzi-slider__ticks {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.kpzi-slider__tick {
+  position: absolute;
+  inset-block-start: calc(50% - var(--kpzi-slider-tick-size) / 2);
+  inset-inline-start: calc(var(--kpzi-slider-tick) - var(--kpzi-slider-tick-size) / 2);
+  inline-size: var(--kpzi-slider-tick-size);
+  block-size: var(--kpzi-slider-tick-size);
+  border-radius: var(--kpzi-radius-pill);
+  background: var(--kpzi-slider-tick-inactive);
+}
+
+.kpzi-slider__tick--active {
+  background: var(--kpzi-slider-tick-active);
+}
+
+.kpzi-slider__input {
+  appearance: none;
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: var(--kpzi-slider-hit-size);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--kpzi-slider-thumb);
+  font: inherit;
+  cursor: pointer;
+}
+
+.kpzi-slider__input:focus-visible {
+  outline: 0;
+}
+
+.kpzi-slider__input:disabled {
+  cursor: default;
+}
+
+/* Chromium and WebKit. */
+.kpzi-slider__input::-webkit-slider-runnable-track {
+  block-size: var(--kpzi-slider-track-height);
+  background: transparent;
+}
+
+.kpzi-slider__input::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: var(--kpzi-slider-thumb-width);
+  block-size: var(--kpzi-slider-thumb-height);
+  margin-block-start: calc((var(--kpzi-slider-track-height) - var(--kpzi-slider-thumb-height)) / 2);
+  border: 0;
+  border-radius: var(--kpzi-radius-pill);
+  background: var(--kpzi-slider-thumb);
+  cursor: inherit;
+}
+
+.kpzi-slider__input:focus-visible::-webkit-slider-thumb {
+  outline: var(--kpzi-slider-focus-ring-width) solid var(--kpzi-slider-focus-ring-color);
+  outline-offset: var(--kpzi-focus-ring-offset);
+}
+
+.kpzi-slider__input:disabled::-webkit-slider-thumb {
+  background: var(--kpzi-slider-disabled);
+}
+
+/* Firefox. */
+.kpzi-slider__input::-moz-range-track {
+  block-size: var(--kpzi-slider-track-height);
+  background: transparent;
+}
+
+.kpzi-slider__input::-moz-range-thumb {
+  inline-size: var(--kpzi-slider-thumb-width);
+  block-size: var(--kpzi-slider-thumb-height);
+  border: 0;
+  border-radius: var(--kpzi-radius-pill);
+  background: var(--kpzi-slider-thumb);
+  cursor: inherit;
+}
+
+.kpzi-slider__input:focus-visible::-moz-range-thumb {
+  outline: var(--kpzi-slider-focus-ring-width) solid var(--kpzi-slider-focus-ring-color);
+  outline-offset: var(--kpzi-focus-ring-offset);
+}
+
+.kpzi-slider__input:disabled::-moz-range-thumb {
+  background: var(--kpzi-slider-disabled);
+}
+
+.kpzi-slider:has(.kpzi-slider__input:disabled) .kpzi-slider__track::before {
+  background: var(--kpzi-slider-disabled-track);
+}
+
+.kpzi-slider:has(.kpzi-slider__input:disabled) .kpzi-slider__track::after,
+.kpzi-slider:has(.kpzi-slider__input:disabled) .kpzi-slider__tick {
+  background: var(--kpzi-slider-disabled);
+}
+
+/*
+ * Range: the two inputs are stacked over the same track. Only their thumbs take the pointer, so a
+ * press on the track reaches the track (the Web Component moves the nearest thumb there), and each
+ * thumb can be grabbed wherever it is.
+ */
+.kpzi-slider--range .kpzi-slider__input {
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+}
+
+.kpzi-slider--range .kpzi-slider__input::-webkit-slider-thumb {
+  pointer-events: auto;
+}
+
+.kpzi-slider--range .kpzi-slider__input::-moz-range-thumb {
+  pointer-events: auto;
+}
+
+/*
+ * The value label, centred over its thumb: a zero-width anchor at the value, with the label centred
+ * in it by flex, so no physical transform is needed and it works right-to-left. Shown while its
+ * thumb (the input just before it) has keyboard focus or is pressed.
+ */
+.kpzi-slider__value {
+  position: absolute;
+  inset-block-end: calc(50% + var(--kpzi-slider-thumb-height) / 2 + var(--kpzi-space-1));
+  inset-inline-start: var(--kpzi-slider-value, 0%);
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  inline-size: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.kpzi-slider__input:is(:focus-visible, :active) + .kpzi-slider__value {
+  visibility: visible;
+}
+
+.kpzi-slider__value-text {
+  flex: none;
+  padding-block: var(--kpzi-space-1);
+  padding-inline: var(--kpzi-space-2);
+  border-radius: var(--kpzi-radius-xs);
+  background: var(--kpzi-slider-label-background);
+  color: var(--kpzi-slider-label-text);
+  font: var(--kpzi-type-label-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kpzi-slider__helper,
+.kpzi-slider__error {
+  margin: 0;
+  color: var(--kpzi-color-text-muted);
+  font: var(--kpzi-type-body-sm);
+  overflow-wrap: anywhere;
+}
+
+.kpzi-slider__error {
+  color: var(--kpzi-color-danger);
+}
+
+@media (forced-colors: active) {
+  .kpzi-slider__track::before {
+    background: CanvasText;
+  }
+
+  .kpzi-slider__track::after,
+  .kpzi-slider__tick--active {
+    background: Highlight;
+  }
+
+  .kpzi-slider__tick {
+    background: CanvasText;
+  }
+
+  .kpzi-slider__input::-webkit-slider-thumb {
+    background: Highlight;
+  }
+
+  .kpzi-slider__input::-moz-range-thumb {
+    background: Highlight;
+  }
+
+  .kpzi-slider__input:disabled::-webkit-slider-thumb {
+    background: GrayText;
+  }
+
+  .kpzi-slider__input:disabled::-moz-range-thumb {
+    background: GrayText;
+  }
+
+  .kpzi-slider:has(.kpzi-slider__input:disabled) .kpzi-slider__track::after {
+    background: GrayText;
+  }
+}
