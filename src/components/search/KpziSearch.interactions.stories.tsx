@@ -333,39 +333,38 @@ const autoCompact: Story = {
     const search = await KpziSearchObject.find(canvasElement, 'Search components', {
       user: userEvent,
     });
-    await page.viewport(720, 844);
-    const resolveAutoView = (): void => {
-      // Re-evaluate the media query after a viewport change before exercising the breakpoint.
-      search.host.view = 'docked';
-      search.host.view = 'auto';
-    };
-    resolveAutoView();
-    await step('Wide windows stay docked and do not emit full-screen toggle', async () => {
-      await search.click();
-      await expect(search.isViewOpen).toBe(false);
-      await expect(args.onToggle).not.toHaveBeenCalled();
-    });
-    await page.viewport(390, 844);
-    await step('Compact windows open the full-screen view', async () => {
-      await waitFor(() => expect(window.matchMedia('(width < 600px)').matches).toBe(true));
-      resolveAutoView();
-      await search.click();
-      await expect(search.isViewOpen).toBe(true);
-      await expect(args.onToggle).toHaveBeenCalledTimes(1);
-    });
-    await step('Crossing back to wide closes an open full-screen view cleanly', async () => {
+    try {
       await page.viewport(720, 844);
-      await waitFor(() => expect(window.matchMedia('(width < 600px)').matches).toBe(false));
-      resolveAutoView();
-      await waitFor(() => expect(search.isViewOpen).toBe(false));
-      await expect(search.isFocused).toBe(true);
-      await expect(args.onToggle).toHaveBeenCalledTimes(1);
-    });
-    await page.viewport(1280, 720);
-    if (window.matchMedia('(width < 600px)').matches) {
-      await expect(search.isViewOpen).toBe(true);
-    } else {
-      await expect(search.isViewOpen).toBe(false);
+      await step('Wide windows stay docked and do not emit full-screen toggle', async () => {
+        await search.click();
+        await expect(search.isViewOpen).toBe(false);
+        await expect(args.onToggle).not.toHaveBeenCalled();
+      });
+      await step('Compact windows open the full-screen view', async () => {
+        const media = window.matchMedia('(width < 600px)');
+        let changed = false;
+        const onChange = (): void => {
+          changed = true;
+        };
+        media.addEventListener('change', onChange);
+        try {
+          await page.viewport(390, 844);
+          await waitFor(() => expect(changed).toBe(true));
+        } finally {
+          media.removeEventListener('change', onChange);
+        }
+        await search.click();
+        await expect(search.isViewOpen).toBe(true);
+        await expect(args.onToggle).toHaveBeenCalledTimes(1);
+      });
+      await step('Crossing back to wide closes an open full-screen view cleanly', async () => {
+        await page.viewport(720, 844);
+        await waitFor(() => expect(search.isViewOpen).toBe(false));
+        await waitFor(() => expect(args.onToggle).toHaveBeenCalledTimes(2));
+        await expect(search.isFocused).toBe(true);
+      });
+    } finally {
+      await page.viewport(1280, 720);
     }
   },
 };

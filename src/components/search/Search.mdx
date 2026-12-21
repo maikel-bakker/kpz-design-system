@@ -119,14 +119,10 @@ Events are `input`, `search` (`detail.query`), `change` (`detail.value`, `detail
 - [List](?path=/docs/components-list--list) for suggestion-row conventions.
 - [Anchor positioning](?path=/story/foundations-anchor-positioning--edge-flip-light) for overlay placement.
 
-## Decision pending
-
-- [Full-screen search view (#209)](https://github.com/maikel-bakker/kpz-design-system/issues/209): the implementation follows the recommended one-component mode and immediate-input contract, but the decision remains open until the issue is settled.
-
 ## Resolved decisions
 
 - [Shared combobox pattern (#158)](https://github.com/maikel-bakker/kpz-design-system/issues/158): Search uses the internal, unit-tested `KpziComboboxController`; suggestions are property-supplied `{ id, value, label, disabled }` records; the APG variant is list autocomplete with manual selection; apps own fetching and debounce.
 
 ## Open decisions
 
-See [#209](https://github.com/maikel-bakker/kpz-design-system/issues/209).
+- [Full-screen search view (#209)](https://github.com/maikel-bakker/kpz-design-system/issues/209): the implementation follows the recommended one-component mode and immediate-input contract, but the decision remains open until the issue is settled.
