@@ -107,6 +107,14 @@
       "types": "./dist/types/components/dialog/react.d.ts",
       "default": "./dist/dialog-react.js"
     },
+    "./sheet": {
+      "types": "./dist/types/components/sheet/index.d.ts",
+      "default": "./dist/sheet.js"
+    },
+    "./sheet/react": {
+      "types": "./dist/types/components/sheet/react.d.ts",
+      "default": "./dist/sheet-react.js"
+    },
     "./progress": {
       "types": "./dist/types/components/progress/index.d.ts",
       "default": "./dist/progress.js"
@@ -284,6 +292,8 @@
     "./dist/select-react.js",
     "./dist/dialog.js",
     "./dist/dialog-react.js",
+    "./dist/sheet.js",
+    "./dist/sheet-react.js",
     "./dist/progress.js",
     "./dist/progress-react.js",
     "./dist/slider.js",

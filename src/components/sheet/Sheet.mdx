@@ -1,0 +1,88 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as SheetStories from './KpziSheet.stories';
+
+<Meta of={SheetStories} />
+
+# Sheet
+
+Sheet presents supplementary content from the bottom or inline end of the viewport. Modal sheets are the default; standard side sheets remain in page flow.
+
+<Canvas of={SheetStories.Playground} />
+<Controls of={SheetStories.Playground} />
+
+## Use
+
+Use a bottom sheet for related actions or details and a side sheet for filters or contextual details. Use Dialog for confirmations, Navigation Drawer for navigation, and Snackbar for transient feedback. Nested sheets, detents and drag-to-dismiss are not supported.
+
+## Anatomy and behavior
+
+The handle is decorative, the headline names the surface, and content scrolls independently. Modal sheets (the default) use the shared modal controller in `src/core/modal-surface.ts`, the same one as Dialog: top layer, inert page, page scroll lock, focus moved in and returned to the opener, Escape and scrim click. Both fire a cancelable `close-request` first. A search field with text keeps Escape, and so does an open popover inside the sheet.
+
+`standard` makes a standard sheet instead: an `<aside>` (a `complementary` region) in the page flow beside the content, with no scrim and no focus change.
+
+<Canvas of={SheetStories.Standard} />
+
+## Accessibility
+
+Modal sheets are named native modal dialogs; standard sheets are named `complementary` regions. Provide `headline`, or `label` when there is no visible headline. See the [Sheet accessibility record](?path=/docs/components-sheet-accessibility--docs).
+
+## HTML/CSS
+
+<Canvas of={SheetStories.HtmlCss} />
+
+```html
+<!-- Modal: open it with dialog.showModal() -->
+<dialog class="kpzi-sheet kpzi-sheet--block-end" aria-labelledby="sheet-title">
+  <div class="kpzi-sheet__handle" aria-hidden="true"></div>
+  <h2 class="kpzi-sheet__headline" id="sheet-title">Share</h2>
+  <div class="kpzi-sheet__content">…</div>
+</dialog>
+
+<!-- Standard: no script -->
+<aside class="kpzi-sheet kpzi-sheet--inline-end kpzi-sheet--standard" aria-labelledby="filters">
+  <h2 class="kpzi-sheet__headline" id="filters">Filters</h2>
+  <div class="kpzi-sheet__content">…</div>
+</aside>
+```
+
+## Web Component and React
+
+```js
+import '@kpzi/design-system/sheet';
+```
+```html
+<kpzi-sheet side="inline-end" headline="Filters">…</kpzi-sheet>
+```
+```jsx
+import { KpziSheet } from '@kpzi/design-system/sheet/react';
+<KpziSheet headline="Filters">…</KpziSheet>
+```
+
+## API
+
+| Attribute / prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `side` | `block-end` \| `inline-end` | `block-end` | A bottom sheet, or a side sheet at the inline end. |
+| `standard` | boolean | `false` | A standard sheet in the page flow; without it the sheet is modal. |
+| `open` | boolean | `false` | Reflects. `show()` and `hide()` set it. |
+| `headline` | string | — | The visible headline; it names the sheet. |
+| `label` | string | — | Accessible name when there is no headline. |
+
+Events: `toggle` when it opens or closes; cancelable `close-request` before Escape or a scrim click closes a modal sheet. Slot: the default content. Parts: `sheet`, `headline`, `content`.
+
+## Themes and direction
+
+<Canvas of={SheetStories.RTL} />
+
+Semantic tokens provide light and dark themes; logical properties flip inline-end automatically in RTL.
+
+## Known limitations
+
+- The sheet fades in and out; the slide-in from its edge is not built yet.
+- Side sheets have no built-in close button or `actions` slot yet: put a close button in the content.
+- Drag-to-dismiss, detents and nested sheets are out of scope.
+
+## Open decisions
+
+- One modal surface base for dialog, sheets and the modal drawer, and page scroll lock: [#189](https://github.com/maikel-bakker/kpz-design-system/issues/189). The sheet implements its recommendation.
+- Heading level of overlay headings (the sheet's headline is an `h2`): [#171](https://github.com/maikel-bakker/kpz-design-system/issues/171).
