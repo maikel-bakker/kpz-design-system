@@ -16,7 +16,7 @@ Use a bottom sheet for related actions or details and a side sheet for filters o
 
 ## Anatomy and behavior
 
-The handle is decorative, the headline names the surface, and content scrolls independently. Modal sheets (the default) use the shared modal controller in `src/core/modal-surface.ts`, the same one as Dialog: top layer, inert page, page scroll lock, focus moved in and returned to the opener, Escape and scrim click. Both fire a cancelable `close-request` first. A search field with text keeps Escape, and so does an open popover inside the sheet.
+The handle is decorative, the headline names the surface, and content scrolls independently. Modal sheets (the default) use the shared modal controller in `src/core/modal-surface.ts`, the same one as Dialog: top layer, inert page, page scroll lock, focus moved in and returned to the opener, Escape and scrim click. Both fire a cancelable `close-request` first. A modal sheet slides in from its edge: the bottom sheet up from the bottom, the side sheet from the inline end (the left edge right-to-left). With reduced motion it appears at once. A search field with text keeps Escape, and so does an open popover inside the sheet.
 
 `standard` makes a standard sheet instead: an `<aside>` (a `complementary` region) in the page flow beside the content, with no scrim and no focus change.
 
@@ -78,11 +78,13 @@ Semantic tokens provide light and dark themes; logical properties flip inline-en
 
 ## Known limitations
 
-- The sheet fades in and out; the slide-in from its edge is not built yet.
 - Side sheets have no built-in close button or `actions` slot yet: put a close button in the content.
-- Drag-to-dismiss, detents and nested sheets are out of scope.
+- Drag-to-dismiss and detents are out of scope ([#237](https://github.com/maikel-bakker/kpz-design-system/issues/237)), and so are nested sheets.
 
 ## Open decisions
 
-- One modal surface base for dialog, sheets and the modal drawer, and page scroll lock: [#189](https://github.com/maikel-bakker/kpz-design-system/issues/189). The sheet implements its recommendation.
 - Heading level of overlay headings (the sheet's headline is an `h2`): [#171](https://github.com/maikel-bakker/kpz-design-system/issues/171).
+
+## Resolved decisions
+
+- **2026-12-21: One modal surface.** Modal sheets run on the shared modal surface controller with the dialog: page scroll lock, Escape and scrim click with a cancelable `close-request`, and a slide in from the edge. [#189](https://github.com/maikel-bakker/kpz-design-system/issues/189)

@@ -14,11 +14,13 @@
   box-shadow: var(--kpzi-sheet-elevation);
   overflow: auto;
   overscroll-behavior: contain;
+
+  /* Exit: closing removes [open]; allow-discrete keeps display and the top layer (overlay) until
+     the slide out ends. Each placement sets where it slides from (#189). */
   opacity: 0;
-  transition:
-    opacity var(--kpzi-sheet-exit-duration),
-    display var(--kpzi-sheet-exit-duration),
-    overlay var(--kpzi-sheet-exit-duration);
+  transition-property: opacity, translate, margin-inline-end, display, overlay;
+  transition-duration: var(--kpzi-sheet-exit-duration);
+  transition-timing-function: var(--kpzi-sheet-exit-easing);
   transition-behavior: allow-discrete;
 }
 
@@ -30,6 +32,8 @@ dialog.kpzi-sheet:not([open]) {
 
 .kpzi-sheet[open] {
   opacity: 1;
+  transition-duration: var(--kpzi-sheet-enter-duration);
+  transition-timing-function: var(--kpzi-sheet-enter-easing);
 }
 
 .kpzi-sheet::backdrop {
@@ -55,6 +59,19 @@ dialog.kpzi-sheet:not([open]) {
   border-block-end: 0;
   border-end-start-radius: 0;
   border-end-end-radius: 0;
+
+  /* Slides in from the bottom edge. */
+  translate: 0 100%;
+}
+
+.kpzi-sheet--block-end[open] {
+  translate: 0 0;
+}
+
+@starting-style {
+  .kpzi-sheet--block-end[open] {
+    translate: 0 100%;
+  }
 }
 
 .kpzi-sheet--inline-end {
@@ -65,6 +82,20 @@ dialog.kpzi-sheet:not([open]) {
   border-block-end: 0;
   border-inline-end: 0;
   border-radius: 0;
+
+  /* Slides in from the inline-end edge. translate is physical, so the side sheet moves by its end
+     margin instead, which flips right-to-left on its own. */
+  margin-inline-end: calc(var(--kpzi-sheet-side-inline-size) * -1);
+}
+
+.kpzi-sheet--inline-end[open] {
+  margin-inline-end: 0;
+}
+
+@starting-style {
+  .kpzi-sheet--inline-end[open] {
+    margin-inline-end: calc(var(--kpzi-sheet-side-inline-size) * -1);
+  }
 }
 
 .kpzi-sheet[hidden] {
@@ -74,6 +105,8 @@ dialog.kpzi-sheet:not([open]) {
 .kpzi-sheet--standard {
   position: relative;
   opacity: 1;
+  translate: none;
+  margin-inline-end: 0;
   box-shadow: none;
 }
 
