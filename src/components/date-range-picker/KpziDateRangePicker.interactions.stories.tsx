@@ -7,15 +7,6 @@ import { KpziDateRangePickerObject } from './kpzi-date-range-picker.object';
 const meta: Meta = { title: 'Components/Date range picker/Interaction tests', tags: ['!autodocs'] };
 export default meta;
 type Story = StoryObj;
-const dayName = (iso: string) =>
-  new Intl.DateTimeFormat('en-GB', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${iso}T00:00:00Z`));
-
 const selection: Story = {
   render: () => (
     <form>
