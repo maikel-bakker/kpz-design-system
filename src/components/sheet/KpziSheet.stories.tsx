@@ -11,7 +11,7 @@ export const Playground: Story = {
     <div style={{ minHeight: '420px', padding: '24px' }}>
       <kpzi-sheet open headline="Share this item">
         <p>Choose where to share this item.</p>
-        <button>Copy link</button>
+        <button className="kpzi-button kpzi-button--tertiary">Copy link</button>
       </kpzi-sheet>
     </div>
   ),
@@ -23,7 +23,7 @@ export const SideSheet: Story = {
         <label>
           <input type="checkbox" /> In stock
         </label>
-        <button>Apply filters</button>
+        <button className="kpzi-button kpzi-button--tertiary">Apply filters</button>
       </kpzi-sheet>
     </div>
   ),
