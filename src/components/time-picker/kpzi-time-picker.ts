@@ -512,10 +512,10 @@ export class KpziTimePicker extends KpziElement({
     if (this.hourCycle === 'h12') return true;
     if (this.hasAttribute('hour-cycle')) return false;
     try {
-      return (
-        new Intl.DateTimeFormat(this.#locale(), { hour: 'numeric' }).resolvedOptions().hourCycle ===
-        'h12'
-      );
+      const cycle = new Intl.DateTimeFormat(this.#locale(), {
+        hour: 'numeric',
+      }).resolvedOptions().hourCycle;
+      return cycle === 'h11' || cycle === 'h12';
     } catch {
       return false;
     }

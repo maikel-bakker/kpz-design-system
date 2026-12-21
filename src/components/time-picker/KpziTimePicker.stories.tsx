@@ -28,6 +28,12 @@ export const Playground: Story = {
 export const Dial: Story = {
   render: () => <kpzi-time-picker label="Alarm" value="07:30" mode="dial" hour-cycle="h12" />,
 };
+export const Dial24Hour: Story = {
+  name: '24-hour dial',
+  render: () => (
+    <kpzi-time-picker label="Alarm" value="13:05" mode="dial" hour-cycle="h23" open lang="en-GB" />
+  ),
+};
 export const RangeAndStep: Story = {
   render: () => (
     <kpzi-time-picker label="Opening time" value="09:00" min="08:00" max="18:00" step={15} />
