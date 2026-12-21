@@ -1,4 +1,11 @@
-/* KPZI Card HTML/CSS layer. The same classes work on a native <article> without JavaScript. */
+/*
+ * KPZI Card HTML/CSS layer. The same classes work on a native <article> without JavaScript.
+ *
+ * An interactive card (.kpzi-card--interactive) is a stretched link (#147): the headline's link
+ * covers the whole card with its ::after, above the content, so a click anywhere on the card
+ * follows it in plain HTML too. Actions (.kpzi-card__actions) sit above the overlay and stay their
+ * own targets. A disabled interactive card is one whose link has no href.
+ */
 
 .kpzi-card {
   position: relative;
@@ -59,8 +66,6 @@
 }
 
 .kpzi-card__headline {
-  position: relative;
-  z-index: 1;
   margin: 0;
   color: inherit;
   font: var(--kpzi-card-headline);
@@ -72,10 +77,10 @@
   text-decoration: none;
 }
 
-.kpzi-card--interactive .kpzi-card__link::after {
+.kpzi-card--interactive .kpzi-card__link[href]::after {
   content: '';
   position: absolute;
-  z-index: -1;
+  z-index: 1;
   inset: 0;
 }
 
@@ -116,20 +121,24 @@
   display: none;
 }
 
-.kpzi-card--interactive:not([aria-disabled='true']):hover {
-  background-color: color-mix(
-    in sRGB,
-    var(--kpzi-card-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
-    var(--kpzi-card-background)
+/* The state layer is painted over each variant's own background, so filled cards keep their fill. */
+.kpzi-card--interactive:has(.kpzi-card__link[href]):hover {
+  background-image: linear-gradient(
+    color-mix(
+      in sRGB,
+      var(--kpzi-card-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+      transparent
+    ),
+    color-mix(
+      in sRGB,
+      var(--kpzi-card-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+      transparent
+    )
   );
 }
 
-.kpzi-card--elevated:not([aria-disabled='true']):hover {
+.kpzi-card--interactive.kpzi-card--elevated:has(.kpzi-card__link[href]):hover {
   box-shadow: var(--kpzi-card-elevation-hover);
-}
-
-.kpzi-card--interactive[aria-disabled='true'] {
-  cursor: default;
 }
 
 @media (forced-colors: active) {

@@ -60,14 +60,14 @@ The outlined border uses the semantic `border` token and is intended to remain a
 - Provide a short, visible `headline` for interactive cards.
 - Use a real `href` and meaningful destination.
 - Keep secondary actions in `actions`, outside the primary link, and give every control its own accessible name.
-- In plain HTML, implement disabled navigation yourself; CSS cannot disable a native link.
+- In plain HTML, disable an interactive card by leaving out the link's `href`.
 - Re-check contrast if overriding component tokens or parts.
 
 ## Testing record
 
 | Check | Scope | Status |
 |---|---|---|
-| Interaction tests | Rendering, variants, link name, focus ring, independent actions, disabled state, themes and RTL. | Run on every pull request. |
+| Interaction tests | Rendering, variants, link name, focus ring, stretched link hit testing, independent actions, disabled state, themes and RTL. | Run on every pull request. |
 | axe | Every Card story and interaction story in light and dark. | Run on every pull request; no exceptions. |
 | Forced colours | Elevated boundary and focus ring. | Browser emulation in CI; Windows manual follow-up remains. |
 | Screen readers | VoiceOver/Safari and NVDA/Firefox. | Manual pass required before merge. |
@@ -75,6 +75,7 @@ The outlined border uses the semantic `border` token and is intended to remain a
 ## Known gaps
 
 - Screen-reader and speech-input manual passes are not available in this automated environment.
-- The shared decision is resolved by the Card PR and is linked from [#147](https://github.com/maikel-bakker/kpz-design-system/issues/147).
+- Text on an interactive card can't be selected by dragging, because the stretched link covers it ([#147](https://github.com/maikel-bakker/kpz-design-system/issues/147)).
+- The Web Component's headline is always an `<h3>` until [#171](https://github.com/maikel-bakker/kpz-design-system/issues/171) is settled.
 
 <Canvas of={CardStories.Themes} />

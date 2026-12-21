@@ -16,7 +16,7 @@ export const cardProps = {
   variant: oneOf(CARD_VARIANTS, KPZI_CARD_DEFAULT_VARIANT),
   /** Makes the headline a stretched primary link and leaves slotted actions independent. */
   href: str(),
-  /** Prevents navigation for an interactive card. */
+  /** Turns off the primary link: the headline stays, as plain text, and the card is not a target. */
   disabled: bool(),
 };
 
@@ -41,13 +41,7 @@ export class KpziCard extends KpziElement({
   shadow: { mode: 'open' },
 }) {
   readonly #inner: HTMLElement;
-  readonly #media: HTMLDivElement;
-  readonly #header: HTMLDivElement;
-  readonly #headline: HTMLHeadingElement;
   readonly #link: HTMLAnchorElement;
-  readonly #subhead: HTMLDivElement;
-  readonly #body: HTMLDivElement;
-  readonly #actions: HTMLDivElement;
 
   constructor() {
     super();
@@ -92,14 +86,22 @@ export class KpziCard extends KpziElement({
     inner.append(media, header, body, actions);
     this.renderRoot.append(inner);
     this.#inner = inner;
-    this.#media = media;
-    this.#header = header;
-    this.#headline = headline;
     this.#link = link;
-    this.#subhead = subhead;
-    this.#body = body;
-    this.#actions = actions;
-    this.addEventListener('click', this.#onClickCapture, { capture: true });
+    // Each region shows only when something is assigned to its slot.
+    for (const [slot, region] of [
+      [mediaSlot, media],
+      [headlineSlot, headline],
+      [subheadSlot, subhead],
+      [body.firstElementChild as HTMLSlotElement, body],
+      [actionsSlot, actions],
+    ] as const) {
+      const sync = (): void => {
+        region.hidden = !hasContent(slot);
+        header.hidden = headline.hidden && subhead.hidden;
+      };
+      slot.addEventListener('slotchange', sync);
+      sync();
+    }
     this.updateAll();
   }
 
@@ -108,34 +110,17 @@ export class KpziCard extends KpziElement({
     // The same classes plain-HTML users put on a native <article> (HTML/CSS layer). The bare
     // block is the default; the explicit default modifier is accepted too, as for Button.
     this.#inner.className = `kpzi-card kpzi-card--${this.variant}${this.href ? ' kpzi-card--interactive' : ''}`;
-    this.#inner.toggleAttribute('aria-disabled', this.disabled);
+    // A disabled card's link has no href: it is not a link, not focusable and not a target.
     if (this.href && !this.disabled) this.#link.href = this.href;
     else this.#link.removeAttribute('href');
-    this.#link.tabIndex = this.href && !this.disabled ? 0 : -1;
-    if (this.disabled) this.#link.setAttribute('aria-disabled', 'true');
-    else this.#link.removeAttribute('aria-disabled');
-    this.#media.hidden = !this.querySelector('[slot="media"]');
-    this.#header.hidden = !this.querySelector('[slot="headline"], [slot="subhead"]');
-    this.#headline.hidden = !this.querySelector('[slot="headline"]');
-    this.#subhead.hidden = !this.querySelector('[slot="subhead"]');
-    this.#body.hidden = !this.querySelector(':not([slot])');
-    this.#actions.hidden = !this.querySelector('[slot="actions"]');
   }
+}
 
-  #onClickCapture = (event: MouseEvent): void => {
-    const target = event
-      .composedPath()
-      .find((node): node is HTMLElement => node instanceof HTMLElement);
-    if (this.disabled && target?.classList.contains('kpzi-card__link')) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      return;
-    }
-    if (!this.href || this.disabled || !target) return;
-    if (target.closest('a,button,input,select,textarea,[contenteditable="true"]')) return;
-    event.stopImmediatePropagation();
-    this.#link.click();
-  };
+/** Whether a slot has an assigned element or non-blank text. */
+function hasContent(slot: HTMLSlotElement): boolean {
+  return slot
+    .assignedNodes({ flatten: true })
+    .some((node) => node.nodeType === Node.ELEMENT_NODE || Boolean(node.textContent?.trim()));
 }
 
 declare global {

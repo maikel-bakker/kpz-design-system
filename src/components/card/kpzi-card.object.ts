@@ -82,6 +82,24 @@ export class KpziCardObject extends KpziComponentObject<KpziCard> {
     return getComputedStyle(this.inner).outlineStyle;
   }
 
+  /**
+   * What a pointer would hit at the centre of a region, by hit testing rather than dispatching to
+   * it: `'link'` when the stretched primary link covers it, `'region'` when the region itself (or
+   * something in it) receives the pointer.
+   */
+  targetAt(region: 'media' | 'subhead' | 'body' | 'actions'): 'link' | 'region' | 'other' {
+    const box = this.host.shadowRoot?.querySelector(`.kpzi-card__${region}`);
+    if (!box) throw new Error(`<kpzi-card> rendered no ${region} region.`);
+    const rect = box.getBoundingClientRect();
+    const hit = this.host.shadowRoot?.elementFromPoint(
+      rect.left + rect.width / 2,
+      rect.top + rect.height / 2,
+    );
+    if (hit?.closest('.kpzi-card__link')) return 'link';
+    if (hit && (box.contains(hit) || this.host.contains(hit))) return 'region';
+    return 'other';
+  }
+
   async click(): Promise<void> {
     await this.user.click(this.inner);
   }

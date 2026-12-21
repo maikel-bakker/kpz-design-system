@@ -76,6 +76,10 @@ const interactive: Story = {
       await expect(card.containsFocus).toBe(true);
       await expect(card.focusRing).toBe('solid');
     });
+    await step('The stretched link covers the subhead and body, without JavaScript', async () => {
+      await expect(card.targetAt('subhead')).toBe('link');
+      await expect(card.targetAt('body')).toBe('link');
+    });
     await step('Clicking the card surface activates the primary link', async () => {
       await card.click();
       await expect(args.onClick).toHaveBeenCalledTimes(1);
@@ -90,8 +94,8 @@ const secondaryAction: Story = {
   play: async ({ canvasElement, userEvent, step }) => {
     const card = KpziCardObject.get(canvasElement, 'Weekly report', { user: userEvent });
     await step('Secondary actions remain separate targets above the stretched link', async () => {
-      await expect(canvasElement.querySelector('kpzi-button')).not.toBeNull();
-      await expect(card.host.querySelector('[slot="actions"]')).not.toBeNull();
+      await expect(card.targetAt('actions')).toBe('region');
+      await expect(card.targetAt('body')).toBe('link');
     });
   },
 };
@@ -110,10 +114,18 @@ export const ElevatedDark = inTheme('dark', elevated);
 
 const disabled: Story = {
   render: () => renderCard({ href: '#report', disabled: true }),
-  play: async ({ canvasElement, userEvent }) => {
+  play: async ({ canvasElement, userEvent, step }) => {
     const card = KpziCardObject.get(canvasElement, 'Weekly report', { user: userEvent });
-    await expect(card.isDisabled).toBe(true);
-    await expect(card.hasHref).toBe(false);
+    await step('The link has no href, so it is not a link and not a target', async () => {
+      await expect(card.isDisabled).toBe(true);
+      await expect(card.hasHref).toBe(false);
+    });
+    await step(
+      'Without an href the link does not cover the card, so its text stays selectable',
+      async () => {
+        await expect(card.targetAt('body')).toBe('region');
+      },
+    );
   },
 };
 export const DisabledLight = inTheme('light', disabled);

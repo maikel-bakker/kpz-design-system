@@ -27,7 +27,7 @@ The anatomy is `media`, `headline`, `subhead`, body, and `actions`. Media is ful
 
 ## Whole-surface target decision (#147)
 
-KPZI uses the **stretched primary target** pattern for interactive cards. The headline is a real link whose pseudo-element covers the card. Its accessible name remains the headline, text selection is predictable for the link, and secondary actions stay separate above the stretched target. A card with multiple actions never nests a button inside that link. This decision is shared with List and closes [#147](https://github.com/maikel-bakker/kpz-design-system/issues/147).
+KPZI uses the **stretched link** pattern for interactive cards, in CSS only. The headline is a real link whose `::after` covers the whole card, above its content, so a click anywhere on the card follows the link, in plain HTML as well as in the Web Component, with no JavaScript. Its accessible name stays the short headline. Secondary actions sit above the overlay and stay their own targets; a card never nests a button inside its link. The trade-off: text on an interactive card can't be selected by dragging. This decision is shared with List and closes [#147](https://github.com/maikel-bakker/kpz-design-system/issues/147).
 
 <Canvas of={CardStories.Interactive} />
 
@@ -53,7 +53,7 @@ Non-interactive cards expose only their content. An interactive card exposes one
 </article>
 ```
 
-The plain layer owns link semantics, disabled handling, and the accessible headline. Do not nest interactive controls inside `.kpzi-card__link`; place secondary actions in `.kpzi-card__actions`.
+The plain layer owns link semantics and the accessible headline. To disable an interactive card, leave out the link's `href`: it is then plain text, not focusable and not a target, and the card shows no hover. Do not nest interactive controls inside `.kpzi-card__link`; place secondary actions in `.kpzi-card__actions`.
 
 ## Web Component usage
 
@@ -87,7 +87,7 @@ import { KpziCard } from '@kpzi/design-system/card/react';
 |---|---|---|---|
 | `variant` | `outlined \| elevated \| filled` | `outlined` | Visual treatment. |
 | `href` | `string` | empty | Makes the headline a primary link. |
-| `disabled` | `boolean` | `false` | Removes navigation and marks the link unavailable. |
+| `disabled` | `boolean` | `false` | Removes the link's `href`: the headline stays as text and the card is not a target. |
 
 Slots: `media`, `headline`, `subhead`, default body, and `actions`. Parts: `card` and `link`.
 
@@ -101,9 +101,13 @@ Card colours come from semantic tokens in both themes. Logical properties make t
 
 ## Related
 
-- List will use the same stretched-primary-target decision for whole-row links when it is implemented.
+- List uses the same stretched link for whole-row targets.
 - [Button](?path=/docs/components-button--button) supplies card actions.
+
+## Open decisions
+
+- Heading level of the headline: the Web Component renders an `<h3>`. Tracked with overlay headings in [#171](https://github.com/maikel-bakker/kpz-design-system/issues/171).
 
 ## Resolved decisions
 
-- 2026-12-20: Whole-surface click targets use the stretched primary headline link pattern; secondary actions remain separate. See [#147](https://github.com/maikel-bakker/kpz-design-system/issues/147).
+- 2026-12-20: Whole-surface click targets use a stretched link, in CSS only (no click delegation); secondary actions remain separate. See [#147](https://github.com/maikel-bakker/kpz-design-system/issues/147).

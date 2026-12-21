@@ -38,15 +38,10 @@ const image = (
     slot="media"
     style={{
       minHeight: '120px',
-      display: 'grid',
-      placeItems: 'center',
-      background: 'var(--kpzi-color-action-subtle)',
+      background:
+        'linear-gradient(135deg, var(--kpzi-color-action-subtle), var(--kpzi-color-surface-raised))',
     }}
-  >
-    <span aria-hidden="true" style={{ fontSize: '2rem' }}>
-      ▧
-    </span>
-  </div>
+  />
 );
 
 function CardContent({ href = '', disabled = false, variant = 'outlined' }: Partial<CardArgs>) {
@@ -58,11 +53,17 @@ function CardContent({ href = '', disabled = false, variant = 'outlined' }: Part
       <span>Revenue is up 12% compared with last week.</span>
       <span slot="actions">
         <kpzi-button variant="secondary">Share</kpzi-button>
-        <kpzi-button variant="primary">Open</kpzi-button>
       </span>
     </kpzi-card>
   );
 }
+
+const grid = {
+  display: 'grid',
+  gap: 'var(--kpzi-space-4)',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(16rem, 1fr))',
+  alignItems: 'start',
+} as const;
 
 export const Playground: Story = { render: (args) => <CardContent {...args} /> };
 
@@ -92,10 +93,7 @@ export const HtmlCss: Story = {
 export const Variants: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
-    <div
-      className="sb-grid"
-      style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(16rem, 1fr))' }}
-    >
+    <div style={grid}>
       {CARD_VARIANTS.map((variant) => (
         <CardContent key={variant} variant={variant} />
       ))}
@@ -103,9 +101,16 @@ export const Variants: Story = {
   ),
 };
 
+/** Each variant as a stretched link: the whole card follows the headline link, Share stays its own target. */
 export const Interactive: Story = {
   parameters: { controls: { disable: true } },
-  render: () => <CardContent href="#report" />,
+  render: () => (
+    <div style={grid}>
+      {CARD_VARIANTS.map((variant) => (
+        <CardContent key={variant} variant={variant} href="#report" />
+      ))}
+    </div>
+  ),
 };
 
 export const LongContent: Story = {
