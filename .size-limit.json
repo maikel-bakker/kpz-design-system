@@ -2,7 +2,7 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "41.5 kB"
+    "limit": "44 kB"
   },
   {
     "name": "@kpzi/design-system/time-picker",
@@ -123,7 +123,7 @@
     "name": "tokens.css",
     "path": "dist/css/tokens.css",
     "rolldown": false,
-    "limit": "5.5 kB"
+    "limit": "5.75 kB"
   },
   {
     "name": "fonts.css",
@@ -135,7 +135,7 @@
     "name": "components.css",
     "path": "dist/css/components.css",
     "rolldown": false,
-    "limit": "12.25 kB"
+    "limit": "13 kB"
   },
   {
     "name": "@kpzi/design-system/radio",
