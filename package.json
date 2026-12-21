@@ -131,6 +131,14 @@
       "types": "./dist/types/components/chip/react.d.ts",
       "default": "./dist/chip-react.js"
     },
+    "./badge": {
+      "types": "./dist/types/components/badge/index.d.ts",
+      "default": "./dist/badge.js"
+    },
+    "./badge/react": {
+      "types": "./dist/types/components/badge/react.d.ts",
+      "default": "./dist/badge-react.js"
+    },
     "./icons/*.svg": "./dist/icons/*.svg",
     "./icons/*": {
       "types": "./dist/types/icons/*.d.ts",
@@ -226,6 +234,8 @@
     "./dist/tabs-react.js",
     "./dist/chip.js",
     "./dist/chip-react.js",
+    "./dist/badge.js",
+    "./dist/badge-react.js",
     "./dist/snackbar.js",
     "./dist/snackbar-react.js",
     "./dist/tooltip.js",

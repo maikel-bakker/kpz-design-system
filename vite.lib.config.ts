@@ -61,6 +61,8 @@ export default defineConfig({
         'tabs-react': 'src/components/tabs/react.tsx',
         chip: 'src/components/chip/index.ts',
         'chip-react': 'src/components/chip/react.tsx',
+        badge: 'src/components/badge/index.ts',
+        'badge-react': 'src/components/badge/react.tsx',
         popover: 'src/components/popover/index.ts',
         'popover-react': 'src/components/popover/react.tsx',
         tooltip: 'src/components/tooltip/index.ts',

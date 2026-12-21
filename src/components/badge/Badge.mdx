@@ -1,0 +1,120 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as BadgeStories from './KpziBadge.stories';
+
+<Meta of={BadgeStories} />
+
+# Badge
+
+**Status:** Draft. Badge is a compact marker for something new or a short count attached to a
+destination. It is available as standalone HTML/CSS, `<kpzi-badge>`, and the `KpziBadge` React
+adapter.
+
+<Canvas of={BadgeStories.Playground} />
+
+<Controls of={BadgeStories.Playground} />
+
+## When to use
+
+- Use the dot when the presence of new activity matters but its amount does not.
+- Use a count for a small, actionable quantity such as unread notifications.
+- Place it in a `.kpzi-badge-anchor` wrapper around the anchored control.
+
+## When not to use
+
+- Do not use Badge as the status of an entire object; use visible status text.
+- Do not use it for labels or categories; use Chip.
+- Do not use it for a number the user must read to complete a task; put that number in text.
+
+## Anatomy and variants
+
+| Part | Description |
+| --- | --- |
+| Container | Danger fill, on-danger text, fully rounded. |
+| Dot | A 6px decorative marker when `value` is absent or `null`. |
+| Count | A 16px-high tabular count, capped by `max` and rendered as `{max}+`. |
+
+## Behaviour and content
+
+Badge has no keyboard interaction, focus, announcements, or form behaviour. It is decorative by
+default (`aria-hidden="true"`). Provide `label` only when the badge itself must be exposed to
+assistive technology; important changing counts should instead be announced by the consuming page.
+Keep counts short and localise any label. Counts below zero are displayed as zero.
+
+## Accessibility
+
+The marker is hidden from assistive technology unless `label` is provided. The anchor's accessible
+name should carry the meaning, for example `Notifications, 3 new`. The `on-danger` text on `danger`
+is 6.54:1 (light) and 7.66:1 (dark); the `danger` fill against `canvas` is 6.38:1 and 10.89:1, and
+against `surface-raised` 5.69:1 and 9.54:1. In forced colours the badge gets a `CanvasText` border.
+
+Wrap the icon, not the whole button, in `.kpzi-badge-anchor`, so the badge sits on the icon's corner as in Material 3. On the anchor, a count starts `badge.overlap` (12px, the middle of a 24px icon) inside its inline-end
+edge and grows outward, and overhangs its block-start edge by `badge.offset` (6px). A dot overhangs the
+block-start, inline-end corner by `badge.dot-offset` (2px). The insets are logical, so the badge sits
+on the left right-to-left.
+
+The **[Badge accessibility](?path=/docs/components-badge-accessibility--docs)** page has the full
+WCAG 2.2 record, contrast evidence, consumer responsibilities, and testing record.
+
+## HTML/CSS usage
+
+<Canvas of={BadgeStories.HtmlCss} />
+
+```html
+<button class="kpzi-icon-button" type="button" aria-label="Notifications, 3 new">
+  <span class="kpzi-badge-anchor">
+    <kpzi-icon name="notifications"></kpzi-icon>
+    <span class="kpzi-badge" aria-hidden="true">3</span>
+  </span>
+</button>
+```
+
+## Web Component usage
+
+```js
+import '@kpzi/design-system/badge';
+```
+
+```html
+<kpzi-badge value="3" max="999" label="3 new notifications"></kpzi-badge>
+```
+
+## React usage
+
+```jsx
+import { KpziBadge } from '@kpzi/design-system/badge/react';
+
+<KpziBadge value={3} max={999} label="3 new notifications" />
+```
+
+## API
+
+| Prop / attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `number \| null` | `null` | Count to display; absent/null renders the dot. |
+| `max` | `number` | `999` | Upper display cap; values above it render as `{max}+`. |
+| `label` | `string` | `""` | Accessible description; without it the badge is decorative. |
+
+The component exposes a `badge` CSS part. The React adapter is a thin wrapper and adds no styling or
+behaviour.
+
+## Light, dark and RTL
+
+<Canvas of={BadgeStories.Themes} />
+
+<Canvas of={BadgeStories.RightToLeft} />
+
+Both the anchor offset and text alignment use logical properties, so the inline-end placement flips
+in right-to-left layouts. The semantic danger tokens provide light and dark values.
+
+## Related
+
+- [Icon button](?path=/docs/components-icon-button--iconbutton) for the common anchored control.
+- [Chip](?path=/docs/components-chip--chip) for labels and categories.
+
+## Open decisions
+
+- None. Badge uses `danger` only, as specified in [#143](https://github.com/maikel-bakker/kpz-design-system/issues/143).
+
+## Resolved decisions
+
+- None yet.
