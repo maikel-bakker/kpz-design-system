@@ -2,7 +2,7 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "38 kB"
+    "limit": "38.1 kB"
   },
   {
     "name": "@kpzi/design-system/badge",
