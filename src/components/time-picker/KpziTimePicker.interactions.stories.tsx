@@ -265,7 +265,9 @@ const contract: Story = {
   render: () => (
     <form style={{ minBlockSize: 520 }}>
       <kpzi-time-picker label="Alarm" value="22:00" hour-cycle="h23" mode="dial" name="alarm" />
-      <button type="submit">Save</button>
+      <button className="kpzi-button kpzi-button--secondary" type="submit">
+        Save
+      </button>
     </form>
   ),
   play: async ({ canvasElement, userEvent, step }) => {
@@ -281,6 +283,8 @@ const contract: Story = {
     });
     await step('Midnight commits and submits as ISO HH:mm', async () => {
       await component.commit();
+      await waitFor(() => expect(component.host.open).toBe(false));
+      await waitFor(() => expect(component.focusedElement).toBe(component.input));
       await expect(component.value).toBe('00:00');
       await expect(new FormData(canvasElement.querySelector('form')!).get('alarm')).toBe('00:00');
       canvasElement.querySelector('form')!.reset();
