@@ -1,0 +1,49 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as Stories from './KpziDateRangePicker.stories';
+
+<Meta title="Components/Date range picker" />
+
+# Date range picker
+
+Choose a start and end date for one period, such as a stay, report period, or leave request. Use [Date picker](?path=/docs/components-date-picker--datepicker) for one date and two separate date pickers for unrelated dates.
+
+## Anatomy and behavior
+
+The component exposes two labelled text fields and one calendar. The first chosen day is the start; the second is the end. Choosing an earlier second day restarts the range. The docked calendar closes after a complete range. The modal calendar keeps the selection pending until **OK**; **Cancel** and Escape restore the original range.
+
+<Canvas of={Stories.FullRange} />
+
+## HTML/CSS
+
+Without JavaScript, use a named fieldset with two native date inputs. The contract is explicit: `stay-start` and `stay-end`.
+
+```html
+<fieldset class="kpzi-date-range-picker">
+  <legend class="kpzi-date-range-picker__legend">Stay</legend>
+  <label class="kpzi-text-field__label">Start date
+    <input class="kpzi-text-field__input" type="date" name="stay-start">
+  </label>
+  <label class="kpzi-text-field__label">End date
+    <input class="kpzi-text-field__input" type="date" name="stay-end">
+  </label>
+</fieldset>
+```
+
+## Web Component and React
+
+```html
+<kpzi-date-range-picker label="Stay" name="stay" start="2026-12-21" end="2026-12-24"></kpzi-date-range-picker>
+```
+
+`name="stay"` derives `stay-start` and `stay-end`; use `start-name` and `end-name` for explicit names. `start` and `end` are ISO dates. `min`, `max`, `required`, `disabled`, `modal`, `locale`, `disable-weekends`, and `isDateDisabled` follow the Date picker contract.
+
+```tsx
+import { KpziDateRangePicker } from '@kpzi/design-system/date-range-picker/react';
+<KpziDateRangePicker label="Stay" name="stay" start="2026-12-21" end="2026-12-24" />
+```
+
+## Accessibility
+
+The group has a visible label and each endpoint has its own label. Calendar days use grid semantics, announce start/end/in-range state in their accessible names, and support arrows, Home/End, Page Up/Down, Enter/Space, and Escape. See the [accessibility record](?path=/docs/components-date-range-picker-accessibility--docs).
+
+Both themes, RTL, forced colours, docked/modal modes, and the HTML/CSS layer are covered in Storybook. The in-range band uses `action-subtle`; start and end retain the selected-day contrast.

@@ -2,7 +2,7 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "41.5 kB"
+    "limit": "44.5 kB"
   },
   {
     "name": "@kpzi/design-system/navigation-drawer",
@@ -124,7 +124,7 @@
     "name": "components.css",
     "path": "dist/css/components.css",
     "rolldown": false,
-    "limit": "12.25 kB"
+    "limit": "12.5 kB"
   },
   {
     "name": "@kpzi/design-system/radio",
@@ -323,6 +323,17 @@
     "path": "dist/date-picker-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "12 kB"
+  },
+  {
+    "name": "@kpzi/design-system/date-range-picker",
+    "path": "dist/date-range-picker.js",
+    "limit": "13 kB"
+  },
+  {
+    "name": "@kpzi/design-system/date-range-picker/react",
+    "path": "dist/date-range-picker-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "13 kB"
   },
   {
     "name": "@kpzi/design-system/top-app-bar",
