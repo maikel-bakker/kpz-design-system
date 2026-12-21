@@ -55,7 +55,7 @@ export class KpziSearch extends KpziElement({
     super();
     const id = `kpzi-search-${++searchId}`;
     const bar = document.createElement('label');
-    bar.className = 'kpzi-search__bar';
+    bar.className = 'kpzi-search';
     const icon = document.createElement('span');
     icon.className = 'kpzi-search__icon';
     icon.setAttribute('aria-hidden', 'true');
@@ -136,7 +136,7 @@ export class KpziSearch extends KpziElement({
     this.#input.name = this.name || 'q';
     this.#input.setAttribute('aria-label', this.label || 'Search');
     this.#internals.ariaLabel = this.label || 'Search';
-    this.#bar.className = `kpzi-search__bar kpzi-search--${this.variant}`;
+    this.#bar.className = `kpzi-search kpzi-search--${this.variant}`;
     if (this.hasAttribute('value')) this.#input.value = this.getAttribute('value') ?? '';
     this.#updateClear();
     this.#syncForm();
