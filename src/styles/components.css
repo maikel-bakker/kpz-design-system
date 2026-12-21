@@ -36,3 +36,4 @@
 @import '../components/top-app-bar/top-app-bar.css' layer(kpzi.components);
 @import '../components/navigation-drawer/navigation-drawer.css' layer(kpzi.components);
 @import '../components/sheet/sheet.css' layer(kpzi.components);
+@import '../components/fab/fab.css' layer(kpzi.components);

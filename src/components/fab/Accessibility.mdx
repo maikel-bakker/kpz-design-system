@@ -1,0 +1,91 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as FabStories from './KpziFab.stories';
+
+<Meta title="Components/Fab/Accessibility" />
+
+# FAB accessibility
+
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-21, implementation and Storybook evidence
+reviewed in light, dark, RTL and forced-colours stories. Automated interaction and axe checks run
+in Chromium, Firefox and WebKit in both themes.
+
+## Summary
+
+- **Role:** native `button`; `disabled` is native disabled state.
+- **Name:** `label` is the stable accessible name in both extended and shrunk states.
+- **States:** extended presentation is visual; shrinking never removes the name or focus.
+- **Announcements:** no live announcements are needed for a presentation-only width change.
+
+## Keyboard
+
+| Key | Result | Evidence |
+| --- | --- | --- |
+| Tab | Focus reaches the inner native button in DOM order; the ring is visible. | [Activation](./?path=/story/components-fab-interaction-tests--activation-light) |
+| Enter | Activates the button once. | [Activation](./?path=/story/components-fab-interaction-tests--activation-light) |
+| Space | Activates the button once on key-up. | [Activation](./?path=/story/components-fab-interaction-tests--activation-light) |
+| RTL | Same activation and focus contract; layout uses logical properties. | [RTL activation](./?path=/story/components-fab-interaction-tests--activation-rtl-light) |
+
+## Screen readers
+
+| Situation | Exposed as | Evidence |
+| --- | --- | --- |
+| All states | Named native button with the `label` value. | [Renders](./?path=/story/components-fab-interaction-tests--renders-light) |
+| Icon | Decorative; the button name carries the action. | Component implementation and axe on every story |
+| Shrunk extended FAB | Same button name as before shrinking. | [Extended](./?path=/story/components-fab-interaction-tests--extended-light) |
+| Disabled | Native disabled button state; activation is blocked. | [Disabled](./?path=/story/components-fab-interaction-tests--disabled-light) |
+
+## Focus
+
+The host delegates focus to the inner button. Focus is never removed by shrinking; disabled buttons
+cannot receive focus. The focus ring is outside the container and remains visible in both themes.
+
+## Motion, display modes and text
+
+The label width and opacity use motion tokens, which resolve to zero duration under reduced motion.
+Forced colours replace elevation with a `ButtonText` border. Text is not truncated in the intended
+short-label range; the component uses logical, direction-neutral layout and the target remains at
+least 56px. Consumers must provide page bottom padding so fixed placement does not obscure content.
+
+## WCAG 2.2 mapping
+
+| Criterion | Level | Owner | How it is met | Evidence |
+| --- | --- | --- | --- | --- |
+| 1.4.3 Contrast | AA | Component | Semantic subtle/strong text and fills have recorded theme contrast. | Contrast record below |
+| 1.4.11 Non-text contrast | AA | Component | Focus ring and strong fill use semantic tokens; forced colours add a border. | Axe plus manual forced-colours story |
+| 2.1.1 Keyboard | A | Component | Native button supports Tab, Enter and Space. | Interaction story |
+| 2.4.7 Focus visible | AA | Component | `:focus-visible` draws the focus ring. | Activation interaction story |
+| 2.5.8 Target size | AA | Component | Default target is 56px; medium and large are larger. | Rendered-size interaction check |
+| 4.1.2 Name, role, value | A | Component | Native button and stable `label` name. | Axe and interaction story |
+
+## Contrast record
+
+The FAB reuses the existing action roles. Light theme: `on-action-subtle` on `action-subtle` is
+7.19:1 and `on-action` on `action` is 7.71:1. Dark theme: the same pairs are 7.19:1 and 7.71:1
+(both pass 4.5:1 for text). Disabled colours are exempt as disabled content. Focus uses the shared
+focus token record in `.agents/design-system/foundations.md`.
+
+## Your responsibilities
+
+Use a non-empty, action-oriented `label`; import the icon module when using `icon`; keep one FAB per
+screen; position it with logical inline-end and block-end properties; and reserve bottom space so
+focused content can scroll clear of it. Plain HTML/CSS users own the native button semantics,
+accessible name, disabled behavior and any scroll state themselves.
+
+## Testing record
+
+| Check | Scope | Status |
+| --- | --- | --- |
+| Interaction stories | Chromium, Firefox and WebKit; light and dark | Automated in CI |
+| Axe | Every Fab story; light and dark | Automated, no exceptions |
+| RTL | Activation and direction-neutral layout | Automated interaction story; visual review |
+| Forced colours | Border replaces elevation | Storybook story; manual Windows High Contrast pass remains |
+| Screen reader and speech input | Name and activation | Manual verification remains before release |
+
+## Known gaps
+
+- The scroll target must be a same-document CSS selector and requires `IntersectionObserver`; without
+  it, the FAB stays extended and the app can still control `extended` directly.
+- Page placement and avoidance of focused content are consumer responsibilities.
+- The broader app-chrome decision is settled in [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208); hiding the FAB on scroll and FAB menus are out of scope.
+
+<Canvas of={FabStories.Playground} />
