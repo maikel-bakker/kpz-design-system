@@ -17,7 +17,7 @@ export const topAppBarProps = {
   scrolled: bool(),
   /** Id of a scrolling element whose top sentinel controls `scrolled`. */
   scrollTarget: str(),
-  /** App-controlled collapsed state for medium and large bars. Scroll observation is pending #211. */
+  /** Collapsed state for medium and large bars; `scroll-target` controls it when configured. */
   collapsed: bool(),
   /** Heading level for the title, clamped to 1–6. */
   headingLevel: num(1),
@@ -36,7 +36,8 @@ export const topAppBarProps = {
  * behaviour only.
  *
  * The title is a real heading and navigation/actions are named slots. Optional `scroll-target`
- * observes a sentinel in that scrolling element; otherwise the app owns the `scrolled` state.
+ * observes a sentinel in that scrolling element to control `scrolled` and, for medium/large bars,
+ * `collapsed`. Without a target, the app controls both states.
  * @slot - The title text or phrasing content.
  * @slot navigation - One menu or back control.
  * @slot actions - Up to three actions, plus an overflow menu.
@@ -105,7 +106,9 @@ export class KpziTopAppBar extends KpziElement({
     }
     this.#title.className = 'kpzi-top-app-bar__title';
     this.#internals.role = this.landmark ? 'banner' : null;
-    if (this.isConnected && changed.has('scrollTarget')) this.#syncScrollTarget();
+    if (this.isConnected && (changed.has('scrollTarget') || changed.has('variant'))) {
+      this.#syncScrollTarget();
+    }
   }
 
   /**
@@ -116,10 +119,16 @@ export class KpziTopAppBar extends KpziElement({
     this.#disposeScroll?.();
     this.#disposeScroll = undefined;
     if (!this.scrollTarget) return;
+    // These are the expanded title-row heights in the medium and large component tokens.
+    const threshold = this.variant === 'large' ? 88 : this.variant === 'medium' ? 48 : 0;
     this.#disposeScroll = observeScroll(this.scrollTarget, {
       root: this.getRootNode() as Document | ShadowRoot,
-      onChange: ({ scrolled }) => {
+      threshold,
+      onChange: ({ scrolled, collapsed }) => {
         this.scrolled = scrolled;
+        if (this.variant === 'medium' || this.variant === 'large') {
+          this.collapsed = collapsed;
+        }
       },
     });
   }

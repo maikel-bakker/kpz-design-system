@@ -127,6 +127,13 @@ const mediumLargeStates: Story = {
         tokenColor(collapsed.host, '--kpzi-color-surface-raised'),
       );
     });
+    await step('Collapsed remains app-settable without a scroll target', async () => {
+      large.host.collapsed = true;
+      await expect(large.collapsed).toBe(true);
+      await expect(large.inner.classList.contains('kpzi-top-app-bar--collapsed')).toBe(true);
+      large.host.collapsed = false;
+      await expect(large.collapsed).toBe(false);
+    });
     await step('Expanded actions stay at the inline end', async () => {
       const mediumAction = medium.actionRects.at(-1);
       const largeAction = large.actionRects.at(-1);
@@ -199,6 +206,78 @@ const observesScroll: Story = {
 
 export const ObservesScrollLight = inTheme('light', observesScroll);
 export const ObservesScrollDark = inTheme('dark', observesScroll);
+
+const observesCollapse: Story = {
+  render: () => (
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+        gap: 'var(--kpzi-space-4)',
+        inlineSize: 760,
+      }}
+    >
+      {(['medium', 'large'] as const).map((variant) => {
+        const id = `collapse-scroll-${variant}`;
+        return (
+          <section
+            key={variant}
+            style={{ display: 'grid', blockSize: 320, gridTemplateRows: 'auto minmax(0, 1fr)' }}
+          >
+            <kpzi-top-app-bar variant={variant} scroll-target={id}>
+              {variant === 'medium' ? 'Medium scroll' : 'Large scroll'}
+            </kpzi-top-app-bar>
+            <div
+              id={id}
+              tabIndex={0}
+              aria-label={`${variant} content`}
+              style={{ overflow: 'auto' }}
+            >
+              {Array.from({ length: 30 }, (_, i) => (
+                <p key={i} style={{ margin: 0, padding: 'var(--kpzi-space-3)' }}>
+                  {variant} content {i + 1}
+                </p>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  ),
+  play: async ({ canvasElement, userEvent, step }) => {
+    const medium = KpziTopAppBarObject.get(canvasElement, 'Medium scroll', { user: userEvent });
+    const large = KpziTopAppBarObject.get(canvasElement, 'Large scroll', { user: userEvent });
+
+    await step('Bars start expanded', async () => {
+      await expect(medium.collapsed).toBe(false);
+      await expect(large.collapsed).toBe(false);
+      await expect(medium.height).toBe(112);
+      await expect(large.height).toBe(152);
+    });
+    await step('Medium collapses after its expanded title row scrolls away', async () => {
+      await medium.scrollContentTo(60);
+      await waitFor(() => expect(medium.collapsed).toBe(true), { timeout: 5000 });
+      await expect(medium.height).toBe(64);
+      await expect(large.collapsed).toBe(false);
+    });
+    await step('Large keeps its expanded row until its taller title row scrolls away', async () => {
+      await large.scrollContentTo(60);
+      await waitFor(() => expect(large.scrolled).toBe(true), { timeout: 5000 });
+      await expect(large.collapsed).toBe(false);
+      await large.scrollContentTo(100);
+      await waitFor(() => expect(large.collapsed).toBe(true), { timeout: 5000 });
+      await expect(large.height).toBe(64);
+    });
+    await step('Returning to the top restores the expanded medium bar', async () => {
+      await medium.scrollContentTo(0);
+      await waitFor(() => expect(medium.collapsed).toBe(false), { timeout: 5000 });
+      await expect(medium.height).toBe(112);
+    });
+  },
+};
+
+export const ObservesCollapseLight = inTheme('light', observesCollapse);
+export const ObservesCollapseDark = inTheme('dark', observesCollapse);
 
 // ---- Title placement ----
 

@@ -7,7 +7,7 @@ import * as TopAppBarStories from './KpziTopAppBar.stories';
 
 **Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-21; implementation, Storybook axe checks, light/dark themes and RTL were reviewed.
 
-The component exposes a real heading and named slots for controls. Medium and large variants keep that one heading while moving it from the expanded row into the 64px bar when `collapsed` is set. It is not a landmark by default, so several bars on one page don't create several banners. Set `landmark` on the one bar that is the page header to expose it as `banner` (through ElementInternals, without sprouting a `role` attribute). Every icon button remains responsible for its accessible name.
+The component exposes a real heading and named slots for controls. Medium and large variants keep that one heading while moving it from the expanded row into the 64px bar when `collapsed` is set. A configured `scroll-target` drives `collapsed` after the expanded title row has scrolled away; without a target, the app can set it directly. It is not a landmark by default, so several bars on one page don't create several banners. Set `landmark` on the one bar that is the page header to expose it as `banner` (through ElementInternals, without sprouting a `role` attribute). Every icon button remains responsible for its accessible name.
 
 ## Summary
 
@@ -76,7 +76,7 @@ The icon-button controls use their own component contrast record.
 
 | Check | Scope | Status |
 | --- | --- | --- |
-| Storybook interaction tests | Rendering, scrolled state, scrolling the `scroll-target`, title placement and medium/large action placement (LTR and RTL), long-title truncation, Tab order; light and dark | Automated in Chromium, Firefox and WebKit; axe runs with each story. |
+| Storybook interaction tests | Rendering, scrolled and collapsed scroll states, title placement and medium/large action placement (LTR and RTL), long-title truncation, Tab order; light and dark | Automated in Chromium, Firefox and WebKit; axe runs with each story. |
 | Contrast | Surface/text and raised surface/text, light and dark | Token-backed; verify in the rendered themes. |
 | Forced colours | Scrolled bar border | Manual check required in a forced-colours browser mode. |
 | Screen reader | Heading and named controls | Manual check required with a screen reader. |
@@ -85,6 +85,5 @@ The icon-button controls use their own component contrast record.
 
 - No automated assistive-technology pass is available in this repository; the manual screen-reader and forced-colours checks above remain required before release.
 - The `banner` role through ElementInternals was checked in Chromium's accessibility tree only; Firefox and WebKit support ElementInternals ARIA but were not inspected.
-- The component does not observe scroll state for `collapsed` yet; that integration is blocked on the unresolved shared contracts [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208) and [#211](https://github.com/maikel-bakker/kpz-design-system/issues/211).
 
 <Canvas of={TopAppBarStories.Playground} />
