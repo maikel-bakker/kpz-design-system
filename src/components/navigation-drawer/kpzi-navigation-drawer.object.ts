@@ -174,6 +174,18 @@ export class KpziNavigationDrawerObject extends KpziComponentObject<KpziNavigati
     return this.inner.getBoundingClientRect();
   }
 
+  /** The name of the navigation landmark the destinations are in, or null when there is none. */
+  get navigationLandmark(): string | null {
+    const nav = this.shadow.querySelector('nav');
+    return nav ? nav.getAttribute('aria-label') : null;
+  }
+
+  /** Whether the drawer takes space on the page (a closed modal drawer does not). */
+  get isVisible(): boolean {
+    const box = this.inner.getBoundingClientRect();
+    return this.inner.checkVisibility() && box.width > 0 && box.height > 0;
+  }
+
   async pressEscape(): Promise<void> {
     await this.user.keyboard('{Escape}');
   }

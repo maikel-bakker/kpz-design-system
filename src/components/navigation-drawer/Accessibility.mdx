@@ -7,7 +7,7 @@ import * as Stories from './KpziNavigationDrawer.stories';
 
 **Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-21; standard, modal and auto modes, HTML/CSS mode, light/dark themes, RTL and forced-colours stories reviewed.
 
-The drawer is a named navigation landmark. In modal mode its native `<dialog>` is controlled by the shared modal surface from [#189](https://github.com/maikel-bakker/kpz-design-system/issues/189): the page is inert, the scrim is dismissible, focus enters and returns, and Escape closes.
+The drawer is a named navigation landmark in every mode: standard renders a `<nav>`, and modal puts the same `<nav>` inside a named `<dialog>`. In modal mode the `<dialog>` is controlled by the shared modal surface from [#189](https://github.com/maikel-bakker/kpz-design-system/issues/189): the page is inert, the scrim is dismissible, focus enters and returns, and Escape closes.
 
 ## Summary
 
@@ -40,7 +40,7 @@ The drawer is a named navigation landmark. In modal mode its native `<dialog>` i
 
 ## Focus, motion, display modes and text
 
-Links use the shared navigation focus ring. Standard mode never moves or traps focus. Modal mode uses native dialog focus containment and return. Auto mode switches at the 600px container breakpoint. It uses logical properties and sits at the inline start right-to-left ([placement tests](?path=/story/components-navigation-drawer-interaction-tests--placement-rtl-light)). Modal motion uses the shared reduced-motion token. In forced colours the divider and modal edge use system colours.
+Links use the shared navigation focus ring. Standard mode never moves or traps focus. Modal mode uses native dialog focus containment and return. Auto mode switches when its parent element crosses 600px, and becomes modal closed, so a resize never puts a dialog over the page. It uses logical properties and sits at the inline start right-to-left ([placement tests](?path=/story/components-navigation-drawer-interaction-tests--placement-rtl-light)). The modal drawer slides in from the inline-start edge and appears at once under reduced motion. In forced colours the divider and modal edge use system colours.
 
 ## WCAG 2.2 mapping
 

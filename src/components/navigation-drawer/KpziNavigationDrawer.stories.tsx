@@ -125,25 +125,27 @@ export const HtmlCssModal: Story = {
         className="kpzi-navigation-drawer kpzi-navigation-drawer--modal"
         aria-label="Main navigation"
       >
-        <h2 className="kpzi-navigation-drawer__heading">Workspace</h2>
-        <div className="kpzi-navigation-drawer__list">
-          <a
-            className="kpzi-navigation__item kpzi-navigation__item--drawer"
-            href="#home"
-            aria-current="page"
-          >
-            <span className="kpzi-navigation__indicator">
-              <kpzi-icon name="home-filled" />
-            </span>
-            <span className="kpzi-navigation__label">Home</span>
-          </a>
-          <a className="kpzi-navigation__item kpzi-navigation__item--drawer" href="#settings">
-            <span className="kpzi-navigation__indicator">
-              <kpzi-icon name="settings" />
-            </span>
-            <span className="kpzi-navigation__label">Settings</span>
-          </a>
-        </div>
+        <nav className="kpzi-navigation-drawer__nav" aria-label="Main navigation">
+          <h2 className="kpzi-navigation-drawer__heading">Workspace</h2>
+          <div className="kpzi-navigation-drawer__list">
+            <a
+              className="kpzi-navigation__item kpzi-navigation__item--drawer"
+              href="#home"
+              aria-current="page"
+            >
+              <span className="kpzi-navigation__indicator">
+                <kpzi-icon name="home-filled" />
+              </span>
+              <span className="kpzi-navigation__label">Home</span>
+            </a>
+            <a className="kpzi-navigation__item kpzi-navigation__item--drawer" href="#settings">
+              <span className="kpzi-navigation__indicator">
+                <kpzi-icon name="settings" />
+              </span>
+              <span className="kpzi-navigation__label">Settings</span>
+            </a>
+          </div>
+        </nav>
       </dialog>
     </div>
   ),

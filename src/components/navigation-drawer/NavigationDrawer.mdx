@@ -23,7 +23,7 @@ The drawer is a named `nav` with an optional heading at the top, a list of [`kpz
 
 The drawer sits in the layout at the inline start. Set `value` to the current page's destination: that destination gets `aria-current="page"`, its filled icon and the active indicator, as in the navigation bar and rail. A click on another destination sets `value` and fires `change`; the link still navigates, so routing stays with the app. A click with a modifier key or the middle button opens the link elsewhere and leaves `value` alone.
 
-`mode="standard"` keeps the drawer in the layout. `mode="modal"` opens it over the page with a native modal dialog, scrim and light dismiss; call `show()` or set `open`, and `hide()` closes it. Focus moves into the first destination, Escape and the scrim close it, and focus returns to the menu trigger. Choosing a destination also closes it. `mode="auto"` (the default) is modal below the drawer's 600px container breakpoint and standard at 600px and wider.
+`mode="standard"` (the default) keeps the drawer in the layout. `mode="modal"` opens it over the page in a native modal dialog with a scrim; call `show()` or set `open`, and `hide()` closes it. It slides in from the inline-start edge (the right edge right-to-left), or appears at once with reduced motion. Focus moves to the first destination, Escape and the scrim close it, and focus returns to the menu trigger. Choosing a destination also closes it. `mode="auto"` is modal while the drawer's parent element (the layout it sits in) is narrower than 600px, and standard at 600px and wider; when it turns modal it starts closed.
 
 Destinations remain ordinary links, so Tab moves through them in source order. The destination element's `drawer` prop applies the full-width row treatment without copying navigation styles.
 
@@ -45,6 +45,19 @@ The component renders a named navigation landmark and reuses the navigation dest
     </a>
   </div>
 </nav>
+```
+
+For a modal drawer, put the same `<nav>` (with `kpzi-navigation-drawer__nav`) in a `<dialog>` and open it with `showModal()`. Your page handles closing it on a destination and the page scroll lock.
+
+<Canvas of={Stories.HtmlCssModal} />
+
+```html
+<dialog class="kpzi-navigation-drawer kpzi-navigation-drawer--modal" aria-label="Main navigation" closedby="any">
+  <nav class="kpzi-navigation-drawer__nav" aria-label="Main navigation">
+    <h2 class="kpzi-navigation-drawer__heading">Workspace</h2>
+    <div class="kpzi-navigation-drawer__list">…destinations…</div>
+  </nav>
+</dialog>
 ```
 
 ## Web Component
@@ -80,10 +93,10 @@ import { KpziNavigationDrawer } from '@kpzi/design-system/navigation-drawer/reac
 | --- | --- | --- | --- |
 | `label` | `string` | — | Accessible name for the navigation landmark. |
 | `value` | `string` | — | The current page's destination `value`. Empty: none is current. |
-| `mode` | `standard | modal | auto` | `auto` | Layout mode; auto is modal below 600px and standard from 600px. |
+| `mode` | `standard | modal | auto` | `standard` | Layout mode; `auto` is modal while the parent element is narrower than 600px. |
 | `open` | `boolean` | `false` | Modal visibility. Ignored by standard mode. |
 
-Slots: default for destinations, dividers (`<hr>`) and section headings (`<h3>`); `heading` for a heading element at the top. CSS part: `navigation-drawer`. Methods: `show()`, `hide()`. Events: `toggle` when modal visibility changes; `change`, with `{ value, item }` in `detail`, when a click changes `value`.
+Slots: default for destinations, dividers (`<hr>`) and section headings (`<h3>`); `heading` for a heading element at the top. CSS part: `navigation-drawer`. Methods: `show()`, `hide()`. Events: `toggle` when a modal drawer opens or closes (never for a standard drawer); `change`, with `{ value, item }` in `detail`, when a click changes `value`.
 
 ## Light, dark and RTL
 

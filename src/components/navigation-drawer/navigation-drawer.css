@@ -3,7 +3,13 @@
  *
  * Standalone, class-based styles for a native <nav>. No JavaScript and no shadow DOM needed:
  *
- *   <nav class="kpzi-navigation-drawer">…</nav>
+ *   <nav class="kpzi-navigation-drawer" aria-label="…">…</nav>
+ *
+ * Modal: a native <dialog> (open it with showModal()) holding the same navigation landmark:
+ *
+ *   <dialog class="kpzi-navigation-drawer kpzi-navigation-drawer--modal" aria-label="…">
+ *     <nav class="kpzi-navigation-drawer__nav" aria-label="…">…</nav>
+ *   </dialog>
  *
  * The <kpzi-navigation-drawer> Web Component renders the same markup in its shadow root and adopts this exact
  * stylesheet, so both look identical.
@@ -48,7 +54,11 @@ dialog.kpzi-navigation-drawer:not([open]) {
 .kpzi-navigation-drawer--modal {
   position: fixed;
   inset-block: 0;
-  inset-inline-start: 0;
+
+  /* Start 0, end auto: the UA pins a dialog to both sides, and with both set the page's direction
+     picks the side, so a right-to-left section on a left-to-right page would open the drawer at
+     its inline end. */
+  inset-inline: 0 auto;
   inline-size: min(var(--kpzi-navigation-drawer-modal-width), 100%);
   block-size: 100%;
   max-block-size: none;
@@ -58,16 +68,36 @@ dialog.kpzi-navigation-drawer:not([open]) {
   border-end-end-radius: var(--kpzi-navigation-drawer-modal-radius);
   background: var(--kpzi-navigation-drawer-modal-background);
   box-shadow: var(--kpzi-navigation-drawer-modal-elevation);
-  opacity: 0;
-  transition:
-    opacity var(--kpzi-navigation-drawer-modal-exit-duration),
-    display var(--kpzi-navigation-drawer-modal-exit-duration),
-    overlay var(--kpzi-navigation-drawer-modal-exit-duration);
+
+  /* Slides in from the inline-start edge (#189). translate is physical, so the drawer moves by its
+     start margin instead, which flips right-to-left on its own. Closing removes [open];
+     allow-discrete keeps display and the top layer until the slide out ends. */
+  margin-inline-start: calc(var(--kpzi-navigation-drawer-modal-width) * -1);
+  transition-property: margin-inline-start, display, overlay;
+  transition-duration: var(--kpzi-navigation-drawer-modal-exit-duration);
+  transition-timing-function: var(--kpzi-navigation-drawer-modal-exit-easing);
   transition-behavior: allow-discrete;
 }
 
 .kpzi-navigation-drawer--modal[open] {
-  opacity: 1;
+  margin-inline-start: 0;
+  transition-duration: var(--kpzi-navigation-drawer-modal-enter-duration);
+  transition-timing-function: var(--kpzi-navigation-drawer-modal-enter-easing);
+}
+
+@starting-style {
+  .kpzi-navigation-drawer--modal[open] {
+    margin-inline-start: calc(var(--kpzi-navigation-drawer-modal-width) * -1);
+  }
+}
+
+/* The navigation landmark inside a modal drawer fills it. */
+.kpzi-navigation-drawer__nav {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--kpzi-navigation-drawer-gap);
+  min-block-size: 0;
 }
 
 .kpzi-navigation-drawer--modal::backdrop {

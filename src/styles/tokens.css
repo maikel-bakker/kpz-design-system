@@ -1102,7 +1102,10 @@
     --kpzi-navigation-drawer-modal-scrim: var(--kpzi-color-scrim);
     --kpzi-navigation-drawer-modal-radius: var(--kpzi-radius-xl);
     --kpzi-navigation-drawer-modal-elevation: var(--kpzi-elevation-3);
+    --kpzi-navigation-drawer-modal-enter-duration: var(--kpzi-motion-duration-slow);
     --kpzi-navigation-drawer-modal-exit-duration: var(--kpzi-motion-duration-moderate);
+    --kpzi-navigation-drawer-modal-enter-easing: var(--kpzi-motion-easing-emphasized-enter);
+    --kpzi-navigation-drawer-modal-exit-easing: var(--kpzi-motion-easing-emphasized-exit);
     --kpzi-navigation-drawer-padding-block: var(--kpzi-space-4);
     --kpzi-navigation-drawer-padding-inline: var(--kpzi-space-3);
     --kpzi-navigation-drawer-gap: var(--kpzi-space-2);
