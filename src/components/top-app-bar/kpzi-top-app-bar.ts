@@ -1,4 +1,4 @@
-import { KpziElement, bool, num, oneOf, str } from '../../core';
+import { KpziElement, bool, num, observeScroll, oneOf, str } from '../../core';
 import { TOP_APP_BAR_VARIANTS, topAppBarHostStyles, topAppBarStyles } from './kpzi-top-app-bar.css';
 
 export type KpziTopAppBarVariant = (typeof TOP_APP_BAR_VARIANTS)[number];
@@ -49,9 +49,7 @@ export class KpziTopAppBar extends KpziElement({
   readonly #inner: HTMLElement;
   readonly #internals: ElementInternals = this.attachInternals();
   #title: HTMLElement;
-  readonly #sentinel = document.createElement('span');
-  #observer: IntersectionObserver | undefined;
-  #observedTarget: HTMLElement | undefined;
+  #disposeScroll: (() => void) | undefined;
 
   constructor() {
     super();
@@ -78,8 +76,6 @@ export class KpziTopAppBar extends KpziElement({
     inner.append(navigation, title, actions);
     this.renderRoot.append(inner);
     this.#inner = inner;
-    this.#sentinel.setAttribute('aria-hidden', 'true');
-    this.#sentinel.style.cssText = 'display:block;inline-size:1px;block-size:1px;';
     this.updateAll();
   }
 
@@ -88,7 +84,8 @@ export class KpziTopAppBar extends KpziElement({
   }
 
   disconnectedCallback(): void {
-    this.#unobserve();
+    this.#disposeScroll?.();
+    this.#disposeScroll = undefined;
   }
 
   /** Writes the current state into the shadow DOM. */
@@ -109,35 +106,21 @@ export class KpziTopAppBar extends KpziElement({
     if (this.isConnected) this.#syncScrollTarget();
   }
 
-  #unobserve(): void {
-    this.#observer?.disconnect();
-    this.#observer = undefined;
-    this.#observedTarget = undefined;
-    // The sentinel was put into the app's scroll container; take it out again.
-    this.#sentinel.remove();
-  }
-
   /**
    * Observes the `scroll-target` element, looked up in the bar's own root (document or shadow root).
    * The target must exist when the bar connects or when `scroll-target` is set; one added later is
    * picked up the next time either happens.
    */
   #syncScrollTarget(): void {
-    const root = this.getRootNode() as Document | ShadowRoot;
-    const found = this.scrollTarget ? root.getElementById(this.scrollTarget) : null;
-    const target = found instanceof HTMLElement ? found : undefined;
-    if (target === this.#observedTarget) return;
-    this.#unobserve();
-    this.#observedTarget = target;
-    if (!target) return;
-    target.prepend(this.#sentinel);
-    this.#observer = new IntersectionObserver(
-      ([entry]) => {
-        this.scrolled = !entry.isIntersecting;
+    this.#disposeScroll?.();
+    this.#disposeScroll = undefined;
+    if (!this.scrollTarget) return;
+    this.#disposeScroll = observeScroll(this.scrollTarget, {
+      root: this.getRootNode() as Document | ShadowRoot,
+      onChange: ({ scrolled }) => {
+        this.scrolled = scrolled;
       },
-      { root: target, threshold: 0 },
-    );
-    this.#observer.observe(this.#sentinel);
+    });
   }
 }
 
