@@ -99,7 +99,7 @@ import { KpziSearch } from '@kpzi/design-system/search/react';
 | `back-label` | string | `"Close search"` | Accessible name of the full-screen back button. |
 | `suggestions` | `KpziSearchSuggestion[]` property | `[]` | `{ value, label, id?, disabled? }`. Set it when results arrive; an empty array closes the list. |
 
-Events are `input`, `search` (`detail.query`), `change` (`detail.value`, `detail.label`) and `toggle` when the full-screen view opens or closes. The `trailing` slot takes actions after the input; `results` supplies app-owned full-screen content. CSS parts are `input` and `suggestions`. Without `label` the component warns once in the console: a placeholder isn't a label.
+Events are `input`, `search` (`detail.query`), `change` (`detail.value`, `detail.label`) and `toggle` when the full-screen view opens or closes. `toggle` is not emitted in docked mode, including when `open` is set there. The `trailing` slot takes actions after the input; `results` supplies app-owned full-screen content. CSS parts are `input` and `suggestions`. Without `label` the component warns once in the console: a placeholder isn't a label.
 
 ## Content
 
@@ -119,11 +119,14 @@ Events are `input`, `search` (`detail.query`), `change` (`detail.value`, `detail
 - [List](?path=/docs/components-list--list) for suggestion-row conventions.
 - [Anchor positioning](?path=/story/foundations-anchor-positioning--edge-flip-light) for overlay placement.
 
+## Decision pending
+
+- [Full-screen search view (#209)](https://github.com/maikel-bakker/kpz-design-system/issues/209): the implementation follows the recommended one-component mode and immediate-input contract, but the decision remains open until the issue is settled.
+
 ## Resolved decisions
 
 - [Shared combobox pattern (#158)](https://github.com/maikel-bakker/kpz-design-system/issues/158): Search uses the internal, unit-tested `KpziComboboxController`; suggestions are property-supplied `{ id, value, label, disabled }` records; the APG variant is list autocomplete with manual selection; apps own fetching and debounce.
-- [Full-screen search view (#209)](https://github.com/maikel-bakker/kpz-design-system/issues/209), resolved 2026-12-21: keep one `kpzi-search` with `view="docked" | "full-screen" | "auto"`; `auto` uses the compact 600px window breakpoint. `input` is immediate and there is no component debounce prop; apps debounce fetching. Full-screen is a modal on the shared surface, with focus in/back, back/Escape close, an app-owned `results` slot, and no browser-history handling. The accessible name is the search label; a separate visible heading is not required.
 
 ## Open decisions
 
-None.
+See [#209](https://github.com/maikel-bakker/kpz-design-system/issues/209).

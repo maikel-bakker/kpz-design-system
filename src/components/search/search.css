@@ -207,6 +207,16 @@
   background: transparent;
 }
 
+.kpzi-search__view-header .kpzi-search:focus-within {
+  outline: 0;
+}
+
+.kpzi-search__view-header .kpzi-search__input:focus-visible {
+  outline: var(--kpzi-search-focus-ring-width) solid var(--kpzi-search-focus-ring-color);
+  outline-offset: var(--kpzi-search-focus-ring-offset);
+  border-radius: var(--kpzi-radius-sm);
+}
+
 .kpzi-search__back {
   flex: 0 0 auto;
   min-block-size: var(--kpzi-search-control-size);

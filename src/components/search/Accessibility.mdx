@@ -15,6 +15,7 @@ Search exposes a named `search` landmark and keeps focus in a native input while
 - **States:** `aria-expanded`, `aria-controls`, `aria-activedescendant`, `aria-selected` on the active option, `aria-disabled` on unavailable suggestions, and the disabled input.
 - **Announcements:** one polite, atomic live region. Once results settle (300ms with no new results) it says the count (`count-text`, default “N suggestions”) or `no-results-text` (“No suggestions”); never the same message twice in a row, and it is cleared when the list closes.
 - **Full-screen view:** native modal `dialog` semantics through the shared modal surface; the page is inert and scroll-locked while open. The search label names it and the back button is named by `back-label`.
+- **Events:** `toggle` reports full-screen open/close only; docked mode does not emit it.
 
 ## Keyboard
 
@@ -101,4 +102,5 @@ The bar's border is decorative: the bar is identified by its search icon and lab
 
 ## Known gaps
 
+- The full-screen mode and immediate-input/debounce contract follow the recommendation in open decision [#209](https://github.com/maikel-bakker/kpz-design-system/issues/209); the issue remains pending.
 - Voice input and recent-search persistence are not part of this component.
