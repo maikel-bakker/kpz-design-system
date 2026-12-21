@@ -1,0 +1,194 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as ListStories from './KpziList.stories';
+
+<Meta of={ListStories} />
+
+# List
+
+**Status:** Ready for review. A list is a vertical stack of related rows: settings, contacts, files,
+and rows of checkboxes, radios or switches.
+
+<Canvas of={ListStories.Playground} />
+<Controls of={ListStories.Playground} />
+
+## When to use
+
+Use a list when every row has the same structure and the rows form one group. Keep each headline short;
+put details in the supporting text.
+
+## When not to use
+
+- Columns of data: use a table.
+- Top-level destinations: use navigation.
+- A temporary set of actions: use a menu.
+- Choosing one option from many with arrow keys (a listbox) is a different component.
+
+## Anatomy
+
+<Canvas of={ListStories.Lines} />
+
+| Part | Notes |
+| --- | --- |
+| Subheader | Optional short label above the rows (`subheader`). It names the list too. |
+| Row | 56, 72 or 88px minimum height for one, two and three lines; grows with its content. Three-line rows align their leading and trailing content to the top. |
+| Leading | An icon, avatar, image, checkbox or radio. |
+| Overline | Optional small text above the headline. |
+| Headline | The row's name, and its one primary target on interactive rows. |
+| Supporting text | Optional details below the headline, in `text-muted`. |
+| Trailing | Supporting text, an icon, a switch or checkbox, or a secondary icon button. |
+| Divider | Between rows in a `divided` list, not above the first. |
+
+## Behaviour
+
+Each row has at most one primary target, its headline, which covers the whole row (the stretched link
+decided in [#147](https://github.com/maikel-bakker/kpz-design-system/issues/147)):
+
+- **Link rows** (`type="link"`, `href`) navigate from anywhere on the row.
+- **Button rows** (`type="button"`) fire `click` from anywhere on the row.
+- **Control rows** (a static row with a checkbox, radio or switch in a slot) toggle the control from
+  anywhere on the row.
+- **Static rows** do nothing.
+
+Trailing content sits above the row's target, so a secondary icon button there is its own target with
+its own name. Never put a control inside the headline.
+
+A list is not a composite widget: Tab moves through the row targets and their secondary actions, and
+arrow keys do nothing.
+
+<Canvas of={ListStories.Controls} />
+
+## States
+
+<Canvas of={ListStories.Disabled} />
+
+A disabled row is dimmed (`list-item.disabled-text`) and has no row-wide target: a disabled link row
+loses its `href`, a disabled button row is a disabled button, and a disabled control row's control
+should be disabled too.
+
+## Content
+
+<Canvas of={ListStories.LongText} />
+
+Text wraps; nothing is clipped or truncated.
+
+## HTML/CSS usage
+
+<Canvas of={ListStories.HtmlCss} />
+
+```html
+<ul class="kpzi-list kpzi-list--divided" aria-label="Settings">
+  <li class="kpzi-list-item">
+    <span class="kpzi-list-item__leading">…icon…</span>
+    <span class="kpzi-list-item__content">
+      <a class="kpzi-list-item__action" href="/account">Account</a>
+      <span class="kpzi-list-item__supporting">Name, email and password</span>
+    </span>
+  </li>
+  <li class="kpzi-list-item">
+    <span class="kpzi-list-item__content">
+      <label class="kpzi-list-item__action" for="wifi">Wi-Fi</label>
+    </span>
+    <span class="kpzi-list-item__trailing">
+      <span class="kpzi-switch">
+        <input id="wifi" class="kpzi-switch__input" type="checkbox" role="switch" />
+      </span>
+    </span>
+  </li>
+</ul>
+```
+
+- The headline target is a real `<a href>`, `<button type="button">`, or a `<label for>` that names
+  and toggles the row's control. Its `::after` covers the row, in CSS only. A static row uses
+  `<span class="kpzi-list-item__headline">`.
+- Line counts: `.kpzi-list--two-line` or `--three-line` on the list, or the same modifiers on one
+  `.kpzi-list-item`.
+- Disabled: `aria-disabled="true"` on the `li`, plus no `href`, a `disabled` button, or a `disabled`
+  input.
+- A subheader for a group: a heading before the list, or `<li class="kpzi-list__subheader" aria-hidden="true">`
+  with the same text as the list's `aria-label`.
+
+## Web Component usage
+
+```js
+import '@kpzi/design-system/list';
+import '@kpzi/design-system/list-item';
+```
+
+```html
+<kpzi-list subheader="Settings" variant="divided" lines="2">
+  <kpzi-list-item type="link" href="/account" headline="Account" supporting-text="Name and email">
+    <kpzi-icon slot="leading" name="person"></kpzi-icon>
+  </kpzi-list-item>
+  <kpzi-list-item headline="Wi-Fi">
+    <kpzi-switch slot="trailing" label="Wi-Fi"></kpzi-switch>
+  </kpzi-list-item>
+</kpzi-list>
+```
+
+### `<kpzi-list>`
+
+| Attribute | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `variant` | `default \| divided` | `default` | `divided` draws a divider between rows. |
+| `lines` | `1 \| 2 \| 3` | `1` | The minimum line count of every row. |
+| `subheader` | string | | Visible label above the rows; names the list unless `label` is set. |
+| `label` | string | | The list's accessible name when it has no subheader. |
+
+The host is the list (`role="list"` through `ElementInternals`). Slot: `<kpzi-list-item>` rows.
+
+### `<kpzi-list-item>`
+
+| Attribute | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `type` | `static \| link \| button` | `static` | The row's primary target. |
+| `headline` | string | | The headline; the default slot's text when empty. |
+| `supporting-text` | string | | Text below the headline. |
+| `overline` | string | | Small text above the headline. |
+| `href` | string | | The destination of a link row. |
+| `disabled` | boolean | `false` | Turns off the row's target and dims it. |
+
+The host is a list item (`role="listitem"`). Slots: `leading`, `trailing`, and the default slot for
+headline text. Give a slotted control its own name, normally the headline (`label="Wi-Fi"`).
+
+## React
+
+```jsx
+import { KpziList } from '@kpzi/design-system/list/react';
+import { KpziListItem } from '@kpzi/design-system/list-item/react';
+
+<KpziList subheader="Settings">
+  <KpziListItem type="link" href="/account" headline="Account" />
+</KpziList>;
+```
+
+## Accessibility
+
+Lists are announced as "list, 3 items" with the subheader or `label` as their name. Each row's target
+is named by its headline alone, so secondary actions never add to it. The full record is on the
+[List accessibility](?path=/docs/components-list-accessibility--docs) page.
+
+## Light, dark and right-to-left
+
+<Canvas of={ListStories.Themes} />
+
+<Canvas of={ListStories.RightToLeft} />
+
+Colours come from semantic tokens in both themes. Logical properties put leading content on the right
+and trailing content on the left right-to-left, and directional icons such as the chevron mirror.
+
+## Anti-patterns
+
+- A button or link inside the headline, or a headline that wraps the whole row's content.
+- Two primary targets in one row.
+- Using a list for tabular data or for arrow-key selection.
+
+## Open decisions
+
+- None.
+
+## Resolved decisions
+
+- 2026-12-20: Whole-row targets use a stretched link in CSS only; secondary actions sit outside and
+  above it. Shared with Card, decided in [#147](https://github.com/maikel-bakker/kpz-design-system/issues/147).
+- 2026-12-20: No `selected` state: a plain list has no selection semantics. Single-choice lists use a
+  radio in each row; a listbox would be a separate component.

@@ -1,0 +1,56 @@
+/*
+ * KPZI List: HTML/CSS layer.
+ *
+ * Standalone, class-based styles for a native <ul>. No JavaScript and no shadow DOM needed:
+ *
+ *   <ul class="kpzi-list kpzi-list--divided" aria-label="Settings">
+ *     <li class="kpzi-list__subheader" aria-hidden="true">Connections</li>  (or a heading before the list)
+ *     <li class="kpzi-list-item">…</li>
+ *   </ul>
+ *
+ * The <kpzi-list> Web Component renders the same classes in its shadow root and adopts this exact
+ * stylesheet, so both look identical.
+ *
+ * Classes (BEM):
+ *   .kpzi-list                  block: a plain vertical list of .kpzi-list-item rows
+ *   .kpzi-list--divided         a divider between rows
+ *   .kpzi-list--two-line        every row at least the two-line height (rows can set their own)
+ *   .kpzi-list--three-line      every row at least the three-line height, content aligned to the top
+ *   .kpzi-list__subheader       a short label above a group of rows
+ *
+ * Line counts reach the rows through inherited custom properties, so they also reach rows slotted
+ * into the Web Component.
+ */
+
+.kpzi-list {
+  display: block;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--kpzi-color-text);
+  font: var(--kpzi-type-body);
+}
+
+.kpzi-list--two-line {
+  --kpzi-list-item-lines: var(--kpzi-list-item-min-height-two-line);
+}
+
+.kpzi-list--three-line {
+  --kpzi-list-item-lines: var(--kpzi-list-item-min-height-three-line);
+  --kpzi-list-item-align: start;
+}
+
+.kpzi-list--divided > .kpzi-list-item + .kpzi-list-item {
+  border-block-start: var(--kpzi-list-divider-width) solid var(--kpzi-list-divider);
+}
+
+.kpzi-list__subheader {
+  box-sizing: border-box;
+  margin: 0;
+  padding-block: var(--kpzi-list-subheader-padding-block);
+  padding-inline: var(--kpzi-list-subheader-padding-inline);
+  color: var(--kpzi-list-subheader-text);
+  font: var(--kpzi-list-subheader-label);
+}

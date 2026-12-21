@@ -2,7 +2,7 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "27.2 kB"
+    "limit": "28.6 kB"
   },
   {
     "name": "@kpzi/design-system/badge",
@@ -101,7 +101,7 @@
     "name": "tokens.css",
     "path": "dist/css/tokens.css",
     "rolldown": false,
-    "limit": "4.6 kB"
+    "limit": "4.7 kB"
   },
   {
     "name": "fonts.css",
@@ -113,7 +113,7 @@
     "name": "components.css",
     "path": "dist/css/components.css",
     "rolldown": false,
-    "limit": "8.7 kB"
+    "limit": "9.1 kB"
   },
   {
     "name": "@kpzi/design-system/radio",
@@ -224,6 +224,28 @@
     "path": "dist/popover-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "5.75 kB"
+  },
+  {
+    "name": "@kpzi/design-system/list",
+    "path": "dist/list.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/list/react",
+    "path": "dist/list-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/list-item",
+    "path": "dist/list-item.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/list-item/react",
+    "path": "dist/list-item-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
   },
   {
     "name": "@kpzi/design-system/menu",
