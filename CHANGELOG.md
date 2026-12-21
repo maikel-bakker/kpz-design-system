@@ -2,6 +2,16 @@
 
 All notable changes to the Karpouzi (KPZI) design system are recorded here. The project uses semantic versioning; before 1.0, a breaking change bumps the minor version. From 0.1.0 on, [release-please](https://github.com/googleapis/release-please) writes each entry from the Conventional Commits merged to `main` (see "Releases" in `AGENTS.md`). Do not edit entries by hand; put migration steps in the commit's `BREAKING CHANGE:` footer. The 0.1.0 entry below was written by hand.
 
+## [0.8.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.7.0...v0.8.0) (2026-12-21)
+
+
+### Features
+
+* **badge:** add badge component ([#185](https://github.com/maikel-bakker/kpz-design-system/issues/185)) ([ab19341](https://github.com/maikel-bakker/kpz-design-system/commit/ab193413a15eaba1dc9b775e607a79280dd1098c))
+* **card:** add card component ([#188](https://github.com/maikel-bakker/kpz-design-system/issues/188)) ([209acab](https://github.com/maikel-bakker/kpz-design-system/commit/209acab4c5a7ea5efb314cb2a9a2408c4d5a2047))
+* **list:** add list and list item components ([#187](https://github.com/maikel-bakker/kpz-design-system/issues/187)) ([1a4e8ac](https://github.com/maikel-bakker/kpz-design-system/commit/1a4e8acb4ea8940770f08fe02eb0e74dd706649b))
+* **navigation:** add adaptive navigation bar and rail ([#186](https://github.com/maikel-bakker/kpz-design-system/issues/186)) ([e834a48](https://github.com/maikel-bakker/kpz-design-system/commit/e834a482e399a4290f62497455a4926bca475cd0))
+
 ## [0.7.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.6.0...v0.7.0) (2026-12-20)
 
 
