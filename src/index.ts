@@ -18,3 +18,4 @@ export * from './components/tabs';
 export * from './components/chip';
 export * from './components/popover';
 export * from './components/tooltip';
+export * from './components/navigation';

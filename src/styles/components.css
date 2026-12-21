@@ -24,3 +24,4 @@
 @import '../components/tabs/tabs.css' layer(kpzi.components);
 @import '../components/popover/popover.css' layer(kpzi.components);
 @import '../components/tooltip/tooltip.css' layer(kpzi.components);
+@import '../components/navigation/navigation.css' layer(kpzi.components);

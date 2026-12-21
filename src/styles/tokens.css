@@ -957,6 +957,24 @@
     --kpzi-menu-min-inline-size: var(--kpzi-overlay-width-xs);
     --kpzi-menu-max-inline-size: var(--kpzi-overlay-width-md);
 
+    /* Navigation bar and rail. Component tokens alias semantic tokens only. */
+    --kpzi-navigation-background-bar: var(--kpzi-color-surface-raised);
+    --kpzi-navigation-background-rail: var(--kpzi-color-surface);
+    --kpzi-navigation-min-target: var(--kpzi-control-height-md);
+    --kpzi-navigation-indicator-size: var(--kpzi-space-10);
+    --kpzi-navigation-rail-width: var(--kpzi-space-16);
+    --kpzi-navigation-padding-block: var(--kpzi-space-1);
+    --kpzi-navigation-padding-inline: var(--kpzi-space-2);
+    --kpzi-navigation-gap: var(--kpzi-space-1);
+    --kpzi-navigation-item-radius: var(--kpzi-radius-md);
+    --kpzi-navigation-label: var(--kpzi-type-label);
+    --kpzi-navigation-text: var(--kpzi-color-text-muted);
+    --kpzi-navigation-text-selected: var(--kpzi-color-text);
+    --kpzi-navigation-icon: var(--kpzi-color-text-muted);
+    --kpzi-navigation-icon-selected: var(--kpzi-color-on-action-subtle);
+    --kpzi-navigation-indicator: var(--kpzi-color-action-subtle);
+    --kpzi-navigation-state-layer: var(--kpzi-color-text);
+
     /* grid: the current window size class's values. */
     --kpzi-grid-columns: var(--kpzi-grid-compact-columns);
     --kpzi-grid-margin: var(--kpzi-grid-compact-margin);

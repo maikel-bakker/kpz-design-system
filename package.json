@@ -173,6 +173,14 @@
     "./menu/react": {
       "types": "./dist/types/components/menu/react.d.ts",
       "default": "./dist/menu-react.js"
+    },
+    "./navigation": {
+      "types": "./dist/types/components/navigation/index.d.ts",
+      "default": "./dist/navigation.js"
+    },
+    "./navigation/react": {
+      "types": "./dist/types/components/navigation/react.d.ts",
+      "default": "./dist/navigation-react.js"
     }
   },
   "module": "./dist/index.js",
@@ -225,7 +233,9 @@
     "./dist/popover.js",
     "./dist/popover-react.js",
     "./dist/menu.js",
-    "./dist/menu-react.js"
+    "./dist/menu-react.js",
+    "./dist/navigation.js",
+    "./dist/navigation-react.js"
   ],
   "engines": {
     "node": ">=20"

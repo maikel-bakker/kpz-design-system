@@ -213,5 +213,16 @@
     "path": "dist/menu-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "6.5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/navigation",
+    "path": "dist/navigation.js",
+    "limit": "6.5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/navigation/react",
+    "path": "dist/navigation-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "6.5 kB"
   }
 ]

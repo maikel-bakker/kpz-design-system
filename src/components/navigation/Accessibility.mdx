@@ -1,0 +1,26 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as NavigationStories from './KpziNavigation.stories';
+
+<Meta title="Components/Navigation/Accessibility" />
+
+# Navigation accessibility
+
+**Target:** WCAG 2.2 AA. **Reviewed:** 2026-12-20; Storybook interaction tests, axe in both themes, native-link semantics and RTL layout reviewed.
+
+Navigation exposes a labelled `nav` landmark containing native links. The active destination is exposed with `aria-current="page"`, selected icons use a filled variant, and badge counts are included in the link name so state is not conveyed by colour alone.
+
+| Requirement | Owner | Evidence |
+| --- | --- | --- |
+| Keyboard and focus | Component | Tab, Enter and focus interaction stories in light/dark and RTL. |
+| Link purpose and names | Component | Visible labels and explicit names including badge text. |
+| Name, role, value | Component | Labelled `nav`, native links and `aria-current`; axe on stories. |
+| Non-text contrast | Component | Semantic action tokens and forced-colors Highlight fallback. |
+| Landmark content | Consumer | Consumers provide a meaningful landmark label and destination labels. |
+
+Tab moves through links in DOM order and Enter follows the focused link. Arrow keys do not move focus because Navigation is not a tablist. Screen readers announce the landmark, link label, badge description and current-page state. The indicator and filled icon reinforce, but do not replace, the semantic state.
+
+The component follows semantic light/dark tokens, has no theme-specific selectors, uses logical properties for RTL, and preserves the 48px target in the container-query layouts. Forced colors replace the selected indicator and focus ring with system Highlight colors.
+
+Consumers must provide stable `value`, `href`, `label` and landmark `label` values, keep the list to three to seven destinations, and use `badge-label` when a count needs wording. Badge remains a dependency gap until #143 merges; manual screen-reader, speech-input and high-zoom passes remain release-checklist items.
+
+<Canvas of={NavigationStories.Bar} />

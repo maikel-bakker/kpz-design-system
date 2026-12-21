@@ -65,6 +65,8 @@ export default defineConfig({
         'popover-react': 'src/components/popover/react.tsx',
         tooltip: 'src/components/tooltip/index.ts',
         'tooltip-react': 'src/components/tooltip/react.tsx',
+        navigation: 'src/components/navigation/index.ts',
+        'navigation-react': 'src/components/navigation/react.tsx',
         ...iconEntries,
       },
     },

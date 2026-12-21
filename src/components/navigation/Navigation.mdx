@@ -1,0 +1,78 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as NavigationStories from './KpziNavigation.stories';
+
+<Meta of={NavigationStories} />
+
+# Navigation
+
+`<kpzi-navigation>` switches between a bottom navigation bar and an inline-start navigation rail. It is for three to seven top-level destinations; each destination is a real link, preserving native navigation, focus and open-in-new-tab behavior.
+
+<Canvas of={NavigationStories.Bar} />
+
+## Use and anatomy
+
+Use Navigation for primary application destinations. Do not use it for in-page sections (Tabs), actions (Button or Menu), or nested destinations (a future navigation drawer). Each destination has an icon, visible label, optional Badge-compatible count or dot, and a native link. The active destination uses `aria-current="page"`, the `action-subtle` indicator, `on-action-subtle` icon colour and its filled icon variant.
+
+`layout="bar"` is horizontal for compact windows; `layout="rail"` is vertical at inline-start; `layout="auto"` uses a container query and switches at 600px. Rail content such as a FAB can use `slot="leading"`. Labels stay visible in both layouts.
+
+## Accessibility
+
+The component exposes a labelled `nav` landmark and native links. Tab moves between destinations and Enter follows the focused link; there is intentionally no arrow-key roving because this is navigation, not a tablist. Badge text is included in the destination accessible name. See the [Navigation accessibility](?path=/docs/components-navigation-accessibility--docs) record for evidence.
+
+## HTML/CSS
+
+```html
+<nav class="kpzi-navigation kpzi-navigation--bar" aria-label="Main navigation">
+  <div class="kpzi-navigation__list">
+    <a class="kpzi-navigation__item" href="/" aria-current="page">
+      <span class="kpzi-navigation__indicator">…home-filled icon…</span>
+      <span class="kpzi-navigation__label">Home</span>
+    </a>
+  </div>
+</nav>
+```
+
+<Canvas of={NavigationStories.HtmlCss} />
+
+## Web Component and React
+
+```js
+import '@kpzi/design-system/navigation';
+```
+
+```html
+<kpzi-navigation label="Main navigation" layout="auto" value="home">
+  <kpzi-navigation-item value="home" href="/" label="Home" icon="home" icon-active="home-filled"></kpzi-navigation-item>
+  <kpzi-navigation-item value="inbox" href="/inbox" label="Inbox" icon="person" badge="3" badge-label="3 new"></kpzi-navigation-item>
+</kpzi-navigation>
+```
+
+```jsx
+import { KpziNavigation, KpziNavigationItem } from '@kpzi/design-system/navigation/react';
+
+<KpziNavigation label="Main navigation" layout="auto" value="home">
+  <KpziNavigationItem value="home" href="/" label="Home" icon="home" iconActive="home-filled" />
+</KpziNavigation>;
+```
+
+## API
+
+| Element | Property | Description |
+| --- | --- | --- |
+| `kpzi-navigation` | `label` | Landmark name; defaults to `Main navigation`. |
+| `kpzi-navigation` | `layout` | `bar`, `rail` or `auto`; defaults to `auto`. |
+| `kpzi-navigation` | `value` | Active destination value. |
+| `kpzi-navigation-item` | `href`, `value`, `label` | Native link destination, stable value and visible label. |
+| `kpzi-navigation-item` | `icon`, `icon-active` | Unselected and selected registered icon names. |
+| `kpzi-navigation-item` | `badge`, `badge-label` | Empty, `dot`, or count/text plus its accessible description. |
+
+The `change` event has `{ value, item }` detail. The link's default navigation is not prevented; client-side routers can prevent it in their own handler. Slots are `item` (destination children) and `leading` (rail content). Exports are `navigation`, `navigation/react` and the global `components.css` layer.
+
+## Light, dark and RTL
+
+All colours use semantic tokens and follow the page theme. Logical properties move the rail to inline-start in RTL. The [accessibility page](?path=/docs/components-navigation-accessibility--docs) records keyboard, contrast, forced-colors and RTL evidence.
+
+
+## Known limitation
+
+Badge (#143) is a separate dependency and is not yet merged. Navigation accepts the settled Badge-compatible count/dot contract and keeps the badge decorative while adding its meaning to the link name.
