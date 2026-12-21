@@ -1,411 +1,612 @@
 import { FormControlController, KpziElement, bool, str } from '../../core';
 import { positionAnchor } from '../../core/anchor';
 import '../dialog';
+import type { KpziDialog } from '../dialog/kpzi-dialog';
+import '../icon';
+import '../../icons/calendar-today';
+import '../../icons/chevron-backward';
+import '../../icons/chevron-forward';
 import { datePickerHostStyles, datePickerStyles } from './kpzi-date-picker.css';
+import {
+  addDays,
+  addMonths,
+  firstDayOfWeek,
+  isoDate,
+  parseDate,
+  parseIsoDate,
+  startOfWeekOffset,
+} from '../../core/dates';
 
-const ISO = /^(\d{4})-(\d{2})-(\d{2})$/;
-const DAY = 86_400_000;
-const toDate = (value: string): Date | null => {
-  const match = ISO.exec(value);
-  if (!match) return null;
-  const date = new Date(Date.UTC(+match[1], +match[2] - 1, +match[3]));
-  return date.getUTCFullYear() === +match[1] &&
-    date.getUTCMonth() === +match[2] - 1 &&
-    date.getUTCDate() === +match[3]
-    ? date
-    : null;
-};
-const iso = (date: Date): string => date.toISOString().slice(0, 10);
-const addDays = (date: Date, days: number): Date => new Date(date.getTime() + days * DAY);
-const monthDate = (year: number, month: number, day = 1): Date =>
-  new Date(Date.UTC(year, month, day));
-
+/**
+ * The public API, declared once. Observed attributes, accessors, React props and JSX types derive
+ * from it. The value is a plain ISO `yyyy-mm-dd` date: no time and no time zone.
+ */
 export const datePickerProps = {
-  /** Visible field label. */ label: str(),
-  /** ISO yyyy-mm-dd value, independent of time zones. */ value: str(),
-  /** Form field name. */ name: str(),
-  /** Inclusive ISO minimum date. */ min: str(),
-  /** Inclusive ISO maximum date. */ max: str(),
-  /** The field must contain a valid date. */ required: bool(),
-  /** Disables the control. */ disabled: bool(),
-  /** Use a modal dialog instead of the docked popover. */ modal: bool(),
-  /** Locale used for display and week metadata; otherwise the nearest lang is used. */ locale:
-    str(),
-  /** Visible helper text. */ helper: str(),
-  /** App-provided error text. */ error: str(),
-  /** Disables Saturday and Sunday. */ disableWeekends: bool(),
+  /** Required. The visible label. */
+  label: str(),
+  /** The date as ISO `yyyy-mm-dd`, or empty. Typed text that is not a date leaves it empty. */
+  value: str(),
+  /** The form field name; the form receives the ISO date. */
+  name: str(),
+  /** The earliest date that can be chosen, ISO. */
+  min: str(),
+  /** The latest date that can be chosen, ISO. */
+  max: str(),
+  required: bool(),
+  disabled: bool(),
+  /** Choose in a modal dialog with Cancel and OK, instead of the calendar below the field. */
+  modal: bool(),
+  /** BCP 47 locale for the format, month and weekday names and the first day of the week. Default: the nearest `lang`. */
+  locale: str(),
+  /** Helper text. Default: the expected format, "Format: 31/12/2020" in the locale. */
+  helper: str(),
+  /** Error text, set by the app; shown instead of the helper text and marks the field invalid. */
+  error: str(),
+  /** Saturdays and Sundays cannot be chosen. */
+  disableWeekends: bool(),
+  /** The calendar button's name and the modal dialog's headline. Default "Choose date". */
+  chooseLabel: str(),
+  /** Default "Previous month". */
+  previousMonthLabel: str(),
+  /** Default "Next month". */
+  nextMonthLabel: str(),
+  /** The modal dialog's dismiss button. Default "Cancel". */
+  cancelLabel: str(),
+  /** The modal dialog's confirm button. Default "OK". */
+  confirmLabel: str(),
 };
 
+let warnedMissingLabel = false;
+
+/** The props the open calendar shows: a change to one of them redraws it. */
+const CALENDAR_PROPS = new Set<string>([
+  'value',
+  'min',
+  'max',
+  'locale',
+  'disableWeekends',
+  'previousMonthLabel',
+  'nextMonthLabel',
+]);
+
+/**
+ * `<kpzi-date-picker>`: a date field with a calendar.
+ *
+ * The field is a text field: type a date in the locale's short format or as ISO, or open the
+ * calendar with the button (or Alt+Down Arrow). The calendar opens below the field, or in a
+ * modal dialog with `modal`. Its days are a grid: arrow keys move by day and week, Home and End
+ * to the start and end of the week, Page Up and Page Down by month (with Shift, by year), Enter
+ * or Space chooses, Escape closes and returns focus to the button.
+ *
+ * Form-associated: submits the ISO date under `name`. Validity follows the inner input
+ * (`required`), plus a custom error for typed text that is not a date and for a date outside
+ * `min`, `max` or the allowed days. As in every KPZI field (#80), the field only shows an error
+ * the app sets in `error`.
+ *
+ * @fires input - When the value changes as the user types or chooses.
+ * @fires change - When the user commits a new value: leaving the field, or choosing a date.
+ * @fires toggle - When the calendar opens or closes. Read `open`.
+ */
 export class KpziDatePicker extends KpziElement({
   props: datePickerProps,
-  styles: [datePickerStyles, datePickerHostStyles],
+  styles: [...datePickerStyles, datePickerHostStyles],
   shadow: { mode: 'open', delegatesFocus: true },
 }) {
   static formAssociated = true;
-  readonly #input = document.createElement('input');
-  readonly #button = document.createElement('button');
-  readonly #field = document.createElement('div');
-  readonly #helper = document.createElement('div');
-  readonly #error = document.createElement('div');
-  readonly #calendar = document.createElement('div');
-  readonly #dialog = document.createElement('kpzi-dialog');
+
+  readonly #internals = this.attachInternals();
   readonly #form: FormControlController;
+  readonly #field = document.createElement('div');
+  readonly #label = document.createElement('label');
+  readonly #input = document.createElement('input');
+  readonly #toggle = document.createElement('button');
+  readonly #calendar = document.createElement('div');
   readonly #heading = document.createElement('h2');
-  readonly #grid = document.createElement('div');
-  readonly #monthButton = document.createElement('button');
-  readonly #prev = document.createElement('button');
+  readonly #previous = document.createElement('button');
   readonly #next = document.createElement('button');
+  readonly #weekdays = document.createElement('tr');
+  readonly #days = document.createElement('tbody');
+  readonly #dialog: KpziDialog = document.createElement('kpzi-dialog');
   readonly #cancel = document.createElement('button');
-  readonly #ok = document.createElement('button');
-  #view = new Date();
-  #selected: Date | null = null;
-  #anchorDispose = () => {};
-  #defaultValue = '';
+  readonly #confirm = document.createElement('button');
+
+  /** The first day of the month shown. */
+  #month = new Date(0);
+  /** The day that holds keyboard focus in the grid (the roving tab stop). */
+  #active = new Date(0);
+  /** In the modal: the day chosen but not yet confirmed. */
+  #pending: Date | null = null;
+  /** Typed text that is not a date; the value stays empty while it is shown. */
+  #draft: string | null = null;
+  #typing = false;
+  #open = false;
+  #openAtPress = false;
+  #anchorDispose = (): void => {};
+  #defaultValue: string | undefined;
+
   constructor() {
     super();
-    this.#field.className = 'kpzi-date-picker';
-    const label = document.createElement('label');
-    label.className = 'kpzi-date-picker__label';
-    this.#input.className = 'kpzi-date-picker__input';
+    const field = this.#field;
+    field.className = 'kpzi-text-field kpzi-date-picker';
+    this.#label.className = 'kpzi-text-field__label';
+    this.#label.htmlFor = 'input';
+    this.#input.id = 'input';
+    this.#input.className = 'kpzi-text-field__input kpzi-date-picker__input';
     this.#input.type = 'text';
     this.#input.autocomplete = 'off';
-    this.#button.type = 'button';
-    this.#button.className = 'kpzi-date-picker__calendar-button';
-    this.#button.setAttribute('aria-label', 'Choose date');
-    this.#button.innerHTML = '<span aria-hidden="true">▣</span>';
+    this.#input.inputMode = 'numeric';
+
+    this.#toggle.type = 'button';
+    this.#toggle.className = 'kpzi-icon-button kpzi-date-picker__toggle';
+    this.#toggle.setAttribute('aria-haspopup', 'dialog');
+    this.#toggle.setAttribute('aria-expanded', 'false');
+    this.#toggle.append(icon('calendar-today'));
+
     const control = document.createElement('div');
-    control.className = 'kpzi-date-picker__control';
-    control.append(this.#input, this.#button);
-    label.append(this.#labelText(), control);
-    this.#field.append(label, this.#helper, this.#error);
+    control.className = 'kpzi-text-field__control';
+    control.append(this.#input, this.#toggle);
+
+    const helper = document.createElement('div');
+    helper.className = 'kpzi-text-field__helper';
+    helper.id = 'helper';
+    const error = document.createElement('div');
+    error.className = 'kpzi-text-field__error';
+    error.id = 'error';
+    field.append(this.#label, control, helper, error);
+
+    // The calendar: built once, moved into the popover or the dialog when it opens.
     this.#calendar.className = 'kpzi-calendar';
     this.#calendar.setAttribute('role', 'dialog');
-    this.#calendar.setAttribute('aria-labelledby', 'calendar-heading');
-    this.#heading.id = 'calendar-heading';
-    this.#calendar.tabIndex = -1;
-    this.#calendar.append(this.#heading, this.#calendarHeader(), this.#grid);
-    this.#dialog.headline = 'Choose date';
-    this.#dialog.append(this.#calendar);
-    this.#cancel.type = 'button';
-    this.#cancel.textContent = 'Cancel';
-    this.#cancel.slot = 'actions';
-    this.#cancel.className = 'kpzi-button kpzi-button--tertiary';
-    this.#ok.type = 'button';
-    this.#ok.textContent = 'OK';
-    this.#ok.slot = 'actions';
-    this.#ok.className = 'kpzi-button kpzi-button--tertiary';
-    this.#dialog.append(this.#cancel, this.#ok);
-    this.renderRoot.append(this.#field, this.#calendar, this.#dialog);
+    this.#calendar.setAttribute('aria-labelledby', 'month');
+    this.#heading.className = 'kpzi-calendar__heading';
+    this.#heading.id = 'month';
+    this.#heading.setAttribute('aria-live', 'polite');
+    for (const [button, name] of [
+      [this.#previous, 'chevron-backward'],
+      [this.#next, 'chevron-forward'],
+    ] as const) {
+      button.type = 'button';
+      button.className = 'kpzi-icon-button';
+      button.append(icon(name));
+    }
+    const header = document.createElement('div');
+    header.className = 'kpzi-calendar__header';
+    header.append(this.#previous, this.#heading, this.#next);
+    const grid = document.createElement('table');
+    grid.className = 'kpzi-calendar__grid';
+    grid.setAttribute('role', 'grid');
+    grid.setAttribute('aria-labelledby', 'month');
+    const head = document.createElement('thead');
+    head.append(this.#weekdays);
+    grid.append(head, this.#days);
+    this.#calendar.append(header, grid);
+
+    for (const button of [this.#cancel, this.#confirm]) {
+      button.type = 'button';
+      button.slot = 'actions';
+      button.className = 'kpzi-button kpzi-button--tertiary';
+    }
+    this.#dialog.append(this.#cancel, this.#confirm);
+
+    this.renderRoot.append(field, this.#dialog);
+
     this.#form = new FormControlController(this, {
-      internals: this.attachInternals(),
+      internals: this.#internals,
       control: this.#input,
-      helper: this.#helper,
-      error: this.#error,
-      onControlEvent: this.#onInput,
+      helper,
+      error,
+      onControlEvent: this.#onControlEvent,
     });
+
     this.#input.addEventListener('blur', this.#onBlur);
     this.#input.addEventListener('keydown', this.#onInputKeydown);
-    this.#button.addEventListener('click', () => this.openCalendar());
-    this.#prev.addEventListener('click', () => this.changeMonth(-1));
-    this.#next.addEventListener('click', () => this.changeMonth(1));
-    this.#monthButton.addEventListener('click', () => this.toggleYears());
-    this.#cancel.addEventListener('click', () => this.closeCalendar(false));
-    this.#ok.addEventListener('click', () => this.closeCalendar(true));
-    this.#calendar.addEventListener('click', this.#onCalendarClick);
+    // A press on the button while the calendar is open light-dismisses the popover first, so
+    // read whether it was open at pointerdown: that press closes it rather than reopening it.
+    this.#toggle.addEventListener('pointerdown', () => (this.#openAtPress = this.#open));
+    this.#toggle.addEventListener('click', () => {
+      const wasOpen = this.#open || this.#openAtPress;
+      this.#openAtPress = false;
+      if (wasOpen) this.hide();
+      else this.show();
+    });
+    this.#previous.addEventListener('click', () => this.#moveMonth(-1));
+    this.#next.addEventListener('click', () => this.#moveMonth(1));
+    this.#days.addEventListener('click', this.#onDayClick);
     this.#calendar.addEventListener('keydown', this.#onCalendarKeydown);
-    this.#dialog.addEventListener('close', () => this.closeCalendar(false));
+    this.#calendar.addEventListener('toggle', this.#onPopoverToggle);
+    this.#cancel.addEventListener('click', () => this.#dialog.close());
+    this.#confirm.addEventListener('click', () => {
+      if (this.#pending) this.#choose(this.#pending);
+      this.#dialog.close();
+    });
+    this.#dialog.addEventListener('close', () => this.#closed());
     this.updateAll();
   }
-  get defaultValue(): string {
-    return this.#defaultValue;
+
+  connectedCallback(): void {
+    this.#defaultValue ??= this.value;
+    this.#form.connected();
+    // The locale can come from an ancestor's `lang`, known only once connected.
+    this.update(new Set());
+    queueMicrotask(() => {
+      if (!warnedMissingLabel && !this.label) {
+        warnedMissingLabel = true;
+        console.warn('<kpzi-date-picker>: set `label`; it names the field.', this);
+      }
+    });
   }
-  set defaultValue(value: string) {
-    this.#defaultValue = value;
+
+  disconnectedCallback(): void {
+    this.#anchorDispose();
   }
+
+  formDisabledCallback(disabled: boolean): void {
+    this.#form.setFormDisabled(disabled);
+    this.update(new Set());
+  }
+
+  formResetCallback(): void {
+    this.#draft = null;
+    this.value = this.#defaultValue ?? '';
+    this.update(new Set());
+  }
+
+  formStateRestoreCallback(state: string | File | FormData | null): void {
+    if (typeof state === 'string') this.value = state;
+  }
+
+  // ---- Public API ----
+
+  /** Whether the calendar is open. */
+  get open(): boolean {
+    return this.#open;
+  }
+
   get form(): HTMLFormElement | null {
     return this.#form.form;
   }
+
   get validity(): ValidityState {
     return this.#form.validity;
   }
+
   get validationMessage(): string {
     return this.#form.validationMessage;
   }
+
   checkValidity(): boolean {
     return this.#form.checkValidity();
   }
+
   reportValidity(): boolean {
     return this.#form.reportValidity();
   }
-  #labelText(): HTMLSpanElement {
-    const text = document.createElement('span');
-    text.className = 'kpzi-date-picker__label-text';
-    return text;
-  }
-  #calendarHeader(): HTMLElement {
-    const header = document.createElement('div');
-    header.className = 'kpzi-calendar__header';
-    this.#prev.className = 'kpzi-calendar__nav';
-    this.#prev.setAttribute('aria-label', 'Previous month');
-    this.#prev.textContent = '‹';
-    this.#next.className = 'kpzi-calendar__nav';
-    this.#next.setAttribute('aria-label', 'Next month');
-    this.#next.textContent = '›';
-    this.#monthButton.className = 'kpzi-calendar__month';
-    header.append(this.#prev, this.#monthButton, this.#next);
-    return header;
-  }
-  #locale(): string {
-    return (
-      this.locale ||
-      this.closest('[lang]')?.getAttribute('lang') ||
-      document.documentElement.lang ||
-      'en'
-    );
-  }
-  #label(): HTMLSpanElement {
-    return this.#field.querySelector('.kpzi-date-picker__label-text')!;
-  }
-  #firstDay(): number {
-    try {
-      return (
-        ((new Intl.Locale(this.#locale()) as Intl.Locale & { weekInfo?: { firstDay: number } })
-          .weekInfo?.firstDay ?? 1) % 7
-      );
-    } catch {
-      return 1;
+
+  /** Opens the calendar on the chosen date, or today, and moves focus to that day. */
+  show(): void {
+    if (this.#open || this.#form.isDisabled) return;
+    const start = this.#clamp(parseIsoDate(this.value) ?? today());
+    this.#active = start;
+    this.#pending = parseIsoDate(this.value);
+    this.#month = startOfMonth(start);
+    this.#renderCalendar();
+    this.#open = true;
+    this.#toggle.setAttribute('aria-expanded', 'true');
+    if (this.modal) {
+      this.#calendar.removeAttribute('popover');
+      this.#calendar.classList.add('kpzi-calendar--embedded');
+      this.#dialog.append(this.#calendar);
+      this.#dialog.showModal();
+    } else {
+      this.#calendar.classList.remove('kpzi-calendar--embedded');
+      this.#calendar.setAttribute('popover', 'auto');
+      this.renderRoot.append(this.#calendar);
+      this.#calendar.showPopover();
+      // Below the whole field, so the helper text stays visible.
+      this.#anchorDispose = positionAnchor(this.#field, this.#calendar, {
+        placement: 'block-end-start',
+      });
     }
+    this.#focusActive();
+    this.dispatchEvent(new Event('toggle'));
   }
-  #format(date: Date, options: Intl.DateTimeFormatOptions): string {
-    return new Intl.DateTimeFormat(this.#locale(), options).format(date);
+
+  /** Closes the calendar without choosing, and returns focus to the calendar button. */
+  hide(): void {
+    if (!this.#open) return;
+    if (this.modal) this.#dialog.close();
+    else this.#calendar.hidePopover();
   }
-  #isDisabled(date: Date): boolean {
-    const value = iso(date);
-    return (
-      (!!this.min && value < this.min) ||
-      (!!this.max && value > this.max) ||
-      (this.disableWeekends && [0, 6].includes(date.getUTCDay()))
-    );
-  }
-  #onInput = (): void => {
-    this.value = this.#input.value;
-    this.#sync();
-    this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
-  };
-  #onBlur = (): void => {
-    this.#commitTyped();
-  };
-  #onInputKeydown = (event: KeyboardEvent): void => {
-    if (event.altKey && event.key === 'ArrowDown') {
-      event.preventDefault();
-      this.openCalendar();
+
+  // ---- Rendering ----
+
+  protected override update(changed: ReadonlySet<string> = new Set()): void {
+    const date = parseIsoDate(this.value);
+    if (changed.has('value') && this.value) this.#draft = null;
+    if (!this.#typing) {
+      this.#input.value = this.#draft ?? (date ? this.#format(date, { dateStyle: 'short' }) : '');
     }
-  };
-  #commitTyped(): void {
-    const parsed = this.#parse(this.#input.value);
-    if (parsed) this.value = iso(parsed);
-    this.#sync();
-    if (parsed) this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
-  }
-  #parse(value: string): Date | null {
-    const direct = toDate(value);
-    if (direct) return direct;
-    const parts = value.trim().split(/[./-]/).map(Number);
-    if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
-    const [a, b, c] = parts;
-    const year = a > 31 ? a : c;
-    const month = a > 31 ? b : a;
-    const day = a > 31 ? c : b;
-    return toDate(
-      `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
-    );
-  }
-  #sync(): void {
-    const date = toDate(this.value);
-    this.#input.value = date ? this.#format(date, { dateStyle: 'short' }) : this.value;
+    const disabled = this.#form.isDisabled;
     this.#input.name = this.name;
-    this.#input.disabled = this.disabled;
+    this.#input.disabled = disabled;
     this.#input.required = this.required;
-    this.#input.setAttribute('aria-invalid', this.#validationError() ? 'true' : 'false');
-    this.#form.setFormValue(date && !this.#validationError() ? iso(date) : null);
+    this.#toggle.disabled = disabled;
+    this.#label.textContent = this.label;
+
+    const choose = this.chooseLabel || 'Choose date';
+    this.#toggle.setAttribute('aria-label', choose);
+    this.#dialog.headline = choose;
+    this.#previous.setAttribute('aria-label', this.previousMonthLabel || 'Previous month');
+    this.#next.setAttribute('aria-label', this.nextMonthLabel || 'Next month');
+    this.#cancel.textContent = this.cancelLabel || 'Cancel';
+    this.#confirm.textContent = this.confirmLabel || 'OK';
+
+    this.#form.setFormValue(date ? isoDate(date) : null);
     this.#form.sync({
       helper:
         this.helper ||
         `Format: ${this.#format(new Date(Date.UTC(2020, 11, 31)), { dateStyle: 'short' })}`,
-      error: this.error || this.#validationError(),
+      error: this.error,
     });
-    this.#button.disabled = this.disabled;
-    this.#label().textContent = this.label;
-    this.renderCalendar();
+    // The date's own constraints, on top of the inner input's (`required`): typed text that is
+    // not a date, and a date outside `min`, `max` or the allowed days. Like the native date
+    // input's, they set validity but are not shown; the field shows only `error` (#80).
+    const constraint = this.#constraint(date);
+    if (constraint && !this.error && !this.#form.isDisabled) {
+      this.#internals.setValidity(constraint.flags, constraint.message, this.#input);
+    }
+    if (this.#open && [...changed].some((key) => CALENDAR_PROPS.has(key))) this.#renderCalendar();
   }
-  #validationError(): string {
-    if (this.required && !this.value) return 'Enter a date.';
-    const date = toDate(this.value);
-    if (this.value && !date) return 'Enter a valid date.';
-    if (date && this.#isDisabled(date)) return 'Choose an available date.';
-    return '';
+
+  #constraint(date: Date | null): { flags: ValidityStateFlags; message: string } | null {
+    if (this.#draft !== null) return { flags: { badInput: true }, message: 'Enter a valid date.' };
+    if (!date) return null;
+    const iso = isoDate(date);
+    if (this.min && iso < this.min)
+      return { flags: { rangeUnderflow: true }, message: 'Choose a later date.' };
+    if (this.max && iso > this.max)
+      return { flags: { rangeOverflow: true }, message: 'Choose an earlier date.' };
+    if (this.#isUnavailable(date))
+      return { flags: { customError: true }, message: 'Choose an available date.' };
+    return null;
   }
-  protected override update(): void {
-    this.#sync();
+
+  #renderCalendar(): void {
+    const hadFocus = this.#days.contains(this.shadowRoot?.activeElement ?? null);
+    this.#heading.textContent = this.#format(this.#month, { month: 'long', year: 'numeric' });
+    const firstDay = firstDayOfWeek(this.#locale());
+    const weekStart = addDays(this.#month, -startOfWeekOffset(this.#month, firstDay));
+
+    this.#weekdays.replaceChildren(
+      ...Array.from({ length: 7 }, (_, i) => {
+        const day = addDays(weekStart, i);
+        const th = document.createElement('th');
+        th.className = 'kpzi-calendar__weekday';
+        th.scope = 'col';
+        th.abbr = this.#format(day, { weekday: 'long' });
+        th.textContent = this.#format(day, { weekday: 'narrow' });
+        return th;
+      }),
+    );
+
+    const chosen = this.#modalChoice();
+    const todayIso = isoDate(today());
+    const rows: HTMLTableRowElement[] = [];
+    for (let week = 0; week < 6; week++) {
+      const row = document.createElement('tr');
+      for (let i = 0; i < 7; i++) {
+        const date = addDays(weekStart, week * 7 + i);
+        const cell = document.createElement('td');
+        if (date.getUTCMonth() === this.#month.getUTCMonth()) {
+          cell.setAttribute('role', 'gridcell');
+          const iso = isoDate(date);
+          cell.setAttribute('aria-selected', String(chosen === iso));
+          const day = document.createElement('button');
+          day.type = 'button';
+          day.className = 'kpzi-calendar__day';
+          day.dataset.date = iso;
+          day.tabIndex = iso === isoDate(this.#active) ? 0 : -1;
+          day.textContent = this.#format(date, { day: 'numeric' });
+          day.setAttribute(
+            'aria-label',
+            this.#format(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+          );
+          if (iso === todayIso) day.setAttribute('aria-current', 'date');
+          // aria-disabled, not disabled: keyboard focus still moves through unavailable days.
+          if (this.#isUnavailable(date)) day.setAttribute('aria-disabled', 'true');
+          cell.append(day);
+        }
+        row.append(cell);
+      }
+      // A sixth week that is entirely in the next month stays out.
+      if (week < 5 || row.querySelector('button')) rows.push(row);
+    }
+    this.#days.replaceChildren(...rows);
+    if (hadFocus) this.#focusActive();
   }
-  #onCalendarClick = (event: Event): void => {
-    const target = event.target as HTMLElement;
-    const day = target.closest<HTMLButtonElement>('[data-date]');
-    if (!day || day.disabled) return;
-    this.#select(toDate(day.dataset.date!)!);
+
+  // ---- Events ----
+
+  #onControlEvent = (event: Event): void => {
+    if (event.type !== 'input') return;
+    this.#typing = true;
+    const text = this.#input.value.trim();
+    const parsed = text ? parseDate(text, this.#locale()) : null;
+    this.#draft = text && !parsed ? this.#input.value : null;
+    this.value = parsed ? isoDate(parsed) : '';
+    this.update(new Set());
   };
-  #select(date: Date): void {
-    if (this.#isDisabled(date)) return;
-    this.#selected = date;
-    this.value = iso(date);
-    this.#sync();
-    if (!this.modal) this.closeCalendar(true);
-  }
+
+  #onBlur = (): void => {
+    this.#typing = false;
+    this.update(new Set());
+  };
+
+  #onInputKeydown = (event: KeyboardEvent): void => {
+    if (event.altKey && event.key === 'ArrowDown') {
+      event.preventDefault();
+      this.show();
+    }
+  };
+
+  #onDayClick = (event: Event): void => {
+    const day = (event.target as Element).closest<HTMLButtonElement>('.kpzi-calendar__day');
+    const date = day && parseIsoDate(day.dataset.date ?? '');
+    if (!date || this.#isUnavailable(date)) return;
+    this.#active = date;
+    this.#pick(date);
+  };
+
   #onCalendarKeydown = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape' && !this.modal) {
+      // Closed here rather than by the popover's own Escape, so the press is handled once and
+      // the page's Escape listeners don't also see it. The modal dialog handles its own Escape.
+      event.preventDefault();
+      event.stopPropagation();
+      this.hide();
+      return;
+    }
     const target = event.target as HTMLElement;
-    const current = toDate(target.getAttribute('data-date') || '') || this.#selected || new Date();
-    let next: Date | null = null;
-    if (event.key === 'ArrowLeft') next = addDays(current, document.dir === 'rtl' ? 1 : -1);
-    if (event.key === 'ArrowRight') next = addDays(current, document.dir === 'rtl' ? -1 : 1);
-    if (event.key === 'ArrowUp') next = addDays(current, -7);
-    if (event.key === 'ArrowDown') next = addDays(current, 7);
-    if (event.key === 'Home')
-      next = addDays(current, -(current.getUTCDay() - this.#firstDay() + 7) % 7);
-    if (event.key === 'End')
-      next = addDays(current, 6 - ((current.getUTCDay() - this.#firstDay() + 7) % 7));
-    if (event.key === 'PageUp')
-      next = monthDate(
-        current.getUTCFullYear(),
-        current.getUTCMonth() - (event.shiftKey ? 12 : 1),
-        current.getUTCDate(),
-      );
-    if (event.key === 'PageDown')
-      next = monthDate(
-        current.getUTCFullYear(),
-        current.getUTCMonth() + (event.shiftKey ? 12 : 1),
-        current.getUTCDate(),
-      );
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      this.closeCalendar(false);
-      return;
+    if (!target.classList.contains('kpzi-calendar__day')) return;
+    const forward = getComputedStyle(this).direction === 'rtl' ? -1 : 1;
+    const firstDay = firstDayOfWeek(this.#locale());
+    const active = this.#active;
+    let next: Date;
+    switch (event.key) {
+      case 'ArrowRight':
+        next = addDays(active, forward);
+        break;
+      case 'ArrowLeft':
+        next = addDays(active, -forward);
+        break;
+      case 'ArrowDown':
+        next = addDays(active, 7);
+        break;
+      case 'ArrowUp':
+        next = addDays(active, -7);
+        break;
+      case 'Home':
+        next = addDays(active, -startOfWeekOffset(active, firstDay));
+        break;
+      case 'End':
+        next = addDays(active, 6 - startOfWeekOffset(active, firstDay));
+        break;
+      case 'PageUp':
+        next = addMonths(active, event.shiftKey ? -12 : -1);
+        break;
+      case 'PageDown':
+        next = addMonths(active, event.shiftKey ? 12 : 1);
+        break;
+      case 'Enter':
+      case ' ':
+        event.preventDefault();
+        if (!this.#isUnavailable(active)) this.#pick(active);
+        return;
+      default:
+        return;
     }
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      if (!this.#isDisabled(current)) this.#select(current);
-      return;
-    }
-    if (next) {
-      event.preventDefault();
-      this.#view = next;
-      this.renderCalendar();
-      this.#focusDate(next);
-    }
+    event.preventDefault();
+    this.#active = next;
+    this.#month = startOfMonth(next);
+    this.#renderCalendar();
+    this.#focusActive();
   };
-  #focusDate(date: Date): void {
-    queueMicrotask(() =>
-      this.#grid.querySelector<HTMLElement>(`[data-date="${iso(date)}"]`)?.focus(),
-    );
-  }
-  changeMonth(delta: number): void {
-    this.#view = monthDate(this.#view.getUTCFullYear(), this.#view.getUTCMonth() + delta);
-    this.renderCalendar();
-  }
-  toggleYears(): void {
-    this.#monthButton.setAttribute(
-      'aria-expanded',
-      this.#monthButton.getAttribute('aria-expanded') !== 'true' ? 'true' : 'false',
-    );
-  }
-  renderCalendar(): void {
-    const view = this.#view;
-    this.#heading.textContent = this.#format(view, { month: 'long', year: 'numeric' });
-    this.#monthButton.textContent = this.#heading.textContent;
-    this.#grid.replaceChildren();
-    this.#grid.className = 'kpzi-calendar__grid';
-    this.#grid.setAttribute('role', 'grid');
-    const first = this.#firstDay();
-    const headerRow = document.createElement('div');
-    headerRow.className = 'kpzi-calendar__row';
-    headerRow.setAttribute('role', 'row');
-    for (let i = 0; i < 7; i++) {
-      const header = document.createElement('span');
-      header.className = 'kpzi-calendar__weekday';
-      header.setAttribute('role', 'columnheader');
-      header.textContent = this.#format(monthDate(2020, 5, ((first + i) % 7) + 7), {
-        weekday: 'short',
-      });
-      headerRow.append(header);
+
+  #onPopoverToggle = (event: Event): void => {
+    if ((event as ToggleEvent).newState === 'closed') this.#closed();
+  };
+
+  // ---- Internals ----
+
+  /** A day was chosen in the grid: the docked calendar commits it; the modal waits for OK. */
+  #pick(date: Date): void {
+    if (this.modal) {
+      this.#pending = date;
+      this.#renderCalendar();
+      this.#focusActive();
+      return;
     }
-    this.#grid.append(headerRow);
-    const start = monthDate(view.getUTCFullYear(), view.getUTCMonth(), 1);
-    const offset = (start.getUTCDay() - first + 7) % 7;
-    for (let i = 0; i < 42; i++) {
-      if (i % 7 === 0) {
-        const row = document.createElement('div');
-        row.className = 'kpzi-calendar__row';
-        row.setAttribute('role', 'row');
-        this.#grid.append(row);
-      }
-      const date = addDays(start, i - offset);
-      const cell = document.createElement('div');
-      cell.setAttribute('role', 'gridcell');
-      cell.dataset.date = iso(date);
-      const day = document.createElement('button');
-      day.type = 'button';
-      day.className = 'kpzi-calendar__day';
-      day.dataset.date = iso(date);
-      day.textContent = String(date.getUTCDate());
-      day.setAttribute(
-        'aria-label',
-        `${day.textContent}, ${this.#format(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`,
-      );
-      if (this.#isDisabled(date)) {
-        day.disabled = true;
-        day.setAttribute('aria-disabled', 'true');
-      }
-      if (this.value === iso(date)) {
-        cell.setAttribute('aria-selected', 'true');
-        day.classList.add('kpzi-calendar__day--selected');
-      }
-      if (iso(date) === iso(new Date())) day.setAttribute('aria-current', 'date');
-      if (date.getUTCMonth() !== view.getUTCMonth())
-        day.classList.add('kpzi-calendar__day--outside');
-      cell.append(day);
-      this.#grid.lastElementChild!.append(cell);
-    }
+    this.#choose(date);
+    this.hide();
   }
-  openCalendar(): void {
-    if (this.disabled) return;
-    this.#selected = toDate(this.value) || new Date();
-    this.#view = monthDate(this.#selected.getUTCFullYear(), this.#selected.getUTCMonth());
-    this.renderCalendar();
-    this.#button.setAttribute('aria-expanded', 'true');
-    if (this.modal) this.#dialog.showModal();
-    else {
-      this.#calendar.setAttribute('popover', 'auto');
-      this.#calendar.showPopover();
-      this.#anchorDispose();
-      this.#anchorDispose = positionAnchor(this.#button, this.#calendar, {
-        placement: 'block-end-start',
-      });
-    }
-    this.#focusDate(this.#selected);
-    this.dispatchEvent(new Event('toggle', { bubbles: true, composed: true }));
+
+  #choose(date: Date): void {
+    const iso = isoDate(date);
+    if (iso === this.value) return;
+    this.#draft = null;
+    this.value = iso;
+    this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    this.dispatchEvent(new Event('change', { bubbles: true }));
   }
-  closeCalendar(commit: boolean): void {
-    if (commit && this.#selected && !this.#isDisabled(this.#selected)) {
-      this.value = iso(this.#selected);
-      this.#sync();
-      this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
-    }
-    if (this.#dialog.open) this.#dialog.close();
-    if (this.#calendar.matches(':popover-open')) this.#calendar.hidePopover();
+
+  #closed(): void {
+    if (!this.#open) return;
+    this.#open = false;
     this.#anchorDispose();
-    this.#button.setAttribute('aria-expanded', 'false');
-    this.#button.focus();
+    this.#anchorDispose = () => {};
+    this.#pending = null;
+    this.#toggle.setAttribute('aria-expanded', 'false');
+    this.#toggle.focus();
+    this.dispatchEvent(new Event('toggle'));
+  }
+
+  #modalChoice(): string {
+    if (this.modal && this.#pending) return isoDate(this.#pending);
+    return this.value;
+  }
+
+  #moveMonth(delta: number): void {
+    this.#month = addMonths(this.#month, delta);
+    // Keep the roving tab stop in the month shown, on the same day number where it exists.
+    this.#active = this.#clamp(addMonths(this.#active, delta));
+    this.#renderCalendar();
+  }
+
+  #focusActive(): void {
+    this.#days.querySelector<HTMLButtonElement>(`[data-date="${isoDate(this.#active)}"]`)?.focus();
+  }
+
+  #clamp(date: Date): Date {
+    const min = parseIsoDate(this.min);
+    const max = parseIsoDate(this.max);
+    if (min && date < min) return min;
+    if (max && date > max) return max;
+    return date;
+  }
+
+  #isUnavailable(date: Date): boolean {
+    const iso = isoDate(date);
+    const min = parseIsoDate(this.min);
+    const max = parseIsoDate(this.max);
+    if (min && iso < isoDate(min)) return true;
+    if (max && iso > isoDate(max)) return true;
+    return this.disableWeekends && (date.getUTCDay() === 0 || date.getUTCDay() === 6);
+  }
+
+  #locale(): string {
+    return this.locale || this.closest('[lang]')?.getAttribute('lang') || 'en';
+  }
+
+  #format(date: Date, options: Intl.DateTimeFormatOptions): string {
+    return new Intl.DateTimeFormat(this.#locale(), { ...options, timeZone: 'UTC' }).format(date);
   }
 }
+
+function icon(name: string): HTMLElement {
+  const element = document.createElement('kpzi-icon');
+  element.setAttribute('name', name);
+  return element;
+}
+
+function today(): Date {
+  const now = new Date();
+  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+}
+
+function startOfMonth(date: Date): Date {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1));
+}
+
 declare global {
   interface HTMLElementTagNameMap {
     'kpzi-date-picker': KpziDatePicker;
