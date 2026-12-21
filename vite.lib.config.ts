@@ -89,6 +89,8 @@ export default defineConfig({
         'date-picker-react': 'src/components/date-picker/react.tsx',
         'top-app-bar': 'src/components/top-app-bar/index.ts',
         'top-app-bar-react': 'src/components/top-app-bar/react.tsx',
+        fab: 'src/components/fab/index.ts',
+        'fab-react': 'src/components/fab/react.tsx',
         ...iconEntries,
       },
     },

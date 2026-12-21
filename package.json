@@ -254,6 +254,14 @@
       "types": "./dist/types/components/top-app-bar/react.d.ts",
       "default": "./dist/top-app-bar-react.js"
     },
+    "./fab": {
+      "types": "./dist/types/components/fab/index.d.ts",
+      "default": "./dist/fab.js"
+    },
+    "./fab/react": {
+      "types": "./dist/types/components/fab/react.d.ts",
+      "default": "./dist/fab-react.js"
+    },
     "./list": {
       "types": "./dist/types/components/list/index.d.ts",
       "default": "./dist/list.js"
@@ -345,7 +353,9 @@
     "./dist/list.js",
     "./dist/list-react.js",
     "./dist/list-item.js",
-    "./dist/list-item-react.js"
+    "./dist/list-item-react.js",
+    "./dist/fab.js",
+    "./dist/fab-react.js"
   ],
   "engines": {
     "node": ">=20"

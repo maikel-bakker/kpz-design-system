@@ -479,6 +479,33 @@
     --kpzi-motion-easing-emphasized-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
     --kpzi-motion-easing-emphasized-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
 
+    /* Floating action button. Component tokens alias semantic tokens only. */
+    --kpzi-fab-default-size: 56px;
+    --kpzi-fab-medium-size: 80px;
+    --kpzi-fab-large-size: 96px;
+    --kpzi-fab-icon-size: var(--kpzi-icon-size-md);
+    --kpzi-fab-medium-icon-size: var(--kpzi-icon-size-md);
+    --kpzi-fab-large-icon-size: var(--kpzi-icon-size-lg);
+    --kpzi-fab-padding-inline: var(--kpzi-space-4);
+    --kpzi-fab-gap: var(--kpzi-space-3);
+    --kpzi-fab-radius: var(--kpzi-radius-lg);
+    --kpzi-fab-large-radius: var(--kpzi-radius-xl);
+    --kpzi-fab-label: var(--kpzi-type-label);
+    --kpzi-fab-subtle-background: var(--kpzi-color-action-subtle);
+    --kpzi-fab-subtle-text: var(--kpzi-color-on-action-subtle);
+    --kpzi-fab-strong-background: var(--kpzi-color-action);
+    --kpzi-fab-strong-text: var(--kpzi-color-on-action);
+    --kpzi-fab-disabled-background: var(--kpzi-color-surface-disabled);
+    --kpzi-fab-disabled-text: var(--kpzi-color-text-disabled);
+    --kpzi-fab-elevation: var(--kpzi-elevation-3);
+    --kpzi-fab-elevation-hover: var(--kpzi-elevation-4);
+    --kpzi-fab-focus-ring-color: var(--kpzi-focus-ring-color);
+    --kpzi-fab-focus-ring-width: var(--kpzi-focus-ring-width);
+    --kpzi-fab-focus-ring-offset: var(--kpzi-focus-ring-offset);
+    --kpzi-fab-transition-duration: var(--kpzi-motion-duration-fast);
+    --kpzi-fab-transition-easing: var(--kpzi-motion-easing-standard);
+    --kpzi-fab-forced-colors-border: var(--kpzi-border-width-thin);
+
     /* Chip and chip set. Component tokens alias semantic tokens only. */
     --kpzi-chip-min-height: var(--kpzi-control-height-sm);
     --kpzi-chip-state-layer-size: var(--kpzi-control-height-md);

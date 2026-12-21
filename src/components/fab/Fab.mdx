@@ -1,0 +1,109 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as FabStories from './KpziFab.stories';
+
+<Meta of={FabStories} />
+
+# Floating action button
+
+**Status:** Ready for review. A FAB is the one most important action on a screen, floating above
+content. KPZI ships a standalone `.kpzi-fab` HTML/CSS layer, a `<kpzi-fab>` Web Component and a
+thin React adapter; all three use the same visual contract.
+
+<Canvas of={FabStories.Playground} />
+<Controls of={FabStories.Playground} />
+
+## When to use
+
+Use at most one FAB for a screen-level action such as Compose, Add or Start route. The application
+owns placement with `position: fixed` or `sticky`, including inline-end and bottom spacing.
+
+## When not to use
+
+Use a Button for actions in content or a form, and navigation components for navigation. Do not
+render several FABs of equal weight or use a disabled FAB as a placeholder; hide an unavailable
+action instead.
+
+## Anatomy and variants
+
+The icon is optional and decorative; the label is the accessible name. `subtle` uses the
+`action-subtle` container and `strong` uses `action`. `default`, `medium` and `large` are 56px,
+80px and 96px targets. `extended` adds the short visible label to the default-size icon button;
+`scroll-target` can shrink it back to the icon-only presentation without changing its name.
+
+## Behaviour and content
+
+The control is a native button with Enter and Space activation, visible keyboard focus and a
+disabled state. Keep labels short and action-oriented (for example, “Compose” rather than a
+sentence). A shrinking extended FAB keeps its accessible name and focus; reduced motion makes the
+width and label transition instant through the motion tokens. Direction is handled with logical
+layout, so inline-end placement and icon mirroring work in RTL.
+
+## Accessibility
+
+Provide `label` on every FAB. The component exposes a named native button, a 56px-or-larger target,
+and a focus ring. Consumers must leave enough bottom padding for the FAB not to cover focused or
+scrollable content. The full evidence record is on the **[Fab accessibility](?path=/docs/components-fab-accessibility--docs)** page.
+
+## HTML/CSS usage
+
+<Canvas of={FabStories.HtmlCss} />
+
+```html
+<button class="kpzi-fab kpzi-fab--strong kpzi-fab--extended" type="button" aria-label="Add item">
+  <span class="kpzi-fab__icon" aria-hidden="true">…</span>
+  <span class="kpzi-fab__label">Add item</span>
+</button>
+```
+
+## Web Component usage
+
+```js
+import '@kpzi/design-system/fab';
+import '@kpzi/design-system/icons/edit';
+```
+
+```html
+<kpzi-fab label="Compose" icon="edit" extended></kpzi-fab>
+```
+
+## React usage
+
+```jsx
+import { KpziFab } from '@kpzi/design-system/fab/react';
+
+<KpziFab label="Compose" icon="edit" extended />
+```
+
+## API
+
+| Attribute / prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | string | `''` | Required accessible name and extended label. |
+| `icon` | string | `''` | Registered icon name. Use the `icon` slot for custom icon content. |
+| `variant` | `subtle \| strong` | `subtle` | Action emphasis. |
+| `size` | `default \| medium \| large` | `default` | 56px, 80px or 96px. |
+| `extended` | boolean | `false` | Shows the label. |
+| `scroll-target` | CSS selector | `''` | Observes the target's top sentinel and shrinks an extended FAB after scrolling. |
+| `disabled` | boolean | `false` | Blocks activation. |
+
+The native `click` event bubbles from the host. The inner button is exposed as `part="button"`.
+
+## Light, dark, RTL and forced colours
+
+<Canvas of={FabStories.Themes} />
+<Canvas of={FabStories.Rtl} />
+<Canvas of={FabStories.ForcedColors} />
+
+## Tokens
+
+The component consumes only `--kpzi-fab-*` aliases for size, typography, colour, elevation, focus,
+motion and forced-colour borders. Applications may override those component tokens in their own
+layer.
+
+## Open decisions
+
+- The scroll-driven app-chrome decision is settled by [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208): FAB shrinking uses an IntersectionObserver top sentinel, the `extended` attribute remains the app-controlled source of truth, and no hide-on-scroll behavior ships.
+
+## Resolved decisions
+
+- 2026-12-21: Extended FAB shrinking follows the shared app-chrome rule in [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208). The component observes `scroll-target` locally and preserves the accessible name while the label collapses.
