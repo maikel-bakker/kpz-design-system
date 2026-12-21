@@ -37,3 +37,4 @@
 @import '../components/navigation-drawer/navigation-drawer.css' layer(kpzi.components);
 @import '../components/sheet/sheet.css' layer(kpzi.components);
 @import '../components/fab/fab.css' layer(kpzi.components);
+@import '../components/date-range-picker/date-range-picker.css' layer(kpzi.components);
