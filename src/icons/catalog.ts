@@ -8,6 +8,7 @@ import { arrowBackIcon } from './arrow-back';
 import { arrowDownwardIcon } from './arrow-downward';
 import { arrowForwardIcon } from './arrow-forward';
 import { arrowUpwardIcon } from './arrow-upward';
+import { calendarTodayIcon } from './calendar-today';
 import { checkIcon } from './check';
 import { checkCircleIcon } from './check-circle';
 import { checkCircleFilledIcon } from './check-circle-filled';
@@ -48,6 +49,7 @@ export const KPZI_ICONS = {
   'arrow-downward': arrowDownwardIcon,
   'arrow-forward': arrowForwardIcon,
   'arrow-upward': arrowUpwardIcon,
+  'calendar-today': calendarTodayIcon,
   check: checkIcon,
   'check-circle': checkCircleIcon,
   'check-circle-filled': checkCircleFilledIcon,

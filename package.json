@@ -238,6 +238,14 @@
       "types": "./dist/types/components/search/react.d.ts",
       "default": "./dist/search-react.js"
     },
+    "./date-picker": {
+      "types": "./dist/types/components/date-picker/index.d.ts",
+      "default": "./dist/date-picker.js"
+    },
+    "./date-picker/react": {
+      "types": "./dist/types/components/date-picker/react.d.ts",
+      "default": "./dist/date-picker-react.js"
+    },
     "./top-app-bar": {
       "types": "./dist/types/components/top-app-bar/index.d.ts",
       "default": "./dist/top-app-bar.js"
@@ -330,6 +338,8 @@
     "./dist/segmented-button-react.js",
     "./dist/search.js",
     "./dist/search-react.js",
+    "./dist/date-picker.js",
+    "./dist/date-picker-react.js",
     "./dist/top-app-bar.js",
     "./dist/top-app-bar-react.js",
     "./dist/list.js",

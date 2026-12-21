@@ -1,0 +1,73 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Components/Date picker/Accessibility" />
+
+# Date picker accessibility
+
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-21, in Chromium, Firefox and WebKit, light and dark, left-to-right and right-to-left.
+
+The field is a labelled text input with a calendar button. The calendar is a dialog named by its month heading, holding a grid of day buttons named by their full date. One day at a time is in the Tab order (a roving tab stop), so Tab moves past the grid in one step.
+
+## Keyboard and focus
+
+| Key | Result | Evidence |
+| --- | --- | --- |
+| Calendar button, or Alt+Down Arrow in the field | Opens the calendar with focus on the chosen day (or today) | Docked and keyboard tests |
+| Left and Right Arrow | Previous and next day; swapped right-to-left | Keyboard tests, both directions |
+| Up and Down Arrow | Previous and next week | Keyboard tests |
+| Home and End | Start and end of the week (from `Intl.Locale` week info) | Keyboard and Sunday-first tests |
+| Page Up and Page Down | Previous and next month; with Shift, year | Keyboard tests |
+| Enter or Space | Chooses the focused day, unless it is unavailable | Keyboard and limits tests |
+| Escape | Closes without choosing; focus returns to the calendar button | Docked test |
+| Tab | Leaves the grid in one step (one tab stop) | Docked test checks a single `tabindex=0` |
+| Modal | The page is inert; Cancel, Escape and the scrim keep the value, OK commits it | Modal test; [dialog](?path=/docs/components-dialog--dialog) |
+
+## Screen readers
+
+| Situation | Exposed as | Evidence |
+| --- | --- | --- |
+| Field | Text input named by its label, described by the helper (the format) | Field test; axe |
+| Calendar button | Button "Choose date", `aria-haspopup="dialog"`, `aria-expanded` | Field and docked tests |
+| Calendar | Dialog named by the month heading; the heading is a live region, so a month change is announced | DOM; axe |
+| Day | Button named by the full date ("Monday, 21 December 2026"); the chosen day's cell `aria-selected`, today `aria-current="date"`, unavailable `aria-disabled` | Docked and limits tests |
+| Weekday headers | Column headers with the full weekday name (`abbr`) | Sunday-first and translated tests |
+
+## WCAG 2.2 mapping
+
+| Criterion | Level | Owner | How it is met | Evidence |
+| --- | --- | --- | --- | --- |
+| 1.3.1 Info and Relationships | A | Component | Label, grid with column headers, selected and current states | Tests; axe |
+| 1.4.1 Use of Colour | A | Component | Today has an outline, the chosen day a fill; both also in ARIA | Docked test |
+| 1.4.3 Contrast (Minimum) | AA | Component | Day and weekday text on the calendar | Contrast record |
+| 1.4.11 Non-text Contrast | AA | Component | Chosen-day fill and today's outline against the calendar | Contrast record |
+| 2.1.1 Keyboard | A | Component | Everything works from the keyboard | Keyboard tests, both directions |
+| 2.4.3 Focus Order | A | Component | Focus moves into the calendar and back to the button | Docked and modal tests |
+| 2.4.7 Focus Visible | AA | Component | Focus ring on days and buttons | Screenshots (focused day) |
+| 2.5.8 Target Size (Minimum) | AA | Component | Days are 40 px; buttons 44 px | Token values |
+| 3.3.2 Labels or Instructions | A | Shared | Visible label; the format as helper text | Field test |
+| 4.1.2 Name, Role, Value | A | Component | Names, roles and states above | Tests; axe |
+
+## Contrast record
+
+Measured from the rendered calendar in Chromium on 2026-12-21:
+
+| Pair | Light | Dark | Needs |
+| --- | --- | --- | --- |
+| Day text on the calendar | 13.94:1 | 11.08:1 | 4.5:1 |
+| Weekday text on the calendar | 7.63:1 | 8.42:1 | 4.5:1 |
+| Chosen day's text on its fill | 6.44:1 | 7.71:1 | 4.5:1 |
+| Chosen-day fill, today's outline and focus ring on the calendar | 5.26:1 | 8.42:1 | 3:1 |
+| Unavailable day text | 2.59:1 | 3.15:1 | none (inactive, 1.4.3 exception) |
+
+## Your responsibilities
+
+- Give the date picker a visible `label`.
+- Translate the labels KPZI writes (`choose-label` and the others) and `helper` with the page.
+- Say in the helper text why days are unavailable.
+- Show validation errors through `error`.
+
+## Known gaps
+
+- Not checked by hand with a screen reader, speech input or forced colours for this release.
+- The validity messages are English.
+- Typed dates use Western digits only.

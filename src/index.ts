@@ -28,4 +28,5 @@ export * from './components/list-item';
 export * from './components/card';
 export * from './components/segmented-button';
 export * from './components/search';
+export * from './components/date-picker';
 export * from './components/top-app-bar';

@@ -1,0 +1,189 @@
+/*
+ * KPZI Date picker: HTML/CSS layer.
+ *
+ * The field is the text field (`.kpzi-text-field`, text-field.css) with a calendar button at its
+ * inline end; this sheet adds that button and the calendar. No JavaScript is needed to draw them:
+ *
+ *   <div class="kpzi-text-field kpzi-date-picker">
+ *     <label class="kpzi-text-field__label" for="due">Due date</label>
+ *     <div class="kpzi-text-field__control">
+ *       <input class="kpzi-text-field__input kpzi-date-picker__input" id="due" aria-describedby="due-help" />
+ *       <button type="button" class="kpzi-icon-button kpzi-date-picker__toggle" aria-label="Choose date"
+ *         aria-haspopup="dialog" aria-expanded="false">…calendar icon…</button>
+ *     </div>
+ *     <div class="kpzi-text-field__helper" id="due-help">Format: 31/12/2020</div>
+ *   </div>
+ *
+ *   <div class="kpzi-calendar" role="dialog" aria-labelledby="month">
+ *     <div class="kpzi-calendar__header">
+ *       <button class="kpzi-icon-button" aria-label="Previous month">…</button>
+ *       <h2 class="kpzi-calendar__heading" id="month" aria-live="polite">December 2026</h2>
+ *       <button class="kpzi-icon-button" aria-label="Next month">…</button>
+ *     </div>
+ *     <table class="kpzi-calendar__grid" role="grid" aria-labelledby="month">
+ *       <thead><tr><th class="kpzi-calendar__weekday" scope="col" abbr="Monday">Mon</th>…</tr></thead>
+ *       <tbody><tr><td role="gridcell" aria-selected="true">
+ *         <button class="kpzi-calendar__day" tabindex="0" aria-label="Monday 21 December 2026">21</button>
+ *       </td>…</tr></tbody>
+ *     </table>
+ *   </div>
+ *
+ * The <kpzi-date-picker> Web Component renders the same markup in its shadow root and adopts the
+ * text field, icon button and this sheet unchanged, so both look identical. A plain-HTML page
+ * shows the calendar itself (as a popover or inside a dialog) and runs its keyboard.
+ *
+ * Classes (BEM):
+ *   .kpzi-date-picker                 on the text field: the date field
+ *   .kpzi-date-picker__input          the input: leaves room for the button
+ *   .kpzi-date-picker__toggle         the icon button that opens the calendar, at the inline end
+ *   .kpzi-calendar                    the month calendar panel
+ *   .kpzi-calendar__header            previous, month heading, next
+ *   .kpzi-calendar__heading           the month and year
+ *   .kpzi-calendar__grid              the month table
+ *   .kpzi-calendar__weekday           a weekday column header
+ *   .kpzi-calendar__day               a day button
+ * States come from native semantics: the selected day's cell has aria-selected="true", today's
+ * button aria-current="date", unavailable days aria-disabled="true" (still focusable, as the grid
+ * pattern needs), and keyboard focus is :focus-visible.
+ *
+ * Rules:
+ * - Only `--kpzi-date-picker-*` component tokens and semantic `--kpzi-*` tokens. No palette primitives.
+ * - No shadow-only selectors (:host, ::slotted, :host-context). Those live in kpzi-date-picker.css.ts.
+ * - No theme-specific CSS: both themes come from the tokens.
+ * - Logical properties and values only, so the button and the days move right-to-left.
+ */
+
+/* ---- Field ---- */
+
+.kpzi-text-field__input.kpzi-date-picker__input {
+  padding-inline-end: calc(
+    var(--kpzi-icon-button-target-size) + var(--kpzi-date-picker-toggle-inset)
+  );
+}
+
+.kpzi-date-picker__toggle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--kpzi-date-picker-toggle-inset);
+  margin-block: auto;
+}
+
+/* ---- Calendar ---- */
+
+.kpzi-calendar {
+  box-sizing: border-box;
+  inline-size: var(--kpzi-date-picker-calendar-inline-size);
+  max-inline-size: 100%;
+  margin: 0;
+  padding: var(--kpzi-date-picker-calendar-padding);
+  border: 0;
+  border-radius: var(--kpzi-date-picker-calendar-radius);
+  background: var(--kpzi-date-picker-calendar-background);
+  color: var(--kpzi-date-picker-calendar-text);
+  box-shadow: var(--kpzi-date-picker-calendar-elevation);
+  font: var(--kpzi-date-picker-day-label);
+}
+
+/* Inside the modal dialog the dialog draws the surface. */
+.kpzi-calendar--embedded {
+  inline-size: auto;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.kpzi-calendar__header {
+  display: flex;
+  align-items: center;
+  gap: var(--kpzi-date-picker-calendar-gap);
+}
+
+.kpzi-calendar__heading {
+  flex: 1;
+  margin: 0;
+  font: var(--kpzi-date-picker-heading);
+  text-align: center;
+}
+
+.kpzi-calendar__grid {
+  inline-size: 100%;
+  margin-block-start: var(--kpzi-date-picker-calendar-gap);
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.kpzi-calendar__grid td,
+.kpzi-calendar__grid th {
+  padding: 0;
+  text-align: center;
+}
+
+.kpzi-calendar__weekday {
+  block-size: var(--kpzi-date-picker-day-size);
+  color: var(--kpzi-date-picker-weekday);
+  font: var(--kpzi-date-picker-weekday-label);
+}
+
+.kpzi-calendar__day {
+  box-sizing: border-box;
+  inline-size: var(--kpzi-date-picker-day-size);
+  block-size: var(--kpzi-date-picker-day-size);
+  margin: 0;
+  padding: 0;
+  border: var(--kpzi-border-width-thin) solid transparent;
+  border-radius: var(--kpzi-radius-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.kpzi-calendar__day:hover:not([aria-disabled='true']) {
+  background: var(--kpzi-date-picker-day-hover);
+}
+
+.kpzi-calendar__day:focus-visible {
+  outline: var(--kpzi-date-picker-focus-ring-width) solid var(--kpzi-date-picker-focus-ring-color);
+  outline-offset: var(--kpzi-focus-ring-offset);
+}
+
+.kpzi-calendar__day[aria-current='date'] {
+  border-color: var(--kpzi-date-picker-day-today);
+  color: var(--kpzi-date-picker-day-today);
+}
+
+[aria-selected='true'] > .kpzi-calendar__day {
+  border-color: var(--kpzi-date-picker-day-selected-background);
+  background: var(--kpzi-date-picker-day-selected-background);
+  color: var(--kpzi-date-picker-day-selected-text);
+}
+
+.kpzi-calendar__day[aria-disabled='true'] {
+  color: var(--kpzi-date-picker-day-disabled);
+  cursor: default;
+}
+
+@media (forced-colors: active) {
+  .kpzi-calendar {
+    border: var(--kpzi-border-width-thin) solid CanvasText;
+  }
+
+  .kpzi-calendar--embedded {
+    border: 0;
+  }
+
+  .kpzi-calendar__day[aria-current='date'] {
+    border-color: CanvasText;
+  }
+
+  [aria-selected='true'] > .kpzi-calendar__day {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .kpzi-calendar__day[aria-disabled='true'] {
+    color: GrayText;
+  }
+}

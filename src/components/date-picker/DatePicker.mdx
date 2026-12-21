@@ -1,0 +1,136 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as DatePickerStories from './KpziDatePicker.stories';
+
+<Meta of={DatePickerStories} />
+
+# Date picker
+
+A date field with a calendar. People can type a date or choose one. The value is a plain ISO date (`yyyy-mm-dd`, like `<input type="date">`), with no time and no time zone. The field shows it in the locale's short format.
+
+<Canvas of={DatePickerStories.Playground} />
+
+## When to use
+
+- Use it for dates close to today: appointments, deliveries, deadlines.
+- For a date people know by heart, far from today (a date of birth), use a [text field](?path=/docs/components-text-field--textfield) with the format as helper text: typing is faster than paging through years.
+- Not for a range of dates or a time; those are separate components.
+
+## Anatomy
+
+1. **Label**, above the field (required).
+2. **Field**: a [text field](?path=/docs/components-text-field--textfield). Type the date in the locale's short format, or as ISO.
+3. **Calendar button** at the inline end: opens the calendar.
+4. **Helper text**: the expected format by default, "Format: 31/12/2020" in British English.
+5. **Calendar**: previous and next month, the month heading, and the month's days in a grid. Today has an outline; the chosen day is filled.
+
+The calendar opens below the field (docked). With `modal` it opens in a [dialog](?path=/docs/components-dialog--dialog) with Cancel and OK, for small screens.
+
+<Canvas of={DatePickerStories.Modal} />
+
+## Behaviour
+
+- **Typing** sets the value as soon as the text is a date: three numbers in the locale's order (day, month, year in `en-GB`; month, day, year in `en-US`), with any separator, or ISO. Two-digit years mean 2000–2099. Leaving the field shows the date in the locale's format.
+- **Text that is not a date** stays in the field. The value is empty, and the field fails validity (`badInput`).
+- **Choosing a day** in the docked calendar sets the value, closes it and returns focus to the calendar button. In the modal, a day is marked and OK commits it; Cancel, Escape or the scrim keep the old value.
+- **Keyboard in the calendar:** arrow keys move by a day and a week (Left and Right swap right-to-left), Home and End go to the start and end of the week, Page Up and Page Down by month, with Shift by year. Enter or Space chooses, Escape closes. Alt+Down Arrow in the field opens it.
+- **Limits:** `min` and `max` (ISO) and `disable-weekends` make days unavailable. Unavailable days can still be focused, so keyboard users move through them, but they cannot be chosen. A typed date outside the limits fails validity (`rangeUnderflow`, `rangeOverflow`).
+- **Validity** works like the native date input's: it blocks form submission and `reportValidity()` shows the message. The field only shows an error your app sets in `error`, as every KPZI field does.
+
+<Canvas of={DatePickerStories.MinMaxAndDisabledDays} />
+
+## Locale
+
+Month and weekday names, the field's format and the first day of the week come from `Intl` for `locale`, or else the nearest `lang`. KPZI ships no translations. Set the labels KPZI writes itself (`choose-label`, `previous-month-label`, `next-month-label`, `cancel-label`, `confirm-label`, and `helper`) in the page's language.
+
+<Canvas of={DatePickerStories.ArabicRTL} />
+
+## Usage
+
+**Do**
+
+- Give every date picker a visible `label`.
+- Set `min` and `max` when only some dates make sense.
+- Translate the labels with the page.
+
+**Don't**
+
+- Don't use it for a date of birth.
+- Don't rely on `disable-weekends` alone to explain why a day is unavailable: say so in the helper text.
+
+## HTML/CSS usage
+
+The field is the text field with `kpzi-date-picker` and a calendar button. The calendar classes draw the month. Your page opens the calendar (as a popover or in a dialog) and runs its keyboard.
+
+<Canvas of={DatePickerStories.HtmlCss} />
+
+```html
+<div class="kpzi-text-field kpzi-date-picker">
+  <label class="kpzi-text-field__label" for="due">Due date</label>
+  <div class="kpzi-text-field__control">
+    <input class="kpzi-text-field__input kpzi-date-picker__input" id="due" aria-describedby="due-help" />
+    <button type="button" class="kpzi-icon-button kpzi-date-picker__toggle" aria-label="Choose date"
+      aria-haspopup="dialog" aria-expanded="false">…calendar-today icon…</button>
+  </div>
+  <div class="kpzi-text-field__helper" id="due-help">Format: 31/12/2020</div>
+</div>
+```
+
+The calendar's markup is in the comment at the top of `date-picker.css`: a `.kpzi-calendar` dialog with a header and a `table.kpzi-calendar__grid`. The chosen day's cell has `aria-selected="true"`, today's button `aria-current="date"`, and unavailable days `aria-disabled="true"`.
+
+## Web Component
+
+```js
+import '@kpzi/design-system/date-picker';
+```
+
+```html
+<kpzi-date-picker label="Due date" name="due" value="2026-12-21" min="2026-12-01"></kpzi-date-picker>
+```
+
+## React
+
+```jsx
+import { KpziDatePicker } from '@kpzi/design-system/date-picker/react';
+
+<KpziDatePicker label="Due date" name="due" value={due} onChange={(e) => setDue(e.target.value)} />;
+```
+
+## API
+
+| Attribute / prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | string | — | Required. The visible label. |
+| `value` | string | — | ISO `yyyy-mm-dd`, or empty. |
+| `name` | string | — | The form field name; the form receives the ISO date. |
+| `min`, `max` | string | — | The earliest and latest dates that can be chosen, ISO. |
+| `required`, `disabled` | boolean | `false` | As on a native input. |
+| `modal` | boolean | `false` | Choose in a modal dialog with Cancel and OK. |
+| `disable-weekends` | boolean | `false` | Saturdays and Sundays cannot be chosen. |
+| `locale` | string | nearest `lang` | BCP 47 locale for the format, names and first day of the week. |
+| `helper` | string | "Format: …" | Helper text. |
+| `error` | string | — | Error text from your app; marks the field invalid. |
+| `choose-label` | string | "Choose date" | The calendar button's name and the dialog's headline. |
+| `previous-month-label`, `next-month-label` | string | "Previous month", "Next month" | The month buttons' names. |
+| `cancel-label`, `confirm-label` | string | "Cancel", "OK" | The modal's buttons. |
+
+Methods: `show()`, `hide()`, and the form methods `checkValidity()` and `reportValidity()`. Properties: `open`, `form`, `validity`, `validationMessage`. Events: `input` and `change` when the value changes, and `toggle` when the calendar opens or closes.
+
+## Light and dark
+
+<Canvas of={DatePickerStories.Themes} />
+
+## Accessibility
+
+See [Date picker accessibility](?path=/docs/components-date-picker-accessibility--docs).
+
+## Known limitations
+
+- Gregorian calendar only. Hijri, Persian, Hebrew and Buddhist calendars are not supported.
+- Typed dates use Western digits; a locale that formats with other digits (Arabic-Indic) shows them but cannot read them back when typed.
+- The validity messages ("Enter a valid date.") are English; they show only in the browser's validation bubble.
+- No year picker: Shift+Page Up and Page Down move by year.
+- Only weekends can be excluded besides `min` and `max`; there is no callback for other unavailable days yet.
+
+## Open decisions
+
+- Date value, formatting and parsing: [#190](https://github.com/maikel-bakker/kpz-design-system/issues/190). The date picker implements its recommendation: an ISO value, `Intl` formatting with `locale` or the nearest `lang`, the first day of the week from `Intl.Locale`, typed input in the locale's numeric order, and no time zones.
