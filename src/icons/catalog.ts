@@ -34,6 +34,7 @@ import { moreVertIcon } from './more-vert';
 import { openInNewIcon } from './open-in-new';
 import { personIcon } from './person';
 import { personFilledIcon } from './person-filled';
+import { scheduleIcon } from './schedule';
 import { searchIcon } from './search';
 import { sendIcon } from './send';
 import { settingsIcon } from './settings';
@@ -75,6 +76,7 @@ export const KPZI_ICONS = {
   'open-in-new': openInNewIcon,
   person: personIcon,
   'person-filled': personFilledIcon,
+  schedule: scheduleIcon,
   search: searchIcon,
   send: sendIcon,
   settings: settingsIcon,

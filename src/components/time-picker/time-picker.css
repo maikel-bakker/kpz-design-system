@@ -1,179 +1,64 @@
-/*
- * KPZI Time picker: HTML/CSS layer.
- *
- * Standalone, class-based styles for a native <input>. No JavaScript and no shadow DOM needed:
- *
- *   <input class="kpzi-time-picker">…</input>
- *
- * The <kpzi-time-picker> Web Component renders the same markup in its shadow root and adopts this exact
- * stylesheet, so both look identical.
- *
- * Classes (BEM):
- *   .kpzi-time-picker                 block; on its own it is the default variant and size
- *   .kpzi-time-picker--<modifier>     modifiers match the Web Component's attribute values
- *   .kpzi-time-picker__<element>      inner elements
- * States come from native semantics (:disabled, [aria-invalid='true'], ...), not state classes.
- *
- * Rules:
- * - Only `--kpzi-time-picker-*` component tokens and semantic `--kpzi-*` tokens. No palette primitives.
- * - No shadow-only selectors (:host, ::slotted, :host-context). Those live in kpzi-time-picker.css.ts.
- * - No theme-specific CSS: both themes come from the tokens.
- * - Logical properties and values only (padding-inline, inset-inline-start, text-align: start),
- *   so it works right-to-left.
- *
- * TODO: add component tokens to src/tokens/tokens.json (then npm run tokens), and style the anatomy.
- */
-
-.kpzi-time-picker {
-  display: flex;
-  flex-direction: column;
-  gap: var(--kpzi-time-picker-field-gap);
-  box-sizing: border-box;
-  min-width: 0;
-  max-width: 100%;
-  margin: 0;
-  padding: 0;
-  color: var(--kpzi-time-picker-field-text);
-  font: var(--kpzi-time-picker-field-description);
+/* Time picker additions to the shared text-field, dialog, icon-button and button layers. */
+.kpzi-text-field__input.kpzi-time-picker__input {
+  padding-inline-end: calc(var(--kpzi-icon-button-target-size) + var(--kpzi-space-2));
 }
 
-.kpzi-time-picker__label {
-  margin: 0;
-  color: var(--kpzi-time-picker-field-label-text);
-  font: var(--kpzi-time-picker-field-label);
-}
-
-.kpzi-time-picker__control {
-  display: flex;
-  align-items: center;
-  gap: var(--kpzi-time-picker-gap);
-}
-
-.kpzi-time-picker__input {
-  flex: 1;
-  box-sizing: border-box;
-  min-width: 0;
-  min-height: var(--kpzi-time-picker-field-min-height);
-  padding-block: var(--kpzi-time-picker-field-padding-block);
-  padding-inline: var(--kpzi-time-picker-field-padding-inline);
-  border: var(--kpzi-border-width-thin) solid var(--kpzi-time-picker-field-outline);
-  border-radius: var(--kpzi-time-picker-field-radius);
-  background: var(--kpzi-time-picker-field-background);
-  color: inherit;
-  font: var(--kpzi-type-body);
-  outline: none;
-}
-
-.kpzi-time-picker__input:hover {
-  border-color: var(--kpzi-color-text);
-}
-
-.kpzi-time-picker__input:focus-visible {
-  border-color: var(--kpzi-time-picker-field-outline-focus);
-  outline: var(--kpzi-time-picker-focus-ring-width) solid var(--kpzi-time-picker-focus-ring-color);
-  outline-offset: calc(var(--kpzi-time-picker-focus-ring-width) * -1);
-}
-
-.kpzi-time-picker__input[aria-invalid='true'] {
-  border-color: var(--kpzi-time-picker-field-outline-error);
-}
-
-.kpzi-time-picker__input:disabled {
-  color: var(--kpzi-color-text-disabled);
-  cursor: not-allowed;
-}
-
-.kpzi-time-picker__open,
-.kpzi-time-picker__mode,
-.kpzi-time-picker__period,
-.kpzi-time-picker__action,
-.kpzi-time-picker__dial-number {
-  box-sizing: border-box;
-  border: 0;
-  font: inherit;
-  cursor: pointer;
-}
-
-.kpzi-time-picker__open {
-  flex: 0 0 var(--kpzi-control-height-md);
-  min-block-size: var(--kpzi-control-height-md);
-  min-inline-size: var(--kpzi-control-height-md);
-  border-radius: var(--kpzi-radius-pill);
-  background: transparent;
-  color: var(--kpzi-color-text-muted);
-  font-size: 1.35rem;
-}
-
-.kpzi-time-picker__open:hover {
-  background: var(--kpzi-color-action-subtle);
-}
-
-.kpzi-time-picker__helper,
-.kpzi-time-picker__error {
-  margin: 0;
-  font: var(--kpzi-time-picker-field-description);
-}
-
-.kpzi-time-picker__helper {
-  color: var(--kpzi-time-picker-field-helper-text);
-}
-
-.kpzi-time-picker__error {
-  color: var(--kpzi-time-picker-field-error);
-}
-
-.kpzi-time-picker__dialog {
-  box-sizing: border-box;
-  min-inline-size: min(22rem, calc(100% - 2rem));
-  margin: auto;
-  padding: var(--kpzi-time-picker-dialog-padding);
-  border: var(--kpzi-border-width-thin) solid var(--kpzi-time-picker-dialog-border);
-  border-radius: var(--kpzi-time-picker-dialog-radius);
-  background: var(--kpzi-time-picker-dialog-background);
-  box-shadow: var(--kpzi-time-picker-dialog-elevation);
-  color: var(--kpzi-color-text);
-}
-
-.kpzi-time-picker__dialog::backdrop {
-  background: var(--kpzi-time-picker-dialog-scrim);
-}
-
-.kpzi-time-picker__dialog[open] {
-  display: grid;
-  gap: var(--kpzi-space-4);
-}
-
-.kpzi-time-picker__headline {
-  margin: 0;
-  font: var(--kpzi-type-heading-sm);
+.kpzi-time-picker__toggle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--kpzi-space-1);
+  margin-block: auto;
 }
 
 .kpzi-time-picker__display {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--kpzi-space-2);
+  gap: var(--kpzi-space-1);
+  margin-block-end: var(--kpzi-space-3);
+  color: var(--kpzi-color-text);
+  font: var(--kpzi-type-title-lg);
 }
 
 .kpzi-time-picker__segment {
-  inline-size: 4.5rem;
-  padding: var(--kpzi-space-2);
-  border: var(--kpzi-border-width-thin) solid var(--kpzi-color-border);
-  border-radius: var(--kpzi-radius-md);
-  background: var(--kpzi-color-surface-raised);
-  color: var(--kpzi-color-text);
-  font: var(--kpzi-type-heading-md);
+  inline-size: 3.5rem;
+  min-block-size: var(--kpzi-control-height-md);
+  padding-block: var(--kpzi-space-1);
+  padding-inline: var(--kpzi-space-2);
+  border: var(--kpzi-border-width-thin) solid var(--kpzi-color-outline);
+  border-radius: var(--kpzi-radius-sm);
+  background: var(--kpzi-color-surface);
+  color: inherit;
+  font: inherit;
   text-align: center;
 }
 
-.kpzi-time-picker__segment[aria-selected='true'] {
-  background: var(--kpzi-color-action-subtle);
+.kpzi-time-picker__segment:focus-visible {
+  outline: var(--kpzi-focus-ring-width) solid var(--kpzi-focus-ring-color);
+  outline-offset: var(--kpzi-focus-ring-offset);
 }
 
 .kpzi-time-picker__periods {
   display: flex;
-  gap: var(--kpzi-space-2);
   justify-content: center;
+  gap: var(--kpzi-space-1);
+  margin-block-end: var(--kpzi-space-3);
+}
+
+.kpzi-time-picker__period {
+  min-block-size: var(--kpzi-control-height-sm);
+  padding-block: var(--kpzi-space-1);
+  padding-inline: var(--kpzi-space-3);
+  border: var(--kpzi-border-width-thin) solid var(--kpzi-color-outline);
+  border-radius: var(--kpzi-radius-pill);
+  background: transparent;
+  color: var(--kpzi-color-text);
+  font: inherit;
+}
+
+.kpzi-time-picker__period:focus-visible {
+  outline: var(--kpzi-focus-ring-width) solid var(--kpzi-focus-ring-color);
+  outline-offset: var(--kpzi-focus-ring-offset);
 }
 
 .kpzi-time-picker__period[aria-checked='true'] {
@@ -181,125 +66,102 @@
   color: var(--kpzi-color-on-action);
 }
 
-.kpzi-time-picker__period,
-.kpzi-time-picker__mode,
-.kpzi-time-picker__action {
-  min-block-size: var(--kpzi-control-height-md);
-  padding-inline: var(--kpzi-space-3);
-  border-radius: var(--kpzi-radius-pill);
-  background: var(--kpzi-color-surface-raised);
-  color: var(--kpzi-color-text);
+.kpzi-time-picker__mode {
+  display: block;
+  margin-inline: auto;
 }
 
 .kpzi-time-picker__dial {
-  display: grid;
-  place-items: center;
-}
-
-.kpzi-time-picker__dial-face {
   position: relative;
   inline-size: var(--kpzi-time-picker-dial-size);
   block-size: var(--kpzi-time-picker-dial-size);
-  border-radius: 50%;
+  margin-inline: auto;
+  border-radius: var(--kpzi-radius-pill);
   background: var(--kpzi-time-picker-dial-background);
+  isolation: isolate;
+}
+
+.kpzi-time-picker__dial::before {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 2px;
+  block-size: 6.5rem;
+  background: var(--kpzi-time-picker-dial-hand);
+  content: '';
+  transform: translate(-50%, -100%) rotate(var(--kpzi-time-picker-hand-angle, 0deg));
+  transform-origin: 50% 100%;
+  z-index: 0;
+}
+
+.kpzi-time-picker__dial::after {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: var(--kpzi-radius-pill);
+  background: var(--kpzi-time-picker-dial-hand);
+  content: '';
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+
+.kpzi-time-picker__dial-ring {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.kpzi-time-picker__dial-ring--inner {
+  transform: scale(0.62);
 }
 
 .kpzi-time-picker__dial-number {
   position: absolute;
-  min-block-size: 3rem;
-  min-inline-size: 3rem;
-  margin: -1.5rem;
-  border-radius: 50%;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  margin: -1.25rem;
+  border: 0;
+  border-radius: var(--kpzi-radius-pill);
   background: transparent;
   color: var(--kpzi-time-picker-dial-number);
+  font: var(--kpzi-type-body-md);
+  cursor: pointer;
+  transform: rotate(var(--kpzi-time-picker-dial-angle)) translateY(-6.5rem)
+    rotate(calc(-1 * var(--kpzi-time-picker-dial-angle)));
 }
 
-.kpzi-time-picker__dial-number[aria-selected='true'] {
+.kpzi-time-picker__dial-ring--inner .kpzi-time-picker__dial-number {
+  transform: rotate(var(--kpzi-time-picker-dial-angle)) translateY(-6.5rem)
+    rotate(calc(-1 * var(--kpzi-time-picker-dial-angle)));
+}
+
+.kpzi-time-picker__dial-number:focus-visible {
+  outline: var(--kpzi-focus-ring-width) solid var(--kpzi-focus-ring-color);
+  outline-offset: var(--kpzi-focus-ring-offset);
+}
+
+.kpzi-time-picker__dial-number[aria-pressed='true'] {
   background: var(--kpzi-time-picker-dial-selected);
   color: var(--kpzi-time-picker-dial-selected-text);
 }
 
-.kpzi-time-picker__dial-number:nth-child(1) {
-  inset-block-start: 10%;
-  inset-inline-start: 50%;
-}
-
-.kpzi-time-picker__dial-number:nth-child(2) {
-  inset-block-start: 16%;
-  inset-inline-start: 75%;
-}
-
-.kpzi-time-picker__dial-number:nth-child(3) {
-  inset-block-start: 30%;
-  inset-inline-start: 90%;
-}
-
-.kpzi-time-picker__dial-number:nth-child(4) {
-  inset-block-start: 50%;
-  inset-inline-start: 96%;
-}
-
-.kpzi-time-picker__dial-number:nth-child(5) {
-  inset-block-start: 70%;
-  inset-inline-start: 90%;
-}
-
-.kpzi-time-picker__dial-number:nth-child(6) {
-  inset-block-start: 84%;
-  inset-inline-start: 75%;
-}
-
-.kpzi-time-picker__dial-number:nth-child(7) {
-  inset-block-start: 90%;
-  inset-inline-start: 50%;
-}
-
-.kpzi-time-picker__dial-number:nth-child(8) {
-  inset-block-start: 84%;
-  inset-inline-start: 25%;
-}
-
-.kpzi-time-picker__dial-number:nth-child(9) {
-  inset-block-start: 70%;
-  inset-inline-start: 10%;
-}
-
-.kpzi-time-picker__dial-number:nth-child(10) {
-  inset-block-start: 50%;
-  inset-inline-start: 4%;
-}
-
-.kpzi-time-picker__dial-number:nth-child(11) {
-  inset-block-start: 30%;
-  inset-inline-start: 10%;
-}
-
-.kpzi-time-picker__dial-number:nth-child(12) {
-  inset-block-start: 16%;
-  inset-inline-start: 25%;
-}
-
-.kpzi-time-picker__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--kpzi-space-2);
-}
-
-.kpzi-time-picker__action:last-child {
-  background: var(--kpzi-color-action);
-  color: var(--kpzi-color-on-action);
-}
-
 @media (forced-colors: active) {
-  .kpzi-time-picker__input,
-  .kpzi-time-picker__dialog,
-  .kpzi-time-picker__segment {
-    border-color: CanvasText;
+  .kpzi-time-picker__segment,
+  .kpzi-time-picker__period,
+  .kpzi-time-picker__dial {
+    border: var(--kpzi-border-width-thin) solid CanvasText;
   }
 
-  .kpzi-time-picker__dial-number[aria-selected='true'],
+  .kpzi-time-picker__dial-number[aria-pressed='true'],
   .kpzi-time-picker__period[aria-checked='true'] {
     background: Highlight;
     color: HighlightText;
+    forced-color-adjust: none;
   }
 }

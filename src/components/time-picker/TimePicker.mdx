@@ -20,11 +20,11 @@ Do not use for durations, date-time values or time-zone conversions.
 
 ## Anatomy
 
-The field has a visible label, typed time input, clock-button trigger, helper/error text, and a modal picker with input fields, optional dial, period radios and Cancel/OK actions.
+The field has a visible label, typed time input, clock-button trigger, helper/error text, and a modal picker with input fields, optional dial, period radios and Cancel/OK actions. A labeled button switches between input and dial modes.
 
 ## Behaviour
 
-Typing is always available. The dialog opens from the clock button or `Alt+ArrowDown`; Escape and Cancel discard the draft, while OK commits it and restores focus. `step` is in minutes and `min`/`max` are inclusive ISO bounds. The dial remains clockwise in RTL; logical layout and locale numerals follow the document language.
+Typing is always available. The dialog opens from the clock button or `Alt+ArrowDown`; Escape and Cancel discard the draft, while OK commits it and restores focus to the text field. `step` is in minutes and `min`/`max` are inclusive ISO bounds. The dial remains clockwise in RTL; logical layout and locale numerals follow the document language. The selected entry mode can be changed inside the dialog; `mode` selects the initial mode.
 
 ## Accessibility
 
@@ -35,9 +35,11 @@ The field has a visible label and native form semantics. The modal is a named na
 <Canvas of={TimePickerStories.HtmlCss} />
 
 ```html
-<label class="kpzi-time-picker">
-  <span class="kpzi-time-picker__label">Start time</span>
-  <input class="kpzi-time-picker__input" type="time" name="start" />
+<label class="kpzi-text-field kpzi-time-picker">
+  <span class="kpzi-text-field__label">Start time</span>
+  <span class="kpzi-text-field__control">
+    <input class="kpzi-text-field__input kpzi-time-picker__input" type="time" name="start" />
+  </span>
 </label>
 ```
 
@@ -69,9 +71,14 @@ import { KpziTimePicker } from '@kpzi/design-system/time-picker/react';
 | `min`, `max` | string | — | Inclusive ISO bounds. |
 | `step` | number | `1` | Minute increment for the dial and keyboard. |
 | `hour-cycle` | `h12 \| h23` | locale | Display hour cycle; ISO output stays 24-hour. |
-| `mode` | `input \| dial` | `input` | Initial dialog entry mode. |
+| `mode` | `input \| dial` | `input` | Initial dialog entry mode; the dialog button can switch modes. |
 | `required`, `disabled` | boolean | `false` | Native form states. |
+| `open` | boolean | `false` | Opens or closes the modal dialog; reflects as an attribute. |
 | `helper`, `error` | string | `''` | Supporting and validation text. |
+| `choose-label`, `select-label`, `cancel-label`, `confirm-label` | string | English fallback | Trigger name, dialog headline, dismiss and confirm labels. |
+| `hour-label`, `minute-label`, `periods-label`, `dial-label` | string | English fallback | Accessible names for the spinbuttons, period group and dial. |
+| `use-dial-label`, `use-input-label` | string | English fallback | Visible labels for switching entry modes. |
+| `format-label`, `invalid-label` | string | English fallback | Helper prefix and validation message; provide translations for your locale. |
 
 Events are composed `input`, `change`, and `toggle` events. The package exports `time-picker`, `time-picker/react`, and the root entry.
 
@@ -93,7 +100,4 @@ Events are composed `input`, `change`, and `toggle` events. The package exports 
 
 - Docked time picker variant (not in this issue).
 - Combined date and time picker (not in this issue).
-
-## Resolved decisions
-
-- ISO `HH:mm`, locale-derived `Intl` hour cycle with override, always-available typed entry, and clockwise dial are settled in [#210](https://github.com/maikel-bakker/kpz-design-system/issues/210).
+- ISO `HH:mm`, locale hour-cycle display, typed entry and dial contract are implemented pending [decision #210](https://github.com/maikel-bakker/kpz-design-system/issues/210).

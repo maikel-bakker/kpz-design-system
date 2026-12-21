@@ -2,7 +2,7 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "44 kB"
+    "limit": "46 kB"
   },
   {
     "name": "@kpzi/design-system/time-picker",

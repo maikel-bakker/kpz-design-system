@@ -42,9 +42,16 @@ export const HtmlCss: Story = {
   name: 'HTML/CSS',
   parameters: { controls: { disable: true } },
   render: () => (
-    <label className="kpzi-time-picker">
-      <span className="kpzi-time-picker__label">Start time</span>
-      <input className="kpzi-time-picker__input" type="time" name="start" defaultValue="09:15" />
+    <label className="kpzi-text-field kpzi-time-picker">
+      <span className="kpzi-text-field__label">Start time</span>
+      <span className="kpzi-text-field__control">
+        <input
+          className="kpzi-text-field__input kpzi-time-picker__input"
+          type="time"
+          name="start"
+          defaultValue="09:15"
+        />
+      </span>
     </label>
   ),
 };

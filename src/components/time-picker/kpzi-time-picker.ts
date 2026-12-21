@@ -1,5 +1,9 @@
-import { KpziElement, bool, num, oneOf, str } from '../../core';
-import { KpziModalSurfaceController } from '../../core/modal-surface';
+import { FormControlController, KpziElement, bool, num, oneOf, str } from '../../core';
+import '../button';
+import '../dialog';
+import '../icon';
+import '../icon-button';
+import '../../icons/schedule';
 import {
   TIME_PICKER_VARIANTS,
   timePickerHostStyles,
@@ -22,6 +26,18 @@ export const timePickerProps = {
   mode: oneOf(['input', 'dial'] as const, 'input'),
   helper: str(),
   error: str(),
+  chooseLabel: str('Choose time'),
+  selectLabel: str('Select time'),
+  cancelLabel: str('Cancel'),
+  confirmLabel: str('OK'),
+  hourLabel: str('Hour'),
+  minuteLabel: str('Minute'),
+  periodsLabel: str('AM or PM'),
+  useDialLabel: str('Use dial'),
+  useInputLabel: str('Use input'),
+  dialLabel: str('Time dial'),
+  formatLabel: str('Format'),
+  invalidLabel: str('Enter a valid time.'),
   required: bool(),
   disabled: bool(),
   open: bool(),
@@ -39,167 +55,522 @@ const fromMinutes = (value: number): string => {
   const minutes = ((value % 1440) + 1440) % 1440;
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 };
-let ids = 0;
+const toAsciiDigits = (value: string): string =>
+  value.replace(/[٠-٩۰-۹]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(digit) % 10));
 
 /** A timezone-free ISO `HH:mm` time-of-day picker with typed and dial entry. */
 export class KpziTimePicker extends KpziElement({
   props: timePickerProps,
-  styles: [timePickerStyles, timePickerHostStyles],
+  styles: [...timePickerStyles, timePickerHostStyles],
   shadow: { mode: 'open', delegatesFocus: true },
 }) {
   static formAssociated = true;
-  static {
-    Object.defineProperty(this.prototype, 'value', {
-      configurable: true,
-      enumerable: true,
-      get(this: KpziTimePicker): string {
-        return this.#input.value;
-      },
-      set(this: KpziTimePicker, value: string | null | undefined) {
-        this.#input.value = value ?? '';
-        this.#syncForm();
-      },
-    });
-  }
-
-  readonly #internals: ElementInternals;
-  readonly #field: HTMLDivElement;
-  readonly #label: HTMLLabelElement;
-  readonly #input: HTMLInputElement;
-  readonly #helper: HTMLDivElement;
-  readonly #error: HTMLDivElement;
-  readonly #dialog: HTMLDialogElement;
-  readonly #hour: HTMLInputElement;
-  readonly #minute: HTMLInputElement;
-  readonly #dial: HTMLDivElement;
-  readonly #periods: HTMLDivElement;
-  readonly #surface: KpziModalSurfaceController;
+  readonly #internals = this.attachInternals();
+  readonly #form: FormControlController;
+  readonly #field = document.createElement('div');
+  readonly #label = document.createElement('label');
+  readonly #input = document.createElement('input');
+  readonly #helper = document.createElement('div');
+  readonly #error = document.createElement('div');
+  readonly #toggle = document.createElement('button');
+  readonly #dialog = document.createElement('kpzi-dialog');
+  readonly #display = document.createElement('div');
+  readonly #hour = this.#segment('hour');
+  readonly #minute = this.#segment('minute');
+  readonly #periods = document.createElement('div');
+  readonly #modeToggle = document.createElement('button');
+  readonly #dial = document.createElement('div');
+  readonly #outer = document.createElement('div');
+  readonly #inner = document.createElement('div');
+  readonly #cancel = document.createElement('button');
+  readonly #confirm = document.createElement('button');
   #draft = '';
+  #activeMode: KpziTimePickerMode = 'input';
   #dialPart: 'hour' | 'minute' = 'hour';
+  #formDisabled = false;
+  #defaultValue = '';
 
   constructor() {
     super();
-    const id = `kpzi-time-picker-${++ids}`;
-    const field = document.createElement('div');
-    field.className = 'kpzi-time-picker';
-    field.part.add('field');
-    const label = document.createElement('label');
-    label.className = 'kpzi-time-picker__label';
-    label.htmlFor = `${id}-input`;
-    label.part.add('label');
+    this.#field.className = 'kpzi-text-field kpzi-time-picker';
+    this.#label.className = 'kpzi-text-field__label';
+    this.#label.htmlFor = 'input';
+    this.#input.id = 'input';
+    this.#input.className = 'kpzi-text-field__input kpzi-time-picker__input';
+    this.#input.type = 'text';
+    this.#input.inputMode = 'numeric';
+    this.#input.autocomplete = 'off';
+    this.#toggle.type = 'button';
+    this.#toggle.className = 'kpzi-icon-button kpzi-time-picker__toggle';
+    this.#toggle.setAttribute('aria-haspopup', 'dialog');
+    this.#toggle.setAttribute('aria-expanded', 'false');
+    this.#toggle.append(this.#icon('schedule'));
+    this.#helper.className = 'kpzi-text-field__helper';
+    this.#error.className = 'kpzi-text-field__error';
     const control = document.createElement('div');
-    control.className = 'kpzi-time-picker__control';
-    const input = document.createElement('input');
-    input.className = 'kpzi-time-picker__input';
-    input.type = 'text';
-    input.inputMode = 'numeric';
-    input.id = `${id}-input`;
-    input.part.add('input');
-    const openButton = document.createElement('button');
-    openButton.type = 'button';
-    openButton.className = 'kpzi-time-picker__open';
-    openButton.textContent = '◷';
-    openButton.setAttribute('aria-label', 'Choose time');
-    const helper = document.createElement('div');
-    helper.className = 'kpzi-time-picker__helper';
-    helper.id = `${id}-helper`;
-    const error = document.createElement('div');
-    error.className = 'kpzi-time-picker__error';
-    error.id = `${id}-error`;
-    control.append(input, openButton);
-    field.append(label, control, helper, error);
-    this.renderRoot.append(field);
-    const dialog = document.createElement('dialog');
-    dialog.className = 'kpzi-time-picker__dialog';
-    dialog.part.add('dialog');
-    const headline = document.createElement('h2');
-    headline.className = 'kpzi-time-picker__headline';
-    headline.textContent = 'Select time';
-    const display = document.createElement('div');
-    display.className = 'kpzi-time-picker__display';
-    const hour = this.#segment('hour');
-    const minute = this.#segment('minute');
-    display.append(hour, document.createTextNode(':'), minute);
-    const periods = document.createElement('div');
-    periods.className = 'kpzi-time-picker__periods';
+    control.className = 'kpzi-text-field__control';
+    control.append(this.#input, this.#toggle);
+    this.#field.append(this.#label, control, this.#helper, this.#error);
+
+    this.#display.className = 'kpzi-time-picker__display';
+    this.#display.append(this.#hour, document.createTextNode(':'), this.#minute);
+    this.#periods.className = 'kpzi-time-picker__periods';
+    this.#periods.setAttribute('role', 'radiogroup');
+    this.#periods.setAttribute('aria-label', this.periodsLabel);
     for (const period of ['AM', 'PM']) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'kpzi-time-picker__period';
-      button.textContent = period;
       button.dataset.period = period;
       button.setAttribute('role', 'radio');
-      periods.append(button);
+      button.tabIndex = period === 'AM' ? 0 : -1;
+      this.#periods.append(button);
     }
-    const mode = document.createElement('button');
-    mode.type = 'button';
-    mode.className = 'kpzi-time-picker__mode';
-    mode.textContent = 'Use dial';
-    const dial = document.createElement('div');
-    dial.className = 'kpzi-time-picker__dial';
-    dial.part.add('dial');
-    const face = document.createElement('div');
-    face.className = 'kpzi-time-picker__dial-face';
-    for (let number = 1; number <= 12; number += 1) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'kpzi-time-picker__dial-number';
-      button.textContent = String(number);
-      button.dataset.number = String(number);
-      face.append(button);
-    }
-    dial.append(face);
-    const actions = document.createElement('div');
-    actions.className = 'kpzi-time-picker__actions';
-    const cancel = document.createElement('button');
-    cancel.type = 'button';
-    cancel.className = 'kpzi-time-picker__action';
-    cancel.textContent = 'Cancel';
-    const ok = document.createElement('button');
-    ok.type = 'button';
-    ok.className = 'kpzi-time-picker__action';
-    ok.textContent = 'OK';
-    actions.append(cancel, ok);
-    dialog.append(headline, display, periods, mode, dial, actions);
-    this.renderRoot.append(dialog);
-    this.#internals = this.attachInternals();
-    this.#field = field;
-    this.#label = label;
-    this.#input = input;
-    this.#helper = helper;
-    this.#error = error;
-    this.#dialog = dialog;
-    this.#hour = hour;
-    this.#minute = minute;
-    this.#dial = dial;
-    this.#periods = periods;
-    this.#surface = new KpziModalSurfaceController(dialog, {
-      escapeRoot: this,
-      lightDismiss: () => true,
-      focusInitial: () => this.#hour.focus(),
-      onCancel: () => {
-        this.open = false;
-      },
-      onClose: () => {
-        this.open = false;
-      },
-    });
-    input.addEventListener('input', this.#onInput);
-    input.addEventListener('change', this.#onChange);
-    input.addEventListener('keydown', this.#onFieldKeydown);
-    openButton.addEventListener('click', this.#onOpen);
-    dialog.addEventListener('keydown', this.#onDialogKeydown);
-    cancel.addEventListener('click', this.#onCancel);
-    ok.addEventListener('click', this.#onCommit);
-    mode.addEventListener('click', () => {
-      this.mode = this.mode === 'input' ? 'dial' : 'input';
+    this.#modeToggle.type = 'button';
+    this.#modeToggle.className = 'kpzi-button kpzi-button--tertiary kpzi-time-picker__mode';
+    this.#modeToggle.addEventListener('click', () => {
+      this.#activeMode = this.#activeMode === 'input' ? 'dial' : 'input';
+      this.#dialPart = 'hour';
       this.update();
     });
-    periods.addEventListener('click', this.#onPeriod);
-    face.addEventListener('click', this.#onDialClick);
+    this.#dial.className = 'kpzi-time-picker__dial';
+    this.#dial.setAttribute('role', 'group');
+    this.#outer.className = 'kpzi-time-picker__dial-ring kpzi-time-picker__dial-ring--outer';
+    this.#inner.className = 'kpzi-time-picker__dial-ring kpzi-time-picker__dial-ring--inner';
+    this.#dial.append(this.#outer, this.#inner);
+    this.#cancel.type = 'button';
+    this.#cancel.slot = 'actions';
+    this.#cancel.className = 'kpzi-button kpzi-button--tertiary';
+    this.#confirm.type = 'button';
+    this.#confirm.slot = 'actions';
+    this.#confirm.className = 'kpzi-button kpzi-button--tertiary';
+    this.#dialog.append(
+      this.#display,
+      this.#periods,
+      this.#modeToggle,
+      this.#dial,
+      this.#cancel,
+      this.#confirm,
+    );
+    this.renderRoot.append(this.#field, this.#dialog);
+    this.#form = new FormControlController(this, {
+      internals: this.#internals,
+      control: this.#input,
+      helper: this.#helper,
+      error: this.#error,
+      onControlEvent: this.#onControlEvent,
+    });
+    this.#input.addEventListener('keydown', this.#onInputKeydown);
+    this.#toggle.addEventListener('click', this.#onOpen);
+    this.#dialog.addEventListener('close', this.#onDialogClose);
+    this.#cancel.addEventListener('click', () => this.#dialog.close());
+    this.#confirm.addEventListener('click', () => this.#onCommit());
+    this.#periods.addEventListener('click', this.#onPeriod);
+    this.#periods.addEventListener('keydown', this.#onPeriodKeydown);
+    this.#dial.addEventListener('click', this.#onDialClick);
+    this.#dialog.addEventListener('keydown', this.#onDialogKeydown);
+    this.#hour.addEventListener('input', this.#onSegmentInput);
+    this.#minute.addEventListener('input', this.#onSegmentInput);
     this.updateAll();
   }
 
+  connectedCallback(): void {
+    this.#defaultValue ||= this.value;
+    this.#form.connected();
+    if (this.open) this.#activeMode = this.mode;
+    this.update();
+  }
+  formDisabledCallback(disabled: boolean): void {
+    this.#formDisabled = disabled;
+    this.#form.setFormDisabled(disabled);
+    this.update();
+  }
+  formResetCallback(): void {
+    this.value = this.#defaultValue;
+    this.#draft = '';
+    this.update();
+  }
+  get form(): HTMLFormElement | null {
+    return this.#form.form;
+  }
+  get validity(): ValidityState {
+    return this.#form.validity;
+  }
+  get validationMessage(): string {
+    return this.#form.validationMessage;
+  }
+  get willValidate(): boolean {
+    return this.#form.willValidate;
+  }
+  checkValidity(): boolean {
+    return this.#form.checkValidity();
+  }
+  reportValidity(): boolean {
+    return this.#form.reportValidity();
+  }
+
+  protected override update(): void {
+    const disabled = this.disabled || this.#formDisabled;
+    if (!this.open) this.#activeMode = this.mode;
+    this.#field.className = `kpzi-text-field kpzi-time-picker kpzi-time-picker--${this.variant}`;
+    this.#label.textContent = this.label;
+    this.#input.name = this.name;
+    this.#input.disabled = disabled;
+    this.#input.required = this.required;
+    this.#toggle.disabled = disabled;
+    this.#toggle.setAttribute('aria-label', this.chooseLabel);
+    this.#toggle.setAttribute('aria-expanded', String(this.open));
+    this.#input.value = this.#draft || this.#formatValue(this.value);
+    this.#form.setFormValue(this.value || null);
+    this.#form.sync({ helper: this.helper || this.#formatHint(), error: this.error });
+    if (this.#draft && !this.error && !disabled)
+      this.#internals.setValidity({ badInput: true }, this.invalidLabel, this.#input);
+    this.#dialog.headline = this.selectLabel;
+    this.#cancel.textContent = this.cancelLabel;
+    this.#confirm.textContent = this.confirmLabel;
+    this.#periods.setAttribute('aria-label', this.periodsLabel);
+    this.#modeToggle.textContent =
+      this.#activeMode === 'dial' ? this.useInputLabel : this.useDialLabel;
+    this.#dialog.open = this.open;
+    this.#renderDialog();
+  }
+
+  #renderDialog(): void {
+    const current = toMinutes(this.#draft || this.value) ?? 540;
+    const hour24 = Math.floor(current / 60);
+    const h12 = this.#uses12Hour();
+    this.#hour.setAttribute('aria-label', this.hourLabel);
+    this.#minute.setAttribute('aria-label', this.minuteLabel);
+    this.#hour.value = this.#formatNumber(h12 ? hour24 % 12 || 12 : hour24, h12 ? 1 : 2);
+    this.#minute.value = this.#formatNumber(current % 60, 2);
+    this.#setSpinAttributes(
+      this.#hour,
+      h12 ? hour24 % 12 || 12 : hour24,
+      h12 ? 1 : 0,
+      h12 ? 12 : 23,
+      h12 ? this.#formatValue(fromMinutes(hour24 * 60)) : this.#formatUnit(hour24, 'hour'),
+    );
+    this.#setSpinAttributes(
+      this.#minute,
+      current % 60,
+      0,
+      59,
+      this.#formatUnit(current % 60, 'minute'),
+    );
+    this.#periods.hidden = !h12;
+    this.#dial.hidden = this.#activeMode !== 'dial';
+    this.#periods.querySelectorAll<HTMLButtonElement>('[data-period]').forEach((button) => {
+      const period = button.dataset.period === 'AM' ? this.#periodLabel(0) : this.#periodLabel(12);
+      button.textContent = period;
+      button.setAttribute(
+        'aria-checked',
+        period === this.#currentPeriod(hour24) ? 'true' : 'false',
+      );
+      button.tabIndex = period === this.#currentPeriod(hour24) ? 0 : -1;
+    });
+    this.#renderDial(hour24);
+  }
+
+  #renderDial(hour24: number): void {
+    const locale = this.#locale();
+    const h12 = this.#uses12Hour();
+    const outer = Array.from({ length: 12 }, (_, index) => (index + 1) % 12 || 12);
+    const inner = Array.from({ length: 12 }, (_, index) => (index + 13) % 24);
+    this.#outer.replaceChildren(...outer.map((hour) => this.#dialButton(hour, locale, h12, false)));
+    this.#inner.replaceChildren(...inner.map((hour) => this.#dialButton(hour, locale, h12, true)));
+    this.#inner.hidden = h12 || this.#dialPart === 'minute';
+    const dialAngle =
+      this.#dialPart === 'hour'
+        ? (hour24 % 12) * 30
+        : Number(toAsciiDigits(this.#minute.value)) * 6;
+    this.#dial.style.setProperty('--kpzi-time-picker-hand-angle', `${dialAngle}deg`);
+    this.#dial.setAttribute(
+      'aria-label',
+      `${this.dialLabel}, ${this.#dialPart === 'hour' ? this.hourLabel : this.minuteLabel}`,
+    );
+  }
+
+  #dialButton(hour: number, locale: string, h12: boolean, inner: boolean): HTMLButtonElement {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'kpzi-time-picker__dial-number';
+    button.dataset.hour = String(hour);
+    const minuteMode = this.#dialPart === 'minute';
+    const minute = (hour % 12) * 5;
+    const displayValue = minuteMode ? minute : hour;
+    button.textContent = new Intl.NumberFormat(locale, {
+      useGrouping: false,
+      minimumIntegerDigits: minuteMode || (!h12 && hour === 0) ? 2 : 1,
+    }).format(displayValue);
+    button.setAttribute(
+      'aria-label',
+      `${button.textContent}, ${minuteMode ? this.#formatUnit(minute, 'minute') : this.#formatUnit(hour, 'hour')}`,
+    );
+    button.style.setProperty(
+      '--kpzi-time-picker-dial-angle',
+      `${(inner ? hour - 12 : hour % 12) * 30}deg`,
+    );
+    const selected = minuteMode
+      ? !inner && minute === Number(toAsciiDigits(this.#minute.value))
+      : hour === Number(toAsciiDigits(this.#hour.value));
+    button.setAttribute('aria-pressed', String(selected));
+    return button;
+  }
+
+  #setSpinAttributes(
+    input: HTMLInputElement,
+    value: number,
+    min: number,
+    max: number,
+    valueText: string,
+  ): void {
+    input.setAttribute('aria-valuenow', String(value));
+    input.setAttribute('aria-valuemin', String(min));
+    input.setAttribute('aria-valuemax', String(max));
+    input.setAttribute('aria-valuetext', valueText);
+  }
+  #formatUnit(value: number, unit: 'hour' | 'minute'): string {
+    try {
+      return new Intl.NumberFormat(this.#locale(), {
+        style: 'unit',
+        unit,
+        unitDisplay: 'long',
+      }).format(value);
+    } catch {
+      return `${value} ${unit}${value === 1 ? '' : 's'}`;
+    }
+  }
+  #formatNumber(value: number, minimumIntegerDigits = 1): string {
+    return new Intl.NumberFormat(this.#locale(), {
+      useGrouping: false,
+      minimumIntegerDigits,
+    }).format(value);
+  }
+  #onControlEvent = (event: Event): void => {
+    if (event.type !== 'input') return;
+    const parsed = this.#parseValue(this.#input.value);
+    this.#draft = parsed === null ? this.#input.value : '';
+    if (parsed !== null) this.value = fromMinutes(parsed);
+    this.update();
+  };
+  #onInputKeydown = (event: KeyboardEvent): void => {
+    if (event.altKey && event.key === 'ArrowDown') {
+      event.preventDefault();
+      this.#onOpen();
+    }
+  };
+  #onOpen = (): void => {
+    if (this.disabled || this.#formDisabled) return;
+    this.#activeMode = this.mode;
+    this.#draft = this.value;
+    this.open = true;
+    this.#dialPart = 'hour';
+    this.update();
+    queueMicrotask(() => this.#hour.focus());
+    this.dispatchEvent(new Event('toggle', { bubbles: true, composed: true }));
+  };
+  #onDialogClose = (): void => {
+    if (!this.open) return;
+    this.open = false;
+    this.update();
+    this.#input.focus();
+    this.dispatchEvent(new Event('toggle', { bubbles: true, composed: true }));
+  };
+  #onCommit(): void {
+    this.value = fromMinutes(this.#draftMinutes());
+    this.#draft = '';
+    this.#dialog.close();
+    this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+  }
+  #onPeriod = (event: Event): void => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-period]');
+    if (!button) return;
+    this.#periods.querySelectorAll<HTMLButtonElement>('[data-period]').forEach((item) => {
+      item.setAttribute('aria-checked', String(item === button));
+      item.tabIndex = item === button ? 0 : -1;
+    });
+    this.#draft = this.#draftIso();
+    this.#renderDialog();
+  };
+  #onPeriodKeydown = (event: KeyboardEvent): void => {
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key))
+      return;
+    const buttons = [...this.#periods.querySelectorAll<HTMLButtonElement>('[data-period]')];
+    const current = buttons.findIndex((button) => button.getAttribute('aria-checked') === 'true');
+    const rtl = getComputedStyle(this.#periods).direction === 'rtl';
+    const delta =
+      event.key === 'ArrowDown'
+        ? 1
+        : event.key === 'ArrowUp'
+          ? -1
+          : (event.key === 'ArrowRight' ? 1 : -1) * (rtl ? -1 : 1);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : current + delta;
+    buttons[(next + 2) % 2]?.focus();
+    buttons[(next + 2) % 2]?.click();
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  #onDialClick = (event: Event): void => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-hour]');
+    if (!button) return;
+    if (this.#dialPart === 'hour') {
+      this.#hour.value = this.#formatNumber(
+        Number(button.dataset.hour ?? '0'),
+        this.#uses12Hour() ? 1 : 2,
+      );
+      this.#dialPart = 'minute';
+    } else {
+      this.#minute.value = this.#formatNumber((Number(button.dataset.hour) * 5) % 60, 2);
+    }
+    this.#draft = this.#draftIso();
+    this.#renderDialog();
+    if (this.#activeMode === 'dial') {
+      const minutePosition = Math.round(Number(toAsciiDigits(this.#minute.value)) / 5) % 12 || 12;
+      this.#dial.querySelector<HTMLButtonElement>(`[data-hour="${minutePosition}"]`)?.focus();
+    }
+  };
+  #onSegmentInput = (event: Event): void => {
+    const input = event.currentTarget as HTMLInputElement;
+    if (!input.value) return;
+    const parsed = Number(toAsciiDigits(input.value));
+    const isHour = input.dataset.part === 'hour';
+    const min = isHour && this.#uses12Hour() ? 1 : 0;
+    const max = isHour ? (this.#uses12Hour() ? 12 : 23) : 59;
+    if (!Number.isInteger(parsed) || parsed < min || parsed > max) return;
+    this.#draft = this.#draftIso();
+    if (isHour)
+      this.#setSpinAttributes(
+        input,
+        parsed,
+        min,
+        max,
+        this.#uses12Hour()
+          ? this.#formatValue(fromMinutes((parsed % 12) * 60))
+          : this.#formatUnit(parsed, 'hour'),
+      );
+    else this.#setSpinAttributes(input, parsed, min, max, this.#formatUnit(parsed, 'minute'));
+    this.#renderDial(Math.floor(this.#draftMinutes() / 60));
+  };
+  #onDialogKeydown = (event: KeyboardEvent): void => {
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key))
+      return;
+    const target = event.target as HTMLElement;
+    if (target.closest('[data-period]')) return;
+    const dialButton = target.closest<HTMLButtonElement>('[data-hour]');
+    const segment = target.closest<HTMLInputElement>('[data-part]');
+    if (!dialButton && !segment) return;
+    if (segment && ['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    const isHour = segment ? segment.dataset.part === 'hour' : this.#dialPart === 'hour';
+    const delta = event.key === 'ArrowUp' || event.key === 'ArrowRight' ? 1 : -1;
+    if (isHour) {
+      const max = this.#uses12Hour() ? 12 : 24;
+      const min = this.#uses12Hour() ? 1 : 0;
+      const value =
+        event.key === 'Home'
+          ? min
+          : event.key === 'End'
+            ? max - 1 + min
+            : ((Number(toAsciiDigits(this.#hour.value)) - min + delta + max) % max) + min;
+      this.#hour.value = this.#formatNumber(value, this.#uses12Hour() ? 1 : 2);
+    } else {
+      const step = Math.max(1, this.step || 1);
+      const value =
+        event.key === 'Home'
+          ? 0
+          : event.key === 'End'
+            ? 59
+            : (Number(toAsciiDigits(this.#minute.value)) + delta * step + 60) % 60;
+      this.#minute.value = this.#formatNumber(value, 2);
+    }
+    this.#draft = this.#draftIso();
+    this.#renderDialog();
+    if (dialButton) {
+      const value = toMinutes(this.#draft) ?? 0;
+      const nextHour = Math.floor(value / 60);
+      const nextMinute = value % 60;
+      const position = isHour ? nextHour : Math.round(nextMinute / 5) % 12 || 12;
+      this.#dial.querySelector<HTMLButtonElement>(`[data-hour="${position}"]`)?.focus();
+    }
+    event.preventDefault();
+  };
+  #draftMinutes(): number {
+    const hour = Number(toAsciiDigits(this.#hour.value)) || 0;
+    const minute = clamp(Number(toAsciiDigits(this.#minute.value)) || 0, 0, 59);
+    let hour24 = hour;
+    if (this.#uses12Hour()) {
+      const selected = this.#periods
+        .querySelector('[aria-checked="true"]')
+        ?.getAttribute('data-period');
+      hour24 = (hour % 12) + (selected === 'PM' ? 12 : 0);
+    }
+    return clamp(hour24 * 60 + minute, toMinutes(this.min) ?? 0, toMinutes(this.max) ?? 1439);
+  }
+  #draftIso(): string {
+    return fromMinutes(this.#draftMinutes());
+  }
+  #uses12Hour(): boolean {
+    if (this.hourCycle === 'h12') return true;
+    if (this.hasAttribute('hour-cycle')) return false;
+    try {
+      return (
+        new Intl.DateTimeFormat(this.#locale(), { hour: 'numeric' }).resolvedOptions().hourCycle ===
+        'h12'
+      );
+    } catch {
+      return false;
+    }
+  }
+  #locale(): string {
+    return this.closest('[lang]')?.getAttribute('lang') || navigator.language || 'en';
+  }
+  #formatValue(value: string): string {
+    const minutes = toMinutes(value);
+    if (minutes === null) return '';
+    const date = new Date(Date.UTC(2020, 0, 1, Math.floor(minutes / 60), minutes % 60));
+    return new Intl.DateTimeFormat(this.#locale(), {
+      hour: 'numeric',
+      minute: '2-digit',
+      hourCycle: this.#uses12Hour() ? 'h12' : 'h23',
+      timeZone: 'UTC',
+    }).format(date);
+  }
+  #formatHint(): string {
+    return `${this.formatLabel}: ${this.#formatValue('13:05')}`;
+  }
+  #parseValue(text: string): number | null {
+    const parts = toAsciiDigits(text)
+      .trim()
+      .match(/^(\d{1,2})\D+(\d{2})(?:\s+(.+))?$/);
+    if (!parts) return null;
+    let hour = Number(parts[1]);
+    const minute = Number(parts[2]);
+    if (minute > 59) return null;
+    if (this.#uses12Hour()) {
+      if (hour < 1 || hour > 12) return null;
+      const period = parts[3]?.trim();
+      const pm = period === this.#periodLabel(12);
+      if (!period || (period !== this.#periodLabel(0) && !pm)) return null;
+      hour = (hour % 12) + (pm ? 12 : 0);
+    } else if (hour > 23) return null;
+    const result = hour * 60 + minute;
+    return this.#inBounds(result) ? result : null;
+  }
+  #periodLabel(hour: number): string {
+    const date = new Date(Date.UTC(2020, 0, 1, hour));
+    return (
+      new Intl.DateTimeFormat(this.#locale(), { hour: 'numeric', hour12: true, timeZone: 'UTC' })
+        .formatToParts(date)
+        .find((part) => part.type === 'dayPeriod')?.value ?? (hour ? 'PM' : 'AM')
+    );
+  }
+  #currentPeriod(hour24: number): string {
+    return hour24 >= 12 ? this.#periodLabel(12) : this.#periodLabel(0);
+  }
+  #inBounds(value: number): boolean {
+    const min = toMinutes(this.min);
+    const max = toMinutes(this.max);
+    return (min === null || value >= min) && (max === null || value <= max);
+  }
   #segment(part: 'hour' | 'minute'): HTMLInputElement {
     const input = document.createElement('input');
     input.type = 'text';
@@ -207,208 +578,13 @@ export class KpziTimePicker extends KpziElement({
     input.className = 'kpzi-time-picker__segment';
     input.dataset.part = part;
     input.setAttribute('role', 'spinbutton');
-    input.setAttribute('aria-label', part);
     return input;
   }
-  connectedCallback(): void {
-    this.update();
+  #icon(name: string): HTMLElement {
+    const icon = document.createElement('kpzi-icon');
+    icon.setAttribute('name', name);
+    return icon;
   }
-  disconnectedCallback(): void {
-    this.#surface.dispose();
-  }
-  formDisabledCallback(disabled: boolean): void {
-    this.#input.disabled = disabled;
-    this.update();
-  }
-  get form(): HTMLFormElement | null {
-    return this.#internals.form;
-  }
-  get validity(): ValidityState {
-    return this.#internals.validity;
-  }
-  get validationMessage(): string {
-    return this.#internals.validationMessage;
-  }
-  get willValidate(): boolean {
-    return this.#internals.willValidate;
-  }
-  checkValidity(): boolean {
-    return this.#internals.checkValidity();
-  }
-  reportValidity(): boolean {
-    return this.#internals.reportValidity();
-  }
-
-  protected override update(): void {
-    this.#field.className = `kpzi-time-picker kpzi-time-picker--${this.variant}`;
-    this.#label.textContent = this.label;
-    this.#input.disabled = this.disabled;
-    this.#input.required = this.required;
-    this.#input.setAttribute('aria-invalid', this.error ? 'true' : 'false');
-    this.#input.name = this.name;
-    this.#input.min = this.min;
-    this.#input.max = this.max;
-    this.#input.step = String(this.step || 1);
-    this.#input.value = this.value;
-    this.#helper.textContent = this.helper;
-    this.#helper.hidden = !this.helper || Boolean(this.error);
-    this.#error.textContent = this.error;
-    this.#error.hidden = !this.error;
-    const described = [this.#helper, this.#error]
-      .filter((element) => !element.hidden)
-      .map((element) => element.id)
-      .join(' ');
-    if (described) this.#input.setAttribute('aria-describedby', described);
-    else this.#input.removeAttribute('aria-describedby');
-    this.#dialog.hidden = !this.open;
-    this.#dial.hidden = this.mode !== 'dial';
-    (this.renderRoot.querySelector('.kpzi-time-picker__mode') as HTMLButtonElement).textContent =
-      this.mode === 'dial' ? 'Use input' : 'Use dial';
-    this.#syncForm();
-    this.#syncDialog();
-  }
-  #syncForm(): void {
-    const value = this.value;
-    const valid = !value || (toMinutes(value) !== null && this.#inBounds(value));
-    this.#internals.setFormValue(value);
-    this.#internals.setValidity(
-      valid ? {} : { customError: true },
-      valid ? '' : 'Enter a valid time within the allowed range.',
-    );
-  }
-  #inBounds(value: string): boolean {
-    const current = toMinutes(value);
-    if (current === null) return false;
-    const min = toMinutes(this.min);
-    const max = toMinutes(this.max);
-    return (min === null || current >= min) && (max === null || current <= max);
-  }
-  #syncDialog(): void {
-    const value = toMinutes(this.#draft || this.value) ?? 540;
-    const hour24 = Math.floor(value / 60);
-    const minute = value % 60;
-    this.#hour.value = this.#uses12Hour()
-      ? String(hour24 % 12 || 12)
-      : String(hour24).padStart(2, '0');
-    this.#minute.value = String(minute).padStart(2, '0');
-    this.#periods
-      .querySelectorAll<HTMLButtonElement>('[data-period]')
-      .forEach((button) =>
-        button.setAttribute(
-          'aria-checked',
-          button.dataset.period === (hour24 >= 12 ? 'PM' : 'AM') ? 'true' : 'false',
-        ),
-      );
-    this.#dial
-      .querySelectorAll<HTMLButtonElement>('[data-number]')
-      .forEach((button) =>
-        button.setAttribute(
-          'aria-selected',
-          button.dataset.number === String(hour24 % 12 || 12) ? 'true' : 'false',
-        ),
-      );
-  }
-  #uses12Hour(): boolean {
-    if (this.hourCycle === 'h12') return true;
-    if (this.hasAttribute('hour-cycle')) return false;
-    try {
-      const locale =
-        this.lang || this.closest('[lang]')?.getAttribute('lang') || navigator.language;
-      return (
-        new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions().hourCycle === 'h12'
-      );
-    } catch {
-      return false;
-    }
-  }
-  #draftMinutes(): number {
-    const current = toMinutes(this.#draft || this.value) ?? 540;
-    let hour = Number(this.#hour.value) || 0;
-    const minute = clamp(Number(this.#minute.value) || 0, 0, 59);
-    if (this.#uses12Hour()) {
-      const pm =
-        this.#periods.querySelector('[aria-checked="true"]')?.getAttribute('data-period') === 'PM';
-      hour = (hour % 12) + (pm ? 12 : 0);
-    }
-    const min = toMinutes(this.min) ?? 0;
-    const max = toMinutes(this.max) ?? 1439;
-    return clamp(hour * 60 + minute, min, max) || current;
-  }
-  #onOpen = (): void => {
-    if (this.disabled) return;
-    this.#draft = this.value || '09:00';
-    this.open = true;
-    this.update();
-    this.#surface.showModal();
-    this.dispatchEvent(new Event('toggle', { bubbles: true, composed: true }));
-  };
-  #onCancel = (): void => {
-    this.#surface.close();
-    this.open = false;
-    this.update();
-    this.#input.focus();
-  };
-  #onCommit = (): void => {
-    this.#draft = fromMinutes(this.#draftMinutes());
-    this.value = this.#draft;
-    this.#surface.close();
-    this.open = false;
-    this.update();
-    this.#input.focus();
-    this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
-  };
-  #onInput = (): void => {
-    this.value = this.#input.value;
-    this.#syncForm();
-    this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
-  };
-  #onChange = (): void => {
-    this.value = this.#input.value;
-    this.#syncForm();
-    this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
-  };
-  #onPeriod = (event: Event): void => {
-    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-period]');
-    if (!button) return;
-    this.#periods
-      .querySelectorAll('[data-period]')
-      .forEach((item) => item.setAttribute('aria-checked', item === button ? 'true' : 'false'));
-  };
-  #onDialClick = (event: Event): void => {
-    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-number]');
-    if (!button) return;
-    const number = Number(button.dataset.number);
-    if (this.#dialPart === 'hour') {
-      this.#hour.value = String(number);
-      this.#dialPart = 'minute';
-    } else this.#minute.value = String((number % 12) * 5).padStart(2, '0');
-    this.#draft = fromMinutes(this.#draftMinutes());
-    this.#syncDialog();
-  };
-  #onFieldKeydown = (event: KeyboardEvent): void => {
-    if (event.altKey && event.key === 'ArrowDown') {
-      event.preventDefault();
-      this.#onOpen();
-    }
-  };
-  #onDialogKeydown = (event: KeyboardEvent): void => {
-    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key))
-      return;
-    const delta = event.key === 'ArrowUp' || event.key === 'ArrowRight' ? 1 : -1;
-    if (event.key === 'Home') this.#hour.value = this.#uses12Hour() ? '1' : '00';
-    else if (event.key === 'End') this.#hour.value = this.#uses12Hour() ? '12' : '23';
-    else if (this.#dialPart === 'hour') {
-      const max = this.#uses12Hour() ? 12 : 23;
-      const min = this.#uses12Hour() ? 1 : 0;
-      this.#hour.value = String(((Number(this.#hour.value) + delta - min + max) % max) + min);
-    } else
-      this.#minute.value = String(
-        (Number(this.#minute.value) + delta * (this.step || 1) + 60) % 60,
-      ).padStart(2, '0');
-    event.preventDefault();
-    this.#draft = fromMinutes(this.#draftMinutes());
-    this.#syncDialog();
-  };
 }
 
 declare global {
