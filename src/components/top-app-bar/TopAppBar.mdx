@@ -16,7 +16,7 @@ Use it once at the top of an app screen. Put the menu or back control in `naviga
 
 ## When not to use
 
-Do not use it for an in-content heading, a formatting toolbar, tabs, or a medium/large collapsing header. Use the navigation component below it when the screen needs destinations.
+Do not use it for an in-content heading, a formatting toolbar, or tabs. Use the navigation component below it when the screen needs destinations.
 
 ## Anatomy and variants
 
@@ -27,6 +27,8 @@ Do not use it for an in-content heading, a formatting toolbar, tabs, or a medium
 | Actions | No | Named `actions` slot; keep to three controls and use Menu for more. |
 
 `small` is the default and aligns the title at the inline start, right after the navigation control. `center-aligned` centres the title in the space between the navigation and action columns. Both are 64px high. A long title ends in an ellipsis and never covers the buttons.
+
+`medium` is 112px high and places the heading in a second row. `large` is 152px high and allows the heading up to two lines before ellipsis. Set `collapsed` on either variant when the expanded row has scrolled away; the same heading moves into the 64px bar row. This PR deliberately leaves `scroll-target` driving `collapsed` until the shared scroll-state contract in [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208) and helper [#211](https://github.com/maikel-bakker/kpz-design-system/issues/211) are merged.
 
 <Canvas of={TopAppBarStories.NavigationAndActions} />
 <Canvas of={TopAppBarStories.LongTitle} />
@@ -83,8 +85,9 @@ import { KpziTopAppBar } from '@kpzi/design-system/top-app-bar/react';
 
 | Attribute / prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `small \| center-aligned` | `small` | Title placement. |
+| `variant` | `small \| center-aligned \| medium \| large` | `small` | Title placement and expanded row. |
 | `scrolled` | boolean | `false` | Raised visual state. |
+| `collapsed` | boolean | `false` | App-controlled collapsed state for medium and large variants. |
 | `scroll-target` | string | — | Id of the scrolling element to observe. |
 | `heading-level` | 1–6 | `1` | Heading element level. |
 | `landmark` | boolean | `false` | Exposes the bar as the page's `banner` landmark. |
@@ -109,7 +112,7 @@ The component uses semantic tokens, logical properties and inherited direction, 
 
 ## Open decisions
 
-- Medium and large collapsing variants and hide-on-scroll: [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208).
+- Scroll-driven collapsing through `scroll-target`: blocked on the shared contract [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208) and helper [#211](https://github.com/maikel-bakker/kpz-design-system/issues/211). This PR supports the app-controlled `collapsed` state.
 - Heading level of overlay headings, which the app bar title may follow: [#171](https://github.com/maikel-bakker/kpz-design-system/issues/171).
 
 ## Resolved decisions

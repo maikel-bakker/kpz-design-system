@@ -1057,9 +1057,15 @@
 
     /* Top app bar. Component tokens alias semantic tokens only. */
     --kpzi-top-app-bar-height: var(--kpzi-space-16);
+    --kpzi-top-app-bar-height-medium: calc(var(--kpzi-space-16) + var(--kpzi-space-12));
+    --kpzi-top-app-bar-height-large: calc(
+      var(--kpzi-space-16) + var(--kpzi-space-12) + var(--kpzi-space-6) + var(--kpzi-space-4)
+    );
     --kpzi-top-app-bar-padding-inline: var(--kpzi-space-4);
     --kpzi-top-app-bar-gap: var(--kpzi-space-2);
     --kpzi-top-app-bar-title: var(--kpzi-type-heading-sm);
+    --kpzi-top-app-bar-title-medium: var(--kpzi-type-heading-md);
+    --kpzi-top-app-bar-title-large: var(--kpzi-type-heading-lg);
     --kpzi-top-app-bar-text: var(--kpzi-color-text);
     --kpzi-top-app-bar-background: var(--kpzi-color-surface);
     --kpzi-top-app-bar-background-scrolled: var(--kpzi-color-surface-raised);

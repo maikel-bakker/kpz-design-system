@@ -7,13 +7,13 @@ import * as TopAppBarStories from './KpziTopAppBar.stories';
 
 **Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-21; implementation, Storybook axe checks, light/dark themes and RTL were reviewed.
 
-The component exposes a real heading and named slots for controls. It is not a landmark by default, so several bars on one page don't create several banners. Set `landmark` on the one bar that is the page header to expose it as `banner` (through ElementInternals, without sprouting a `role` attribute). Every icon button remains responsible for its accessible name.
+The component exposes a real heading and named slots for controls. Medium and large variants keep that one heading while moving it from the expanded row into the 64px bar when `collapsed` is set. It is not a landmark by default, so several bars on one page don't create several banners. Set `landmark` on the one bar that is the page header to expose it as `banner` (through ElementInternals, without sprouting a `role` attribute). Every icon button remains responsible for its accessible name.
 
 ## Summary
 
 - **Role:** a plain group by default; `banner` with `landmark` (Web Component) or a native `<header>` at page level (HTML/CSS layer).
 - **Name:** the default-slot title is the heading's accessible name.
-- **States:** `scrolled` changes surface and elevation; it is not announced because it is visual context.
+- **States:** `scrolled` changes surface and elevation; `collapsed` changes layout; neither is announced because both are visual context.
 - **Announcements:** no live region; navigation and actions announce their own button names.
 
 ## Keyboard
@@ -39,7 +39,7 @@ The app bar itself is not focusable. Focus stays on the slotted controls and the
 
 ## Motion, display modes and text
 
-The elevation transition uses motion tokens, which resolve to zero under reduced motion. Forced-colours mode replaces the scrolled shadow with a `CanvasText` bottom border. The title truncates on one line; consumers should provide a concise title and can use a tooltip or page content for the full text. Logical layout supports RTL without a direction-specific stylesheet.
+The elevation and row-height transitions use motion tokens, which resolve to zero under reduced motion. Forced-colours mode replaces the scrolled shadow with a `CanvasText` bottom border. Medium titles wrap within the expanded row; large titles are limited to two lines, and collapsed titles truncate to one line. Consumers should provide a concise title and keep the full title in the heading text. Logical layout supports RTL without a direction-specific stylesheet.
 
 ## WCAG 2.2 mapping
 
@@ -85,6 +85,6 @@ The icon-button controls use their own component contrast record.
 
 - No automated assistive-technology pass is available in this repository; the manual screen-reader and forced-colours checks above remain required before release.
 - The `banner` role through ElementInternals was checked in Chromium's accessibility tree only; Firefox and WebKit support ElementInternals ARIA but were not inspected.
-- Medium and large collapsing variants and hide-on-scroll are out of scope for #191; they are decided in [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208).
+- The component does not observe scroll state for `collapsed` yet; that integration is blocked on the unresolved shared contracts [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208) and [#211](https://github.com/maikel-bakker/kpz-design-system/issues/211).
 
 <Canvas of={TopAppBarStories.Playground} />

@@ -78,6 +78,10 @@ export class KpziTopAppBarObject extends KpziComponentObject<KpziTopAppBar> {
     return this.host.scrolled;
   }
 
+  get collapsed(): boolean {
+    return this.host.collapsed;
+  }
+
   get heading(): HTMLElement {
     const heading = this.shadow.querySelector<HTMLElement>('.kpzi-top-app-bar__title');
     if (!heading) throw new Error('<kpzi-top-app-bar> rendered no title heading.');

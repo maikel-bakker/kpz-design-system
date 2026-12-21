@@ -89,6 +89,44 @@ const states: Story = {
 export const StatesLight = inTheme('light', states);
 export const StatesDark = inTheme('dark', states);
 
+const mediumLargeStates: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 'var(--kpzi-space-4)', inlineSize: 520 }}>
+      <kpzi-top-app-bar variant="medium">Medium title</kpzi-top-app-bar>
+      <kpzi-top-app-bar variant="large">Large title with two lines of content</kpzi-top-app-bar>
+      <kpzi-top-app-bar variant="large" collapsed scrolled>
+        Collapsed large title
+      </kpzi-top-app-bar>
+    </div>
+  ),
+  play: async ({ canvasElement, userEvent, step }) => {
+    const medium = KpziTopAppBarObject.get(canvasElement, 'Medium title', { user: userEvent });
+    const large = KpziTopAppBarObject.get(canvasElement, 'Large title with two lines of content', {
+      user: userEvent,
+    });
+    await step('Expanded variants use their specified heights', async () => {
+      await expect(medium.height).toBe(112);
+      await expect(large.height).toBe(152);
+      await expect(medium.collapsed).toBe(false);
+      await expect(large.collapsed).toBe(false);
+    });
+    await step('Collapsed large variant returns to the 64px bar row', async () => {
+      const collapsed = KpziTopAppBarObject.get(canvasElement, 'Collapsed large title', {
+        user: userEvent,
+      });
+      await expect(collapsed.collapsed).toBe(true);
+      await expect(collapsed.height).toBe(64);
+      await expect(collapsed.scrolled).toBe(true);
+      await expect(collapsed.backgroundColor).toBe(
+        tokenColor(collapsed.host, '--kpzi-color-surface-raised'),
+      );
+    });
+  },
+};
+
+export const MediumLargeStatesLight = inTheme('light', mediumLargeStates);
+export const MediumLargeStatesDark = inTheme('dark', mediumLargeStates);
+
 // ---- Scrolling the scroll target ----
 
 const observesScroll: Story = {

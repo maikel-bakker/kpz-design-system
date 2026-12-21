@@ -11,12 +11,14 @@ export const KPZI_TOP_APP_BAR_DEFAULT_VARIANT: KpziTopAppBarVariant = 'small';
  * object, so add or change props here only.
  */
 export const topAppBarProps = {
-  /** `small` places the title at the inline start; `center-aligned` centres it between the slots. */
+  /** `small` places the title at the inline start; `center-aligned` centres it; medium and large add an expanded title row. */
   variant: oneOf(TOP_APP_BAR_VARIANTS, 'small'),
   /** Applies the raised surface while content is scrolled under the bar. */
   scrolled: bool(),
   /** Id of a scrolling element whose top sentinel controls `scrolled`. */
   scrollTarget: str(),
+  /** App-controlled collapsed state for medium and large bars. Scroll observation is pending #211. */
+  collapsed: bool(),
   /** Heading level for the title, clamped to 1–6. */
   headingLevel: num(1),
   /**
@@ -92,7 +94,7 @@ export class KpziTopAppBar extends KpziElement({
   protected override update(changed: ReadonlySet<keyof typeof topAppBarProps>): void {
     // The same classes plain-HTML users put on a native <header> (HTML/CSS layer). The bare
     // block is the default; the explicit default modifier is accepted too, as for Button.
-    this.#inner.className = `kpzi-top-app-bar kpzi-top-app-bar--${this.variant}${this.scrolled ? ' kpzi-top-app-bar--scrolled' : ''}`;
+    this.#inner.className = `kpzi-top-app-bar kpzi-top-app-bar--${this.variant}${this.scrolled ? ' kpzi-top-app-bar--scrolled' : ''}${this.collapsed ? ' kpzi-top-app-bar--collapsed' : ''}`;
     const level = Math.min(6, Math.max(1, Math.round(this.headingLevel || 1)));
     if (this.#title.localName !== `h${level}`) {
       const replacement = document.createElement(`h${level}`);

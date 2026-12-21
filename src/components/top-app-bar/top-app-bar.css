@@ -39,8 +39,81 @@
   color: var(--kpzi-top-app-bar-text);
   font: var(--kpzi-type-body);
   transition:
+    min-block-size var(--kpzi-motion-duration-normal) var(--kpzi-motion-easing-standard),
     background-color var(--kpzi-motion-duration-fast) var(--kpzi-motion-easing-standard),
     box-shadow var(--kpzi-motion-duration-fast) var(--kpzi-motion-easing-standard);
+}
+
+/* Medium and large use one heading element in a second row while expanded. The app-controlled
+   collapsed class is intentionally the only collapsing state here; scroll observation is blocked
+   until the shared scroll-state contract in #208/#211 lands. */
+.kpzi-top-app-bar--medium,
+.kpzi-top-app-bar--large {
+  grid-template-rows: var(--kpzi-top-app-bar-height) minmax(
+      0,
+      calc(
+        var(--kpzi-top-app-bar-height-medium) - var(--kpzi-top-app-bar-height) -
+          var(--kpzi-top-app-bar-gap)
+      )
+    );
+  min-block-size: var(--kpzi-top-app-bar-height-medium);
+  block-size: var(--kpzi-top-app-bar-height-medium);
+  overflow: hidden;
+}
+
+.kpzi-top-app-bar--medium .kpzi-top-app-bar__navigation,
+.kpzi-top-app-bar--large .kpzi-top-app-bar__navigation,
+.kpzi-top-app-bar--medium .kpzi-top-app-bar__actions,
+.kpzi-top-app-bar--large .kpzi-top-app-bar__actions {
+  grid-row: 1;
+}
+
+.kpzi-top-app-bar--medium .kpzi-top-app-bar__title,
+.kpzi-top-app-bar--large .kpzi-top-app-bar__title {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: center;
+  min-block-size: 0;
+  font: var(--kpzi-top-app-bar-title-medium);
+  white-space: normal;
+  overflow: hidden;
+}
+
+.kpzi-top-app-bar--large {
+  grid-template-rows: var(--kpzi-top-app-bar-height) minmax(
+      0,
+      calc(
+        var(--kpzi-top-app-bar-height-large) - var(--kpzi-top-app-bar-height) -
+          var(--kpzi-top-app-bar-gap)
+      )
+    );
+  min-block-size: var(--kpzi-top-app-bar-height-large);
+  block-size: var(--kpzi-top-app-bar-height-large);
+}
+
+.kpzi-top-app-bar--large .kpzi-top-app-bar__title {
+  font: var(--kpzi-top-app-bar-title-large);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.kpzi-top-app-bar--medium.kpzi-top-app-bar--collapsed,
+.kpzi-top-app-bar--large.kpzi-top-app-bar--collapsed {
+  grid-template-rows: var(--kpzi-top-app-bar-height);
+  min-block-size: var(--kpzi-top-app-bar-height);
+  block-size: var(--kpzi-top-app-bar-height);
+}
+
+.kpzi-top-app-bar--medium.kpzi-top-app-bar--collapsed .kpzi-top-app-bar__title,
+.kpzi-top-app-bar--large.kpzi-top-app-bar--collapsed .kpzi-top-app-bar__title {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  font: var(--kpzi-top-app-bar-title);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  -webkit-line-clamp: unset;
 }
 
 /* The one state class: scrolling has no native state the CSS could select. */
@@ -95,4 +168,10 @@
 
 .kpzi-top-app-bar--center-aligned .kpzi-top-app-bar__title {
   text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kpzi-top-app-bar {
+    transition: none;
+  }
 }
