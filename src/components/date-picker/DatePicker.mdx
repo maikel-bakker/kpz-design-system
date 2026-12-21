@@ -12,18 +12,18 @@ A date field with a calendar. People can type a date or choose one. The value is
 ## When to use
 
 - Use it for dates close to today: appointments, deliveries, deadlines.
-- For a date people know by heart, far from today (a date of birth), use a [text field](?path=/docs/components-text-field--docs) with the format as helper text: typing is faster than paging through years.
+- For a date people know by heart, far from today (a date of birth), use a [text field](?path=/docs/components-text-field--textfield) with the format as helper text: typing is faster than paging through years.
 - Not for a range of dates or a time; those are separate components.
 
 ## Anatomy
 
 1. **Label**, above the field (required).
-2. **Field**: a [text field](?path=/docs/components-text-field--docs). Type the date in the locale's short format, or as ISO.
+2. **Field**: a [text field](?path=/docs/components-text-field--textfield). Type the date in the locale's short format, or as ISO.
 3. **Calendar button** at the inline end: opens the calendar.
 4. **Helper text**: the expected format by default, "Format: 31/12/2020" in British English.
 5. **Calendar**: previous and next month, the month heading, and the month's days in a grid. Today has an outline; the chosen day is filled.
 
-The calendar opens below the field (docked). With `modal` it opens in a [dialog](?path=/docs/components-dialog--docs) with Cancel and OK, for small screens.
+The calendar opens below the field (docked). With `modal` it opens in a [dialog](?path=/docs/components-dialog--dialog) with Cancel and OK, for small screens.
 
 <Canvas of={DatePickerStories.Modal} />
 

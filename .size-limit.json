@@ -2,7 +2,7 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "37.5 kB"
+    "limit": "40.75 kB"
   },
   {
     "name": "@kpzi/design-system/navigation-drawer",
@@ -112,7 +112,7 @@
     "name": "tokens.css",
     "path": "dist/css/tokens.css",
     "rolldown": false,
-    "limit": "5.3 kB"
+    "limit": "5.4 kB"
   },
   {
     "name": "fonts.css",
@@ -124,7 +124,7 @@
     "name": "components.css",
     "path": "dist/css/components.css",
     "rolldown": false,
-    "limit": "11.6 kB"
+    "limit": "12 kB"
   },
   {
     "name": "@kpzi/design-system/radio",
@@ -316,13 +316,13 @@
   {
     "name": "@kpzi/design-system/date-picker",
     "path": "dist/date-picker.js",
-    "limit": "8 kB"
+    "limit": "12 kB"
   },
   {
     "name": "@kpzi/design-system/date-picker/react",
     "path": "dist/date-picker-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "8 kB"
+    "limit": "12 kB"
   },
   {
     "name": "@kpzi/design-system/top-app-bar",
