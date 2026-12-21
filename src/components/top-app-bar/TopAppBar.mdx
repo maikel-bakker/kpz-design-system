@@ -16,7 +16,7 @@ Use it once at the top of an app screen. Put the menu or back control in `naviga
 
 ## When not to use
 
-Do not use it for an in-content heading, a formatting toolbar, tabs, or a medium/large collapsing header. Use the navigation component below it when the screen needs destinations.
+Do not use it for an in-content heading, a formatting toolbar, or tabs. Use the navigation component below it when the screen needs destinations.
 
 ## Anatomy and variants
 
@@ -28,12 +28,15 @@ Do not use it for an in-content heading, a formatting toolbar, tabs, or a medium
 
 `small` is the default and aligns the title at the inline start, right after the navigation control. `center-aligned` centres the title in the space between the navigation and action columns. Both are 64px high. A long title ends in an ellipsis and never covers the buttons.
 
+`medium` is 112px high, keeps the heading on one line and ends a long title in an ellipsis. `large` is 152px high and allows the heading up to two lines before ellipsis. Both expanded variants reserve space below the title. Set `collapsed` on either variant to move the same heading into the 64px bar row, where it truncates to one line. When `scroll-target` is configured, it sets `collapsed` after the expanded title row has scrolled away (48px for medium, 88px for large); without a target, the app can set `collapsed` directly.
+
 <Canvas of={TopAppBarStories.NavigationAndActions} />
 <Canvas of={TopAppBarStories.LongTitle} />
+<Canvas of={TopAppBarStories.LongTitleMediumLarge} />
 
 ## States and behaviour
 
-Set `scrolled` when content moves under the bar; it changes the fill to `surface-raised` and adds elevation. Set `scroll-target` to the id of a scrolling element to let the component observe it instead: it puts a 1px sentinel at the top of that element and watches it with an `IntersectionObserver` (no scroll listeners), and removes the sentinel again when the bar disconnects or `scroll-target` changes. The id is looked up in the bar's own root (the document, or the shadow root the bar is in), including when the target is inserted later.
+Set `scrolled` when content moves under the bar; it changes the fill to `surface-raised` and adds elevation. Set `scroll-target` to the id of a scrolling element to let the component observe it instead: it puts a 1px sentinel at the top of that element and watches it with an `IntersectionObserver` (no scroll listeners), and removes the sentinel again when the bar disconnects or `scroll-target` changes. The observer drives `scrolled` for every variant and `collapsed` for medium and large. The id is looked up in the bar's own root (the document, or the shadow root the bar is in), including when the target is inserted later.
 
 The host can be made sticky by the app with `position: sticky`.
 
@@ -83,13 +86,14 @@ import { KpziTopAppBar } from '@kpzi/design-system/top-app-bar/react';
 
 | Attribute / prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `small \| center-aligned` | `small` | Title placement. |
+| `variant` | `small \| center-aligned \| medium \| large` | `small` | Title placement and expanded row. |
 | `scrolled` | boolean | `false` | Raised visual state. |
+| `collapsed` | boolean | `false` | Collapsed state for medium and large variants; app-controlled without `scroll-target`, scroll-controlled when a target is set. |
 | `scroll-target` | string | — | Id of the scrolling element to observe. |
 | `heading-level` | 1–6 | `1` | Heading element level. |
 | `landmark` | boolean | `false` | Exposes the bar as the page's `banner` landmark. |
 
-Slots are `navigation`, default (title), and `actions`. Styling hooks are `--kpzi-top-app-bar-height`, `--kpzi-top-app-bar-padding-inline`, `--kpzi-top-app-bar-gap`, `--kpzi-top-app-bar-title`, `--kpzi-top-app-bar-text`, `--kpzi-top-app-bar-background`, `--kpzi-top-app-bar-background-scrolled`, and `--kpzi-top-app-bar-elevation-scrolled`.
+Slots are `navigation`, default (title), and `actions`. Styling hooks are `--kpzi-top-app-bar-height`, `--kpzi-top-app-bar-height-medium`, `--kpzi-top-app-bar-height-large`, `--kpzi-top-app-bar-padding-inline`, `--kpzi-top-app-bar-padding-block-end-expanded`, `--kpzi-top-app-bar-gap`, `--kpzi-top-app-bar-title`, `--kpzi-top-app-bar-title-medium`, `--kpzi-top-app-bar-title-large`, `--kpzi-top-app-bar-text`, `--kpzi-top-app-bar-background`, `--kpzi-top-app-bar-background-scrolled`, and `--kpzi-top-app-bar-elevation-scrolled`.
 
 ## Light, dark and RTL
 
@@ -109,9 +113,12 @@ The component uses semantic tokens, logical properties and inherited direction, 
 
 ## Open decisions
 
-- Medium and large collapsing variants and hide-on-scroll: [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208).
 - Heading level of overlay headings, which the app bar title may follow: [#171](https://github.com/maikel-bakker/kpz-design-system/issues/171).
 
 ## Resolved decisions
+
+- Medium and large collapsing variants ship in this component and use the shared scroll helper.
+  Hide-on-scroll for the app bar remains out of scope until a page-layout component exists.
+  [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208)
 
 - Small and center-aligned variants are the initial contract from [issue #191](https://github.com/maikel-bakker/kpz-design-system/issues/191).

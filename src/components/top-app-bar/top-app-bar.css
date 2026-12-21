@@ -43,7 +43,70 @@
     box-shadow var(--kpzi-motion-duration-fast) var(--kpzi-motion-easing-standard);
 }
 
-/* The one state class: scrolling has no native state the CSS could select. */
+/* Medium and large use one heading element in a second row while expanded. The app may control
+   collapsed directly, or scroll-target may drive it through the shared scroll-state helper. */
+:is(.kpzi-top-app-bar--medium, .kpzi-top-app-bar--large) {
+  grid-template-rows: var(--kpzi-top-app-bar-height) minmax(
+      0,
+      calc(var(--kpzi-top-app-bar-height-medium) - var(--kpzi-top-app-bar-height))
+    );
+  row-gap: 0;
+  block-size: var(--kpzi-top-app-bar-height-medium);
+}
+
+:is(.kpzi-top-app-bar--medium, .kpzi-top-app-bar--large) .kpzi-top-app-bar__navigation,
+:is(.kpzi-top-app-bar--medium, .kpzi-top-app-bar--large) .kpzi-top-app-bar__actions {
+  grid-row: 1;
+}
+
+:is(.kpzi-top-app-bar--medium, .kpzi-top-app-bar--large) .kpzi-top-app-bar__title {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  box-sizing: border-box;
+  padding-block-end: var(--kpzi-top-app-bar-padding-block-end-expanded);
+  font: var(--kpzi-top-app-bar-title-medium);
+}
+
+.kpzi-top-app-bar--large {
+  grid-template-rows: var(--kpzi-top-app-bar-height) minmax(
+      0,
+      calc(var(--kpzi-top-app-bar-height-large) - var(--kpzi-top-app-bar-height))
+    );
+  block-size: var(--kpzi-top-app-bar-height-large);
+}
+
+.kpzi-top-app-bar--large .kpzi-top-app-bar__title {
+  font: var(--kpzi-top-app-bar-title-large);
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+
+  /* Baseline's line-clamp support is paired with the WebKit fallback for older engines. */
+  /* stylelint-disable-next-line plugin/use-baseline -- paired with the prefixed fallback below */
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+}
+
+:is(.kpzi-top-app-bar--medium, .kpzi-top-app-bar--large).kpzi-top-app-bar--collapsed {
+  grid-template-rows: 1fr;
+  block-size: var(--kpzi-top-app-bar-height);
+}
+
+:is(.kpzi-top-app-bar--medium, .kpzi-top-app-bar--large).kpzi-top-app-bar--collapsed
+  .kpzi-top-app-bar__title {
+  grid-column: 2;
+  grid-row: 1;
+  font: var(--kpzi-top-app-bar-title);
+  white-space: nowrap;
+  display: block;
+  padding-block-end: 0;
+  /* stylelint-disable-next-line plugin/use-baseline -- reset the unprefixed clamp with its fallback */
+  line-clamp: unset;
+  -webkit-line-clamp: unset;
+}
+
+/* These state classes have no native state CSS could select: scrolled and collapsed are either
+   observed through scroll-target or controlled by the app. */
 .kpzi-top-app-bar--scrolled {
   background: var(--kpzi-top-app-bar-background-scrolled);
   box-shadow: var(--kpzi-top-app-bar-elevation-scrolled);
@@ -72,7 +135,6 @@
 .kpzi-top-app-bar__title {
   grid-column: 2;
   min-inline-size: 0;
-  max-inline-size: 100%;
   margin: 0;
   color: inherit;
   font: var(--kpzi-top-app-bar-title);

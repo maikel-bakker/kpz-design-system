@@ -2,7 +2,7 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "44.5 kB"
+    "limit": "44.75 kB"
   },
   {
     "name": "@kpzi/design-system/navigation-drawer",
@@ -124,7 +124,7 @@
     "name": "components.css",
     "path": "dist/css/components.css",
     "rolldown": false,
-    "limit": "12.75 kB"
+    "limit": "13 kB"
   },
   {
     "name": "@kpzi/design-system/radio",

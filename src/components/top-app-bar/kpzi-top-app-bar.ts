@@ -11,12 +11,14 @@ export const KPZI_TOP_APP_BAR_DEFAULT_VARIANT: KpziTopAppBarVariant = 'small';
  * object, so add or change props here only.
  */
 export const topAppBarProps = {
-  /** `small` places the title at the inline start; `center-aligned` centres it between the slots. */
+  /** `small` places the title at the inline start; `center-aligned` centres it; medium and large add an expanded title row. */
   variant: oneOf(TOP_APP_BAR_VARIANTS, 'small'),
   /** Applies the raised surface while content is scrolled under the bar. */
   scrolled: bool(),
   /** Id of a scrolling element whose top sentinel controls `scrolled`. */
   scrollTarget: str(),
+  /** Collapsed state for medium and large bars; `scroll-target` controls it when configured. */
+  collapsed: bool(),
   /** Heading level for the title, clamped to 1–6. */
   headingLevel: num(1),
   /**
@@ -34,7 +36,8 @@ export const topAppBarProps = {
  * behaviour only.
  *
  * The title is a real heading and navigation/actions are named slots. Optional `scroll-target`
- * observes a sentinel in that scrolling element; otherwise the app owns the `scrolled` state.
+ * observes a sentinel in that scrolling element to control `scrolled` and, for medium/large bars,
+ * `collapsed`. Without a target, the app controls both states.
  * @slot - The title text or phrasing content.
  * @slot navigation - One menu or back control.
  * @slot actions - Up to three actions, plus an overflow menu.
@@ -92,7 +95,7 @@ export class KpziTopAppBar extends KpziElement({
   protected override update(changed: ReadonlySet<keyof typeof topAppBarProps>): void {
     // The same classes plain-HTML users put on a native <header> (HTML/CSS layer). The bare
     // block is the default; the explicit default modifier is accepted too, as for Button.
-    this.#inner.className = `kpzi-top-app-bar kpzi-top-app-bar--${this.variant}${this.scrolled ? ' kpzi-top-app-bar--scrolled' : ''}`;
+    this.#inner.className = `kpzi-top-app-bar kpzi-top-app-bar--${this.variant}${this.scrolled ? ' kpzi-top-app-bar--scrolled' : ''}${this.collapsed ? ' kpzi-top-app-bar--collapsed' : ''}`;
     const level = Math.min(6, Math.max(1, Math.round(this.headingLevel || 1)));
     if (this.#title.localName !== `h${level}`) {
       const replacement = document.createElement(`h${level}`);
@@ -103,7 +106,9 @@ export class KpziTopAppBar extends KpziElement({
     }
     this.#title.className = 'kpzi-top-app-bar__title';
     this.#internals.role = this.landmark ? 'banner' : null;
-    if (this.isConnected && changed.has('scrollTarget')) this.#syncScrollTarget();
+    if (this.isConnected && (changed.has('scrollTarget') || changed.has('variant'))) {
+      this.#syncScrollTarget();
+    }
   }
 
   /**
@@ -114,10 +119,16 @@ export class KpziTopAppBar extends KpziElement({
     this.#disposeScroll?.();
     this.#disposeScroll = undefined;
     if (!this.scrollTarget) return;
+    // These are the expanded title-row heights in the medium and large component tokens.
+    const threshold = this.variant === 'large' ? 88 : this.variant === 'medium' ? 48 : 0;
     this.#disposeScroll = observeScroll(this.scrollTarget, {
       root: this.getRootNode() as Document | ShadowRoot,
-      onChange: ({ scrolled }) => {
+      threshold,
+      onChange: ({ scrolled, collapsed }) => {
         this.scrolled = scrolled;
+        if (this.variant === 'medium' || this.variant === 'large') {
+          this.collapsed = collapsed;
+        }
       },
     });
   }
