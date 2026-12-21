@@ -1,0 +1,79 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Components/Search/Accessibility" />
+
+# Search accessibility
+
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-20; keyboard, name/role/state, themes, RTL and forced-colours implementation review.
+
+Search exposes a named `search` landmark and keeps focus in a native input while suggestions are navigated through `aria-activedescendant`. It uses manual selection so typing does not unexpectedly replace the query. The full interaction stories and axe checks run in light and dark themes.
+
+## Summary
+
+- **Role:** `search` landmark on the host; `combobox` input and `listbox` suggestions.
+- **Name:** `label` names both the landmark and input; the fallback name is “Search”.
+- **States:** `aria-expanded`, `aria-controls`, `aria-activedescendant`, disabled input and selected option.
+- **Announcements:** polite live region announces “N suggestions” or “No suggestions” after input settles.
+
+## Keyboard
+
+| Key | Result | Evidence |
+| --- | --- | --- |
+| Arrow Down / Up | Opens and moves the active suggestion; focus stays in the input. | [Keyboard](?path=/story/components-search-interaction-tests--keyboard-light) |
+| Enter | Chooses the active suggestion and fires `change`, or fires `search` with the query. | [Choose](?path=/story/components-search-interaction-tests--choose-light) |
+| Escape | Closes suggestions; a second Escape clears the query. | [Keyboard](?path=/story/components-search-interaction-tests--keyboard-light) |
+| Tab | Closes suggestions without selecting. | Manual: verify in the host application. |
+| RTL arrows | The search field remains logical; vertical suggestion navigation is direction-neutral. | [RTL](?path=/story/components-search-interaction-tests--rtl-light) |
+
+## Screen readers
+
+| Situation | Exposed as | Evidence |
+| --- | --- | --- |
+| Search entry | Named `search` landmark and `combobox`. | Axe on every story; manual name check. |
+| Open suggestions | `aria-expanded=true`, controlled `listbox`, active option id. | Interaction stories. |
+| Result count | Polite atomic live region. | Manual: verify announcement with a screen reader. |
+| Clear action | Named real button, “Clear search”. | Clear interaction story. |
+
+## Focus
+
+The host delegates focus to the native input. Focus-visible styling is drawn around the whole bar, while the clear action has its own ring. Selecting a suggestion returns focus to the input; clearing also retains focus in the input.
+
+## Motion, display modes and text
+
+The component uses logical properties and remains usable in RTL. Forced colours replace the bar border with `CanvasText` and selected suggestion surface with `Highlight`/`HighlightText`. Text can wrap and grow the input; no content is conveyed by colour alone. The compact full-screen search view is out of scope.
+
+## WCAG 2.2 mapping
+
+| Criterion | Level | Owner | How it is met | Evidence |
+| --- | --- | --- | --- | --- |
+| 1.3.1 Info and relationships | A | Component | Native input, combobox/listbox roles and relationships. | Axe + interaction stories |
+| 2.1.1 Keyboard | A | Component | Arrow, Enter, Escape, Tab and clear behavior. | Keyboard and clear stories |
+| 2.4.3 Focus order | A | Shared | Focus stays in the input; consumers must place Search in a logical page order. | Interaction stories + Manual |
+| 2.4.6 Headings and labels | AA | Component | `label` supplies the accessible name; placeholder is only a hint. | Axe + manual name check |
+| 4.1.2 Name, role, value | A | Component | States and active descendant are updated on the native input. | Axe + interaction stories |
+
+## Contrast record
+
+Search aliases semantic tokens. Verify `text` and `placeholder` against `surface-raised`, and the focus outline against the surrounding canvas, in light and dark themes. The bar has a border in both normal and forced-colours modes.
+
+## Your responsibilities
+
+- Provide a meaningful `label`; do not rely on a placeholder.
+- Supply suggestion labels that are unique and understandable without colour or matching emphasis.
+- Fetch and debounce suggestions in the application if needed; Search dispatches `input` immediately.
+- The plain HTML/CSS layer requires the consumer to provide its own label and form action.
+
+## Testing record
+
+| Check | Scope | Status |
+| --- | --- | --- |
+| Interaction stories | Chromium, Firefox, WebKit; light/dark | Automated in CI |
+| Axe | All Search stories, both themes | Automated in CI |
+| RTL | Search interaction stories | Automated in CI |
+| Forced colours | Bar and selected option tokens | Manual review required per browser |
+| Screen reader | NVDA/VoiceOver announcement timing | Manual pass required |
+
+## Known gaps
+
+- Compact full-screen search is intentionally deferred to iteration 7.
+- Voice input and recent-search persistence are not part of this component.

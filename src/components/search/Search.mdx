@@ -1,0 +1,85 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as SearchStories from './KpziSearch.stories';
+
+<Meta of={SearchStories} />
+
+# Search
+
+**Status:** Ready for review. Search is a prominent named search landmark for site or product search, with optional app-supplied suggestions. It does not fetch results or store recent searches.
+
+<Canvas of={SearchStories.Playground} />
+
+## When to use
+
+Use Search for a prominent help-centre, catalogue or documentation search. Use a text field for a small filter or a search field inside a larger form; use Select for a fixed set of choices.
+
+## Anatomy and behaviour
+
+The 56px bar contains a decorative search icon, a labelled native search input and a clear button when the query is non-empty. Suggestions are supplied through the `suggestions` property as `{ value, label }` records after fetching. The popup uses the shared anchor helper and combobox controller.
+
+Typing opens the listbox when suggestions exist. Arrow keys move the active descendant while focus stays in the input. Enter chooses an active suggestion or fires `search`; Escape closes, then clears on a second press. Choosing a suggestion fires `change` with `{ value, label }`.
+
+## Accessibility
+
+The host is a named `search` landmark and the input is a list-autocomplete combobox with `aria-expanded`, `aria-controls` and `aria-activedescendant`. Result counts are announced politely. Semantic tokens cover both themes and forced-colors uses a CanvasText border and Highlight selection. See the [Search accessibility record](?path=/docs/components-search-accessibility--docs).
+
+## HTML/CSS usage
+
+The plain layer is a progressive-enhancement search form. It submits normally and has no JavaScript clear button or suggestions.
+
+<Canvas of={SearchStories.HtmlCss} />
+
+```html
+<form class="kpzi-search" role="search" action="/search">
+  <span class="kpzi-search__icon" aria-hidden="true">⌕</span>
+  <input class="kpzi-search__input" type="search" name="q" aria-label="Search components">
+</form>
+```
+
+## Web Component and React
+
+```js
+import '@kpzi/design-system/search';
+```
+
+```html
+const search = document.querySelector('kpzi-search');
+search.suggestions = [{ value: 'button', label: 'Button' }];
+```
+
+```jsx
+import { KpziSearch } from '@kpzi/design-system/search/react';
+<KpziSearch label="Search components"><span slot="suggestion" data-value="button">Button</span></KpziSearch>;
+```
+
+## API
+
+| Property | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `label` | string | `""` | Required accessible name for the landmark and input. |
+| `placeholder` | string | `""` | Hint, never a replacement for `label`. |
+| `value` | string | `""` | Live query value. |
+| `name` | string | `"q"` | Form-associated name. |
+| `disabled` | boolean | `false` | Disables editing, clear and suggestions. |
+| `suggestions` | `SearchSuggestion[]` property | `[]` | Records rendered in the listbox. |
+
+Events are `input`, `search` (`detail.query`) and `change` (`detail.value`, `detail.label`). CSS parts are `input` and `suggestions`.
+
+## Light, dark and RTL
+
+<Canvas of={SearchStories.Themes} />
+<Canvas of={SearchStories.RTL} />
+
+## Related
+
+- [Text field](?path=/docs/components-text-field--textfield) for compact search or filtering.
+- [List](?path=/docs/components-list--list) for suggestion-row conventions.
+- [Anchor positioning](?path=/story/foundations-anchor-positioning--edge-flip-light) for overlay placement.
+
+## Resolved decisions
+
+- [Shared combobox pattern (#158)](https://github.com/maikel-bakker/kpz-design-system/issues/158): Search uses the internal, unit-tested `KpziComboboxController`; suggestions are property-supplied `{ value, label }` records; the APG variant is list autocomplete with manual selection; apps own fetching and debounce.
+
+## Open decisions
+
+- [#161](https://github.com/maikel-bakker/kpz-design-system/issues/161) leaves the compact-window full-screen search view for a later iteration.

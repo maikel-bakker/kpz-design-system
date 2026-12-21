@@ -198,6 +198,14 @@
       "types": "./dist/types/components/card/react.d.ts",
       "default": "./dist/card-react.js"
     },
+    "./search": {
+      "types": "./dist/types/components/search/index.d.ts",
+      "default": "./dist/search.js"
+    },
+    "./search/react": {
+      "types": "./dist/types/components/search/react.d.ts",
+      "default": "./dist/search-react.js"
+    },
     "./list": {
       "types": "./dist/types/components/list/index.d.ts",
       "default": "./dist/list.js"
@@ -272,6 +280,8 @@
     "./dist/navigation-react.js",
     "./dist/card.js",
     "./dist/card-react.js",
+    "./dist/search.js",
+    "./dist/search-react.js",
     "./dist/list.js",
     "./dist/list-react.js",
     "./dist/list-item.js",
