@@ -29,7 +29,14 @@ export const MinMaxAndDisabledDays: Story = {
       min="2026-12-01"
       max="2026-12-31"
       disable-weekends
+      helper="Weekdays in December, except the 24th to 26th"
+      isDateDisabled={(date) => date >= '2026-12-24' && date <= '2026-12-26'}
     />
+  ),
+};
+export const WeekStartsOnMonday: Story = {
+  render: () => (
+    <kpzi-date-picker label="Start date" locale="en-US" value="2026-12-21" first-day-of-week={1} />
   ),
 };
 export const Modal: Story = {

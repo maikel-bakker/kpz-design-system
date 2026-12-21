@@ -15,7 +15,7 @@ The field is a labelled text input with a calendar button. The calendar is a dia
 | Calendar button, or Alt+Down Arrow in the field | Opens the calendar with focus on the chosen day (or today) | Docked and keyboard tests |
 | Left and Right Arrow | Previous and next day; swapped right-to-left | Keyboard tests, both directions |
 | Up and Down Arrow | Previous and next week | Keyboard tests |
-| Home and End | Start and end of the week (from `Intl.Locale` week info) | Keyboard and Sunday-first tests |
+| Home and End | Start and end of the week (from `Intl.Locale` week info, or `first-day-of-week`) | Keyboard, Sunday-first and first-day-override tests |
 | Page Up and Page Down | Previous and next month; with Shift, year | Keyboard tests |
 | Enter or Space | Chooses the focused day, unless it is unavailable | Keyboard and limits tests |
 | Escape | Closes without choosing; focus returns to the calendar button | Docked test |

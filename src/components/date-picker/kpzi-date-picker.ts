@@ -1,4 +1,4 @@
-import { FormControlController, KpziElement, bool, str } from '../../core';
+import { FormControlController, KpziElement, bool, num, str } from '../../core';
 import { positionAnchor } from '../../core/anchor';
 import '../dialog';
 import type { KpziDialog } from '../dialog/kpzi-dialog';
@@ -44,6 +44,8 @@ export const datePickerProps = {
   error: str(),
   /** Saturdays and Sundays cannot be chosen. */
   disableWeekends: bool(),
+  /** The first day of the week, 0 (Sunday) to 6 (Saturday); 7 is also Sunday. Default: the locale's. */
+  firstDayOfWeek: num(null),
   /** The calendar button's name and the modal dialog's headline. Default "Choose date". */
   chooseLabel: str(),
   /** Default "Previous month". */
@@ -65,6 +67,8 @@ const CALENDAR_PROPS = new Set<string>([
   'max',
   'locale',
   'disableWeekends',
+  'firstDayOfWeek',
+  'isDateDisabled',
   'previousMonthLabel',
   'nextMonthLabel',
 ]);
@@ -95,6 +99,21 @@ export class KpziDatePicker extends KpziElement({
   static formAssociated = true;
 
   readonly #internals = this.attachInternals();
+  #isDateDisabled: ((date: string) => boolean) | null = null;
+
+  /**
+   * Marks other dates as unavailable, such as holidays or booked days: called with each date as
+   * ISO `yyyy-mm-dd`, it returns `true` for a date that cannot be chosen. A JavaScript property,
+   * not an attribute; set it again (or to `null`) when the dates it depends on change.
+   */
+  get isDateDisabled(): ((date: string) => boolean) | null {
+    return this.#isDateDisabled;
+  }
+
+  set isDateDisabled(callback: ((date: string) => boolean) | null) {
+    this.#isDateDisabled = typeof callback === 'function' ? callback : null;
+    this.update(new Set(['isDateDisabled']));
+  }
   readonly #form: FormControlController;
   readonly #field = document.createElement('div');
   readonly #label = document.createElement('label');
@@ -224,6 +243,12 @@ export class KpziDatePicker extends KpziElement({
   }
 
   connectedCallback(): void {
+    // A callback set before the element was defined is an own property that hides the accessor.
+    if (Object.hasOwn(this, 'isDateDisabled')) {
+      const callback = (this as { isDateDisabled?: unknown }).isDateDisabled;
+      delete (this as { isDateDisabled?: unknown }).isDateDisabled;
+      this.isDateDisabled = callback as ((date: string) => boolean) | null;
+    }
     this.#defaultValue ??= this.value;
     this.#form.connected();
     // The locale can come from an ancestor's `lang`, known only once connected.
@@ -374,7 +399,7 @@ export class KpziDatePicker extends KpziElement({
   #renderCalendar(): void {
     const hadFocus = this.#days.contains(this.shadowRoot?.activeElement ?? null);
     this.#heading.textContent = this.#format(this.#month, { month: 'long', year: 'numeric' });
-    const firstDay = firstDayOfWeek(this.#locale());
+    const firstDay = this.#weekStart();
     const weekStart = addDays(this.#month, -startOfWeekOffset(this.#month, firstDay));
 
     this.#weekdays.replaceChildren(
@@ -469,7 +494,7 @@ export class KpziDatePicker extends KpziElement({
     const target = event.target as HTMLElement;
     if (!target.classList.contains('kpzi-calendar__day')) return;
     const forward = getComputedStyle(this).direction === 'rtl' ? -1 : 1;
-    const firstDay = firstDayOfWeek(this.#locale());
+    const firstDay = this.#weekStart();
     const active = this.#active;
     let next: Date;
     switch (event.key) {
@@ -580,7 +605,14 @@ export class KpziDatePicker extends KpziElement({
     const max = parseIsoDate(this.max);
     if (min && iso < isoDate(min)) return true;
     if (max && iso > isoDate(max)) return true;
-    return this.disableWeekends && (date.getUTCDay() === 0 || date.getUTCDay() === 6);
+    if (this.disableWeekends && (date.getUTCDay() === 0 || date.getUTCDay() === 6)) return true;
+    return this.#isDateDisabled?.(iso) === true;
+  }
+
+  #weekStart(): number {
+    const day = this.firstDayOfWeek;
+    if (day !== null && Number.isInteger(day) && day >= 0 && day <= 7) return day % 7;
+    return firstDayOfWeek(this.#locale());
   }
 
   #locale(): string {
