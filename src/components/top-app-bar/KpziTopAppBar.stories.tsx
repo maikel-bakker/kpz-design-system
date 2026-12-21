@@ -11,6 +11,17 @@ import '../../icons/menu';
 import '../../icons/arrow-back';
 import '../../icons/search';
 import '../../icons/more-vert';
+import '../../icons/favorite';
+import '../../icons/home';
+import '../../icons/person';
+import '../../icons/settings';
+import '../../icons/home-filled';
+import '../../icons/person-filled';
+import '../../icons/settings-filled';
+import '../menu/index';
+import type {} from '../menu/jsx';
+import '../navigation/index';
+import type {} from '../navigation/jsx';
 
 interface TopAppBarArgs {
   text: string;
@@ -22,9 +33,8 @@ const meta: Meta<TopAppBarArgs> = {
   parameters: {
     docs: {
       description: {
-        // TODO: one or two sentences on what the component is for.
         component:
-          '`<kpzi-top-app-bar>` frames an app screen with navigation, a heading and actions.',
+          '`<kpzi-top-app-bar>` is the bar at the top of an app screen: a menu or back control, the screen title as a real heading, and up to three actions plus an overflow menu.',
       },
     },
   },
@@ -33,7 +43,7 @@ const meta: Meta<TopAppBarArgs> = {
     variant: { control: 'inline-radio', options: [...TOP_APP_BAR_VARIANTS] },
   },
   args: {
-    text: 'Top app bar content',
+    text: 'Inbox',
     variant: 'small',
   },
 };
@@ -126,6 +136,166 @@ export const Variants: Story = {
       <kpzi-top-app-bar>
         Very long page title that truncates rather than pushing actions away
       </kpzi-top-app-bar>
+    </div>
+  ),
+};
+
+const Navigation = ({ kind }: { kind: 'menu' | 'back' }) =>
+  kind === 'menu' ? (
+    <kpzi-icon-button slot="navigation" label="Open navigation">
+      <kpzi-icon name="menu" />
+    </kpzi-icon-button>
+  ) : (
+    <kpzi-icon-button slot="navigation" label="Back">
+      <kpzi-icon name="arrow-back" />
+    </kpzi-icon-button>
+  );
+
+const Overflow = () => (
+  <kpzi-menu slot="actions">
+    <kpzi-icon-button slot="trigger" label="More options">
+      <kpzi-icon name="more-vert" />
+    </kpzi-icon-button>
+    <kpzi-menu-item>Mark all as read</kpzi-menu-item>
+    <kpzi-menu-item>Settings</kpzi-menu-item>
+  </kpzi-menu>
+);
+
+/** Menu or back navigation, and none, one or three actions with an overflow menu. */
+export const NavigationAndActions: Story = {
+  name: 'Navigation and actions',
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div className="sb-column" style={{ inlineSize: 'min(100%, 600px)' }}>
+      <kpzi-top-app-bar>
+        <Navigation kind="menu" />
+        Inbox
+      </kpzi-top-app-bar>
+      <kpzi-top-app-bar>
+        <Navigation kind="back" />
+        Message
+        <kpzi-icon-button slot="actions" label="Add to favourites">
+          <kpzi-icon name="favorite" />
+        </kpzi-icon-button>
+      </kpzi-top-app-bar>
+      <kpzi-top-app-bar>
+        <Navigation kind="menu" />
+        Inbox
+        <kpzi-icon-button slot="actions" label="Search">
+          <kpzi-icon name="search" />
+        </kpzi-icon-button>
+        <kpzi-icon-button slot="actions" label="Add to favourites">
+          <kpzi-icon name="favorite" />
+        </kpzi-icon-button>
+        <Overflow />
+      </kpzi-top-app-bar>
+      <kpzi-top-app-bar variant="center-aligned">
+        <Navigation kind="back" />
+        Photos
+        <Overflow />
+      </kpzi-top-app-bar>
+    </div>
+  ),
+};
+
+/** Long titles stay on one line and end in an ellipsis; they never cover the buttons. */
+export const LongTitle: Story = {
+  name: 'Long title',
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div className="sb-column" style={{ inlineSize: 360 }}>
+      <kpzi-top-app-bar>
+        <Navigation kind="back" />
+        Benachrichtigungseinstellungen für Gruppenunterhaltungen
+        <Overflow />
+      </kpzi-top-app-bar>
+      <kpzi-top-app-bar variant="center-aligned">
+        <Navigation kind="back" />
+        Benachrichtigungseinstellungen für Gruppenunterhaltungen
+        <kpzi-icon-button slot="actions" label="Search">
+          <kpzi-icon name="search" />
+        </kpzi-icon-button>
+        <Overflow />
+      </kpzi-top-app-bar>
+    </div>
+  ),
+};
+
+/** `scroll-target` observes the content: scroll the list and the bar raises; back at the top it flattens. */
+export const ScrolledObserved: Story = {
+  name: 'Scrolled (observed)',
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateRows: 'auto 1fr',
+        blockSize: 360,
+        inlineSize: 480,
+        maxInlineSize: '100%',
+        border: 'var(--kpzi-border-width-thin) solid var(--kpzi-color-border)',
+      }}
+    >
+      <kpzi-top-app-bar scroll-target="sb-top-app-bar-messages">
+        <Navigation kind="menu" />
+        Messages
+        <Overflow />
+      </kpzi-top-app-bar>
+      <div
+        id="sb-top-app-bar-messages"
+        tabIndex={0}
+        role="region"
+        aria-label="Messages"
+        style={{ overflow: 'auto', background: 'var(--kpzi-color-surface)' }}
+      >
+        {Array.from({ length: 24 }, (_, i) => (
+          <p key={i} style={{ margin: 0, padding: 'var(--kpzi-space-3) var(--kpzi-space-4)' }}>
+            Message {i + 1}
+          </p>
+        ))}
+      </div>
+    </div>
+  ),
+};
+
+/** A screen frame: the app bar as the page banner, the navigation rail beside the content. */
+export const WithNavigationRail: Story = {
+  name: 'With the navigation rail',
+  parameters: { controls: { disable: true }, layout: 'fullscreen' },
+  render: () => (
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'auto 1fr',
+        gridTemplateRows: 'auto 1fr',
+        blockSize: 420,
+        background: 'var(--kpzi-color-surface)',
+        color: 'var(--kpzi-color-text)',
+      }}
+    >
+      <kpzi-navigation layout="rail" label="Main" value="home" style={{ gridRow: '1 / 3' }}>
+        <kpzi-navigation-item value="home" href="#home" label="Home" icon="home" />
+        <kpzi-navigation-item value="people" href="#people" label="People" icon="person" />
+        <kpzi-navigation-item value="settings" href="#settings" label="Settings" icon="settings" />
+      </kpzi-navigation>
+      <kpzi-top-app-bar landmark scroll-target="sb-top-app-bar-home">
+        Home
+        <kpzi-icon-button slot="actions" label="Search">
+          <kpzi-icon name="search" />
+        </kpzi-icon-button>
+        <Overflow />
+      </kpzi-top-app-bar>
+      <main
+        id="sb-top-app-bar-home"
+        tabIndex={0}
+        style={{ overflow: 'auto', padding: 'var(--kpzi-space-4)' }}
+      >
+        {Array.from({ length: 12 }, (_, i) => (
+          <p key={i} style={{ marginBlock: '0 var(--kpzi-space-4)' }}>
+            Update {i + 1}: the team shipped another improvement this week.
+          </p>
+        ))}
+      </main>
     </div>
   ),
 };

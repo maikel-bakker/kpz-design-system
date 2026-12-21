@@ -7,7 +7,7 @@
  */
 import topAppBarLayerStyles from './top-app-bar.css?inline';
 
-// TODO: the real variants. Each value is a `.kpzi-top-app-bar--<value>` modifier in top-app-bar.css.
+/** The variants. Each value is a `.kpzi-top-app-bar--<value>` modifier in top-app-bar.css. */
 export const TOP_APP_BAR_VARIANTS = ['small', 'center-aligned'] as const;
 
 /** The HTML/CSS layer, adopted first. */

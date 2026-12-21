@@ -25,7 +25,10 @@
 
 .kpzi-top-app-bar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+
+  /* Small (the default): the title takes the space between the navigation and the actions, starting
+     at the inline start; the side columns keep their content's width so the title truncates first. */
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   min-block-size: var(--kpzi-top-app-bar-height);
   padding-inline: var(--kpzi-top-app-bar-padding-inline);
@@ -40,6 +43,7 @@
     box-shadow var(--kpzi-motion-duration-fast) var(--kpzi-motion-easing-standard);
 }
 
+/* The one state class: scrolling has no native state the CSS could select. */
 .kpzi-top-app-bar--scrolled {
   background: var(--kpzi-top-app-bar-background-scrolled);
   box-shadow: var(--kpzi-top-app-bar-elevation-scrolled);
@@ -72,7 +76,7 @@
   margin: 0;
   color: inherit;
   font: var(--kpzi-top-app-bar-title);
-  text-align: center;
+  text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
@@ -83,11 +87,12 @@
   justify-content: flex-end;
 }
 
-.kpzi-top-app-bar--small .kpzi-top-app-bar__title {
-  justify-self: start;
-  text-align: start;
+/* Centre-aligned: two equal flexible side columns that never shrink below their content, so the title
+   centres in the space left between them and truncates instead of covering the buttons. */
+.kpzi-top-app-bar--center-aligned {
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
 }
 
 .kpzi-top-app-bar--center-aligned .kpzi-top-app-bar__title {
-  justify-self: center;
+  text-align: center;
 }

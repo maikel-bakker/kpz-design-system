@@ -1,13 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 import { inDirection, inTheme, tokenColor } from '../../testing';
 import './index';
 import type {} from './jsx';
 import { KpziTopAppBarObject } from './kpzi-top-app-bar.object';
 
 /**
- * Interaction tests for `<kpzi-top-app-bar>`. Each behaviour is exported once per theme (`inTheme`). All
- * interaction goes through `KpziTopAppBarObject`. Run them with `npm run test-storybook`.
+ * Interaction tests for `<kpzi-top-app-bar>`. Each behaviour is exported once per theme (`inTheme`), and
+ * the layout behaviours also right-to-left (`inDirection`). All interaction goes through
+ * `KpziTopAppBarObject`. Run them with `npm run test-storybook`.
  */
 const meta: Meta = {
   title: 'Components/Top app bar/Interaction tests',
@@ -17,6 +18,29 @@ const meta: Meta = {
 
 export default meta;
 type Story = StoryObj;
+
+/** Plain light-DOM buttons, so user-event's Tab order and the rendered boxes are the real ones. */
+const IconButton = ({ slot, label }: { slot?: string; label: string }) => (
+  <button
+    type="button"
+    slot={slot}
+    aria-label={label}
+    style={{ inlineSize: 48, blockSize: 48, flex: 'none' }}
+  >
+    {label.slice(0, 1)}
+  </button>
+);
+
+const Actions = ({ count }: { count: number }) => (
+  <>
+    {['Search', 'Share', 'More options'].slice(0, count).map((label) => (
+      <IconButton key={label} slot="actions" label={label} />
+    ))}
+  </>
+);
+
+const overlaps = (a: DOMRect, b: DOMRect) =>
+  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
 // ---- Renders ----
 
@@ -55,19 +79,149 @@ const states: Story = {
     await expect(component.scrolled).toBe(true);
     await expect(component.headingLevel).toBe(2);
     await expect(component.inner.classList.contains('kpzi-top-app-bar--scrolled')).toBe(true);
+    await expect(component.backgroundColor).toBe(
+      tokenColor(component.host, '--kpzi-color-surface-raised'),
+    );
+    await expect(component.boxShadow).not.toBe('none');
   },
 };
 
 export const StatesLight = inTheme('light', states);
 export const StatesDark = inTheme('dark', states);
 
-const rtl: Story = {
-  render: () => <kpzi-top-app-bar variant="center-aligned">الرسائل</kpzi-top-app-bar>,
-  play: async ({ canvasElement, userEvent }) => {
-    const component = KpziTopAppBarObject.get(canvasElement, 'الرسائل', { user: userEvent });
-    await expect(getComputedStyle(component.inner).direction).toBe('rtl');
+// ---- Scrolling the scroll target ----
+
+const observesScroll: Story = {
+  render: () => (
+    <div style={{ display: 'grid', blockSize: 320, gridTemplateRows: 'auto 1fr' }}>
+      <kpzi-top-app-bar scroll-target="tab-scroll-content">Messages</kpzi-top-app-bar>
+      <div id="tab-scroll-content" tabIndex={0} aria-label="Messages" style={{ overflow: 'auto' }}>
+        {Array.from({ length: 30 }, (_, i) => (
+          <p key={i} style={{ margin: 0, padding: 'var(--kpzi-space-3) var(--kpzi-space-4)' }}>
+            Message {i + 1}
+          </p>
+        ))}
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement, userEvent, step }) => {
+    const component = KpziTopAppBarObject.get(canvasElement, 'Messages', { user: userEvent });
+    await step('Flat at the top', async () => {
+      await expect(component.scrolled).toBe(false);
+      await expect(component.boxShadow).toBe('none');
+    });
+    await step('Scrolling the content raises the bar', async () => {
+      await component.scrollContentTo(200);
+      // IntersectionObserver reports on the next rendering update; Firefox can take longer than
+      // waitFor's 1 s default when several test pages render at once.
+      await waitFor(() => expect(component.scrolled).toBe(true), { timeout: 5000 });
+      await expect(component.inner.classList.contains('kpzi-top-app-bar--scrolled')).toBe(true);
+      // The fill and shadow transition with the motion tokens; wait for them to settle. Read the
+      // token outside waitFor: tokenColor inserts a probe element, which would re-trigger waitFor's
+      // DOM observer forever.
+      const raised = tokenColor(component.host, '--kpzi-color-surface-raised');
+      await waitFor(() => expect(component.backgroundColor).toBe(raised));
+      await expect(component.boxShadow).not.toBe('none');
+    });
+    await step('Scrolling back to the top flattens it again', async () => {
+      await component.scrollContentTo(0);
+      await waitFor(() => expect(component.scrolled).toBe(false), { timeout: 5000 });
+      await waitFor(() => expect(component.boxShadow).toBe('none'));
+    });
   },
 };
 
-export const RtlLight = inTheme('light', inDirection('rtl', rtl));
-export const RtlDark = inTheme('dark', inDirection('rtl', rtl));
+export const ObservesScrollLight = inTheme('light', observesScroll);
+export const ObservesScrollDark = inTheme('dark', observesScroll);
+
+// ---- Title placement ----
+
+const longTitle = 'Quarterly planning notes for the whole design systems team';
+
+const titlePlacement: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 'var(--kpzi-space-4)', inlineSize: 400 }}>
+      <kpzi-top-app-bar>
+        <IconButton slot="navigation" label="Open navigation" />
+        Inbox
+        <Actions count={3} />
+      </kpzi-top-app-bar>
+      {[1, 3].map((count) => (
+        <kpzi-top-app-bar key={count} variant="center-aligned">
+          <IconButton slot="navigation" label="Back" />
+          {`${longTitle} ${count}`}
+          <Actions count={count} />
+        </kpzi-top-app-bar>
+      ))}
+      <kpzi-top-app-bar variant="center-aligned">
+        <IconButton slot="navigation" label="Back" />
+        Notes
+        <IconButton slot="actions" label="Search" />
+      </kpzi-top-app-bar>
+    </div>
+  ),
+  play: async ({ canvasElement, userEvent, step }) => {
+    const rtl = getComputedStyle(canvasElement).direction === 'rtl';
+    const user = { user: userEvent };
+    await step('Small: the title starts right after the navigation control', async () => {
+      const bar = KpziTopAppBarObject.get(canvasElement, 'Inbox', user);
+      const [nav] = bar.navigationRects;
+      const title = bar.titleRect;
+      const gap = rtl ? nav.left - title.right : title.left - nav.right;
+      await expect(gap).toBeGreaterThanOrEqual(0);
+      await expect(gap).toBeLessThanOrEqual(16);
+    });
+    for (const count of [1, 3]) {
+      await step(
+        `Centre-aligned, long title, ${count} action(s): truncates, never overlaps`,
+        async () => {
+          const bar = KpziTopAppBarObject.get(canvasElement, `${longTitle} ${count}`, user);
+          await expect(bar.titleTruncated).toBe(true);
+          for (const rect of [...bar.navigationRects, ...bar.actionRects]) {
+            await expect(overlaps(bar.titleRect, rect)).toBe(false);
+          }
+        },
+      );
+    }
+    await step('Centre-aligned, short title: centred in the bar', async () => {
+      const bar = KpziTopAppBarObject.get(canvasElement, 'Notes', user);
+      const title = bar.titleRect;
+      const box = bar.inner.getBoundingClientRect();
+      const offset = (title.left + title.right) / 2 - (box.left + box.right) / 2;
+      await expect(Math.abs(offset)).toBeLessThanOrEqual(1);
+    });
+  },
+};
+
+export const TitlePlacementLight = inTheme('light', titlePlacement);
+export const TitlePlacementDark = inTheme('dark', titlePlacement);
+export const TitlePlacementRtlLight = inTheme('light', inDirection('rtl', titlePlacement));
+export const TitlePlacementRtlDark = inTheme('dark', inDirection('rtl', titlePlacement));
+
+// ---- Tab order ----
+
+const tabOrder: Story = {
+  render: () => (
+    <div>
+      <kpzi-top-app-bar>
+        <IconButton slot="navigation" label="Open navigation" />
+        Drafts
+        <Actions count={2} />
+      </kpzi-top-app-bar>
+      <button type="button">First draft</button>
+    </div>
+  ),
+  play: async ({ canvasElement, userEvent }) => {
+    const component = KpziTopAppBarObject.get(canvasElement, 'Drafts', { user: userEvent });
+    const names: (string | null)[] = [];
+    for (let i = 0; i < 4; i++) {
+      await component.pressTab();
+      const focused = component.focusedElement;
+      names.push(focused?.getAttribute('aria-label') ?? focused?.textContent ?? null);
+    }
+    await expect(names).toEqual(['Open navigation', 'Search', 'Share', 'First draft']);
+  },
+};
+
+export const TabOrderLight = inTheme('light', tabOrder);
+export const TabOrderDark = inTheme('dark', tabOrder);

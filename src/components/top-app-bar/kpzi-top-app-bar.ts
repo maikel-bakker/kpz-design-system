@@ -9,8 +9,6 @@ export const KPZI_TOP_APP_BAR_DEFAULT_VARIANT: KpziTopAppBarVariant = 'small';
  * The public attribute/property API of `<kpzi-top-app-bar>`. Each key is a reflecting property; its attribute
  * is the kebab-case form. The React adapter props and the JSX attribute types are derived from this
  * object, so add or change props here only.
- *
- * TODO: replace the placeholder with the real API agreed in the component proposal.
  */
 export const topAppBarProps = {
   /** `small` places the title at the inline start; `center-aligned` centres it between the slots. */
@@ -21,6 +19,11 @@ export const topAppBarProps = {
   scrollTarget: str(),
   /** Heading level for the title, clamped to 1–6. */
   headingLevel: num(1),
+  /**
+   * Makes the bar the page's `banner` landmark (through ElementInternals, so no attribute sprouts on
+   * the host). Set it on the one bar that is the page header; leave it off for bars inside a region.
+   */
+  landmark: bool(),
 };
 
 /**
@@ -44,6 +47,7 @@ export class KpziTopAppBar extends KpziElement({
   shadow: { mode: 'open' },
 }) {
   readonly #inner: HTMLElement;
+  readonly #internals: ElementInternals = this.attachInternals();
   #title: HTMLElement;
   readonly #sentinel = document.createElement('span');
   #observer: IntersectionObserver | undefined;
@@ -84,9 +88,7 @@ export class KpziTopAppBar extends KpziElement({
   }
 
   disconnectedCallback(): void {
-    this.#observer?.disconnect();
-    this.#observer = undefined;
-    this.#observedTarget = undefined;
+    this.#unobserve();
   }
 
   /** Writes the current state into the shadow DOM. */
@@ -103,24 +105,37 @@ export class KpziTopAppBar extends KpziElement({
       this.#title = replacement;
     }
     this.#title.className = 'kpzi-top-app-bar__title';
-    this.#syncScrollTarget();
+    this.#internals.role = this.landmark ? 'banner' : null;
+    if (this.isConnected) this.#syncScrollTarget();
   }
 
-  #syncScrollTarget(): void {
-    const target = this.scrollTarget
-      ? this.ownerDocument.getElementById(this.scrollTarget)
-      : undefined;
-    if (target === this.#observedTarget) return;
+  #unobserve(): void {
     this.#observer?.disconnect();
     this.#observer = undefined;
-    this.#observedTarget = target instanceof HTMLElement ? target : undefined;
-    if (!this.#observedTarget || typeof IntersectionObserver === 'undefined') return;
-    this.#observedTarget.prepend(this.#sentinel);
+    this.#observedTarget = undefined;
+    // The sentinel was put into the app's scroll container; take it out again.
+    this.#sentinel.remove();
+  }
+
+  /**
+   * Observes the `scroll-target` element, looked up in the bar's own root (document or shadow root).
+   * The target must exist when the bar connects or when `scroll-target` is set; one added later is
+   * picked up the next time either happens.
+   */
+  #syncScrollTarget(): void {
+    const root = this.getRootNode() as Document | ShadowRoot;
+    const found = this.scrollTarget ? root.getElementById(this.scrollTarget) : null;
+    const target = found instanceof HTMLElement ? found : undefined;
+    if (target === this.#observedTarget) return;
+    this.#unobserve();
+    this.#observedTarget = target;
+    if (!target) return;
+    target.prepend(this.#sentinel);
     this.#observer = new IntersectionObserver(
       ([entry]) => {
         this.scrolled = !entry.isIntersecting;
       },
-      { root: this.#observedTarget, threshold: 0 },
+      { root: target, threshold: 0 },
     );
     this.#observer.observe(this.#sentinel);
   }

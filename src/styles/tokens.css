@@ -1017,9 +1017,6 @@
     --kpzi-top-app-bar-background: var(--kpzi-color-surface);
     --kpzi-top-app-bar-background-scrolled: var(--kpzi-color-surface-raised);
     --kpzi-top-app-bar-elevation-scrolled: var(--kpzi-elevation-2);
-    --kpzi-top-app-bar-focus-ring-color: var(--kpzi-focus-ring-color);
-    --kpzi-top-app-bar-focus-ring-width: var(--kpzi-focus-ring-width);
-    --kpzi-top-app-bar-focus-ring-offset: var(--kpzi-focus-ring-offset);
 
     /* Navigation bar and rail. Component tokens alias semantic tokens only. */
     --kpzi-navigation-background-bar: var(--kpzi-color-surface-raised);

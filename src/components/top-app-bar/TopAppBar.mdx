@@ -26,17 +26,24 @@ Do not use it for an in-content heading, a formatting toolbar, tabs, or a medium
 | Title | Yes | Default slot, rendered as `h1` by default; one line with ellipsis. |
 | Actions | No | Named `actions` slot; keep to three controls and use Menu for more. |
 
-`small` is the default and aligns the title at the inline start. `center-aligned` centres the title in the space between the navigation and action columns. Both are 64px high.
+`small` is the default and aligns the title at the inline start, right after the navigation control. `center-aligned` centres the title in the space between the navigation and action columns. Both are 64px high. A long title ends in an ellipsis and never covers the buttons.
+
+<Canvas of={TopAppBarStories.NavigationAndActions} />
+<Canvas of={TopAppBarStories.LongTitle} />
 
 ## States and behaviour
 
-Set `scrolled` when content moves under the bar; it changes the fill to `surface-raised` and adds elevation. Set `scroll-target` to the id of a scrolling element to let the component observe a top sentinel instead. The host can be made sticky by the app with `position: sticky`.
+Set `scrolled` when content moves under the bar; it changes the fill to `surface-raised` and adds elevation. Set `scroll-target` to the id of a scrolling element to let the component observe it instead: it puts a 1px sentinel at the top of that element and watches it with an `IntersectionObserver` (no scroll listeners), and removes the sentinel again when the bar disconnects or `scroll-target` changes. The id is looked up in the bar's own root (the document, or the shadow root the bar is in). The element must exist when the bar connects or when `scroll-target` is set.
+
+The host can be made sticky by the app with `position: sticky`.
+
+<Canvas of={TopAppBarStories.ScrolledObserved} />
 
 The `heading-level` property accepts 1–6 and defaults to 1. Invalid or out-of-range values are clamped to that range.
 
 ## Accessibility
 
-The title is a real heading. Consumers must give every icon button an accessible name and choose the appropriate landmark context: use the bar as the page `banner` when it is the page header, or place it in a named region when it is not. Surface/text contrast is recorded for both themes on the [accessibility record](?path=/docs/components-top-app-bar-accessibility--docs).
+The title is a real heading. Give every icon button an accessible name. Set `landmark` on the one bar that is the page header: it becomes the `banner` landmark. Leave it off for bars inside a region (a pane, a dialog), so the page has one banner. In plain HTML, use a native `<header>` at page level for the same result. Surface/text contrast is recorded for both themes on the [accessibility record](?path=/docs/components-top-app-bar-accessibility--docs).
 
 ## HTML/CSS usage
 
@@ -69,7 +76,7 @@ import '@kpzi/design-system/top-app-bar';
 ```jsx
 import { KpziTopAppBar } from '@kpzi/design-system/top-app-bar/react';
 
-<KpziTopAppBar headingLevel={1}>Inbox</KpziTopAppBar>;
+<KpziTopAppBar landmark>Inbox</KpziTopAppBar>;
 ```
 
 ## API
@@ -80,6 +87,7 @@ import { KpziTopAppBar } from '@kpzi/design-system/top-app-bar/react';
 | `scrolled` | boolean | `false` | Raised visual state. |
 | `scroll-target` | string | — | Id of the scrolling element to observe. |
 | `heading-level` | 1–6 | `1` | Heading element level. |
+| `landmark` | boolean | `false` | Exposes the bar as the page's `banner` landmark. |
 
 Slots are `navigation`, default (title), and `actions`. Styling hooks are `--kpzi-top-app-bar-height`, `--kpzi-top-app-bar-padding-inline`, `--kpzi-top-app-bar-gap`, `--kpzi-top-app-bar-title`, `--kpzi-top-app-bar-text`, `--kpzi-top-app-bar-background`, `--kpzi-top-app-bar-background-scrolled`, and `--kpzi-top-app-bar-elevation-scrolled`.
 
@@ -89,6 +97,10 @@ Slots are `navigation`, default (title), and `actions`. Styling hooks are `--kpz
 
 The component uses semantic tokens, logical properties and inherited direction, so the same markup works in light, dark and right-to-left layouts.
 
+## In a screen
+
+<Canvas of={TopAppBarStories.WithNavigationRail} />
+
 ## Related
 
 - Navigation for destinations below or beside the app bar.
@@ -97,7 +109,8 @@ The component uses semantic tokens, logical properties and inherited direction, 
 
 ## Open decisions
 
-- Medium and large collapsing variants and hide-on-scroll remain out of scope; track them in the iteration 7 design discussion.
+- Medium and large collapsing variants and hide-on-scroll: [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208).
+- Heading level of overlay headings, which the app bar title may follow: [#171](https://github.com/maikel-bakker/kpz-design-system/issues/171).
 
 ## Resolved decisions
 
