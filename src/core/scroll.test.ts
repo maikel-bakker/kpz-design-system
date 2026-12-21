@@ -83,7 +83,7 @@ describe('observeScroll()', () => {
     async (kind) => {
       const target = kind === 'element' ? document.createElement('div') : document.body;
       const content = document.createElement('div');
-      content.style.blockSize = '300vh';
+      content.style.blockSize = 'calc(100vh + 1000px)';
       target.append(content);
       if (kind === 'element') {
         target.style.cssText = 'block-size: 150px; overflow: auto;';
@@ -92,24 +92,26 @@ describe('observeScroll()', () => {
 
       const scroller = kind === 'element' ? target : window;
       const onChange = vi.fn<(state: KpziScrollState) => void>();
+      const scrollTo = async (top: number, state: KpziScrollState) => {
+        scroller.scrollTo(0, top);
+        await expect
+          .poll(() => ('scrollY' in scroller ? scroller.scrollY : scroller.scrollTop))
+          .toBe(top);
+        await expect.poll(() => onChange.mock.lastCall?.[0], { timeout: 5000 }).toEqual(state);
+      };
+      const scrollBox = kind === 'element' ? target : document.scrollingElement;
+      await expect
+        .poll(() => (scrollBox ? scrollBox.scrollHeight - scrollBox.clientHeight : 0))
+        .toBeGreaterThan(300);
       const dispose = observeScroll(kind === 'element' ? target : null, {
         threshold: 100,
         onChange,
       });
       try {
         expect(onChange).toHaveBeenLastCalledWith({ scrolled: false, collapsed: false });
-        scroller.scrollTo(0, 50);
-        await expect
-          .poll(() => onChange.mock.lastCall?.[0])
-          .toEqual({ scrolled: true, collapsed: false });
-        scroller.scrollTo(0, 300);
-        await expect
-          .poll(() => onChange.mock.lastCall?.[0])
-          .toEqual({ scrolled: true, collapsed: true });
-        scroller.scrollTo(0, 0);
-        await expect
-          .poll(() => onChange.mock.lastCall?.[0])
-          .toEqual({ scrolled: false, collapsed: false });
+        await scrollTo(50, { scrolled: true, collapsed: false });
+        await scrollTo(300, { scrolled: true, collapsed: true });
+        await scrollTo(0, { scrolled: false, collapsed: false });
       } finally {
         dispose();
         scroller.scrollTo(0, 0);
