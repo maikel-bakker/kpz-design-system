@@ -16,22 +16,30 @@ Decision issue: [#157](https://github.com/maikel-bakker/kpz-design-system/issues
   `legend`, one radio per segment, and one checked value at a time.
 - Multi-select mode uses native checkbox semantics: a named `fieldset` and
   `legend`, one checkbox per segment, and zero, one or several checked values.
-- The group name is required. `label-hidden` may visually hide the `legend`,
-  but must not remove it from the accessibility tree. A placeholder, icon or
-  selected value is not a substitute for the group name.
+- The group name is required. Prefer a visible `legend`; it may be visually
+  hidden only when the surrounding UI already shows the question, and it is
+  never removed from the accessibility tree. A placeholder, icon or selected
+  value is not a substitute for the group name.
+- Helper and error text describe the group (`aria-describedby` on the
+  `fieldset`), not each segment. An error is shown as text; the invalid state
+  is on the inputs (native validity, or `aria-invalid` on each input), because
+  `aria-invalid` is not supported on a `group`.
 - The selected state is exposed by the native checked state and the rendered
   check indicator. Colour alone is never the state cue. Forced-colors styling
   must preserve a perceivable selected state.
 
 ### Keyboard and focus
 
-- Single-select follows radio-group behaviour: the browser-visible group has
-  one Tab stop (the checked radio, or the first enabled radio before a value
-  has been chosen); Arrow Left and Arrow Right move, wrap and select. The
-  horizontal direction reverses in RTL, so Arrow Left means “next” in RTL.
+- Single-select follows native radio-group behaviour: the group has one Tab
+  stop (the checked radio; before a value is chosen, the browser's own entry
+  point: the first radio on Tab, the last on Shift+Tab). Arrow keys move, wrap
+  and select, skipping disabled segments: Arrow Down and Arrow Up are next and
+  previous in both directions, and Arrow Right and Arrow Left follow the
+  writing direction, so Arrow Left means “next” in RTL.
 - Once a single-select value has been chosen, activating it again does not
   clear the group. A group may start empty when it is not `required`; a
-  `required` group becomes valid only after a value is chosen. Form reset
+  `required` group becomes valid only after a value is chosen. If “none” is a
+  meaningful answer after a choice, it is an explicit segment. Form reset
   restores the initial checked state.
 - Multi-select follows checkbox behaviour: each enabled segment is a Tab
   stop, and Space toggles the focused segment. Arrow keys do not change
