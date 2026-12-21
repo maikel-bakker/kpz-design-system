@@ -160,3 +160,68 @@ const labelRequired: Story = {
 };
 export const LabelRequiredLight = inTheme('light', labelRequired);
 export const LabelRequiredDark = inTheme('dark', labelRequired);
+
+const iconRendering: Story = {
+  render: () => (
+    <div className="sb-row">
+      <kpzi-fab label="Slotted action">
+        <kpzi-icon slot="icon" name="add" />
+      </kpzi-fab>
+      <kpzi-fab label="Named action" icon="add" />
+    </div>
+  ),
+  play: async ({ canvasElement, userEvent, step }) => {
+    const slotted = KpziFabObject.get(canvasElement, 'Slotted action', { user: userEvent });
+    const named = KpziFabObject.get(canvasElement, 'Named action', { user: userEvent });
+    await step('Renders the default icon slot', async () => {
+      await expect(slotted.assignedIcon?.getAttribute('name')).toBe('add');
+    });
+    await step('Keeps the kpzi-icon node when its name changes', async () => {
+      const icon = named.iconElement;
+      if (!icon) throw new Error('Expected the named FAB to render a kpzi-icon.');
+      named.host.icon = 'edit';
+      await expect(named.iconElement).toBe(icon);
+      await expect(icon.getAttribute('name')).toBe('edit');
+    });
+  },
+};
+export const IconRenderingLight = inTheme('light', iconRendering);
+export const IconRenderingDark = inTheme('dark', iconRendering);
+
+const stableScrollState: Story = {
+  render: () => (
+    <div className="sb-column">
+      <div
+        id="fab-stable-scroll-target"
+        tabIndex={0}
+        style={{ maxBlockSize: 180, overflow: 'auto', padding: 'var(--kpzi-space-4)' }}
+      >
+        {Array.from({ length: 12 }, (_, i) => (
+          <p key={i}>Scrollable content {i + 1}</p>
+        ))}
+      </div>
+      <kpzi-fab
+        label="Compose"
+        icon="edit"
+        extended={false}
+        scroll-target="fab-stable-scroll-target"
+      />
+    </div>
+  ),
+  play: async ({ canvasElement, userEvent, step }) => {
+    const fab = KpziFabObject.get(canvasElement, 'Compose', { user: userEvent });
+    await fab.scrollContentTo(200);
+    await step('Uses stored scroll state when extended is enabled', async () => {
+      fab.host.extended = true;
+      await expect(fab.isShrunk).toBe(true);
+      await expect(fab.isExtended).toBe(false);
+    });
+    await step('Clears the state when the target changes', async () => {
+      fab.host.scrollTarget = '';
+      await expect(fab.isShrunk).toBe(false);
+      await expect(fab.isExtended).toBe(true);
+    });
+  },
+};
+export const StableScrollStateLight = inTheme('light', stableScrollState);
+export const StableScrollStateDark = inTheme('dark', stableScrollState);
