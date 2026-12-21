@@ -1,0 +1,63 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as TimePickerStories from './KpziTimePicker.stories';
+
+<Meta title="Components/Time picker/Accessibility" />
+
+# Time picker accessibility
+
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-21; implementation, interaction stories, axe coverage and both themes reviewed.
+
+## Summary
+
+- **Role and name:** native labelled text input; the modal is a named dialog.
+- **States:** required, disabled, invalid, min/max and step are reflected in native semantics and validity.
+- **Announcements:** hour/minute spinbuttons expose their names and values; AM/PM is a radio group.
+
+## Keyboard
+
+| Key | Result | Evidence |
+| --- | --- | --- |
+| `Alt+ArrowDown` | Opens the modal and focuses the hour field. | [interaction story](?path=/story/components-time-picker-interaction-tests--opens-light) |
+| Arrow keys | Move the hour or minute by the configured step; the dial stays clockwise in RTL. | RTL interaction stories |
+| `Escape` / Cancel | Closes without committing and returns focus. | Manual + modal controller |
+| `Enter` on OK | Commits the ISO value and returns focus. | Manual |
+
+## Screen readers and focus
+
+The visible label names the field. The dialog heading names the modal; hour and minute are spinbuttons and period controls are radios. Focus moves to the hour field on opening and returns to the text input after Cancel, Escape or OK. Consumers must provide a meaningful label.
+
+## Motion, display modes and text
+
+The native dialog and semantic tokens provide reduced-motion behavior through the shared modal surface. Forced-colors rules use system `Highlight`, `HighlightText`, `Canvas` and `CanvasText`. Layout uses logical properties and remains usable in RTL; the clock numbers are intentionally not mirrored.
+
+## WCAG 2.2 mapping
+
+| Criterion | Level | Owner | How it is met | Evidence |
+| --- | --- | --- | --- | --- |
+| 1.3.1 Info and relationships | A | Component | Labels, dialog heading, spinbuttons and radio roles are semantic. | axe + interaction stories |
+| 2.1.1 Keyboard | A | Component | Typed fields, modal actions and dial keys are keyboard complete. | interaction stories + Manual |
+| 2.4.7 Focus visible | AA | Component | Native controls use the KPZI focus ring. | contrast record + Manual |
+| 3.3.1 Error identification | A | Shared | Error text and `aria-invalid` are exposed when `error` is supplied. | interaction story + axe |
+| 4.1.2 Name, role, value | A | Component | Native input, dialog, spinbuttons and radios expose state. | axe + interaction stories |
+
+## Contrast record
+
+Time picker component colors alias the text-field, dialog and action semantic roles. The foundation contrast record documents both themes; forced colors replace them with system colors. No new semantic color is introduced here.
+
+## Your responsibilities
+
+Provide a visible, specific `label`; use ISO `HH:mm` values; supply `error` after validation; and manually verify the native time input and forced-colors appearance in your supported browsers.
+
+## Testing record
+
+| Check | Scope | Status |
+| --- | --- | --- |
+| Typecheck, lint and axe | All stories, both themes | Automated |
+| Interaction tests | Open/cancel, rendering, RTL arrow keys | Automated in Chromium, Firefox and WebKit |
+| Forced colors | Field, dialog, selected dial item | Manual review required |
+| Screen reader and speech input | Label, dialog and spinbutton announcements | Manual review required |
+
+## Known gaps
+
+- Windows High Contrast and real screen-reader passes remain manual follow-up work.
+- Seconds, non-Gregorian calendars and a docked variant are out of scope.

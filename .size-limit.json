@@ -5,6 +5,17 @@
     "limit": "41.5 kB"
   },
   {
+    "name": "@kpzi/design-system/time-picker",
+    "path": "dist/time-picker.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/time-picker/react",
+    "path": "dist/time-picker-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
+  },
+  {
     "name": "@kpzi/design-system/navigation-drawer",
     "path": "dist/navigation-drawer.js",
     "limit": "5 kB"

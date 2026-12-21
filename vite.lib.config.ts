@@ -87,6 +87,8 @@ export default defineConfig({
         'search-react': 'src/components/search/react.tsx',
         'date-picker': 'src/components/date-picker/index.ts',
         'date-picker-react': 'src/components/date-picker/react.tsx',
+        'time-picker': 'src/components/time-picker/index.ts',
+        'time-picker-react': 'src/components/time-picker/react.tsx',
         'top-app-bar': 'src/components/top-app-bar/index.ts',
         'top-app-bar-react': 'src/components/top-app-bar/react.tsx',
         ...iconEntries,
