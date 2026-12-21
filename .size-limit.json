@@ -5,6 +5,17 @@
     "limit": "26.5 kB"
   },
   {
+    "name": "@kpzi/design-system/badge",
+    "path": "dist/badge.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/badge/react",
+    "path": "dist/badge-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
+  },
+  {
     "name": "@kpzi/design-system/button",
     "path": "dist/button.js",
     "limit": "5 kB"
@@ -90,7 +101,7 @@
     "name": "tokens.css",
     "path": "dist/css/tokens.css",
     "rolldown": false,
-    "limit": "4.4 kB"
+    "limit": "4.5 kB"
   },
   {
     "name": "fonts.css",

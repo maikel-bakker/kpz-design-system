@@ -1,0 +1,76 @@
+/*
+ * KPZI Badge: HTML/CSS layer.
+ *
+ * Standalone, class-based styles for a native <span>. No JavaScript and no shadow DOM needed:
+ *
+ *   <span class="kpzi-badge">…</span>
+ *
+ * The <kpzi-badge> Web Component renders the same markup in its shadow root and adopts this exact
+ * stylesheet, so both look identical.
+ *
+ * Classes (BEM):
+ *   .kpzi-badge                 block; on its own it is the default variant and size
+ *   .kpzi-badge--<modifier>     modifiers match the Web Component's attribute values
+ *   .kpzi-badge__<element>      inner elements
+ * States come from native semantics (:disabled, [aria-invalid='true'], ...), not state classes.
+ *
+ * Rules:
+ * - Only `--kpzi-badge-*` component tokens and semantic `--kpzi-*` tokens. No palette primitives.
+ * - No shadow-only selectors (:host, ::slotted, :host-context). Those live in kpzi-badge.css.ts.
+ * - No theme-specific CSS: both themes come from the tokens.
+ * - Logical properties and values only (padding-inline, inset-inline-start, text-align: start),
+ *   so it works right-to-left.
+ *
+ * The anchor wrapper is intentionally a separate class: it owns positioning, while the badge can
+ * also be used as a standalone dot or count.
+ */
+
+.kpzi-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--kpzi-badge-min-height);
+  min-block-size: var(--kpzi-badge-min-height);
+  box-sizing: border-box;
+  margin: 0;
+  padding-block: 0;
+  padding-inline: var(--kpzi-badge-padding-inline);
+  border-radius: var(--kpzi-badge-radius);
+  background: var(--kpzi-badge-background);
+  color: var(--kpzi-badge-text);
+  font: var(--kpzi-badge-label);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.kpzi-badge-anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.kpzi-badge-anchor > .kpzi-badge,
+.kpzi-badge-anchor > kpzi-badge {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  transform: translate(35%, -35%);
+}
+
+.kpzi-badge--dot {
+  min-inline-size: var(--kpzi-badge-dot-size);
+  min-block-size: var(--kpzi-badge-dot-size);
+  inline-size: var(--kpzi-badge-dot-size);
+  block-size: var(--kpzi-badge-dot-size);
+  padding: 0;
+}
+
+@media (forced-colors: active) {
+  .kpzi-badge {
+    forced-color-adjust: none;
+    border: var(--kpzi-border-width-thin) solid var(--kpzi-badge-forced-colour-border);
+    background: Canvas;
+    color: CanvasText;
+  }
+}
