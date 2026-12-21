@@ -1,4 +1,4 @@
-import { KpziElement, bool, oneOf, str } from '../../core';
+import { KpziElement, bool, observeScroll, oneOf, str } from '../../core';
 import '../icon/index';
 import { FAB_SIZES, FAB_VARIANTS, fabHostStyles, fabStyles } from './kpzi-fab.css';
 
@@ -43,9 +43,7 @@ export class KpziFab extends KpziElement({
   readonly #button: HTMLButtonElement;
   readonly #icon: HTMLSpanElement;
   readonly #label: HTMLSpanElement;
-  #observer: IntersectionObserver | undefined;
-  #sentinel: HTMLElement | undefined;
-  #observedTarget: Element | undefined;
+  #disposeScroll: (() => void) | undefined;
   #observedScrollTargetId: string | undefined;
   #iconNode: HTMLElement | HTMLSlotElement | undefined;
   #renderedIcon: string | undefined;
@@ -77,11 +75,8 @@ export class KpziFab extends KpziElement({
   }
 
   disconnectedCallback(): void {
-    this.#observer?.disconnect();
-    this.#observer = undefined;
-    if (this.#sentinel?.parentNode) this.#sentinel.parentNode.removeChild(this.#sentinel);
-    this.#sentinel = undefined;
-    this.#observedTarget = undefined;
+    this.#disposeScroll?.();
+    this.#disposeScroll = undefined;
     this.#observedScrollTargetId = undefined;
     this.#scrolled = false;
     this.#button.removeAttribute('data-shrunk');
@@ -149,33 +144,22 @@ export class KpziFab extends KpziElement({
   }
 
   #observeScrollTarget(): void {
-    if (!this.isConnected || typeof IntersectionObserver === 'undefined') return;
+    if (!this.isConnected) return;
     const id = this.scrollTarget.trim();
-    const root = this.getRootNode() as Document | ShadowRoot;
-    const target = id ? root.getElementById(id) : undefined;
-    if (target === this.#observedTarget && id === this.#observedScrollTargetId) return;
+    if (id === this.#observedScrollTargetId) return;
+    this.#disposeScroll?.();
+    this.#disposeScroll = undefined;
+    this.#observedScrollTargetId = id;
     this.#scrolled = false;
     this.#button.removeAttribute('data-shrunk');
-    this.#observer?.disconnect();
-    if (this.#sentinel?.parentNode) this.#sentinel.parentNode.removeChild(this.#sentinel);
-    this.#observer = undefined;
-    this.#sentinel = undefined;
-    this.#observedTarget = target ?? undefined;
-    this.#observedScrollTargetId = id;
-    if (!target) return;
-    const sentinel = document.createElement('span');
-    sentinel.setAttribute('aria-hidden', 'true');
-    sentinel.style.cssText = 'display:block;inline-size:1px;block-size:1px;pointer-events:none;';
-    target.prepend(sentinel);
-    this.#sentinel = sentinel;
-    this.#observer = new IntersectionObserver(
-      ([entry]) => {
-        this.#scrolled = !entry.isIntersecting;
+    if (!id) return;
+    this.#disposeScroll = observeScroll(id, {
+      root: this.getRootNode() as Document | ShadowRoot,
+      onChange: ({ scrolled }) => {
+        this.#scrolled = scrolled;
         this.update();
       },
-      { root: target, threshold: 0 },
-    );
-    this.#observer.observe(sentinel);
+    });
   }
 }
 
