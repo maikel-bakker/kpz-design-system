@@ -77,6 +77,8 @@ export default defineConfig({
         'navigation-react': 'src/components/navigation/react.tsx',
         card: 'src/components/card/index.ts',
         'card-react': 'src/components/card/react.tsx',
+        'segmented-button': 'src/components/segmented-button/index.ts',
+        'segmented-button-react': 'src/components/segmented-button/react.tsx',
         search: 'src/components/search/index.ts',
         'search-react': 'src/components/search/react.tsx',
         ...iconEntries,

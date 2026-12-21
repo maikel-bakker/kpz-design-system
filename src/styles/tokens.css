@@ -503,6 +503,25 @@
     --kpzi-chip-transition-easing: var(--kpzi-motion-easing-standard);
     --kpzi-chip-set-gap: var(--kpzi-space-2);
 
+    /* Segmented button. Component tokens alias semantic tokens only. */
+    --kpzi-segmented-button-height: var(--kpzi-control-height-sm);
+    --kpzi-segmented-button-min-target-size: var(--kpzi-control-height-md);
+    --kpzi-segmented-button-padding-inline: var(--kpzi-space-4);
+    --kpzi-segmented-button-gap: var(--kpzi-space-2);
+    --kpzi-segmented-button-radius: var(--kpzi-radius-pill);
+    --kpzi-segmented-button-label: var(--kpzi-type-label);
+    --kpzi-segmented-button-text: var(--kpzi-color-text);
+    --kpzi-segmented-button-text-selected: var(--kpzi-color-on-action-subtle);
+    --kpzi-segmented-button-text-disabled: var(--kpzi-color-text-disabled);
+    --kpzi-segmented-button-border: var(--kpzi-color-border-strong);
+    --kpzi-segmented-button-selected: var(--kpzi-color-action-subtle);
+    --kpzi-segmented-button-state-layer: var(--kpzi-color-text);
+    --kpzi-segmented-button-focus-ring-color: var(--kpzi-focus-ring-color);
+    --kpzi-segmented-button-focus-ring-width: var(--kpzi-focus-ring-width);
+    --kpzi-segmented-button-border-width: var(--kpzi-border-width-thin);
+    --kpzi-segmented-button-legend-gap: var(--kpzi-space-2);
+    --kpzi-segmented-button-selected-disabled: var(--kpzi-color-surface-disabled);
+
     /* Badge. Component tokens alias semantic tokens only. */
     --kpzi-badge-dot-size: 6px;
     --kpzi-badge-min-height: 16px;
