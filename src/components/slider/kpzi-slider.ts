@@ -35,6 +35,10 @@ export const sliderProps = {
   labelEnd: str(),
   /** Form field name. */
   name: str(),
+  /** Range form entry name for the start value. Defaults to `<name>-start`. */
+  startName: str(),
+  /** Range form entry name for the end value. Defaults to `<name>-end`. */
+  endName: str(),
   /** Disables the control, including through a disabled fieldset. */
   disabled: bool(),
   /** Requires a value. */
@@ -345,10 +349,12 @@ export class KpziSlider extends KpziElement({
   };
 
   #rangeFormValue(start: number, end: number): FormData | null {
-    if (!this.name) return null;
+    const startName = this.startName || (this.name ? `${this.name}-start` : '');
+    const endName = this.endName || (this.name ? `${this.name}-end` : '');
+    if (!startName || !endName) return null;
     const data = new FormData();
-    data.append(this.name, String(start));
-    data.append(this.name, String(end));
+    data.append(startName, String(start));
+    data.append(endName, String(end));
     return data;
   }
 
