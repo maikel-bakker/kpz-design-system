@@ -222,3 +222,70 @@ const rtl: Story = {
 };
 export const RtlLight = inTheme('light', inDirection('rtl', rtl));
 export const RtlDark = inTheme('dark', inDirection('rtl', rtl));
+
+const fullScreen: Story = {
+  render: () => (
+    <div style={{ minBlockSize: '240px' }}>
+      <kpzi-search label="Search components" placeholder="Button, card…" view="full-screen">
+        <div slot="results" style={{ padding: '16px' }}>
+          App-owned results
+        </div>
+      </kpzi-search>
+      <main data-testid="behind-search">Page content</main>
+    </div>
+  ),
+  play: async ({ canvasElement, userEvent, step }) => {
+    const search = await KpziSearchObject.find(canvasElement, 'Search components', {
+      user: userEvent,
+    });
+    await step(
+      'Activating the bar opens the modal view and moves focus into its input',
+      async () => {
+        await search.click();
+        await expect(search.isViewOpen).toBe(true);
+        await expect(search.isFocused).toBe(true);
+        await expect(search.viewBounds.width).toBeGreaterThan(0);
+        await expect(search.viewBounds.height).toBeGreaterThan(0);
+      },
+    );
+    await step('Input is immediate; the app owns fetching and debounce', async () => {
+      await search.type('button');
+      await expect(search.value).toBe('button');
+    });
+    await step('Back closes the view and returns focus to the bar', async () => {
+      await search.clickBack();
+      await expect(search.isViewOpen).toBe(false);
+      await expect(search.isFocused).toBe(true);
+    });
+    await step('Escape closes the empty view', async () => {
+      await search.clickClear();
+      await search.click();
+      await search.press('{Escape}');
+      await expect(search.isViewOpen).toBe(false);
+      await expect(search.isFocused).toBe(true);
+    });
+  },
+};
+export const FullScreenLight = inTheme('light', fullScreen);
+export const FullScreenDark = inTheme('dark', fullScreen);
+
+const autoCompact: Story = {
+  render: () => (
+    <div style={{ minBlockSize: '240px' }}>
+      <kpzi-search label="Search components" view="auto" />
+    </div>
+  ),
+  play: async ({ canvasElement, userEvent }) => {
+    const search = await KpziSearchObject.find(canvasElement, 'Search components', {
+      user: userEvent,
+    });
+    await search.click();
+    if (window.matchMedia('(width < 600px)').matches) {
+      await expect(search.isViewOpen).toBe(true);
+    } else {
+      await expect(search.isViewOpen).toBe(false);
+    }
+  },
+};
+export const AutoCompactLight = inTheme('light', autoCompact);
+export const AutoCompactDark = inTheme('dark', autoCompact);

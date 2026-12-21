@@ -1,10 +1,13 @@
 import '../icon';
 import '../../icons/search';
 import '../../icons/close';
+import '../../icons/arrow-back';
 import {
   KpziComboboxController,
   KpziElement,
+  KpziModalSurfaceController,
   bool,
+  oneOf,
   str,
   type KpziComboboxOption,
 } from '../../core';
@@ -18,6 +21,9 @@ export interface KpziSearchSuggestion {
   readonly id?: string;
   readonly disabled?: boolean;
 }
+
+export const SEARCH_VIEWS = ['docked', 'full-screen', 'auto'] as const;
+export type KpziSearchView = (typeof SEARCH_VIEWS)[number];
 
 export const searchProps = {
   /** Required. The input's and the search landmark's name: a placeholder isn't a label. */
@@ -37,6 +43,12 @@ export const searchProps = {
   countText: str('{count} suggestions'),
   /** The announced message when a query has no suggestions. */
   noResultsText: str('No suggestions'),
+  /** Docked bar, full-screen modal view, or full-screen below the compact breakpoint. */
+  view: oneOf(SEARCH_VIEWS, 'docked'),
+  /** Whether the full-screen view is open. Ignored while the resolved view is docked. */
+  open: bool(),
+  /** Accessible name of the full-screen view's back button. */
+  backLabel: str('Close search'),
 };
 
 let searchId = 0;
@@ -44,12 +56,14 @@ let warnedMissingLabel = false;
 
 /**
  * `<kpzi-search>`: a search landmark with a search bar and suggestions (APG list autocomplete with
- * manual selection, through the shared combobox controller).
+ * manual selection, through the shared combobox controller). On compact windows, `view="auto"`
+ * opens the same element as a full-screen modal search view.
  *
  * Set `suggestions` after each `input` event, when the results arrive; the list opens on a
  * non-empty result while the user is typing and the count is announced once it settles.
  *
  * @slot trailing - Actions after the input, for example a voice-search icon button.
+ * @slot results - App-owned results rendered below the suggestions in the full-screen view.
  * @csspart input - The native search input.
  * @csspart suggestions - The suggestions listbox.
  * @fires input - As the user types or clears the query.
@@ -68,11 +82,17 @@ export class KpziSearch extends KpziElement({
   readonly #input: HTMLInputElement;
   readonly #clear: HTMLButtonElement;
   readonly #listbox: HTMLDivElement;
+  readonly #dialog: HTMLDialogElement;
+  readonly #viewHeader: HTMLDivElement;
+  readonly #back: HTMLButtonElement;
   readonly #combobox: KpziComboboxController;
+  readonly #surface: KpziModalSurfaceController;
   #anchor: KpziAnchorDisposer | undefined;
   #suggestions: readonly KpziSearchSuggestion[] = [];
   #defaultValue: string | undefined;
   #formDisabled = false;
+  #mediaQuery: MediaQueryList | undefined;
+  #resolvedView: Exclude<KpziSearchView, 'auto'> = 'docked';
 
   constructor() {
     super();
@@ -113,11 +133,38 @@ export class KpziSearch extends KpziElement({
     live.setAttribute('role', 'status');
     live.setAttribute('aria-live', 'polite');
     live.setAttribute('aria-atomic', 'true');
-    this.renderRoot.append(bar, listbox, live);
+    const dialog = document.createElement('dialog');
+    dialog.className = 'kpzi-search__view';
+    const viewHeader = document.createElement('div');
+    viewHeader.className = 'kpzi-search__view-header';
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'kpzi-search__back';
+    const backIcon = document.createElement('kpzi-icon');
+    backIcon.setAttribute('name', 'arrow-back');
+    back.append(backIcon);
+    viewHeader.append(back, bar);
+    const results = document.createElement('slot');
+    results.name = 'results';
+    results.className = 'kpzi-search__results';
+    dialog.append(viewHeader, results);
+    this.renderRoot.append(bar, listbox, live, dialog);
     this.#bar = bar;
     this.#input = input;
     this.#clear = clear;
     this.#listbox = listbox;
+    this.#dialog = dialog;
+    this.#viewHeader = viewHeader;
+    this.#back = back;
+    this.#surface = new KpziModalSurfaceController(dialog, {
+      escapeRoot: this,
+      focusInitial: () => this.#input.focus(),
+      onCancel: (event) => {
+        const forwarded = new Event('cancel', { cancelable: true });
+        if (!this.dispatchEvent(forwarded)) event.preventDefault();
+      },
+      onClose: () => this.#onViewClosed(),
+    });
     this.#combobox = new KpziComboboxController({
       input,
       listbox,
@@ -130,13 +177,17 @@ export class KpziSearch extends KpziElement({
       onOpenChange: () => this.#syncAnchor(),
       onEscapeClosed: () => {
         if (input.value) this.#clearValue();
+        else if (this.#dialog.open) this.#closeView();
       },
       countMessage: (count) =>
         count === 0 ? this.noResultsText : this.countText.replace('{count}', String(count)),
     });
     input.addEventListener('input', this.#onInput);
+    input.addEventListener('keydown', this.#onKeydown, { capture: true });
     input.addEventListener('blur', this.#onBlur);
     clear.addEventListener('click', this.#onClear);
+    back.addEventListener('click', this.#onBack);
+    bar.addEventListener('click', this.#onBarClick);
     // A pointer press on a suggestion must not blur the input: focus stays in the combobox.
     listbox.addEventListener('pointerdown', (event) => event.preventDefault());
     listbox.addEventListener('click', this.#onSuggestionClick);
@@ -174,12 +225,17 @@ export class KpziSearch extends KpziElement({
       warnedMissingLabel = true;
       console.warn('<kpzi-search>: set `label`; a placeholder is not a label.', this);
     }
+    this.#syncMediaQuery();
+    this.#syncView();
   }
 
   disconnectedCallback(): void {
     this.#combobox.setOpen(false);
     this.#anchor?.();
     this.#anchor = undefined;
+    this.#mediaQuery?.removeEventListener('change', this.#onMediaChange);
+    this.#mediaQuery = undefined;
+    this.#surface.dispose();
   }
 
   formResetCallback(): void {
@@ -209,9 +265,74 @@ export class KpziSearch extends KpziElement({
       this.suggestionsLabel || (this.label ? `${this.label} suggestions` : 'Suggestions'),
     );
     this.#clear.setAttribute('aria-label', this.clearLabel);
+    this.#back.setAttribute('aria-label', this.backLabel);
+    this.#dialog.setAttribute('aria-label', this.label || 'Search');
     this.#clear.hidden = !this.value || disabled;
     this.#internals.setFormValue(disabled ? null : this.value);
     if (disabled) this.#combobox.setOpen(false);
+    this.#syncMediaQuery();
+    this.#syncView();
+  }
+
+  #syncMediaQuery(): void {
+    if (!this.isConnected || typeof window === 'undefined') return;
+    if (this.view !== 'auto') {
+      this.#mediaQuery?.removeEventListener('change', this.#onMediaChange);
+      this.#mediaQuery = undefined;
+      this.#resolvedView = this.view;
+      return;
+    }
+    const query = '(width < 600px)';
+    if (!this.#mediaQuery || this.#mediaQuery.media !== query) {
+      this.#mediaQuery?.removeEventListener('change', this.#onMediaChange);
+      this.#mediaQuery = window.matchMedia(query);
+      this.#mediaQuery.addEventListener('change', this.#onMediaChange);
+    }
+    this.#resolvedView = this.#mediaQuery.matches ? 'full-screen' : 'docked';
+  }
+
+  #onMediaChange = (): void => {
+    const previous = this.#resolvedView;
+    this.#syncMediaQuery();
+    if (previous !== this.#resolvedView) this.#syncView();
+  };
+
+  #syncView(): void {
+    const shouldShow = this.isConnected && this.#resolvedView === 'full-screen' && this.open;
+    if (shouldShow && !this.#dialog.open) {
+      this.#viewHeader.append(this.#bar);
+      this.#dialog.append(this.#listbox);
+      this.#surface.showModal();
+      this.#input.focus();
+      this.dispatchEvent(new Event('toggle'));
+    } else if (!shouldShow && this.#dialog.open) {
+      this.#surface.close();
+      this.#restoreView();
+      queueMicrotask(() => this.#input.focus());
+    } else if (!shouldShow) {
+      this.#restoreView();
+    }
+  }
+
+  #restoreView(): void {
+    if (this.#bar.parentNode !== this.renderRoot)
+      this.renderRoot.insertBefore(this.#bar, this.#dialog);
+    if (this.#listbox.parentNode !== this.renderRoot)
+      this.renderRoot.insertBefore(this.#listbox, this.#dialog);
+  }
+
+  #onViewClosed(): void {
+    this.#restoreView();
+    if (this.open) this.open = false;
+    this.#input.focus();
+    this.dispatchEvent(new Event('toggle'));
+  }
+
+  #closeView(): void {
+    if (!this.#dialog.open) return;
+    this.open = false;
+    this.#restoreView();
+    this.#input.focus();
   }
 
   #option(suggestion: KpziSearchSuggestion, index: number): KpziComboboxOption {
@@ -239,6 +360,25 @@ export class KpziSearch extends KpziElement({
   #onInput = (): void => {
     this.value = this.#input.value;
     if (!this.value) this.#combobox.setOpen(false);
+    if (this.#resolvedView === 'full-screen' && !this.#dialog.open && !this.disabled)
+      this.open = true;
+  };
+
+  #onKeydown = (event: KeyboardEvent): void => {
+    if (event.key === 'Enter' && this.#resolvedView === 'full-screen' && !this.#dialog.open) {
+      event.preventDefault();
+      if (!this.disabled) this.open = true;
+    }
+  };
+
+  #onBarClick = (event: MouseEvent): void => {
+    if (this.#dialog.open || this.#resolvedView !== 'full-screen' || this.disabled) return;
+    if (event.composedPath().includes(this.#clear)) return;
+    this.open = true;
+  };
+
+  #onBack = (): void => {
+    this.#closeView();
   };
 
   #onBlur = (): void => {
@@ -265,6 +405,7 @@ export class KpziSearch extends KpziElement({
 
   #choose(option: KpziComboboxOption): void {
     this.value = option.value;
+    if (this.#dialog.open) this.#closeView();
     this.dispatchEvent(
       new CustomEvent('change', {
         bubbles: true,

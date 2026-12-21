@@ -168,6 +168,109 @@
   background: transparent;
 }
 
+/* Full-screen search view. The native dialog supplies the shared modal surface, inert page and
+ * scroll lock; these rules only describe Search's header and content. */
+.kpzi-search__view {
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--kpzi-search-background);
+  color: var(--kpzi-search-text);
+  font: var(--kpzi-search-input);
+}
+
+.kpzi-search__view::backdrop {
+  background: var(--kpzi-color-scrim);
+}
+
+.kpzi-search__view-header {
+  display: flex;
+  align-items: center;
+  min-block-size: 72px;
+  box-sizing: border-box;
+  padding-inline: var(--kpzi-search-padding-inline);
+  gap: var(--kpzi-search-gap);
+  border-block-end: var(--kpzi-search-border-width) solid var(--kpzi-search-border);
+}
+
+.kpzi-search__view-header .kpzi-search {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  border: 0;
+  border-radius: 0;
+  padding-inline: 0;
+  background: transparent;
+}
+
+.kpzi-search__back {
+  flex: 0 0 auto;
+  min-block-size: var(--kpzi-search-control-size);
+  min-inline-size: var(--kpzi-search-control-size);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--kpzi-radius-pill);
+  padding: 0;
+  background: transparent;
+  color: var(--kpzi-search-icon);
+  font: inherit;
+  cursor: pointer;
+}
+
+.kpzi-search__back:hover {
+  background: color-mix(
+    in sRGB,
+    var(--kpzi-search-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
+.kpzi-search__back:focus-visible {
+  outline: var(--kpzi-search-focus-ring-width) solid var(--kpzi-search-focus-ring-color);
+  outline-offset: var(--kpzi-search-focus-ring-offset);
+}
+
+.kpzi-search__results {
+  display: block;
+  min-block-size: 0;
+  padding-block: var(--kpzi-search-suggestion-padding-block);
+}
+
+.kpzi-search__view > .kpzi-search__suggestions {
+  position: static;
+  inline-size: auto !important;
+  margin: 0;
+  border: 0;
+  border-block-end: var(--kpzi-search-border-width) solid var(--kpzi-search-border);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kpzi-search__view {
+    animation: kpzi-search-view-in var(--kpzi-motion-duration-slow)
+      var(--kpzi-motion-easing-emphasized-enter);
+  }
+}
+
+@keyframes kpzi-search-view-in {
+  from {
+    opacity: 0;
+    transform: translateY(-1rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (forced-colors: active) {
   .kpzi-search,
   .kpzi-search__suggestions {
