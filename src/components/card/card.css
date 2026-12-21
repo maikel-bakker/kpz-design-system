@@ -1,0 +1,145 @@
+/* KPZI Card HTML/CSS layer. The same classes work on a native <article> without JavaScript. */
+
+.kpzi-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto auto auto;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  overflow: hidden;
+  margin: 0;
+  border: var(--kpzi-card-border-width) solid var(--kpzi-card-border);
+  border-radius: var(--kpzi-card-radius);
+  background: var(--kpzi-card-background);
+  color: var(--kpzi-card-text);
+  font: var(--kpzi-card-body);
+  isolation: isolate;
+}
+
+.kpzi-card--elevated {
+  border-color: transparent;
+  box-shadow: var(--kpzi-card-elevation);
+}
+
+.kpzi-card--filled {
+  border-color: transparent;
+  background: var(--kpzi-card-background-filled);
+}
+
+.kpzi-card__media {
+  grid-row: 1;
+  min-inline-size: 0;
+  margin: calc(var(--kpzi-card-padding) * -1);
+  margin-block-end: 0;
+  overflow: hidden;
+}
+
+.kpzi-card__media > img,
+.kpzi-card__media > video,
+.kpzi-card__media > svg {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: auto;
+  object-fit: cover;
+}
+
+.kpzi-card__header,
+.kpzi-card__body,
+.kpzi-card__actions {
+  min-inline-size: 0;
+  padding-inline: var(--kpzi-card-padding);
+}
+
+.kpzi-card__header {
+  grid-row: 2;
+  display: grid;
+  gap: var(--kpzi-card-gap);
+  padding-block-start: var(--kpzi-card-padding);
+}
+
+.kpzi-card__headline {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: inherit;
+  font: var(--kpzi-card-headline);
+  overflow-wrap: anywhere;
+}
+
+.kpzi-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.kpzi-card--interactive .kpzi-card__link::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+
+.kpzi-card__link:focus-visible {
+  outline: none;
+}
+
+.kpzi-card--interactive:has(.kpzi-card__link:focus-visible) {
+  outline: var(--kpzi-card-focus-ring-width) solid var(--kpzi-card-focus-ring-color);
+  outline-offset: var(--kpzi-card-focus-ring-offset);
+}
+
+.kpzi-card__subhead {
+  color: var(--kpzi-card-subhead);
+  font: var(--kpzi-card-body);
+  overflow-wrap: anywhere;
+}
+
+.kpzi-card__body {
+  grid-row: 3;
+  padding-block: var(--kpzi-card-padding);
+  overflow-wrap: anywhere;
+}
+
+.kpzi-card__actions {
+  position: relative;
+  z-index: 2;
+  grid-row: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--kpzi-card-gap);
+  padding-block: 0 var(--kpzi-card-padding);
+}
+
+.kpzi-card__actions:empty {
+  display: none;
+}
+
+.kpzi-card--interactive:not([aria-disabled='true']):hover {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-card-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    var(--kpzi-card-background)
+  );
+}
+
+.kpzi-card--elevated:not([aria-disabled='true']):hover {
+  box-shadow: var(--kpzi-card-elevation-hover);
+}
+
+.kpzi-card--interactive[aria-disabled='true'] {
+  cursor: default;
+}
+
+@media (forced-colors: active) {
+  .kpzi-card--elevated {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+
+  .kpzi-card--interactive:has(.kpzi-card__link:focus-visible) {
+    outline-color: Highlight;
+  }
+}

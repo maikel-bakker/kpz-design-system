@@ -166,6 +166,14 @@
       "types": "./dist/types/components/popover/react.d.ts",
       "default": "./dist/popover-react.js"
     },
+    "./card": {
+      "types": "./dist/types/components/card/index.d.ts",
+      "default": "./dist/card.js"
+    },
+    "./card/react": {
+      "types": "./dist/types/components/card/react.d.ts",
+      "default": "./dist/card-react.js"
+    },
     "./menu": {
       "types": "./dist/types/components/menu/index.d.ts",
       "default": "./dist/menu.js"
@@ -224,6 +232,8 @@
     "./dist/tooltip-react.js",
     "./dist/popover.js",
     "./dist/popover-react.js",
+    "./dist/card.js",
+    "./dist/card-react.js",
     "./dist/menu.js",
     "./dist/menu-react.js"
   ],

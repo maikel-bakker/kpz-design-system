@@ -65,6 +65,8 @@ export default defineConfig({
         'popover-react': 'src/components/popover/react.tsx',
         tooltip: 'src/components/tooltip/index.ts',
         'tooltip-react': 'src/components/tooltip/react.tsx',
+        card: 'src/components/card/index.ts',
+        'card-react': 'src/components/card/react.tsx',
         ...iconEntries,
       },
     },

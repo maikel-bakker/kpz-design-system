@@ -1,0 +1,80 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as CardStories from './KpziCard.stories';
+
+<Meta title="Components/Card/Accessibility" />
+
+# Card accessibility
+
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-20, automated interaction and axe coverage in light, dark and RTL stories.
+
+Card is content, not a composite widget. An interactive card contains one real headline link with a concise name; secondary actions are separate light-DOM controls and are never nested inside the link.
+
+## Summary
+
+- **Role:** `article` for the Web Component's inner surface; the plain layer follows the native element chosen by the consumer.
+- **Name:** interactive cards use the visible `headline` slot as the link name.
+- **States:** `outlined`, `elevated`, `filled`, and disabled navigation.
+- **Announcements:** none; navigation is native link behaviour.
+
+## Keyboard
+
+| Key | Result | Evidence |
+|---|---|---|
+| Tab | Focus moves to the headline link, then any independent action. | <a href="./?path=/story/components-card-interaction-tests--interactive-light" target="_top">Interactive</a> |
+| Enter | Activates the headline link. | <a href="./?path=/story/components-card-interaction-tests--interactive-light" target="_top">Interactive</a> |
+| Shift+Tab | Moves through targets in DOM order. | Manual check in the story. |
+
+## Screen readers
+
+| Situation | Exposed as | Evidence |
+|---|---|---|
+| Static card | Article content, with no invented widget role. | axe on every Card story. |
+| Interactive card | One link named by the headline, not by all body text. | <a href="./?path=/story/components-card-interaction-tests--interactive-light" target="_top">Interactive</a> |
+| Secondary action | Its own native control and name. | <a href="./?path=/story/components-card-interaction-tests--secondary-action-light" target="_top">Secondary action</a> |
+
+## Focus
+
+The link receives focus. `:has(.kpzi-card__link:focus-visible)` draws the ring around the complete card, including in RTL. Secondary actions retain their own control focus rings.
+
+## Motion, display modes and text
+
+The component uses logical layout properties and semantic tokens. Forced colours replace elevated shadows with a visible `CanvasText` border and use `Highlight` for focus. Text wraps at narrow widths; there is no fixed card height. No component animation is required.
+
+## WCAG 2.2 mapping
+
+| Criterion | Level | Owner | How it is met | Evidence |
+|---|---|---|---|---|
+| 1.3.1 Info and Relationships | A | Shared | Native article, heading, paragraphs and link structure are preserved. | axe; manual structure check |
+| 1.4.11 Non-text Contrast | AA | Component | Outlined boundary and forced-colours border identify the card; the focus ring is distinct. | Contrast record; axe focus-visible stories |
+| 2.4.3 Focus Order | A | Shared | Headline link precedes independent actions in DOM order. | Manual keyboard check |
+| 2.4.7 Focus Visible | AA | Component | Focus on the primary link produces a ring around the surface. | [Interaction story](./?path=/story/components-card-interaction-tests--interactive-light) |
+| 2.5.8 Target Size (Minimum) | AA | Shared | The card's primary hit area covers the surface; consumers must size secondary controls correctly. | Manual layout check |
+| 4.1.2 Name, Role, Value | A | Shared | Native link naming comes from the visible headline and secondary controls remain separate. | axe; interaction story |
+
+## Contrast record
+
+The outlined border uses the semantic `border` token and is intended to remain a visible boundary in both themes. The focus ring uses `focus.ring-color` and the elevated forced-colours border uses `CanvasText`; verify the current token ratios in the foundations contrast record after token changes. The filled surface uses `surface-raised` with `text`; body and subhead text inherit the system's semantic contrast pairs.
+
+## Your responsibilities
+
+- Provide a short, visible `headline` for interactive cards.
+- Use a real `href` and meaningful destination.
+- Keep secondary actions in `actions`, outside the primary link, and give every control its own accessible name.
+- In plain HTML, implement disabled navigation yourself; CSS cannot disable a native link.
+- Re-check contrast if overriding component tokens or parts.
+
+## Testing record
+
+| Check | Scope | Status |
+|---|---|---|
+| Interaction tests | Rendering, variants, link name, focus ring, independent actions, disabled state, themes and RTL. | Run on every pull request. |
+| axe | Every Card story and interaction story in light and dark. | Run on every pull request; no exceptions. |
+| Forced colours | Elevated boundary and focus ring. | Browser emulation in CI; Windows manual follow-up remains. |
+| Screen readers | VoiceOver/Safari and NVDA/Firefox. | Manual pass required before merge. |
+
+## Known gaps
+
+- Screen-reader and speech-input manual passes are not available in this automated environment.
+- The shared decision is resolved by the Card PR and is linked from [#147](https://github.com/maikel-bakker/kpz-design-system/issues/147).
+
+<Canvas of={CardStories.Themes} />

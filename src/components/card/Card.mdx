@@ -1,0 +1,109 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as CardStories from './KpziCard.stories';
+
+<Meta of={CardStories} />
+
+# Card
+
+**Status:** Ready for review. Card groups content about one subject: a product, article preview or dashboard tile. It ships as standalone `.kpzi-card` HTML/CSS, `<kpzi-card>`, and a thin `KpziCard` React adapter.
+
+<Canvas of={CardStories.Playground} />
+
+<Controls of={CardStories.Playground} />
+
+## When to use
+
+Use a card for a self-contained subject with an optional media block, headline, supporting text, body and actions. Use `outlined` by default; use `elevated` only when the card needs to lift above surrounding content, and `filled` for a tonal grouping.
+
+## When not to use
+
+Do not use cards for page layout sections, a single piece of text, or uniform rows. Use the layout grid, plain content, or List instead.
+
+## Anatomy and variants
+
+The anatomy is `media`, `headline`, `subhead`, body, and `actions`. Media is full-bleed at the block start. Actions are independent targets aligned to the inline end. `outlined` is the default flat container, `elevated` uses elevation level 1 and a forced-colours border, and `filled` uses `surface-raised`.
+
+<Canvas of={CardStories.Variants} />
+
+## Whole-surface target decision (#147)
+
+KPZI uses the **stretched primary target** pattern for interactive cards. The headline is a real link whose pseudo-element covers the card. Its accessible name remains the headline, text selection is predictable for the link, and secondary actions stay separate above the stretched target. A card with multiple actions never nests a button inside that link. This decision is shared with List and closes [#147](https://github.com/maikel-bakker/kpz-design-system/issues/147).
+
+<Canvas of={CardStories.Interactive} />
+
+## Content and responsive behaviour
+
+Keep the headline short enough to identify the subject. Supporting text may wrap; card content grows with its container and never depends on a fixed height. Use container layouts around cards rather than putting responsive breakpoints in the component.
+
+<Canvas of={CardStories.LongContent} />
+
+## Accessibility
+
+Non-interactive cards expose only their content. An interactive card exposes one short link named by its headline; the card focus ring appears around the whole surface. Provide meaningful visible headline text, keep secondary actions independent, and do not rely on the card's colour alone. The [Card accessibility](?path=/docs/components-card-accessibility--docs) page contains the WCAG 2.2 evidence and contrast record for both themes.
+
+## HTML/CSS usage
+
+<Canvas of={CardStories.HtmlCss} />
+
+```html
+<article class="kpzi-card kpzi-card--interactive">
+  <h3 class="kpzi-card__headline"><a class="kpzi-card__link" href="/report">Weekly report</a></h3>
+  <p class="kpzi-card__subhead">Updated two hours ago</p>
+  <p class="kpzi-card__body">Revenue is up 12%.</p>
+</article>
+```
+
+The plain layer owns link semantics, disabled handling, and the accessible headline. Do not nest interactive controls inside `.kpzi-card__link`; place secondary actions in `.kpzi-card__actions`.
+
+## Web Component usage
+
+```js
+import '@kpzi/design-system/card';
+```
+
+```html
+<kpzi-card variant="elevated" href="/report">
+  <span slot="headline">Weekly report</span>
+  <span slot="subhead">Updated two hours ago</span>
+  Revenue is up 12%.
+  <span slot="actions"><button type="button">Share</button></span>
+</kpzi-card>
+```
+
+## React usage
+
+```jsx
+import { KpziCard } from '@kpzi/design-system/card/react';
+
+<KpziCard variant="filled" href="/report">
+  <span slot="headline">Weekly report</span>
+  Revenue is up 12%.
+</KpziCard>;
+```
+
+## API
+
+| Prop / attribute | Type | Default | Description |
+|---|---|---|---|
+| `variant` | `outlined \| elevated \| filled` | `outlined` | Visual treatment. |
+| `href` | `string` | empty | Makes the headline a primary link. |
+| `disabled` | `boolean` | `false` | Removes navigation and marks the link unavailable. |
+
+Slots: `media`, `headline`, `subhead`, default body, and `actions`. Parts: `card` and `link`.
+
+## Light, dark and RTL
+
+<Canvas of={CardStories.Themes} />
+
+<Canvas of={CardStories.Direction} />
+
+Card colours come from semantic tokens in both themes. Logical properties make the layout flip in RTL without direction-specific component CSS.
+
+## Related
+
+- List will use the same stretched-primary-target decision for whole-row links when it is implemented.
+- [Button](?path=/docs/components-button--button) supplies card actions.
+
+## Resolved decisions
+
+- 2026-12-20: Whole-surface click targets use the stretched primary headline link pattern; secondary actions remain separate. See [#147](https://github.com/maikel-bakker/kpz-design-system/issues/147).
