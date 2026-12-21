@@ -131,6 +131,14 @@
       "types": "./dist/types/components/chip/react.d.ts",
       "default": "./dist/chip-react.js"
     },
+    "./badge": {
+      "types": "./dist/types/components/badge/index.d.ts",
+      "default": "./dist/badge.js"
+    },
+    "./badge/react": {
+      "types": "./dist/types/components/badge/react.d.ts",
+      "default": "./dist/badge-react.js"
+    },
     "./icons/*.svg": "./dist/icons/*.svg",
     "./icons/*": {
       "types": "./dist/types/icons/*.d.ts",
@@ -165,6 +173,14 @@
     "./popover/react": {
       "types": "./dist/types/components/popover/react.d.ts",
       "default": "./dist/popover-react.js"
+    },
+    "./card": {
+      "types": "./dist/types/components/card/index.d.ts",
+      "default": "./dist/card.js"
+    },
+    "./card/react": {
+      "types": "./dist/types/components/card/react.d.ts",
+      "default": "./dist/card-react.js"
     },
     "./menu": {
       "types": "./dist/types/components/menu/index.d.ts",
@@ -234,12 +250,16 @@
     "./dist/tabs-react.js",
     "./dist/chip.js",
     "./dist/chip-react.js",
+    "./dist/badge.js",
+    "./dist/badge-react.js",
     "./dist/snackbar.js",
     "./dist/snackbar-react.js",
     "./dist/tooltip.js",
     "./dist/tooltip-react.js",
     "./dist/popover.js",
     "./dist/popover-react.js",
+    "./dist/card.js",
+    "./dist/card-react.js",
     "./dist/menu.js",
     "./dist/menu-react.js",
     "./dist/list.js",

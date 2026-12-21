@@ -503,6 +503,27 @@
     --kpzi-chip-transition-easing: var(--kpzi-motion-easing-standard);
     --kpzi-chip-set-gap: var(--kpzi-space-2);
 
+    /* Card. Component tokens alias semantic tokens only. */
+    --kpzi-card-padding: var(--kpzi-space-4);
+    --kpzi-card-gap: var(--kpzi-space-3);
+    --kpzi-card-radius: var(--kpzi-radius-md);
+    --kpzi-card-border-width: var(--kpzi-border-width-thin);
+    --kpzi-card-border: var(--kpzi-color-border);
+    --kpzi-card-background: var(--kpzi-color-surface);
+    --kpzi-card-background-filled: var(--kpzi-color-surface-raised);
+    --kpzi-card-text: var(--kpzi-color-text);
+    --kpzi-card-subhead: var(--kpzi-color-text-muted);
+    --kpzi-card-headline: var(--kpzi-type-title);
+    --kpzi-card-body: var(--kpzi-type-body);
+    --kpzi-card-elevation: var(--kpzi-elevation-1);
+    --kpzi-card-elevation-hover: var(--kpzi-elevation-2);
+    --kpzi-card-focus-ring-color: var(--kpzi-focus-ring-color);
+    --kpzi-card-focus-ring-width: var(--kpzi-focus-ring-width);
+    --kpzi-card-focus-ring-offset: var(--kpzi-focus-ring-offset);
+    --kpzi-card-state-layer: var(--kpzi-color-text);
+    --kpzi-card-transition-duration: var(--kpzi-motion-duration-fast);
+    --kpzi-card-transition-easing: var(--kpzi-motion-easing-standard);
+
     /* Button. Component tokens alias semantic tokens only. */
     --kpzi-button-gap: var(--kpzi-space-2);
     --kpzi-button-radius: var(--kpzi-radius-pill);
@@ -980,6 +1001,18 @@
     --kpzi-menu-transition-easing: var(--kpzi-motion-easing-standard);
     --kpzi-menu-min-inline-size: var(--kpzi-overlay-width-xs);
     --kpzi-menu-max-inline-size: var(--kpzi-overlay-width-md);
+
+    /* Badge. Component tokens alias semantic tokens only. */
+    --kpzi-badge-dot-size: 6px;
+    --kpzi-badge-min-height: 16px;
+    --kpzi-badge-padding-inline: var(--kpzi-space-2);
+    --kpzi-badge-radius: var(--kpzi-radius-pill);
+    --kpzi-badge-label: var(--kpzi-type-label-sm);
+    --kpzi-badge-background: var(--kpzi-color-danger);
+    --kpzi-badge-text: var(--kpzi-color-on-danger);
+    --kpzi-badge-offset: 6px;
+    --kpzi-badge-overlap: 12px;
+    --kpzi-badge-dot-offset: 2px;
 
     /* grid: the current window size class's values. */
     --kpzi-grid-columns: var(--kpzi-grid-compact-columns);
