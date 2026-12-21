@@ -1,0 +1,35 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Components/Date picker/Accessibility" />
+
+# Date picker accessibility
+
+**Target:** WCAG 2.2 AA. **Review:** implementation review, light/dark Storybook stories and RTL interaction coverage.
+
+The field has a visible label and the calendar is a named dialog with a `grid` of full-date day buttons. Selected, current and unavailable dates are exposed with ARIA states. The modal variant uses the shared `kpzi-dialog` focus and inertness behavior; the docked variant returns focus to the calendar button when closed.
+
+## Keyboard
+
+| Key | Result | Evidence |
+|---|---|---|
+| Alt+Down / calendar button | Opens the calendar and focuses the selected day | Interaction story |
+| Arrow keys | Moves one day or week; horizontal movement flips in RTL | RTL interaction story |
+| Home / End | Moves to week start/end | Component contract |
+| PageUp / PageDown | Changes month; Shift changes year | Component contract |
+| Enter / Space | Selects the focused available day | Component contract |
+| Escape | Cancels and returns focus | Component contract |
+
+## WCAG mapping
+
+| Criterion | Owner | Evidence |
+|---|---|---|
+| 1.3.1 Info and relationships | Component | Native label and grid roles |
+| 2.1.1 Keyboard | Component | Interaction story |
+| 2.4.7 Focus visible | Component | Focus styles and keyboard story |
+| 3.3.1 Error identification | Component | Validity and visible error |
+| 1.4.3 Contrast | Component | Semantic tokens and both-theme stories |
+
+## Known gaps
+
+- Speech-input and assistive-technology passes are manual follow-up work.
+- Gregorian-only calendars and date-range selection are out of scope; see #190 and #194.

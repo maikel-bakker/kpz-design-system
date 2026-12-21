@@ -32,3 +32,4 @@
 @import '../components/segmented-button/segmented-button.css' layer(kpzi.components);
 @import '../components/search/search.css' layer(kpzi.components);
 @import '../components/slider/slider.css' layer(kpzi.components);
+@import '../components/date-picker/date-picker.css' layer(kpzi.components);

@@ -301,5 +301,16 @@
     "path": "dist/segmented-button-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/date-picker",
+    "path": "dist/date-picker.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/date-picker/react",
+    "path": "dist/date-picker-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
   }
 ]

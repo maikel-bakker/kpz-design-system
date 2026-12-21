@@ -1,0 +1,53 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as DatePickerStories from './KpziDatePicker.stories';
+
+<Meta title="Components/Date picker" />
+
+# Date picker
+
+The date picker accepts and submits a time-zone-free ISO `yyyy-mm-dd` value, while displaying a locale-formatted date. It provides a docked calendar by default and a modal dialog with Cancel and OK for compact contexts.
+
+## When to use
+
+Use it when users benefit from choosing a nearby date. For distant dates such as date of birth, prefer a text field with the visible format hint.
+
+## Anatomy and variants
+
+The field contains a visible label, text input, calendar button and helper/error text. The calendar is a 48px-target Gregorian grid with month navigation; `modal` switches from the anchored popover to a modal dialog.
+
+## Behaviour
+
+Typing accepts ISO and numeric locale-style dates. Blur validates the value and min/max bounds. In the grid, Left/Right move by one day, Up/Down by one week, Home/End by week, PageUp/PageDown by month, and Shift+PageUp/PageDown by year. Left/Right reverse in RTL. Enter/Space chooses; Escape cancels.
+
+## HTML/CSS usage
+
+```html
+<label class="kpzi-date-picker"><span class="kpzi-date-picker__label-text">Delivery date</span><div class="kpzi-date-picker__control"><input class="kpzi-date-picker__input" type="date" name="delivery"></div></label>
+```
+
+<Canvas of={DatePickerStories.HtmlCss} />
+
+## Web Component and React
+
+```html
+<kpzi-date-picker label="Delivery date" name="delivery" value="2026-12-21"></kpzi-date-picker>
+```
+
+```jsx
+import { KpziDatePicker } from '@kpzi/design-system/date-picker/react';
+<KpziDatePicker label="Delivery date" value="2026-12-21" />
+```
+
+## API
+
+`label`, `value`, `name`, `min`, `max`, `locale`, `helper`, and `error` are strings. `required`, `disabled`, `modal`, and `disable-weekends` are booleans. The component is form-associated and dispatches `input`, `change`, and `toggle` events. Values are submitted as ISO dates. Gregorian calendars and plain dates are intentional limitations; non-Gregorian calendars, times and ranges are follow-ups.
+
+## Accessibility and themes
+
+The field has a visible accessible label. The calendar exposes dialog and grid semantics, full-date day names, selected/current/disabled states, keyboard navigation and focus return. Both light/dark themes and RTL are covered in Storybook; see [the accessibility record](?path=/docs/components-date-picker-accessibility--docs).
+
+<Canvas of={DatePickerStories.Themes} />
+
+## Decision record
+
+Date values are ISO strings, formatting uses `Intl.DateTimeFormat` with `locale` or the nearest `lang`, week starts use `Intl.Locale.weekInfo` with Monday fallback, parsing accepts ISO or numeric locale-style dates, and there are no time zones or non-Gregorian calendars. Settled in [#190](https://github.com/maikel-bakker/kpz-design-system/issues/190).

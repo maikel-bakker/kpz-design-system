@@ -81,6 +81,8 @@ export default defineConfig({
         'segmented-button-react': 'src/components/segmented-button/react.tsx',
         search: 'src/components/search/index.ts',
         'search-react': 'src/components/search/react.tsx',
+        'date-picker': 'src/components/date-picker/index.ts',
+        'date-picker-react': 'src/components/date-picker/react.tsx',
         ...iconEntries,
       },
     },
