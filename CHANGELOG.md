@@ -2,6 +2,16 @@
 
 All notable changes to the Karpouzi (KPZI) design system are recorded here. The project uses semantic versioning; before 1.0, a breaking change bumps the minor version. From 0.1.0 on, [release-please](https://github.com/googleapis/release-please) writes each entry from the Conventional Commits merged to `main` (see "Releases" in `AGENTS.md`). Do not edit entries by hand; put migration steps in the commit's `BREAKING CHANGE:` footer. The 0.1.0 entry below was written by hand.
 
+## [0.10.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.9.0...v0.10.0) (2026-12-21)
+
+
+### Features
+
+* **date-picker:** add docked and modal date picker ([#235](https://github.com/maikel-bakker/kpz-design-system/issues/235)) ([5b9f3d6](https://github.com/maikel-bakker/kpz-design-system/commit/5b9f3d66dbf2c90409e50d6b15708256898ee2a1))
+* **navigation-drawer:** add standard navigation drawer ([#234](https://github.com/maikel-bakker/kpz-design-system/issues/234)) ([bf23c80](https://github.com/maikel-bakker/kpz-design-system/commit/bf23c808c5371b16659d297300c20737df4ddac2))
+* **sheet:** add modal and standard sheets ([#233](https://github.com/maikel-bakker/kpz-design-system/issues/233)) ([8118404](https://github.com/maikel-bakker/kpz-design-system/commit/8118404e9666d9f3eeaa5957772a33e74e91ae43))
+* **top-app-bar:** add small and centered app bars ([#232](https://github.com/maikel-bakker/kpz-design-system/issues/232)) ([4655abf](https://github.com/maikel-bakker/kpz-design-system/commit/4655abf97c987cd002bb2d47c9971d6af907b0a4))
+
 ## [0.9.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.8.0...v0.9.0) (2026-12-21)
 
 
