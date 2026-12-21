@@ -10,7 +10,9 @@ type Story = StoryObj;
 const openAndClose: Story = {
   render: () => (
     <>
-      <button id="open">Open sheet</button>
+      <button className="kpzi-button kpzi-button--tertiary" id="open">
+        Open sheet
+      </button>
       <kpzi-sheet headline="Share" label="Share" open={false}>
         <button>Copy link</button>
       </kpzi-sheet>

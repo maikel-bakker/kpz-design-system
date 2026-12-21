@@ -126,6 +126,7 @@ export class KpziDialog extends KpziElement({
     this.#actionsSlot = actionsSlot;
     this.#surface = new KpziModalSurfaceController(dialog, {
       lightDismiss: () => this.#lightDismiss,
+      escapeRoot: this,
       focusInitial: () => {
         this.#syncScrollable();
         this.#focusInitial();
@@ -133,6 +134,7 @@ export class KpziDialog extends KpziElement({
       onCancel: (event) => {
         const forwarded = new Event('cancel', { cancelable: true });
         if (!this.dispatchEvent(forwarded)) event.preventDefault();
+        else this.open = false;
       },
       onClose: () => {
         if (!this.isConnected || this.#dialog.open) return;

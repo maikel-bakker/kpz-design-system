@@ -47,6 +47,7 @@ export class KpziSheet extends KpziElement({
       onCancel: (event) => {
         const forwarded = new Event('close-request', { cancelable: true });
         if (!this.dispatchEvent(forwarded)) event.preventDefault();
+        else this.open = false;
       },
       onClose: () => {
         this.open = false;

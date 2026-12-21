@@ -1,5 +1,6 @@
 export interface KpziModalSurfaceOptions {
   lightDismiss?: () => boolean;
+  escapeRoot?: ParentNode;
   focusInitial?: () => void;
   onCancel?: (event: Event) => void;
   onClose?: () => void;
@@ -16,6 +17,15 @@ const setScrollLock = (locked: boolean): void => {
     document.documentElement.style.overflow = lockedOverflow;
     lockedOverflow = null;
   }
+};
+
+const hasOpenPopover = (root: ParentNode): boolean => {
+  for (const element of root.querySelectorAll('*')) {
+    if (element.matches(':popover-open') && element.getAttribute('popover') !== 'manual')
+      return true;
+    if (element.shadowRoot && hasOpenPopover(element.shadowRoot)) return true;
+  }
+  return false;
 };
 
 /** Shared native-dialog controller for modal surfaces (dialog, sheets and drawers). */
@@ -94,6 +104,16 @@ export class KpziModalSurfaceController {
 
   #onDocumentKeyDown = (event: KeyboardEvent): void => {
     if (event.key !== 'Escape' || event.defaultPrevented || openSurfaces.at(-1) !== this) return;
+    const path = event.composedPath();
+    const target = path[0];
+    if (target instanceof HTMLInputElement && target.type === 'search' && target.value !== '')
+      return;
+    if (hasOpenPopover(this.#options.escapeRoot ?? this.#dialog)) return;
+    if (
+      !path.includes(this.#dialog) &&
+      path.some((node) => node instanceof HTMLDialogElement && node.open)
+    )
+      return;
     event.preventDefault();
     this.requestClose();
   };
