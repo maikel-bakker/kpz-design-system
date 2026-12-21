@@ -1,0 +1,153 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { observeScroll } from './scroll';
+
+type FakeEntry = { isIntersecting: boolean };
+
+class FakeIntersectionObserver {
+  static instances: FakeIntersectionObserver[] = [];
+  readonly callback: (entries: FakeEntry[]) => void;
+  readonly options: IntersectionObserverInit;
+  readonly observed: Element[] = [];
+  disconnected = false;
+
+  constructor(callback: (entries: FakeEntry[]) => void, options: IntersectionObserverInit) {
+    this.callback = callback;
+    this.options = options;
+    FakeIntersectionObserver.instances.push(this);
+  }
+
+  observe(element: Element): void {
+    this.observed.push(element);
+  }
+
+  disconnect(): void {
+    this.disconnected = true;
+  }
+
+  emit(isIntersecting: boolean): void {
+    this.callback([{ isIntersecting }]);
+  }
+}
+
+afterEach(() => {
+  document.body.replaceChildren();
+  FakeIntersectionObserver.instances = [];
+  vi.unstubAllGlobals();
+});
+
+describe('observeScroll()', () => {
+  it('reports top and threshold state from sentinels without reading layout', () => {
+    vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
+    const target = document.createElement('div');
+    target.id = 'scroll-content';
+    document.body.append(target);
+    const changes: Array<{ scrolled: boolean; collapsed: boolean }> = [];
+
+    const dispose = observeScroll('scroll-content', {
+      threshold: 48,
+      onChange: (state) => changes.push(state),
+    });
+
+    expect(changes).toEqual([{ scrolled: false, collapsed: false }]);
+    expect(target.querySelectorAll('[data-kpzi-scroll-sentinel]')).toHaveLength(2);
+    expect(FakeIntersectionObserver.instances).toHaveLength(2);
+    expect(FakeIntersectionObserver.instances[1].options.rootMargin).toBe('48px 0px 0px 0px');
+
+    FakeIntersectionObserver.instances[0].emit(false);
+    expect(changes.at(-1)).toEqual({ scrolled: true, collapsed: false });
+    FakeIntersectionObserver.instances[1].emit(false);
+    expect(changes.at(-1)).toEqual({ scrolled: true, collapsed: true });
+    FakeIntersectionObserver.instances[0].emit(true);
+    FakeIntersectionObserver.instances[1].emit(true);
+    expect(changes.at(-1)).toEqual({ scrolled: false, collapsed: false });
+
+    dispose();
+  });
+
+  it('uses the document scrolling element when no target is supplied', () => {
+    vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
+    const scrollingElement = document.scrollingElement as HTMLElement;
+    const changes: Array<{ scrolled: boolean; collapsed: boolean }> = [];
+
+    const dispose = observeScroll(undefined, { onChange: (state) => changes.push(state) });
+
+    expect(FakeIntersectionObserver.instances[0].observed[0].parentElement).toBe(scrollingElement);
+    expect(changes[0]).toEqual({ scrolled: false, collapsed: false });
+    dispose();
+  });
+
+  it('warns once for a missing id and observes it if it is added later', async () => {
+    vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const dispose = observeScroll('late-content', { onChange: vi.fn() });
+
+    expect(warn).toHaveBeenCalledTimes(1);
+    const target = document.createElement('div');
+    target.id = 'late-content';
+    document.body.append(target);
+    await new Promise<void>((resolve) => queueMicrotask(resolve));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(target.querySelectorAll('[data-kpzi-scroll-sentinel]')).toHaveLength(2);
+    dispose();
+  });
+
+  it('resets state when a named target is removed and resumes when it returns', async () => {
+    vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
+    const target = document.createElement('div');
+    target.id = 'replaceable-content';
+    document.body.append(target);
+    const onChange = vi.fn();
+    const dispose = observeScroll('replaceable-content', { onChange });
+
+    FakeIntersectionObserver.instances[0].emit(false);
+    target.remove();
+    await new Promise<void>((resolve) => queueMicrotask(resolve));
+    expect(onChange).toHaveBeenLastCalledWith({ scrolled: false, collapsed: false });
+    expect(target.querySelectorAll('[data-kpzi-scroll-sentinel]')).toHaveLength(0);
+
+    const replacement = document.createElement('div');
+    replacement.id = 'replaceable-content';
+    document.body.append(replacement);
+    await new Promise<void>((resolve) => queueMicrotask(resolve));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(replacement.querySelectorAll('[data-kpzi-scroll-sentinel]')).toHaveLength(2);
+    dispose();
+  });
+
+  it('disposes observers and sentinels, and ignores late observer callbacks', () => {
+    vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
+    const target = document.createElement('div');
+    document.body.append(target);
+    const onChange = vi.fn();
+    const dispose = observeScroll(target, { onChange });
+    const observer = FakeIntersectionObserver.instances[0];
+    const countBeforeDispose = onChange.mock.calls.length;
+
+    dispose();
+    dispose();
+    observer.emit(false);
+
+    expect(observer.disconnected).toBe(true);
+    expect(target.querySelectorAll('[data-kpzi-scroll-sentinel]')).toHaveLength(0);
+    expect(onChange).toHaveBeenCalledTimes(countBeforeDispose);
+  });
+
+  it('does not gate state changes on reduced motion', () => {
+    vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: true, media: '(prefers-reduced-motion: reduce)' })),
+    );
+    const target = document.createElement('div');
+    document.body.append(target);
+    const onChange = vi.fn();
+    const dispose = observeScroll(target, { onChange });
+
+    FakeIntersectionObserver.instances[0].emit(false);
+
+    expect(onChange).toHaveBeenLastCalledWith({ scrolled: true, collapsed: false });
+    dispose();
+  });
+});

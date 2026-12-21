@@ -179,6 +179,19 @@ Elevation is a shadow and a surface tone together ([#30](https://github.com/maik
 - Under `prefers-reduced-motion: reduce` every duration token resolves to 0ms at `:root`, enter and exit included. Components must use the duration tokens rather than literal durations so the override applies automatically.
 - Do not animate layout (size, position) for control state changes; transition colour, background and border only. Focus rings appear immediately. No ripple effect.
 
+## Scroll-driven chrome
+
+- Scroll-driven chrome uses the shared `observeScroll()` helper in `src/core/scroll.ts`. It reports
+  `scrolled` at the top edge and `collapsed` after a caller-provided threshold with
+  `IntersectionObserver` sentinels; it does not add scroll listeners, read layout in a scroll
+  handler, animate, or change page layout. A string target is resolved only in the caller's tree
+  scope and is re-resolved when that target is removed and added again.
+- KPZI ships collapsing app-bar and extended-FAB state signals, but does not ship hide-on-scroll for
+  app bars or navigation bars until a page-layout contract exists. Components keep focused chrome
+  visible and use the motion tokens for state transitions. Under reduced motion, the state still
+  changes immediately because all motion durations resolve to `0ms`. CSS scroll-driven animations
+  remain a progressive enhancement outside the core contract. [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208)
+
 ## Icons
 
 Full rules: Storybook Foundations/Icons (`src/foundations/Icons.mdx`); component: `src/components/icon/Icon.mdx`.
@@ -406,3 +419,4 @@ Each item is tracked in a GitHub issue labelled `decision`, where it is discusse
 - **2026-12-18: Right-to-left.** All source CSS uses logical properties and values, enforced by Stylelint (left/right properties and values and 4-value shorthands are rejected; width, height, top and bottom stay allowed). Storybook has a Direction toolbar, and every story is reviewed right-to-left. Interaction tests run right-to-left only for components whose behaviour depends on direction; icon mirroring is part of the icon system ([#3](https://github.com/maikel-bakker/kpz-design-system/issues/3)). Rules: "Right-to-left" in AGENTS.md. [#36](https://github.com/maikel-bakker/kpz-design-system/issues/36)
 - **2026-12-18: Token build pipeline.** `src/tokens/tokens.json` (moved from `.agents/design-system/`, converted to the DTCG `$`-keys) is the only source; `scripts/build-tokens.mjs` generates `src/styles/tokens.css`, and `npm run lint` fails on drift. A small script rather than Style Dictionary, because CSS is the only output and its `light-dark()` and typography rules need custom code either way; revisit if more outputs are needed. [#15](https://github.com/maikel-bakker/kpz-design-system/issues/15)
 - **2026-12-18: Motion scale.** Durations `fast` 100ms, `normal` 200ms, `moderate` 300ms and `slow` 400ms (t-shirt names kept, so existing tokens stay); Material 3's `standard`, `standard-enter`, `standard-exit`, `emphasized-enter` and `emphasized-exit` curves; reduced motion keeps every duration at 0ms rather than an opacity-only fade; `@starting-style` and `transition-behavior: allow-discrete` are allowed for enter and exit, degrading to an instant change. [#32](https://github.com/maikel-bakker/kpz-design-system/issues/32)
+- **2026-12-21: Scroll-driven chrome.** Collapsing app bars and extended FAB shrinking use shared `scrolled` and threshold-based `collapsed` signals from `observeScroll()`; hide-on-scroll for app bars and navigation bars waits for a page-layout contract. The helper uses `IntersectionObserver` sentinels, resolves ids within one tree scope, and reports state without animation or layout reads. Reduced motion keeps state changes but removes transitions through the motion tokens. [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208)
