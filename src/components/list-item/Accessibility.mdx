@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Components/List item/Accessibility" />
+
+# List item accessibility
+
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-20.
+
+The row is a `listitem` inside a `<kpzi-list>`. Its keyboard, screen reader, contrast and WCAG 2.2
+record is shared with the list: see [List accessibility](?path=/docs/components-list-accessibility--docs).
+
+## Summary
+
+- **Role:** `listitem` on the host, through `ElementInternals`.
+- **Name:** the row's target (link, button or label) is named by the headline alone. Leading and
+  trailing content is outside it.
+- **States:** `aria-disabled="true"` on a disabled row, with a native disabled button or no `href`.
+- **Control rows:** the slotted checkbox, radio or switch keeps its own role, name and checked state.
+
+## Evidence
+
+| Behaviour | Evidence |
+| --- | --- |
+| Native targets per kind; trailing action outside the target; hit testing | [kinds story](?path=/story/components-list-item-interaction-tests--kinds-light) |
+| A click anywhere on a control row toggles its control once | [control row story](?path=/story/components-list-item-interaction-tests--control-row-light) |
+| Disabled rows: no target, disabled colour | [disabled story](?path=/story/components-list-item-interaction-tests--disabled-light) |
+
+## Your responsibilities
+
+- Give a slotted control a name, normally the headline.
+- Give a trailing secondary action a name that includes the row, for example "More for Report".

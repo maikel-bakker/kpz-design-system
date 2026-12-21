@@ -1,0 +1,180 @@
+/*
+ * KPZI List item: HTML/CSS layer.
+ *
+ * Standalone, class-based styles for a native <li> in a .kpzi-list. No JavaScript needed:
+ *
+ *   <li class="kpzi-list-item">
+ *     <span class="kpzi-list-item__leading">…icon, avatar or image…</span>
+ *     <span class="kpzi-list-item__content">
+ *       <span class="kpzi-list-item__overline">Optional</span>
+ *       <a class="kpzi-list-item__action" href="/account">Account</a>
+ *       <span class="kpzi-list-item__supporting">Name, email and password</span>
+ *     </span>
+ *     <span class="kpzi-list-item__trailing">…text, icon or a secondary action…</span>
+ *   </li>
+ *
+ * The <kpzi-list-item> Web Component renders the same classes in its shadow root and adopts this
+ * exact stylesheet, so both look identical.
+ *
+ * Classes (BEM):
+ *   .kpzi-list-item               block: a row with optional leading, content and trailing parts
+ *   .kpzi-list-item--two-line     at least the two-line height
+ *   .kpzi-list-item--three-line   at least the three-line height, content aligned to the top
+ *   .kpzi-list-item__leading      icon, avatar, image, checkbox or radio before the content
+ *   .kpzi-list-item__content      overline, headline and supporting text
+ *   .kpzi-list-item__overline     small text above the headline
+ *   .kpzi-list-item__headline     the headline of a static row
+ *   .kpzi-list-item__action       the headline of an interactive row: a real <a href>, <button> or
+ *                                 <label for> (the row's checkbox, radio or switch)
+ *   .kpzi-list-item__supporting   supporting text below the headline
+ *   .kpzi-list-item__trailing     text, icon, switch, checkbox or a secondary icon button
+ *
+ * Whole-row target (#147, stretched link): the action's ::after covers the row, above the content,
+ * so a click anywhere on the row follows the link, presses the button or toggles the labelled
+ * control. The trailing part sits above it, so a secondary action there stays its own target. The
+ * row's accessible name is the action's text alone; never put a control inside the action.
+ *
+ * Disabled: aria-disabled='true' on the row, and the target's native state (no href, disabled).
+ */
+
+.kpzi-list-item {
+  position: relative;
+
+  /* Flex, not grid: the gap appears only between the parts that are there. */
+  display: flex;
+  box-sizing: border-box;
+  align-items: var(--kpzi-list-item-align, center);
+  min-block-size: var(--kpzi-list-item-lines, var(--kpzi-list-item-min-height));
+  margin: 0;
+  padding-block: var(--kpzi-list-item-padding-block);
+  padding-inline: var(--kpzi-list-item-padding-inline);
+  gap: var(--kpzi-list-item-gap);
+  color: var(--kpzi-list-item-headline-text);
+  font: var(--kpzi-list-item-headline);
+  list-style: none;
+}
+
+.kpzi-list-item--two-line {
+  --kpzi-list-item-lines: var(--kpzi-list-item-min-height-two-line);
+}
+
+.kpzi-list-item--three-line {
+  --kpzi-list-item-lines: var(--kpzi-list-item-min-height-three-line);
+  --kpzi-list-item-align: start;
+}
+
+.kpzi-list-item__leading,
+.kpzi-list-item__trailing {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: var(--kpzi-space-2);
+}
+
+.kpzi-list-item__content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  min-inline-size: 0;
+}
+
+/* Above the stretched action, so a secondary action here stays its own target. */
+.kpzi-list-item__trailing {
+  position: relative;
+  z-index: 2;
+  color: var(--kpzi-list-item-supporting-text);
+  font: var(--kpzi-list-item-supporting-label);
+}
+
+.kpzi-list-item__leading:empty,
+.kpzi-list-item__trailing:empty {
+  display: none;
+}
+
+.kpzi-list-item__overline,
+.kpzi-list-item__supporting {
+  color: var(--kpzi-list-item-supporting-text);
+  font: var(--kpzi-list-item-supporting-label);
+  overflow-wrap: anywhere;
+}
+
+.kpzi-list-item__headline,
+.kpzi-list-item__action {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.kpzi-list-item__action {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kpzi-list-item__action:focus {
+  outline: none;
+}
+
+/* The stretched target: covers the whole row and carries the state layer and the focus ring.
+   A disabled action has no ::after (below), so it shows no state layer. */
+.kpzi-list-item__action::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+
+.kpzi-list-item__action:hover::after {
+  background: color-mix(
+    in sRGB,
+    var(--kpzi-list-item-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
+.kpzi-list-item__action:active::after {
+  background: color-mix(
+    in sRGB,
+    var(--kpzi-list-item-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
+    transparent
+  );
+}
+
+.kpzi-list-item__action:focus-visible::after {
+  outline: var(--kpzi-list-item-focus-ring-width) solid var(--kpzi-list-item-focus-ring-color);
+  outline-offset: calc(var(--kpzi-list-item-focus-ring-width) * -1);
+}
+
+/*
+ * Disabled: aria-disabled='true' on the row, plus the native state of its target (a link without
+ * href, a disabled button, a disabled input). The dimmed row has no stretched target.
+ */
+.kpzi-list-item[aria-disabled='true'] {
+  color: var(--kpzi-list-item-disabled-text);
+}
+
+.kpzi-list-item[aria-disabled='true']
+  :is(.kpzi-list-item__supporting, .kpzi-list-item__overline, .kpzi-list-item__trailing) {
+  color: var(--kpzi-list-item-disabled-text);
+}
+
+.kpzi-list-item[aria-disabled='true'] .kpzi-list-item__action {
+  cursor: default;
+}
+
+.kpzi-list-item[aria-disabled='true'] .kpzi-list-item__action::after {
+  content: none;
+}
+
+@media (forced-colors: active) {
+  .kpzi-list-item__action:focus-visible::after {
+    outline-color: Highlight;
+  }
+}

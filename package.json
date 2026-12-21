@@ -189,6 +189,30 @@
     "./navigation/react": {
       "types": "./dist/types/components/navigation/react.d.ts",
       "default": "./dist/navigation-react.js"
+    },
+    "./card": {
+      "types": "./dist/types/components/card/index.d.ts",
+      "default": "./dist/card.js"
+    },
+    "./card/react": {
+      "types": "./dist/types/components/card/react.d.ts",
+      "default": "./dist/card-react.js"
+    },
+    "./list": {
+      "types": "./dist/types/components/list/index.d.ts",
+      "default": "./dist/list.js"
+    },
+    "./list/react": {
+      "types": "./dist/types/components/list/react.d.ts",
+      "default": "./dist/list-react.js"
+    },
+    "./list-item": {
+      "types": "./dist/types/components/list-item/index.d.ts",
+      "default": "./dist/list-item.js"
+    },
+    "./list-item/react": {
+      "types": "./dist/types/components/list-item/react.d.ts",
+      "default": "./dist/list-item-react.js"
     }
   },
   "module": "./dist/index.js",
@@ -245,7 +269,13 @@
     "./dist/menu.js",
     "./dist/menu-react.js",
     "./dist/navigation.js",
-    "./dist/navigation-react.js"
+    "./dist/navigation-react.js",
+    "./dist/card.js",
+    "./dist/card-react.js",
+    "./dist/list.js",
+    "./dist/list-react.js",
+    "./dist/list-item.js",
+    "./dist/list-item-react.js"
   ],
   "engines": {
     "node": ">=20"
