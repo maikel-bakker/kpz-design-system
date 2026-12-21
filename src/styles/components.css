@@ -29,4 +29,5 @@
 @import '../components/list/list.css' layer(kpzi.components);
 @import '../components/list-item/list-item.css' layer(kpzi.components);
 @import '../components/card/card.css' layer(kpzi.components);
+@import '../components/search/search.css' layer(kpzi.components);
 @import '../components/slider/slider.css' layer(kpzi.components);

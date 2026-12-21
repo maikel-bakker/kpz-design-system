@@ -1,0 +1,99 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Components/Search/Accessibility" />
+
+# Search accessibility
+
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-21; keyboard, name/role/state, announcements, themes, RTL and forced-colours implementation review.
+
+Search exposes a named `search` landmark and keeps focus in a native input while suggestions are navigated through `aria-activedescendant`. It uses manual selection so typing does not unexpectedly replace the query. The full interaction stories and axe checks run in light and dark themes.
+
+## Summary
+
+- **Role:** `search` landmark on the host; `combobox` input and `listbox` suggestions.
+- **Name:** `label` names both the landmark and the input (required: the component warns once without it). The listbox is named “&lt;label&gt; suggestions” (`suggestions-label`); the clear button “Clear search” (`clear-label`).
+- **States:** `aria-expanded`, `aria-controls`, `aria-activedescendant`, `aria-selected` on the active option, `aria-disabled` on unavailable suggestions, and the disabled input.
+- **Announcements:** one polite, atomic live region. Once results settle (300ms with no new results) it says the count (`count-text`, default “N suggestions”) or `no-results-text` (“No suggestions”); never the same message twice in a row, and it is cleared when the list closes.
+
+## Keyboard
+
+| Key | Result | Evidence |
+| --- | --- | --- |
+| Typing | Fires `input`; never commits a suggestion. Results the app supplies open the list; an empty result closes it. | [Async results](?path=/story/components-search-interaction-tests--async-results-light) |
+| Arrow Down / Up | Opens the list if it has results, then moves the active suggestion, skipping disabled ones; focus stays in the input. | [Keyboard](?path=/story/components-search-interaction-tests--keyboard-light) |
+| Enter | Commits the active suggestion (one `change`), or with none active fires `search` with the query. | [Keyboard](?path=/story/components-search-interaction-tests--keyboard-light) |
+| Escape | Closes the list without committing; on a closed list, clears the query. | [Escape](?path=/story/components-search-interaction-tests--escape-light) |
+| Tab | Closes the list without committing. | [Escape](?path=/story/components-search-interaction-tests--escape-light) |
+| Right-to-left | Suggestion navigation is vertical, so no key flips; the list lines up with the bar at its inline start. | [RTL](?path=/story/components-search-interaction-tests--rtl-light) |
+
+## Screen readers
+
+| Situation | Exposed as | Evidence |
+| --- | --- | --- |
+| Search entry | Named `search` landmark and `combobox`. | Axe on every story; manual name check. |
+| Open suggestions | `aria-expanded=true`, controlled `listbox`, active option id. | Interaction stories. |
+| Result count | One polite atomic live region, settled and de-duplicated, cleared on close. | [Async results](?path=/story/components-search-interaction-tests--async-results-light); combobox unit tests. Manual: screen reader timing. |
+| Unavailable suggestion | `aria-disabled="true"`; skipped by the arrows; can't be chosen. | Async results and keyboard stories; unit tests. |
+| Clear action | Named real button, “Clear search”. | [Click](?path=/story/components-search-interaction-tests--click-light) |
+
+## Focus
+
+The host delegates focus to the native input. Focus-visible styling is drawn around the whole bar, while the clear action has its own ring. Selecting a suggestion returns focus to the input; clearing also retains focus in the input.
+
+## Motion, display modes and text
+
+The component uses logical properties and remains usable in RTL. Forced colours replace the bar border with `CanvasText`, the active suggestion with `Highlight`/`HighlightText`, and disabled suggestions with `GrayText`. Text can wrap and grow the input; no content is conveyed by colour alone. The compact full-screen search view is out of scope.
+
+## WCAG 2.2 mapping
+
+| Criterion | Level | Owner | How it is met | Evidence |
+| --- | --- | --- | --- | --- |
+| 1.3.1 Info and relationships | A | Component | Native input, combobox/listbox roles and relationships. | Axe + interaction stories |
+| 1.4.3 Contrast (minimum) | AA | Component | Text, placeholder and suggestions at 7:1 or more in both themes (see the record below). | Contrast record |
+| 1.4.11 Non-text contrast | AA | Component | Icons 8.13:1 / 9.56:1; focus ring 6.28:1 / 10.91:1. | Contrast record |
+| 2.1.1 Keyboard | A | Component | Arrow, Enter, Escape, Tab and clear behavior. | Keyboard, escape and click stories |
+| 2.4.3 Focus order | A | Shared | Focus stays in the input; consumers must place Search in a logical page order. | Interaction stories + Manual |
+| 2.4.6 Headings and labels | AA | Component | `label` supplies the accessible name; placeholder is only a hint. | Axe + manual name check |
+| 3.2.2 On input | A | Component | Typing and arrowing never commit or navigate; only Enter or a click commits. | Keyboard story |
+| 4.1.2 Name, role, value | A | Component | States and active descendant are updated on the native input. | Axe + interaction stories |
+| 4.1.3 Status messages | AA | Component | The result count is announced in a polite live region without moving focus. | Async results story + unit tests |
+
+## Contrast record
+
+Measured from the semantic tokens, light / dark.
+
+| Pair | Light | Dark | Need |
+| --- | --- | --- | --- |
+| Query text on the bar | 14.85 | 12.57 | 4.5 |
+| Placeholder on the bar | 8.13 | 9.56 | 4.5 |
+| Search and clear icons on the bar | 8.13 | 9.56 | 3 |
+| Suggestion text on the list | 13.94 | 11.08 | 4.5 |
+| Active suggestion text on its highlight | 13.24 | 7.19 | 4.5 |
+| Focus ring on the canvas | 6.28 | 10.91 | 3 |
+| Bar border on the canvas | 1.66 | 1.99 | — |
+| Disabled text | 2.59 | 3.15 | exempt |
+
+The bar's border is decorative: the bar is identified by its search icon and label, which pass 3:1. Disabled controls are exempt from 1.4.3.
+
+## Your responsibilities
+
+- Provide a meaningful `label`; do not rely on a placeholder.
+- Supply suggestion labels that are unique and understandable without colour or matching emphasis.
+- Fetch and debounce suggestions in the application; Search dispatches `input` immediately and opens the list when you set `suggestions`.
+- Set `count-text`, `no-results-text`, `clear-label` and `suggestions-label` in the page's language.
+- The plain HTML/CSS layer requires the consumer to provide its own label and form action.
+
+## Testing record
+
+| Check | Scope | Status |
+| --- | --- | --- |
+| Interaction stories | Chromium, Firefox, WebKit; light/dark | Automated in CI |
+| Axe | All Search stories, both themes | Automated in CI |
+| RTL | Search interaction stories | Automated in CI |
+| Forced colours | Bar and selected option tokens | Manual review required per browser |
+| Screen reader | NVDA/VoiceOver announcement timing | Manual pass required |
+
+## Known gaps
+
+- Compact full-screen search is deferred ([#161](https://github.com/maikel-bakker/kpz-design-system/issues/161)).
+- Voice input and recent-search persistence are not part of this component.

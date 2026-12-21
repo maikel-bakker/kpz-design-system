@@ -24,3 +24,4 @@ export * from './components/navigation';
 export * from './components/list';
 export * from './components/list-item';
 export * from './components/card';
+export * from './components/search';
