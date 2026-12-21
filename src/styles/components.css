@@ -25,3 +25,4 @@
 @import '../components/popover/popover.css' layer(kpzi.components);
 @import '../components/tooltip/tooltip.css' layer(kpzi.components);
 @import '../components/card/card.css' layer(kpzi.components);
+@import '../components/badge/badge.css' layer(kpzi.components);

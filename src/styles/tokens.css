@@ -978,6 +978,18 @@
     --kpzi-menu-min-inline-size: var(--kpzi-overlay-width-xs);
     --kpzi-menu-max-inline-size: var(--kpzi-overlay-width-md);
 
+    /* Badge. Component tokens alias semantic tokens only. */
+    --kpzi-badge-dot-size: 6px;
+    --kpzi-badge-min-height: 16px;
+    --kpzi-badge-padding-inline: var(--kpzi-space-2);
+    --kpzi-badge-radius: var(--kpzi-radius-pill);
+    --kpzi-badge-label: var(--kpzi-type-label-sm);
+    --kpzi-badge-background: var(--kpzi-color-danger);
+    --kpzi-badge-text: var(--kpzi-color-on-danger);
+    --kpzi-badge-offset: 6px;
+    --kpzi-badge-overlap: 12px;
+    --kpzi-badge-dot-offset: 2px;
+
     /* grid: the current window size class's values. */
     --kpzi-grid-columns: var(--kpzi-grid-compact-columns);
     --kpzi-grid-margin: var(--kpzi-grid-compact-margin);

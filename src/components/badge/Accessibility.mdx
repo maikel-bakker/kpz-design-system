@@ -1,0 +1,93 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as BadgeStories from './KpziBadge.interactions.stories';
+
+<Meta title="Components/Badge/Accessibility" />
+
+# Badge accessibility
+
+**Target:** WCAG 2.2 level AA. **Last reviewed:** 2026-12-20, implementation review in Chromium,
+light/dark themes and LTR/RTL stories.
+
+Badge is non-interactive. The default dot or count is decorative and has `aria-hidden="true"`; a
+consumer puts the meaning in the anchor's accessible name. A `label` exposes a labelled Badge as a
+graphic for cases where the marker itself needs to be announced. Badge does not announce changing
+counts; use a page-owned live region for important updates.
+
+**How to read the evidence.** Interaction tests and axe checks run on every Badge story in light and
+dark themes. Rows marked **Manual** are checks for the accessibility review. Rows marked **Gap** say
+what is not yet evidenced.
+
+## Summary
+
+- **Role.** None when decorative; `img` when `label` is supplied.
+- **Name.** No name when decorative; `label` when exposed.
+- **States.** Dot, count, and capped count are visual output only.
+- **Announcements.** None from Badge; consumers announce meaningful changes.
+
+## Keyboard
+
+Badge has no keyboard behaviour or focus target. Its anchor remains responsible for keyboard
+interaction.
+
+## Screen readers
+
+| Situation | Exposed as | Evidence |
+| --- | --- | --- |
+| No `label` | Hidden decorative marker | [Dot and max](?path=/story/components-badge-interaction-tests--dot-and-max-light) |
+| `label` supplied | `img` named by `label` | [Labelled](?path=/story/components-badge-interaction-tests--labelled-light) |
+| Changing count | No automatic announcement | Manual: consumer live-region review |
+
+## Focus
+
+Badge never receives focus and draws no focus ring. The anchored button or navigation destination
+owns focus and its focus indicator.
+
+## Motion, display modes and text
+
+Badge has no motion. Its logical inline-end placement flips in RTL. Forced colours replace the fill
+with Canvas and add a CanvasText border so the dot remains visible. Tabular numbers and a short
+label support text resizing without changing the component's meaning.
+
+## WCAG 2.2 mapping
+
+| Criterion | Level | Owner | How it is met | Evidence |
+| --- | --- | --- | --- | --- |
+| 1.4.3 Contrast (Minimum) | AA | Component | `on-danger` on `danger` is the documented text pair. | Contrast record |
+| 1.4.11 Non-text Contrast | AA | Component | The marker boundary uses the danger fill and forced-colour border. | Manual forced-colours check |
+| 1.3.1 Info and Relationships | A | Shared | Consumer exposes the count in the anchor name or uses `label`. | Interaction stories; consumer responsibility |
+| 4.1.2 Name, Role, Value | A | Component | Decorative and labelled semantics are explicit. | Labelled interaction story; axe |
+
+## Contrast record
+
+| Pair | Light | Dark | Requirement |
+| --- | ---: | ---: | --- |
+| `on-danger` text on `danger` | 6.54:1 | 7.66:1 | 4.5:1 pass |
+| `danger` marker against `canvas` | 6.38:1 | 10.89:1 | 3:1 pass |
+| `danger` marker against `surface-raised` (navigation bar, app bar) | 5.69:1 | 9.54:1 | 3:1 pass |
+| Forced-colour border | CanvasText/Canvas | CanvasText/Canvas | Manual visible boundary |
+
+## Your responsibilities
+
+- Include the count in the anchor's accessible name, for example `Notifications, 3 new`.
+- Supply a localised `label` when the badge itself needs to be exposed.
+- Announce important count changes in a page-owned live region.
+- Re-check contrast if you override the `badge` CSS part or component tokens.
+- In plain HTML/CSS, provide `aria-hidden` and the accessible name yourself; CSS cannot provide
+  semantics.
+
+## Testing record
+
+| Check | Scope | Status |
+| --- | --- | --- |
+| Interaction tests | Dot, count, max, decorative state and labelled state, both themes | Run on every PR |
+| axe | All Badge stories, light and dark | Run on every PR; no exceptions |
+| Forced colours | Browser emulation of the dot and count | Manual review required |
+| Screen readers | VoiceOver/Safari or NVDA/Firefox | **No pass recorded yet** |
+| Speech input | Anchor accessible name | **No pass recorded yet** |
+
+## Known gaps
+
+- A physical assistive-technology pass is still required for the final release review.
+- Contrast values are token-derived and should be recomputed if semantic danger tokens change.
+
+<Canvas of={BadgeStories.RendersLight} />
