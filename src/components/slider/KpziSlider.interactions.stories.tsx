@@ -201,3 +201,21 @@ const form: Story = {
 };
 export const FormResetLight = inTheme('light', form);
 export const FormResetDark = inTheme('dark', form);
+
+const rangeForm: Story = {
+  render: () => (
+    <form>
+      <kpzi-slider label="Price" name="price" range value-start={20} value-end={80} />
+    </form>
+  ),
+  play: async ({ canvasElement, step }) => {
+    const slider = KpziSliderObject.get(canvasElement, 'Minimum Price', { user: undefined });
+    await step('Range form entries use derived names', async () => {
+      const data = new FormData(slider.host.form!);
+      await expect(data.get('price-start')).toBe('20');
+      await expect(data.get('price-end')).toBe('80');
+    });
+  },
+};
+export const RangeFormLight = inTheme('light', rangeForm);
+export const RangeFormDark = inTheme('dark', rangeForm);
