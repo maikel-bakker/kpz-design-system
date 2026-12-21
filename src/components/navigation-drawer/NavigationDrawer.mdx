@@ -5,7 +5,7 @@ import * as Stories from './KpziNavigationDrawer.stories';
 
 # Navigation drawer
 
-**Status:** Standard mode ready. Modal mode is blocked by [decision #189](https://github.com/maikel-bakker/kpz-design-system/issues/189), which must establish the shared modal surface controller before any drawer duplicates focus containment, Escape, light dismiss or scroll locking.
+**Status:** the standard drawer is ready. The modal drawer follows once the shared modal surface ([#189](https://github.com/maikel-bakker/kpz-design-system/issues/189)) is settled.
 
 <Canvas of={Stories.Standard} />
 
@@ -15,15 +15,15 @@ Use a drawer for more than seven top-level destinations or for a navigation set 
 
 ## Anatomy and content
 
-The drawer is a named `nav` containing an optional `heading` slot, a list of [`kpzi-navigation-item`](?path=/docs/components-navigation--navigation) destinations, and optional dividers. Give every destination a visible label and a meaningful `href`; add `badge` and `badge-label` when a count or new-item signal is useful.
+The drawer is a named `nav` with an optional heading at the top, a list of [`kpzi-navigation-item drawer`](?path=/docs/components-navigation--navigation) destinations, and optional dividers (`<hr>`) and section headings (`<h3>`) between them. Slot a real heading element for the top heading (`<h2 slot="heading">`) so screen reader users can find it in the headings list; the level is yours to fit the page. Give every destination a visible label and a meaningful `href`; add `badge` and `badge-label` when a count or new-item signal is useful.
 
 <Canvas of={Stories.Sections} />
 
-## Modes and behaviour
+## Current page and behaviour
 
-`mode="standard"` keeps the drawer in the layout at the inline start. `mode="auto"` is the default API value and currently renders the standard layout while the responsive modal contract is pending. `mode="modal"` and `open` are reserved for the shared modal implementation from #189; they do not claim focus or dismissal behaviour in this release.
+The drawer sits in the layout at the inline start. Set `value` to the current page's destination: that destination gets `aria-current="page"`, its filled icon and the active indicator, as in the navigation bar and rail. A click on another destination sets `value` and fires `change`; the link still navigates, so routing stays with the app. A click with a modifier key or the middle button opens the link elsewhere and leaves `value` alone.
 
-Destinations remain ordinary links, so Tab moves through them in source order and routing remains the consumer's responsibility. The destination element's `drawer` prop applies the full-width row treatment without copying navigation styles.
+Destinations remain ordinary links, so Tab moves through them in source order. The destination element's `drawer` prop applies the full-width row treatment without copying navigation styles.
 
 ## Accessibility
 
@@ -52,9 +52,13 @@ import '@kpzi/design-system/navigation-drawer';
 ```
 
 ```html
-<kpzi-navigation-drawer label="Main navigation" mode="standard">
-  <span slot="heading">Workspace</span>
+<kpzi-navigation-drawer label="Main navigation" value="home">
+  <h2 slot="heading">Workspace</h2>
   <kpzi-navigation-item drawer value="home" href="/" label="Home" icon="home"></kpzi-navigation-item>
+  <kpzi-navigation-item drawer value="people" href="/people" label="People" icon="person"></kpzi-navigation-item>
+  <hr />
+  <h3>Support</h3>
+  <kpzi-navigation-item drawer value="help" href="/help" label="Help centre" icon="settings"></kpzi-navigation-item>
 </kpzi-navigation-drawer>
 ```
 
@@ -63,8 +67,8 @@ import '@kpzi/design-system/navigation-drawer';
 ```jsx
 import { KpziNavigationDrawer } from '@kpzi/design-system/navigation-drawer/react';
 
-<KpziNavigationDrawer label="Main navigation" mode="standard">
-  <span slot="heading">Workspace</span>
+<KpziNavigationDrawer label="Main navigation" value={page} onChange={(e) => setPage(e.detail.value)}>
+  <h2 slot="heading">Workspace</h2>
 </KpziNavigationDrawer>;
 ```
 
@@ -73,10 +77,9 @@ import { KpziNavigationDrawer } from '@kpzi/design-system/navigation-drawer/reac
 | Attribute / property | Type | Default | Description |
 | --- | --- | --- | --- |
 | `label` | `string` | — | Accessible name for the navigation landmark. |
-| `mode` | `standard \| modal \| auto` | `auto` | Layout mode; modal behavior is blocked by #189. |
-| `open` | `boolean` | `false` | Reserved modal state; no effect in standard mode. |
+| `value` | `string` | — | The current page's destination `value`. Empty: none is current. |
 
-Slots: default for destinations and dividers; `heading` for the optional heading. CSS part: `navigation-drawer`. Event: `change`, with `{ item, value }` in `detail`.
+Slots: default for destinations, dividers (`<hr>`) and section headings (`<h3>`); `heading` for a heading element at the top. CSS part: `navigation-drawer`. Event: `change`, with `{ value, item }` in `detail`, when a click changes `value`.
 
 ## Light, dark and RTL
 
@@ -86,9 +89,13 @@ Slots: default for destinations and dividers; `heading` for the optional heading
 
 The component uses logical properties, so the inline-start placement and item alignment flip under RTL without a direction-specific stylesheet.
 
-## Known limitation and open decision
+## Known limitations
 
-- Modal drawer behavior is intentionally not implemented until [#189](https://github.com/maikel-bakker/kpz-design-system/issues/189) resolves the shared modal surface controller. The standard drawer is independent and complete.
+- There is no modal drawer yet: on narrow screens use the navigation bar.
+
+## Open decisions
+
+- One modal surface for dialog, sheets and the modal drawer: [#189](https://github.com/maikel-bakker/kpz-design-system/issues/189). The modal drawer is built on it once settled.
 
 ## Related
 

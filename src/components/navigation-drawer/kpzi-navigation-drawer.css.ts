@@ -7,9 +7,6 @@
  */
 import navigationDrawerLayerStyles from './navigation-drawer.css?inline';
 
-/** Display modes. `modal` awaits the shared modal surface decision in #189. */
-export const NAVIGATION_DRAWER_MODES = ['standard', 'modal', 'auto'] as const;
-
 /** The HTML/CSS layer, adopted first. */
 export const navigationDrawerStyles: string = navigationDrawerLayerStyles;
 
@@ -27,5 +24,44 @@ export const navigationDrawerHostStyles = `
 /* Destinations remain light-DOM children so navigation-item can reuse its public behaviour. */
 ::slotted(kpzi-navigation-item) {
   display: block;
+}
+
+/*
+ * Headings, section headings and dividers are light-DOM children, which the layer's classes can't
+ * reach from the shadow root. These rules give them the layer's look without a page stylesheet.
+ */
+::slotted([slot='heading']) {
+  margin: 0;
+  /* The heading wrapper already pads it: no second padding from the section heading rule below. */
+  padding: 0;
+  font: inherit;
+  color: inherit;
+}
+
+::slotted(:is(h2, h3, h4, h5, h6)) {
+  box-sizing: border-box;
+  margin: 0;
+  padding-block: var(--kpzi-space-2);
+  padding-inline: var(--kpzi-space-4);
+  color: var(--kpzi-navigation-drawer-heading);
+  font: var(--kpzi-navigation-drawer-heading-label);
+  text-align: start;
+}
+
+::slotted(hr) {
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: var(--kpzi-navigation-drawer-divider-width);
+  margin-block: var(--kpzi-space-2);
+  margin-inline: 0;
+  border: 0;
+  background: var(--kpzi-navigation-drawer-divider);
+}
+
+@media (forced-colors: active) {
+  ::slotted(hr) {
+    background: CanvasText;
+  }
 }
 `;

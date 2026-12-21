@@ -16,7 +16,7 @@ const meta: Meta = {
     docs: {
       description: {
         component:
-          'A navigation landmark for apps with more destinations than a navigation bar or rail can hold. Standard mode is always visible; modal mode is pending the shared modal surface decision in #189.',
+          'A navigation landmark for apps with more destinations than a navigation bar or rail can hold. The standard drawer sits in the layout at the inline start; the modal drawer waits for the shared modal surface decision in #189.',
       },
     },
   },
@@ -49,8 +49,8 @@ const Destinations = () => (
 export const Standard: Story = {
   render: () => (
     <div style={{ display: 'flex', blockSize: '460px', background: 'var(--kpzi-color-canvas)' }}>
-      <kpzi-navigation-drawer label="Main navigation" mode="standard">
-        <span slot="heading">Workspace</span>
+      <kpzi-navigation-drawer label="Main navigation" value="home">
+        <h2 slot="heading">Workspace</h2>
         <Destinations />
       </kpzi-navigation-drawer>
       <main style={{ padding: 'var(--kpzi-space-8)', color: 'var(--kpzi-color-text)' }}>
@@ -64,11 +64,12 @@ export const Standard: Story = {
 export const Sections: Story = {
   render: () => (
     <div style={{ blockSize: '460px', background: 'var(--kpzi-color-canvas)' }}>
-      <kpzi-navigation-drawer label="Main navigation" mode="standard">
-        <span slot="heading">Workspace</span>
+      <kpzi-navigation-drawer label="Main navigation" value="help">
+        <h2 slot="heading">Workspace</h2>
         <Destinations />
         <hr className="kpzi-navigation-drawer__divider" />
-        <span slot="heading">Support</span>
+        {/* A section heading goes between destinations, without a slot. */}
+        <h3>Support</h3>
         <kpzi-navigation-item
           drawer
           value="help"
@@ -123,8 +124,8 @@ export const Themes: Story = {
           data-kpzi-theme={theme}
           style={{ blockSize: '460px', background: 'var(--kpzi-color-canvas)' }}
         >
-          <kpzi-navigation-drawer label={`${theme} navigation`} mode="standard">
-            <span slot="heading">{theme === 'light' ? 'Light theme' : 'Dark theme'}</span>
+          <kpzi-navigation-drawer label={`${theme} navigation`} value="home">
+            <h2 slot="heading">{theme === 'light' ? 'Light theme' : 'Dark theme'}</h2>
             <Destinations />
           </kpzi-navigation-drawer>
         </section>
@@ -136,8 +137,8 @@ export const Themes: Story = {
 export const RightToLeft: Story = {
   render: () => (
     <div dir="rtl" lang="ar" style={{ blockSize: '460px', background: 'var(--kpzi-color-canvas)' }}>
-      <kpzi-navigation-drawer label="التنقل الرئيسي" mode="standard">
-        <span slot="heading">مساحة العمل</span>
+      <kpzi-navigation-drawer label="التنقل الرئيسي" value="home">
+        <h2 slot="heading">مساحة العمل</h2>
         <kpzi-navigation-item drawer value="home" href="#home" label="الرئيسية" icon="home" />
         <kpzi-navigation-item
           drawer
@@ -156,23 +157,6 @@ export const RightToLeft: Story = {
           icon="settings"
         />
       </kpzi-navigation-drawer>
-    </div>
-  ),
-};
-
-export const ModalBlocker: Story = {
-  name: 'Modal (blocked by #189)',
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Modal focus, Escape, scrim and scroll-lock behavior must wait for the shared modal surface decision #189.',
-      },
-    },
-  },
-  render: () => (
-    <div style={{ padding: 'var(--kpzi-space-6)', color: 'var(--kpzi-color-text)' }}>
-      Modal mode is intentionally not enabled until the shared modal surface contract is resolved.
     </div>
   ),
 };

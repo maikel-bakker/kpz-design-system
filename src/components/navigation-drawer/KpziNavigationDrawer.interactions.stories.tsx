@@ -1,13 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect } from 'storybook/test';
+import { useEffect, useRef, useState } from 'react';
+import { expect, waitFor } from 'storybook/test';
 import { inDirection, inTheme } from '../../testing';
 import '../navigation';
 import '../../icons/home';
 import '../../icons/home-filled';
 import '../../icons/person';
 import '../../icons/person-filled';
+import '../../icons/settings';
+import '../../icons/settings-filled';
 import './index';
 import type {} from './jsx';
+import type { KpziNavigationDrawer } from './kpzi-navigation-drawer';
 import { KpziNavigationDrawerObject } from './kpzi-navigation-drawer.object';
 
 const meta: Meta = {
@@ -18,62 +22,143 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-const destinations = (
-  <>
-    <kpzi-navigation-item drawer value="home" href="#home" label="Home" icon="home" />
-    <kpzi-navigation-item
-      drawer
-      value="people"
-      href="#people"
-      label="People"
-      icon="person"
-      badge="3"
-      badge-label="3 new"
-    />
-  </>
-);
+/** A drawer with three destinations and a section; it shows the last `change` it saw. */
+const Drawer = ({ label = 'Mail', rtl = false }: { label?: string; rtl?: boolean }) => {
+  const ref = useRef<KpziNavigationDrawer>(null);
+  const [changes, setChanges] = useState<string[]>([]);
+  useEffect(() => {
+    const drawer = ref.current;
+    if (!drawer) return;
+    const onChange = (event: Event) =>
+      setChanges((list) => [...list, (event as CustomEvent<{ value: string }>).detail.value]);
+    drawer.addEventListener('change', onChange);
+    return () => drawer.removeEventListener('change', onChange);
+  }, []);
+  return (
+    <div dir={rtl ? 'rtl' : undefined} style={{ display: 'flex', blockSize: '420px' }}>
+      <kpzi-navigation-drawer ref={ref} label={label} value="inbox">
+        <h2 slot="heading">{label}</h2>
+        <kpzi-navigation-item drawer value="inbox" href="#inbox" label="Inbox" icon="home" />
+        <kpzi-navigation-item
+          drawer
+          value="people"
+          href="#people"
+          label="People"
+          icon="person"
+          badge="3"
+          badge-label="3 new"
+        />
+        <hr />
+        <h3>Account</h3>
+        <kpzi-navigation-item
+          drawer
+          value="settings"
+          href="#settings"
+          label="Settings"
+          icon="settings"
+        />
+      </kpzi-navigation-drawer>
+      <output data-testid="changes">{changes.join(',')}</output>
+    </div>
+  );
+};
+
+const changes = (canvas: HTMLElement) =>
+  canvas.querySelector('[data-testid="changes"]')?.textContent ?? '';
 
 const renders: Story = {
-  render: () => (
-    <div style={{ blockSize: '360px' }}>
-      <kpzi-navigation-drawer label="Mail" mode="standard">
-        <span slot="heading">Mail</span>
-        {destinations}
-      </kpzi-navigation-drawer>
-    </div>
-  ),
+  render: () => <Drawer />,
   play: async ({ canvasElement, userEvent, step }) => {
-    const component = await KpziNavigationDrawerObject.find(canvasElement, 'Mail', {
+    const drawer = await KpziNavigationDrawerObject.find(canvasElement, 'Mail', {
       user: userEvent,
     });
-    await step('Exposes the navigation landmark name', async () => {
-      await expect(component.accessibleName).toBe('Mail');
+    await step('Names the navigation landmark', async () => {
+      await expect(drawer.accessibleName).toBe('Mail');
     });
-    await step('Uses the drawer background token', async () => {
-      await expect(component.backgroundColor).toBe(component.expectedBackgroundColor);
+    await step('Slots a real heading at the top', async () => {
+      await expect(drawer.headingLevel).toBe(2);
+    });
+    await step('Uses the drawer background and divider tokens', async () => {
+      await expect(drawer.backgroundColor).toBe(drawer.expectedBackgroundColor);
+      const expected = drawer.expectedDividerColor;
+      await expect(drawer.dividerColor).toBe(expected);
     });
   },
 };
-
 export const RendersLight = inTheme('light', renders);
 export const RendersDark = inTheme('dark', renders);
 
-const rtl: Story = {
-  render: () => (
-    <div dir="rtl" style={{ blockSize: '360px' }}>
-      <kpzi-navigation-drawer label="البريد" mode="standard">
-        <span slot="heading">البريد</span>
-        <kpzi-navigation-item drawer value="home" href="#home" label="الرئيسية" icon="home" />
-      </kpzi-navigation-drawer>
-    </div>
-  ),
-  play: async ({ canvasElement, userEvent }) => {
-    const component = await KpziNavigationDrawerObject.find(canvasElement, 'البريد', {
+const current: Story = {
+  render: () => <Drawer />,
+  play: async ({ canvasElement, userEvent, step }) => {
+    const drawer = await KpziNavigationDrawerObject.find(canvasElement, 'Mail', {
       user: userEvent,
     });
-    await expect(component.inner.getBoundingClientRect().width).toBeGreaterThan(0);
+    await step('Marks the destination matching `value` as the current page', async () => {
+      await waitFor(() => expect(drawer.currentLabels).toEqual(['Inbox']));
+      await expect(drawer.iconOf('Inbox')).toBe('home-filled');
+      await expect(drawer.iconOf('People')).toBe('person');
+    });
+    await step('A click moves the current page and fires change once', async () => {
+      await drawer.click('Settings');
+      await waitFor(() => expect(drawer.currentLabels).toEqual(['Settings']));
+      await expect(drawer.value).toBe('settings');
+      await expect(changes(canvasElement)).toBe('settings');
+    });
+    await step('Clicking the current destination fires nothing', async () => {
+      await drawer.click('Settings');
+      await expect(changes(canvasElement)).toBe('settings');
+    });
+    await step('A modified click opens elsewhere and leaves the current page', async () => {
+      await drawer.click('People', { modifier: 'Shift' });
+      await expect(drawer.currentLabels).toEqual(['Settings']);
+      await expect(changes(canvasElement)).toBe('settings');
+    });
   },
 };
+export const CurrentDestinationLight = inTheme('light', current);
+export const CurrentDestinationDark = inTheme('dark', current);
 
-export const RtlLight = inTheme('light', inDirection('rtl', rtl));
-export const RtlDark = inTheme('dark', inDirection('rtl', rtl));
+const keyboard: Story = {
+  render: () => <Drawer />,
+  play: async ({ canvasElement, userEvent, step }) => {
+    const drawer = await KpziNavigationDrawerObject.find(canvasElement, 'Mail', {
+      user: userEvent,
+    });
+    await step('Each destination is a focusable link', async () => {
+      for (const label of ['Inbox', 'People', 'Settings']) {
+        await drawer.focus(label);
+        await expect(drawer.isLinkFocused(label)).toBe(true);
+      }
+    });
+    await step('Enter on a destination makes it the current page', async () => {
+      await drawer.focus('People');
+      await drawer.pressEnter();
+      await waitFor(() => expect(drawer.currentLabels).toEqual(['People']));
+      await expect(changes(canvasElement)).toBe('people');
+    });
+  },
+};
+export const KeyboardLight = inTheme('light', keyboard);
+export const KeyboardDark = inTheme('dark', keyboard);
+
+const placement = (expectedRtl: boolean): Story => ({
+  render: () => <Drawer label={expectedRtl ? 'البريد' : 'Mail'} rtl={expectedRtl} />,
+  play: async ({ canvasElement, userEvent }) => {
+    const drawer = await KpziNavigationDrawerObject.find(
+      canvasElement,
+      expectedRtl ? 'البريد' : 'Mail',
+      { user: userEvent },
+    );
+    const root = canvasElement.getBoundingClientRect();
+    const bounds = drawer.bounds;
+    // The drawer sits at the inline start: the left edge, or the right edge right-to-left.
+    if (expectedRtl) await expect(Math.abs(bounds.right - root.right)).toBeLessThan(1);
+    else await expect(Math.abs(bounds.left - root.left)).toBeLessThan(1);
+    await expect(drawer.destinationsInlineStartOffset).toBeGreaterThan(0);
+  },
+});
+export const PlacementLight = inTheme('light', placement(false));
+export const PlacementDark = inTheme('dark', placement(false));
+export const PlacementRtlLight = inTheme('light', inDirection('rtl', placement(true)));
+export const PlacementRtlDark = inTheme('dark', inDirection('rtl', placement(true)));

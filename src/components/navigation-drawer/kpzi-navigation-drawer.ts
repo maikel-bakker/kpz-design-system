@@ -1,13 +1,6 @@
-import { KpziElement, bool, oneOf, str, warnHostAriaLabel } from '../../core';
-import {
-  NAVIGATION_DRAWER_MODES,
-  navigationDrawerHostStyles,
-  navigationDrawerStyles,
-} from './kpzi-navigation-drawer.css';
-
-export type KpziNavigationDrawerMode = (typeof NAVIGATION_DRAWER_MODES)[number];
-
-export const KPZI_NAVIGATION_DRAWER_DEFAULT_MODE: KpziNavigationDrawerMode = 'auto';
+import { KpziElement, str, warnHostAriaLabel } from '../../core';
+import type { KpziNavigationItem } from '../navigation/kpzi-navigation-item';
+import { navigationDrawerHostStyles, navigationDrawerStyles } from './kpzi-navigation-drawer.css';
 
 /**
  * The public attribute/property API of `<kpzi-navigation-drawer>`. Each key is a reflecting property; its attribute
@@ -16,12 +9,13 @@ export const KPZI_NAVIGATION_DRAWER_DEFAULT_MODE: KpziNavigationDrawerMode = 'au
  *
  */
 export const navigationDrawerProps = {
-  /** `standard` is always visible; `auto` is reserved for the responsive modal transition. */
-  mode: oneOf(NAVIGATION_DRAWER_MODES, KPZI_NAVIGATION_DRAWER_DEFAULT_MODE),
-  /** Whether the modal drawer is open. Has no effect in standard mode until #189 is resolved. */
-  open: bool(),
   /** Required. Names the navigation landmark. */
   label: str(),
+  /**
+   * The `value` of the destination for the current page. Empty: no destination is current. A click
+   * on a destination sets it and fires `change`.
+   */
+  value: str(),
 };
 
 /**
@@ -31,14 +25,15 @@ export const navigationDrawerProps = {
  * `.kpzi-navigation-drawer` classes as plain HTML and the shadow root adopts that stylesheet. This class adds
  * behaviour only.
  *
- * Standard mode is complete. Modal mode is intentionally held at the HTML/CSS seam until the
- * shared modal surface decision in #189 supplies focus containment, Escape, light dismiss and
- * scroll locking for all modal surfaces.
+ * This is the standard drawer: in the layout at the inline start, always visible. The modal drawer
+ * follows once the shared modal surface (#189) is settled.
  *
  * @slot - `<kpzi-navigation-item drawer>` destinations, with optional dividers.
- * @slot heading - An optional section heading.
+ * @slot heading - An optional heading at the top of the drawer: slot a real heading element
+ * (`<h2 slot="heading">`) so the structure is announced.
  * @csspart navigation-drawer - The inner native `<nav>`.
- * @fires change - Bubbles when a destination is chosen (detail: `{ item, value }`).
+ * @fires change - `detail: { value, item }`, when a click on a destination changes `value`. The
+ * link still navigates.
  */
 export class KpziNavigationDrawer extends KpziElement({
   props: navigationDrawerProps,
@@ -47,6 +42,7 @@ export class KpziNavigationDrawer extends KpziElement({
 }) {
   readonly #inner: HTMLElement;
   readonly #heading: HTMLElement;
+  readonly #slot: HTMLSlotElement;
 
   constructor() {
     super();
@@ -60,7 +56,10 @@ export class KpziNavigationDrawer extends KpziElement({
     heading.append(headingSlot);
     const list = document.createElement('div');
     list.className = 'kpzi-navigation-drawer__list';
-    list.append(document.createElement('slot'));
+    const slot = document.createElement('slot');
+    list.append(slot);
+    this.#slot = slot;
+    slot.addEventListener('slotchange', () => this.#syncActive());
     inner.append(heading, list);
     this.renderRoot.append(inner);
     this.#inner = inner;
@@ -77,9 +76,21 @@ export class KpziNavigationDrawer extends KpziElement({
 
   /** Writes the current state into the shadow DOM. */
   protected override update(): void {
-    this.#inner.className = `kpzi-navigation-drawer kpzi-navigation-drawer--${this.mode}`;
     if (this.label) this.#inner.setAttribute('aria-label', this.label);
     else this.#inner.removeAttribute('aria-label');
+    this.#syncActive();
+  }
+
+  #items(): KpziNavigationItem[] {
+    return this.#slot
+      .assignedElements()
+      .filter((el): el is KpziNavigationItem => el.localName === 'kpzi-navigation-item');
+  }
+
+  /** Marks the destination whose `value` matches as current, and no other (as navigation does). */
+  #syncActive(): void {
+    for (const item of this.#items())
+      item.setActive?.(Boolean(this.value) && item.value === this.value);
   }
 
   #syncHeading(slot: HTMLSlotElement): void {
@@ -90,15 +101,19 @@ export class KpziNavigationDrawer extends KpziElement({
     const item = event
       .composedPath()
       .find(
-        (node): node is HTMLElement =>
+        (node): node is KpziNavigationItem =>
           node instanceof HTMLElement && node.localName === 'kpzi-navigation-item',
       );
-    if (!item) return;
+    if (!item || !item.value || item.value === this.value) return;
+    // A modified or middle click opens the link elsewhere: this page's destination doesn't change.
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
+    this.value = item.value;
     this.dispatchEvent(
       new CustomEvent('change', {
         bubbles: true,
         composed: true,
-        detail: { item, value: item.getAttribute('value') },
+        detail: { value: item.value, item },
       }),
     );
   };

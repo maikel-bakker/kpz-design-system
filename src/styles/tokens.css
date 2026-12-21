@@ -1046,7 +1046,6 @@
 
     /* Navigation drawer. Component tokens alias semantic tokens only. */
     --kpzi-navigation-drawer-background: var(--kpzi-color-surface);
-    --kpzi-navigation-drawer-background-overlay: var(--kpzi-color-surface-overlay);
     --kpzi-navigation-drawer-text: var(--kpzi-color-text);
     --kpzi-navigation-drawer-heading: var(--kpzi-color-text-muted);
     --kpzi-navigation-drawer-heading-label: var(--kpzi-type-title);
@@ -1056,7 +1055,6 @@
     --kpzi-navigation-drawer-gap: var(--kpzi-space-2);
     --kpzi-navigation-drawer-divider: var(--kpzi-color-border);
     --kpzi-navigation-drawer-divider-width: var(--kpzi-border-width-thin);
-    --kpzi-navigation-drawer-radius-modal: var(--kpzi-radius-xl);
     --kpzi-navigation-drawer-focus-ring-color: var(--kpzi-focus-ring-color);
     --kpzi-navigation-drawer-focus-ring-width: var(--kpzi-focus-ring-width);
 
