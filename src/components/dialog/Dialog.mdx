@@ -392,7 +392,7 @@ The 280px and 560px inline sizes are `overlay-width-md` and `overlay-width-xl`; 
 
 ## Known limitations
 
-- **The page behind still scrolls** with the mouse wheel or touch while the dialog is open (it is inert, not fixed). Add `html:has(kpzi-dialog[open]) { overflow: hidden; }` in your app if that matters (for plain HTML, `html:has(dialog:modal)`). Whether KPZI should lock scrolling is open (see Open decisions).
+- **Plain HTML does not lock page scrolling.** `<kpzi-dialog>` stops the page scrolling while it is open, through the shared modal surface ([#189](https://github.com/maikel-bakker/kpz-design-system/issues/189)). With the HTML/CSS layer alone, add `html:has(dialog:modal) { overflow: hidden; }` in your app if that matters.
 - **Always modal.** `show()` opens a modal, unlike a native `<dialog>`. Non-modal surfaces will be popovers.
 - **Text headline only.** `headline` is plain text; there is no headline slot, and no hero icon above the headline (M3 optional).
 - **A close (×) button** in the corner needs the icon button, which is not in KPZI yet.
@@ -413,10 +413,10 @@ These are recorded, not settled. Do not build on them as conventions until they 
 
 1. **Action order and alignment.** The dialog puts the confirming action last, at the inline end (M3); the general rule for action groups is open. [#2](https://github.com/maikel-bakker/kpz-design-system/issues/2)
 2. **Tertiary inline padding.** The dialog's text buttons have 24px inline padding, where M3 uses 12px, so the last label sits further from the edge. [#8](https://github.com/maikel-bakker/kpz-design-system/issues/8)
-3. **Page scroll lock.** Whether an open modal should stop the page scrolling. Proposed: no, document the one-line app style. [#106](https://github.com/maikel-bakker/kpz-design-system/issues/106).
 
 ## Resolved decisions
 
+- **2026-12-21: Shared modal surface and page scroll lock.** The dialog runs on the shared modal surface controller with the sheets, and the page does not scroll while it is open. A scrim click closes it unless it is an alert dialog or sets `no-light-dismiss`. [#189](https://github.com/maikel-bakker/kpz-design-system/issues/189), [#106](https://github.com/maikel-bakker/kpz-design-system/issues/106)
 - **2026-12-20: Extra-large corner radius.** The dialog's corners are the new `radius-xl` (28px, M3 extra-large) instead of `radius-lg` (12px). [#105](https://github.com/maikel-bakker/kpz-design-system/issues/105)
 - **2026-12-20: Overlay width tokens.** The 280px and 560px inline sizes come from a new `overlay-width` scale (`xs` 112px, `sm` 200px, `md` 280px, `lg` 560px) through `--kpzi-dialog-min-inline-size` and `--kpzi-dialog-max-inline-size`, instead of 7 and 14 times `space-10`. Menus and tooltips use the same scale. [#107](https://github.com/maikel-bakker/kpz-design-system/issues/107)
 - **2026-12-19: Browser support.** KPZI supports Baseline widely available browsers. `@starting-style`, `overlay` and `closedby` stay as progressive enhancements (no motion and no plain-HTML light dismiss without them), and the interaction tests run in Chromium, Firefox and WebKit. [#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)
