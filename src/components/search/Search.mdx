@@ -125,4 +125,8 @@ Events are `input`, `search` (`detail.query`), `change` (`detail.value`, `detail
 
 ## Open decisions
 
-- [Full-screen search view (#209)](https://github.com/maikel-bakker/kpz-design-system/issues/209): the implementation follows the recommended one-component mode and immediate-input contract, but the decision remains open until the issue is settled.
+- No component API decisions remain open for the full-screen search view.
+
+## Resolved decisions
+
+- [Full-screen search view (#209)](https://github.com/maikel-bakker/kpz-design-system/issues/209): full-screen is a mode of `kpzi-search`, not a separate component. `input` remains immediate and apps debounce fetching.
