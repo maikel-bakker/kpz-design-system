@@ -5,7 +5,7 @@ import * as Stories from './KpziSegmentedButton.stories';
 
 # Segmented button
 
-**Status:** Draft, in review. `<kpzi-segmented-button>` presents two to five short, related choices that are visible together. It uses native radio semantics for single selection and native checkbox semantics for multiple selection, so the same selection model works in plain HTML/CSS, the Web Component and React.
+**Status:** Ready for review. `<kpzi-segmented-button>` presents two to five short, related choices that are visible together. It uses native radio semantics for single selection and native checkbox semantics for multiple selection, so the same selection model works in plain HTML/CSS, the Web Component and React.
 
 <Canvas of={Stories.Playground} />
 
@@ -21,16 +21,30 @@ import * as Stories from './KpziSegmentedButton.stories';
 
 ## Anatomy and states
 
-The group is a labelled `fieldset`; each `<kpzi-segment>` contains a native radio or checkbox, a label and an optional icon. Selected segments use `action-subtle` / `on-action-subtle` and show a check mark in place of their icon. Disabled and focus-visible states are conveyed by native disabled and focus semantics, not colour alone.
+The group is a `fieldset` named by its `legend`; the segments sit in one outlined, pill-shaped row of equal-width cells. Each `<kpzi-segment>` holds a native radio or checkbox, an optional leading icon (a KPZI icon name) and its label. A selected segment uses `action-subtle` / `on-action-subtle` and shows the check icon in place of its icon, so selection is never colour alone. Every state comes from the native input: `:checked`, `:disabled`, `:focus-visible`.
+
+<Canvas of={Stories.Icons} />
 
 <Canvas of={Stories.Multiple} />
 <Canvas of={Stories.States} />
+
+## Content
+
+- Two to five segments with short, parallel labels (one or two words). Long labels truncate to keep the cells equal.
+- Keep the visible label when you add an icon; an icon alone needs `label` for its name.
+- If “none” is a real answer after a choice, make it a segment.
+
+<Canvas of={Stories.LongLabels} />
 
 ## Behaviour and keyboard
 
 Single-select has one Tab stop. The selected option is the stop, or the first enabled option before a selection exists. Arrow keys move, wrap and select; Left and Right reverse their horizontal meaning in RTL. A selected option cannot be cleared by the user. Multi-select gives every enabled option a Tab stop and Space toggles the focused option.
 
-The group is form-associated. Single-select submits one `name=value`; multi-select submits one repeated entry per selected segment. `form.reset()` restores the initial `value`. `label` is required and may be visually hidden with `label-hidden`, but never omitted.
+The group is form-associated. Single-select submits one `name=value`; multi-select submits one repeated entry per selected segment. `form.reset()` restores the initial `value`, and `required` makes an empty single-select group invalid (`valueMissing`). `label` is required and may be visually hidden with `label-hidden`, but never omitted.
+
+The group's `value` is the one source of truth, as in the radio group: it pushes the selection, the Tab stop and the position (“2 of 3”) into its segments. Each user change fires `input` and `change` once, from the host; changes from code fire nothing.
+
+<Canvas of={Stories.InAForm} />
 
 ## HTML/CSS usage
 
@@ -39,11 +53,18 @@ The plain layer is usable without JavaScript with native fieldset/radio or check
 ```html
 <fieldset class="kpzi-segmented-button">
   <legend class="kpzi-segmented-button__legend">Calendar view</legend>
-  <label class="kpzi-segmented-button__segment">
-    <input class="kpzi-segmented-button__input" type="radio" name="view" value="day" checked>
-    <span class="kpzi-segmented-button__label">Day</span>
-  </label>
+  <div class="kpzi-segmented-button__segments">
+    <label class="kpzi-segmented-button__segment">
+      <input class="kpzi-segmented-button__input" type="radio" name="view" value="day" checked>
+      <svg class="kpzi-icon kpzi-icon--sm kpzi-segmented-button__check" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="…" /></svg>
+      <span class="kpzi-segmented-button__label">Day</span>
+    </label>
+    <!-- one label per option -->
+  </div>
 </fieldset>
+```
+
+Use `type="checkbox"` for multiple selection. The check icon shows only while its input is checked. An optional leading icon goes before the check as `<svg class="kpzi-icon kpzi-icon--sm kpzi-segmented-button__icon">`; the check replaces it while selected. Add `kpzi-segmented-button__legend--hidden` to hide the legend visually.
 ```
 
 <Canvas of={Stories.HtmlCss} />
@@ -51,25 +72,47 @@ The plain layer is usable without JavaScript with native fieldset/radio or check
 ## Web Component and React
 
 ```html
+<script type="module">
+  import '@kpzi/design-system/segmented-button';
+  import '@kpzi/design-system/icons/home'; // for icon="home"
+</script>
 <kpzi-segmented-button label="Calendar view" name="view" value="day">
-  <kpzi-segment value="day" label="Day" selected>Day</kpzi-segment>
-  <kpzi-segment value="week" label="Week">Week</kpzi-segment>
+  <kpzi-segment value="day">Day</kpzi-segment>
+  <kpzi-segment value="week">Week</kpzi-segment>
+  <kpzi-segment value="month">Month</kpzi-segment>
 </kpzi-segmented-button>
 ```
 
 ```jsx
-import { KpziSegmentedButton } from '@kpzi/design-system/segmented-button/react';
-// Use the Web Component children as shown above, or compose the adapter in your framework.
-<KpziSegmentedButton label="Calendar view" name="view" value="day" />
+import { KpziSegment, KpziSegmentedButton } from '@kpzi/design-system/segmented-button/react';
+
+<KpziSegmentedButton label="Calendar view" name="view" value="day">
+  <KpziSegment value="day">Day</KpziSegment>
+  <KpziSegment value="week">Week</KpziSegment>
+</KpziSegmentedButton>;
 ```
 
 ## API
 
-`<kpzi-segmented-button>` accepts `label`, `label-hidden`, `multiple`, `value`, `name`, `disabled` and `required`. `<kpzi-segment>` accepts `value`, `label`, `icon`, `selected` and `disabled`. The group emits bubbling `input` and `change` once per user selection. The `segmented-button` and `segmented-button/react` package entry points export the group and segment elements.
+`<kpzi-segmented-button>`
+
+| Attribute | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `label` | string | — | Required. The legend: the group's name. |
+| `label-hidden` | boolean | `false` | Visually hides the legend; it stays the name. |
+| `multiple` | boolean | `false` | Checkboxes: zero or more segments. |
+| `value` | string | `""` | The selected value; in `multiple`, the selected values separated by spaces. Reflects. |
+| `name` | string | `""` | Form field name. |
+| `disabled` | boolean | `false` | Disables every segment. |
+| `required` | boolean | `false` | A segment must be selected. |
+
+`<kpzi-segment>`: `value` (default `on`), `label` (the name, when the text isn't), `icon` (a KPZI icon name; import its module), `selected` (the initial selection; reflects the group's), `disabled`. The default slot is the label text.
+
+The group fires bubbling, composed `input` then `change` once per user change. CSS parts: `group` and `legend` on the group, `segment` on each segment. The `segmented-button` and `segmented-button/react` entry points register both elements.
 
 ## Accessibility
 
-The group name comes from the legend. Single-select exposes radios with position information and roving focus; multi-select exposes checkboxes with their checked state. The check mark and forced-colours Highlight treatment ensure selection is not communicated by colour alone. See the [full accessibility record](?path=/docs/components-segmented-button-accessibility--docs).
+The legend names the group (no `aria-label` of its own). Single-select is a `radiogroup` of native radios with `aria-posinset` / `aria-setsize` (separate shadow roots don't group natively) and roving focus; multiple is a plain group of native checkboxes. The check icon and the forced-colours Highlight keep selection from being colour alone. See the [full accessibility record](?path=/docs/components-segmented-button-accessibility--docs).
 
 <Canvas of={Stories.Themes} />
 <Canvas of={Stories.RightToLeft} />
@@ -77,8 +120,12 @@ The group name comes from the legend. Single-select exposes radios with position
 ## Related and decisions
 
 - [Radio group](?path=/docs/components-radio--radio) and [Checkbox](?path=/docs/components-checkbox--checkbox) provide the unstyled native alternatives.
-- The selection semantics are settled in [#157](https://github.com/maikel-bakker/kpz-design-system/issues/157), recorded by the decision PR.
 
-## Known gaps
+## Resolved decisions
 
-- Icon names are currently rendered as the supplied icon text; a future icon slot can replace that presentation without changing selection semantics.
+- 2026-12-21: [#157](https://github.com/maikel-bakker/kpz-design-system/issues/157) Native radios for single-select and checkboxes for multiple, in both layers.
+
+## Known limitations
+
+- A focused end segment's ring follows the pill's clipped corner.
+- Helper and error text are not part of the API yet; see the generic checkbox-group question in [#84](https://github.com/maikel-bakker/kpz-design-system/issues/84).

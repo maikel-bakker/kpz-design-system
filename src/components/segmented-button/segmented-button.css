@@ -1,122 +1,41 @@
+/*
+ * Segmented button: the HTML/CSS layer.
+ *
+ *   <fieldset class="kpzi-segmented-button">
+ *     <legend class="kpzi-segmented-button__legend">Calendar view</legend>
+ *     <div class="kpzi-segmented-button__segments">
+ *       <label class="kpzi-segmented-button__segment">
+ *         <input class="kpzi-segmented-button__input" type="radio" name="view" value="day">
+ *         <svg class="kpzi-icon kpzi-icon--sm kpzi-segmented-button__check" …>…</svg>
+ *         <span class="kpzi-segmented-button__label">Day</span>
+ *       </label>
+ *       …
+ *     </div>
+ *   </fieldset>
+ *
+ * Native radios (single-select) or checkboxes (multiple), decided in #157. Every state comes from
+ * the input: :checked, :disabled, :focus-visible. The optional __icon leads the label and gives way
+ * to the __check while selected. The Web Component renders the same classes.
+ */
+
 .kpzi-segmented-button {
-  display: inline-flex;
   box-sizing: border-box;
-  min-block-size: var(--kpzi-segmented-button-height);
+  min-inline-size: 0;
   max-inline-size: 100%;
   margin: 0;
   padding: 0;
-  overflow: hidden;
-  border: var(--kpzi-border-width-thin) solid var(--kpzi-segmented-button-border);
-  border-radius: var(--kpzi-segmented-button-radius);
-  background: var(--kpzi-color-transparent);
+  border: 0;
   color: var(--kpzi-segmented-button-text);
   font: var(--kpzi-segmented-button-label);
 }
 
-.kpzi-segmented-button__segment {
-  position: relative;
-  display: inline-flex;
-  flex: 1 1 0;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  min-block-size: var(--kpzi-segmented-button-min-target-size);
-  min-inline-size: 0;
-  padding-block: 0;
-  padding-inline: var(--kpzi-segmented-button-padding-inline);
-  border: 0;
-  border-inline-start: var(--kpzi-border-width-thin) solid var(--kpzi-segmented-button-border);
-  background: var(--kpzi-color-transparent);
-  color: var(--kpzi-segmented-button-text);
-  font: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.kpzi-segmented-button__segment:first-child {
-  border-inline-start: 0;
-}
-
-.kpzi-segmented-button__segment::before {
-  content: '';
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  background: var(--kpzi-color-transparent);
-  pointer-events: none;
-}
-
-.kpzi-segmented-button__segment:hover:not(:disabled)::before {
-  background: color-mix(
-    in sRGB,
-    var(--kpzi-segmented-button-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
-    transparent
-  );
-}
-
-.kpzi-segmented-button__segment:active:not(:disabled)::before {
-  background: color-mix(
-    in sRGB,
-    var(--kpzi-segmented-button-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
-    transparent
-  );
-}
-
-.kpzi-segmented-button__segment:focus-visible {
-  z-index: 1;
-  outline: var(--kpzi-segmented-button-focus-ring-width) solid
-    var(--kpzi-segmented-button-focus-ring-color);
-  outline-offset: calc(var(--kpzi-segmented-button-focus-ring-width) * -1);
-}
-
-.kpzi-segmented-button__segment[aria-checked='true'] {
-  border-color: var(--kpzi-segmented-button-border-selected);
-  background: var(--kpzi-segmented-button-selected);
-  color: var(--kpzi-segmented-button-text-selected);
-}
-
-.kpzi-segmented-button__segment[aria-disabled='true'],
-.kpzi-segmented-button__segment:disabled {
-  border-color: var(--kpzi-segmented-button-border-disabled);
-  color: var(--kpzi-segmented-button-text-disabled);
-  cursor: default;
-}
-
-.kpzi-segmented-button__input {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  opacity: 0;
-}
-
-.kpzi-segmented-button__label,
-.kpzi-segmented-button__icon,
-.kpzi-segmented-button__check {
-  position: relative;
-  z-index: 1;
-}
-
-.kpzi-segmented-button__label {
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
-}
-
-.kpzi-segmented-button__icon,
-.kpzi-segmented-button__check {
-  display: inline-flex;
-  flex: none;
-  margin-inline-end: var(--kpzi-segmented-button-gap);
-}
-
-.kpzi-segmented-button__check[hidden],
-.kpzi-segmented-button__icon[hidden] {
-  display: none;
-}
-
 .kpzi-segmented-button__legend {
-  margin-block-end: var(--kpzi-space-2);
-  color: var(--kpzi-color-text);
-  font: var(--kpzi-type-label);
+  box-sizing: border-box;
+  margin: 0;
+  margin-block-end: var(--kpzi-segmented-button-legend-gap);
+  padding: 0;
+  color: var(--kpzi-segmented-button-text);
+  font: var(--kpzi-segmented-button-label);
 }
 
 .kpzi-segmented-button__legend--hidden {
@@ -128,28 +47,144 @@
   white-space: nowrap;
 }
 
+/* Equal-width segments, as wide as the widest label; they shrink and truncate in a narrow space. */
+.kpzi-segmented-button__segments {
+  display: inline-grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  min-block-size: var(--kpzi-segmented-button-height);
+  overflow: hidden;
+  border: var(--kpzi-segmented-button-border-width) solid var(--kpzi-segmented-button-border);
+  border-radius: var(--kpzi-segmented-button-radius);
+}
+
+.kpzi-segmented-button__segment {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  min-block-size: var(--kpzi-segmented-button-min-target-size);
+  margin: 0;
+  padding-block: 0;
+  padding-inline: var(--kpzi-segmented-button-padding-inline);
+  gap: var(--kpzi-segmented-button-gap);
+  border: 0;
+  background: transparent;
+  color: var(--kpzi-segmented-button-text);
+  font: var(--kpzi-segmented-button-label);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kpzi-segmented-button__segment + .kpzi-segmented-button__segment {
+  border-inline-start: var(--kpzi-segmented-button-border-width) solid
+    var(--kpzi-segmented-button-border);
+}
+
+/* The state layer. */
+.kpzi-segmented-button__segment::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.kpzi-segmented-button__segment:hover:not(:has(.kpzi-segmented-button__input:disabled))::before {
+  background: color-mix(
+    in sRGB,
+    var(--kpzi-segmented-button-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
+.kpzi-segmented-button__segment:active:not(:has(.kpzi-segmented-button__input:disabled))::before {
+  background: color-mix(
+    in sRGB,
+    var(--kpzi-segmented-button-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
+    transparent
+  );
+}
+
+.kpzi-segmented-button__segment:has(.kpzi-segmented-button__input:checked) {
+  background: var(--kpzi-segmented-button-selected);
+  color: var(--kpzi-segmented-button-text-selected);
+}
+
+.kpzi-segmented-button__segment:has(.kpzi-segmented-button__input:focus-visible) {
+  outline: var(--kpzi-segmented-button-focus-ring-width) solid
+    var(--kpzi-segmented-button-focus-ring-color);
+  outline-offset: calc(var(--kpzi-segmented-button-focus-ring-width) * -1);
+}
+
+.kpzi-segmented-button__segment:has(.kpzi-segmented-button__input:disabled) {
+  color: var(--kpzi-segmented-button-text-disabled);
+  cursor: default;
+}
+
+.kpzi-segmented-button__segment:has(.kpzi-segmented-button__input:checked:disabled) {
+  background: var(--kpzi-segmented-button-selected-disabled);
+}
+
+/* The input covers the segment, invisible: it takes the click and keeps native semantics. */
+.kpzi-segmented-button__input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+  appearance: none;
+}
+
+.kpzi-segmented-button__icon,
+.kpzi-segmented-button__check {
+  flex: none;
+}
+
+.kpzi-segmented-button__check,
+.kpzi-segmented-button__segment:has(.kpzi-segmented-button__input:checked)
+  .kpzi-segmented-button__icon {
+  display: none;
+}
+
+.kpzi-segmented-button__segment:has(.kpzi-segmented-button__input:checked)
+  .kpzi-segmented-button__check {
+  display: inline-flex;
+}
+
+.kpzi-segmented-button__label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @media (forced-colors: active) {
-  .kpzi-segmented-button,
-  .kpzi-segmented-button__segment {
-    forced-color-adjust: none;
+  .kpzi-segmented-button__segments {
     border-color: ButtonText;
-    background: ButtonFace;
-    color: ButtonText;
   }
 
-  .kpzi-segmented-button__segment[aria-checked='true'] {
-    border-color: Highlight;
+  .kpzi-segmented-button__segment + .kpzi-segmented-button__segment {
+    border-inline-start-color: ButtonText;
+  }
+
+  .kpzi-segmented-button__segment:has(.kpzi-segmented-button__input:checked) {
+    forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
   }
 
-  .kpzi-segmented-button__segment[aria-disabled='true'],
-  .kpzi-segmented-button__segment:disabled {
-    border-color: GrayText;
+  .kpzi-segmented-button__segment:has(.kpzi-segmented-button__input:disabled) {
     color: GrayText;
   }
 
-  .kpzi-segmented-button__segment:focus-visible {
+  .kpzi-segmented-button__segment:has(.kpzi-segmented-button__input:focus-visible) {
     outline-color: Highlight;
   }
 }
