@@ -1,10 +1,6 @@
 import type { KpziJsxAttributes } from '../../core/react';
-import type {
-  KpziNavigation,
-  KpziNavigationItem,
-  navigationItemProps,
-  navigationProps,
-} from './kpzi-navigation';
+import type { KpziNavigation, KpziNavigationItem, navigationProps } from './kpzi-navigation';
+import type { KpziNavigationItem, navigationItemProps } from './kpzi-navigation-item';
 
 /** Attribute-level JSX typing for using `<kpzi-navigation>` directly in TSX. Derived from `navigationProps`. */
 export type KpziNavigationJsxAttributes = KpziJsxAttributes<KpziNavigation, typeof navigationProps>;

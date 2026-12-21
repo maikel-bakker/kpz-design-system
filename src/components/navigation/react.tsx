@@ -1,11 +1,10 @@
 import './index';
 import { createReactAdapter } from '../../core/react';
 import type { KpziReactProps } from '../../core/react';
-import { navigationItemProps, navigationProps } from './kpzi-navigation';
-import type {
-  KpziNavigation as KpziNavigationElement,
-  KpziNavigationItem as KpziNavigationItemElement,
-} from './kpzi-navigation';
+import { navigationProps } from './kpzi-navigation';
+import { navigationItemProps } from './kpzi-navigation-item';
+import type { KpziNavigation as KpziNavigationElement } from './kpzi-navigation';
+import type { KpziNavigationItem as KpziNavigationItemElement } from './kpzi-navigation-item';
 
 /** Props of the React adapter: derived from `navigationProps`, plus standard HTML attributes and events. */
 export type KpziNavigationProps = KpziReactProps<KpziNavigationElement, typeof navigationProps>;

@@ -6,7 +6,8 @@ import {
   type KpziUser,
 } from '../../testing';
 import { KPZI_NAVIGATION_TAG } from './index';
-import type { KpziNavigation, KpziNavigationItem, KpziNavigationLayout } from './kpzi-navigation';
+import type { KpziNavigation, KpziNavigationLayout } from './kpzi-navigation';
+import type { KpziNavigationItem } from './kpzi-navigation-item';
 
 export class KpziNavigationObject extends KpziComponentObject<KpziNavigation> {
   static readonly tag = KPZI_NAVIGATION_TAG;

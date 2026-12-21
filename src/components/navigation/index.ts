@@ -1,13 +1,9 @@
 import { defineElement } from '../../core';
-import { KpziNavigation, KpziNavigationItem } from './kpzi-navigation';
+import { KpziNavigation } from './kpzi-navigation';
+import { KpziNavigationItem } from './kpzi-navigation-item';
 
-export {
-  KpziNavigation,
-  KpziNavigationItem,
-  KPZI_NAVIGATION_DEFAULT_LAYOUT,
-  navigationProps,
-  navigationItemProps,
-} from './kpzi-navigation';
+export { KpziNavigation, KPZI_NAVIGATION_DEFAULT_LAYOUT, navigationProps } from './kpzi-navigation';
+export { KpziNavigationItem, navigationItemProps } from './kpzi-navigation-item';
 export type { KpziNavigationLayout } from './kpzi-navigation';
 // Re-exported so the declaration output keeps the import that loads the `<kpzi-navigation>` JSX typings.
 export type { KpziNavigationJsxAttributes } from './jsx';
