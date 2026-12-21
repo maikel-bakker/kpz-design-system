@@ -47,7 +47,9 @@ export class KpziFab extends KpziElement({
   #sentinel: HTMLElement | undefined;
   #observedTarget: Element | undefined;
   #observedScrollTargetId: string | undefined;
-  #renderedIcon = '';
+  #iconNode: HTMLElement | HTMLSlotElement | undefined;
+  #renderedIcon: string | undefined;
+  #scrolled = false;
   #warnedMissingLabel = false;
 
   constructor() {
@@ -81,34 +83,25 @@ export class KpziFab extends KpziElement({
     this.#sentinel = undefined;
     this.#observedTarget = undefined;
     this.#observedScrollTargetId = undefined;
+    this.#scrolled = false;
+    this.#button.removeAttribute('data-shrunk');
   }
 
   protected override update(): void {
-    const isShrunk = this.#button.getAttribute('data-shrunk') === 'true';
+    if (this.isConnected && this.scrollTarget.trim() !== this.#observedScrollTargetId) {
+      this.#observeScrollTarget();
+    }
+    const isShrunk = this.#scrolled && this.extended;
+    if (isShrunk) this.#button.setAttribute('data-shrunk', 'true');
+    else this.#button.removeAttribute('data-shrunk');
     const isExtended = this.extended && !isShrunk;
     this.#button.className = `kpzi-fab kpzi-fab--${this.variant} kpzi-fab--${this.size}${isExtended ? ' kpzi-fab--extended' : ''}`;
     this.#button.disabled = this.disabled;
     this.#button.setAttribute('aria-label', this.label.trim());
     this.#label.textContent = this.label;
     this.#label.hidden = !this.extended;
-    if (this.icon !== this.#renderedIcon) {
-      this.#icon.replaceChildren();
-      if (this.icon) {
-        const icon = document.createElement('kpzi-icon');
-        icon.setAttribute('name', this.icon);
-        icon.setAttribute('aria-hidden', 'true');
-        this.#icon.append(icon);
-      } else {
-        const slot = document.createElement('slot');
-        slot.name = 'icon';
-        this.#icon.append(slot);
-      }
-      this.#renderedIcon = this.icon;
-    }
+    this.#syncIcon();
     this.#warnMissingLabel();
-    if (this.scrollTarget.trim() !== this.#observedScrollTargetId) {
-      this.#observeScrollTarget();
-    }
   }
 
   #onClickCapture = (event: MouseEvent): void => {
@@ -128,12 +121,41 @@ export class KpziFab extends KpziElement({
     });
   }
 
+  #syncIcon(): void {
+    if (this.icon) {
+      let icon: HTMLElement;
+      if (this.#iconNode?.localName === 'kpzi-icon') {
+        icon = this.#iconNode;
+      } else {
+        icon = document.createElement('kpzi-icon');
+        icon.setAttribute('aria-hidden', 'true');
+        this.#icon.replaceChildren(icon);
+        this.#iconNode = icon;
+      }
+      if (this.#renderedIcon !== this.icon) {
+        icon.setAttribute('name', this.icon);
+        this.#renderedIcon = this.icon;
+      }
+      return;
+    }
+
+    if (this.#iconNode?.localName !== 'slot') {
+      const slot = document.createElement('slot');
+      slot.name = 'icon';
+      this.#icon.replaceChildren(slot);
+      this.#iconNode = slot;
+    }
+    this.#renderedIcon = this.icon;
+  }
+
   #observeScrollTarget(): void {
     if (!this.isConnected || typeof IntersectionObserver === 'undefined') return;
     const id = this.scrollTarget.trim();
     const root = this.getRootNode() as Document | ShadowRoot;
     const target = id ? root.getElementById(id) : undefined;
     if (target === this.#observedTarget && id === this.#observedScrollTargetId) return;
+    this.#scrolled = false;
+    this.#button.removeAttribute('data-shrunk');
     this.#observer?.disconnect();
     if (this.#sentinel?.parentNode) this.#sentinel.parentNode.removeChild(this.#sentinel);
     this.#observer = undefined;
@@ -148,11 +170,7 @@ export class KpziFab extends KpziElement({
     this.#sentinel = sentinel;
     this.#observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting && this.extended) {
-          this.#button.setAttribute('data-shrunk', 'true');
-        } else {
-          this.#button.removeAttribute('data-shrunk');
-        }
+        this.#scrolled = !entry.isIntersecting;
         this.update();
       },
       { root: target, threshold: 0 },

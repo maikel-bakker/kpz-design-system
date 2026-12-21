@@ -79,6 +79,20 @@ export class KpziFabObject extends KpziComponentObject<KpziFab> {
     return getComputedStyle(this.button).transitionDuration;
   }
 
+  get iconElement(): HTMLElement | undefined {
+    return this.shadow.querySelector<HTMLElement>('.kpzi-fab__icon > kpzi-icon');
+  }
+
+  get iconSlot(): HTMLSlotElement {
+    const slot = this.shadow.querySelector<HTMLSlotElement>('.kpzi-fab__icon > slot');
+    if (!slot) throw new Error('<kpzi-fab> rendered no icon slot.');
+    return slot;
+  }
+
+  get assignedIcon(): Element | undefined {
+    return this.iconSlot.assignedElements({ flatten: true })[0];
+  }
+
   get scrollTargetElement(): HTMLElement {
     const root = this.host.getRootNode() as Document | ShadowRoot;
     const target = root.getElementById(this.host.scrollTarget);
