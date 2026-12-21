@@ -1,8 +1,14 @@
+/*
+ * Search: the HTML/CSS layer. A search bar (icon, input, clear button, trailing actions) and its
+ * suggestions listbox. The bar is a <label> around a native search input; the Web Component adds
+ * the combobox behaviour (src/core/combobox.ts).
+ */
+
 .kpzi-search {
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  min-block-size: 56px;
+  min-block-size: var(--kpzi-search-min-height);
   max-inline-size: 100%;
   margin: 0;
   padding-inline: var(--kpzi-search-padding-inline);
@@ -14,6 +20,25 @@
   font: var(--kpzi-search-input);
 }
 
+.kpzi-search:has(.kpzi-search__input:disabled) {
+  background: var(--kpzi-search-disabled-background);
+  color: var(--kpzi-search-disabled-text);
+}
+
+.kpzi-search:has(.kpzi-search__input:disabled) .kpzi-search__icon,
+.kpzi-search__input:disabled {
+  color: var(--kpzi-search-disabled-text);
+}
+
+/*
+ * The Web Component draws its own clear button, so the native one is hidden there; the plain layer
+ * keeps the browser's. One rule per engine prefix: a selector list with an unknown pseudo-element
+ * is dropped as a whole.
+ */
+.kpzi-search:has(.kpzi-search__clear) .kpzi-search__input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
 .kpzi-search:focus-within {
   outline: var(--kpzi-search-focus-ring-width) solid var(--kpzi-search-focus-ring-color);
   outline-offset: var(--kpzi-search-focus-ring-offset);
@@ -21,15 +46,9 @@
 
 .kpzi-search__icon {
   flex: 0 0 auto;
+  display: inline-flex;
   color: var(--kpzi-search-icon);
-  font-size: 1.75rem;
-  line-height: 1;
-}
-
-.kpzi-search__icon svg {
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
-  fill: currentColor;
+  font-size: var(--kpzi-search-icon-size);
 }
 
 .kpzi-search__input {
@@ -54,18 +73,36 @@
   min-block-size: var(--kpzi-search-control-size);
   min-inline-size: var(--kpzi-search-control-size);
   border: 0;
-  border-radius: 50%;
   padding: 0;
   background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--kpzi-radius-pill);
   color: var(--kpzi-search-icon);
   font: inherit;
-  font-size: 1.5rem;
-  line-height: 1;
+  font-size: var(--kpzi-search-icon-size);
   cursor: pointer;
 }
 
+.kpzi-search__clear[hidden] {
+  display: none;
+}
+
 .kpzi-search__clear:hover {
-  background: color-mix(in sRGB, var(--kpzi-search-text) 10%, transparent);
+  background: color-mix(
+    in sRGB,
+    var(--kpzi-search-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
+.kpzi-search__clear:active {
+  background: color-mix(
+    in sRGB,
+    var(--kpzi-search-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
+    transparent
+  );
 }
 
 .kpzi-search__clear:focus-visible {
@@ -92,13 +129,16 @@
 }
 
 .kpzi-search__suggestion {
-  display: block;
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
   min-block-size: var(--kpzi-search-suggestion-height);
   box-sizing: border-box;
   padding-block: var(--kpzi-search-suggestion-padding-block);
   padding-inline: var(--kpzi-search-suggestion-padding-inline);
   border: 0;
-  border-radius: var(--kpzi-search-suggestion-radius);
+  margin: 0;
+  border-radius: 0;
   background: transparent;
   color: inherit;
   font: var(--kpzi-search-suggestion-text);
@@ -106,9 +146,26 @@
   cursor: pointer;
 }
 
-.kpzi-search__suggestion:hover,
+.kpzi-search__suggestion:hover {
+  background: color-mix(
+    in sRGB,
+    var(--kpzi-search-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
 .kpzi-search__suggestion[aria-selected='true'] {
   background: var(--kpzi-search-suggestion-selected);
+  color: var(--kpzi-search-suggestion-selected-text);
+}
+
+.kpzi-search__suggestion[aria-disabled='true'] {
+  color: var(--kpzi-search-disabled-text);
+  cursor: default;
+}
+
+.kpzi-search__suggestion[aria-disabled='true']:hover {
+  background: transparent;
 }
 
 @media (forced-colors: active) {
@@ -120,5 +177,9 @@
   .kpzi-search__suggestion[aria-selected='true'] {
     background: Highlight;
     color: HighlightText;
+  }
+
+  .kpzi-search__suggestion[aria-disabled='true'] {
+    color: GrayText;
   }
 }

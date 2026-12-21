@@ -15,24 +15,40 @@ Use Search for a prominent help-centre, catalogue or documentation search. Use a
 
 ## Anatomy and behaviour
 
-The 56px bar contains a decorative search icon, a labelled native search input and a clear button when the query is non-empty. Suggestions are supplied through the `suggestions` property as `{ value, label }` records after fetching. The popup uses the shared anchor helper and combobox controller.
+The 56px bar holds a decorative search icon, a labelled native search input, a clear button while the query is non-empty, and an optional `trailing` slot for an action such as voice search. Below it, the suggestions listbox opens at the bar's full width.
 
-Typing opens the listbox when suggestions exist. Arrow keys move the active descendant while focus stays in the input. Enter chooses an active suggestion or fires `search`; Escape closes, then clears on a second press. Choosing a suggestion fires `change` with `{ value, label }`.
+The app owns fetching: on each `input` event it fetches (with its own debounce) and sets `suggestions` to `{ value, label, disabled? }` records. Results that arrive while the user is typing open the list; an empty result closes it. The behaviour comes from the shared combobox controller (`src/core/combobox.ts`, decision [#158](https://github.com/maikel-bakker/kpz-design-system/issues/158)): list autocomplete with manual selection.
+
+| Key | Action |
+| --- | --- |
+| Typing | Fires `input`. Never commits a suggestion. |
+| <kbd>↓</kbd> / <kbd>↑</kbd> | Opens the list if it has results, then moves the active suggestion, skipping disabled ones and wrapping. Focus stays in the input. |
+| <kbd>Enter</kbd> | Commits the active suggestion (`change`), or with none active fires `search` with the typed query. |
+| <kbd>Escape</kbd> | Closes the list without committing; on a closed list, clears the query. |
+| <kbd>Tab</kbd> | Closes the list without committing and moves on. |
+
+Clicking a suggestion commits it and keeps focus in the input. The clear button empties the query, keeps focus and fires `input`. Resetting the form restores the initial `value`.
+
+<Canvas of={SearchStories.WithSuggestions} />
 
 ## Accessibility
 
-The host is a named `search` landmark and the input is a list-autocomplete combobox with `aria-expanded`, `aria-controls` and `aria-activedescendant`. Result counts are announced politely. Semantic tokens cover both themes and forced-colors uses a CanvasText border and Highlight selection. See the [Search accessibility record](?path=/docs/components-search-accessibility--docs).
+The host is a named `search` landmark and the input is a list-autocomplete combobox with `aria-expanded`, `aria-controls` and `aria-activedescendant`. Once results settle (300ms with no new results) one polite live region announces the count, never the same message twice in a row, and clears when the list closes. Set `count-text` and `no-results-text` in the page's language. Semantic tokens cover both themes and forced-colors uses a CanvasText border and Highlight selection. See the [Search accessibility record](?path=/docs/components-search-accessibility--docs).
 
 ## HTML/CSS usage
 
-The plain layer is a progressive-enhancement search form. It submits normally and has no JavaScript clear button or suggestions.
+The plain layer is a progressive-enhancement search form: a `<label class="kpzi-search">` around a native search input, inside a `role="search"` form. It submits normally; there are no suggestions, and the browser's own clear button (where it has one) stands in for the component's.
 
 <Canvas of={SearchStories.HtmlCss} />
 
 ```html
 <form class="kpzi-search" role="search" action="/search">
-  <span class="kpzi-search__icon" aria-hidden="true">⌕</span>
-  <input class="kpzi-search__input" type="search" name="q" aria-label="Search components">
+  <label class="kpzi-search">
+    <span class="kpzi-search__icon" aria-hidden="true">
+      <svg class="kpzi-icon" viewBox="0 -960 960 960" aria-hidden="true" focusable="false"><path d="…" /></svg>
+    </span>
+    <input class="kpzi-search__input" type="search" name="q" aria-label="Search components">
+  </label>
 </form>
 ```
 
@@ -43,13 +59,22 @@ import '@kpzi/design-system/search';
 ```
 
 ```html
-const search = document.querySelector('kpzi-search');
-search.suggestions = [{ value: 'button', label: 'Button' }];
+<kpzi-search label="Search components" placeholder="Button, card…"></kpzi-search>
+<script type="module">
+  const search = document.querySelector('kpzi-search');
+  search.addEventListener('input', async () => {
+    search.suggestions = await fetchSuggestions(search.value); // [{ value, label, disabled? }]
+  });
+  search.addEventListener('change', (event) => open(event.detail.value));
+  search.addEventListener('search', (event) => showResults(event.detail.query));
+</script>
 ```
 
 ```jsx
 import { KpziSearch } from '@kpzi/design-system/search/react';
-<KpziSearch label="Search components"><span slot="suggestion" data-value="button">Button</span></KpziSearch>;
+
+<KpziSearch ref={ref} label="Search components" placeholder="Button, card…" />;
+// Set ref.current.suggestions when results arrive.
 ```
 
 ## API
@@ -61,14 +86,23 @@ import { KpziSearch } from '@kpzi/design-system/search/react';
 | `value` | string | `""` | Live query value. |
 | `name` | string | `"q"` | Form-associated name. |
 | `disabled` | boolean | `false` | Disables editing, clear and suggestions. |
-| `suggestions` | `SearchSuggestion[]` property | `[]` | Records rendered in the listbox. |
+| `clear-label` | string | `"Clear search"` | The clear button's name, in the page's language. |
+| `suggestions-label` | string | `"{label} suggestions"` | The listbox's name. |
+| `count-text` | string | `"{count} suggestions"` | Announced result count; `{count}` is replaced. |
+| `no-results-text` | string | `"No suggestions"` | Announced when a query has no suggestions. |
+| `suggestions` | `KpziSearchSuggestion[]` property | `[]` | `{ value, label, id?, disabled? }`. Set it when results arrive; an empty array closes the list. |
 
-Events are `input`, `search` (`detail.query`) and `change` (`detail.value`, `detail.label`). CSS parts are `input` and `suggestions`.
+Events are `input`, `search` (`detail.query`) and `change` (`detail.value`, `detail.label`). The `trailing` slot takes actions after the input. CSS parts are `input` and `suggestions`. Without `label` the component warns once in the console: a placeholder isn't a label.
+
+## Content
+
+- Label the search by what it searches ("Search components"), and use the placeholder for an example query, not instructions.
+- Keep suggestion labels short and distinct; mark unavailable ones `disabled` rather than hiding them when their absence would confuse.
 
 ## Light, dark and RTL
 
 <Canvas of={SearchStories.Themes} />
-<Canvas of={SearchStories.RTL} />
+<Canvas of={SearchStories.RightToLeft} />
 
 ## Related
 
@@ -78,7 +112,7 @@ Events are `input`, `search` (`detail.query`) and `change` (`detail.value`, `det
 
 ## Resolved decisions
 
-- [Shared combobox pattern (#158)](https://github.com/maikel-bakker/kpz-design-system/issues/158): Search uses the internal, unit-tested `KpziComboboxController`; suggestions are property-supplied `{ value, label }` records; the APG variant is list autocomplete with manual selection; apps own fetching and debounce.
+- [Shared combobox pattern (#158)](https://github.com/maikel-bakker/kpz-design-system/issues/158): Search uses the internal, unit-tested `KpziComboboxController`; suggestions are property-supplied `{ id, value, label, disabled }` records; the APG variant is list autocomplete with manual selection; apps own fetching and debounce.
 
 ## Open decisions
 

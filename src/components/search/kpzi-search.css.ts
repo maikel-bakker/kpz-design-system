@@ -1,7 +1,11 @@
 import { anchorPositioningStyles } from '../../core/anchor';
 import searchLayerStyles from './search.css?inline';
-export const SEARCH_VARIANTS = ['default'] as const;
 export const searchStyles: string = searchLayerStyles;
+/**
+ * Component-only rules: the host's own box, the hidden listbox (the controller toggles \`hidden\`,
+ * which the layer's display would otherwise override), the visually hidden live region, and the
+ * anchor-positioning helper's rules for the popup.
+ */
 export const searchHostStyles = `
 :host { display: block; max-inline-size: 100%; }
 :host([hidden]) { display: none; }

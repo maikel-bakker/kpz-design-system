@@ -1,12 +1,13 @@
 import {
   KpziComponentObject,
+  normaliseText,
   pickOne,
   waitForObject,
   type KpziFindOptions,
   type KpziUser,
 } from '../../testing';
 import { KPZI_SEARCH_TAG } from './index';
-import type { KpziSearch } from './kpzi-search';
+import type { KpziSearch, KpziSearchSuggestion } from './kpzi-search';
 
 export class KpziSearchObject extends KpziComponentObject<KpziSearch> {
   static readonly tag = KPZI_SEARCH_TAG;
@@ -68,17 +69,65 @@ export class KpziSearchObject extends KpziComponentObject<KpziSearch> {
   get suggestionCount(): number {
     return this.shadow.querySelectorAll('[role="option"]').length;
   }
-  get suggestions(): readonly { value: string; label: string }[] {
+  get suggestions(): readonly KpziSearchSuggestion[] {
     return this.host.suggestions;
+  }
+  /** The label of the active suggestion (the one `aria-activedescendant` points at), or ''. */
+  get activeLabel(): string {
+    const id = this.activeDescendant;
+    return id ? normaliseText(this.shadow.getElementById(id)?.textContent) : '';
+  }
+  /** Whether the active suggestion is also the one drawn highlighted. */
+  get activeIsHighlighted(): boolean {
+    const id = this.activeDescendant;
+    const option = id ? this.shadow.getElementById(id) : null;
+    return option?.getAttribute('aria-selected') === 'true';
+  }
+  /** Labels of the suggestions exposed as disabled. */
+  get disabledLabels(): string[] {
+    return [...this.shadow.querySelectorAll('[role="option"][aria-disabled="true"]')].map((o) =>
+      normaliseText(o.textContent),
+    );
+  }
+  /** What the polite live region currently says. */
+  get announcement(): string {
+    return normaliseText(this.shadow.querySelector('[role="status"]')?.textContent);
+  }
+  /** Live regions in the component (there must be exactly one). */
+  get liveRegionCount(): number {
+    return this.shadow.querySelectorAll('[aria-live]').length;
+  }
+  /** The listbox's width minus the bar's, in px. */
+  get listboxWidthDifference(): number {
+    const bar = this.shadow.querySelector('.kpzi-search')!.getBoundingClientRect();
+    return this.shadow.querySelector('[role="listbox"]')!.getBoundingClientRect().width - bar.width;
+  }
+  /** The listbox's inline-start edge minus the bar's, in px, in the writing direction. */
+  get listboxInlineStartOffset(): number {
+    const bar = this.shadow.querySelector('.kpzi-search')!.getBoundingClientRect();
+    const listbox = this.shadow.querySelector('[role="listbox"]')!.getBoundingClientRect();
+    return getComputedStyle(this.host).direction === 'rtl'
+      ? bar.right - listbox.right
+      : listbox.left - bar.left;
   }
   get renderedBarColor(): string {
     return getComputedStyle(this.input).color;
+  }
+  /** Supplies results, as the app does when its fetch for the current query returns. */
+  supply(suggestions: readonly KpziSearchSuggestion[]): void {
+    this.host.suggestions = suggestions;
+  }
+  /** Waits past the announcement's quiet period. */
+  async settle(ms = 400): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve, ms));
+  }
+  resetForm(): void {
+    this.host.form?.reset();
   }
   protected override get focusTarget(): Element {
     return this.input;
   }
   async type(text: string): Promise<void> {
-    await this.focus();
     await this.user.type(this.input, text);
   }
   focus(): Promise<void> {
@@ -90,7 +139,7 @@ export class KpziSearchObject extends KpziComponentObject<KpziSearch> {
     await this.user.keyboard(key);
   }
   async choose(index = 0): Promise<void> {
-    const option = this.shadow.querySelectorAll<HTMLButtonElement>('[role="option"]')[index];
+    const option = this.shadow.querySelectorAll<HTMLElement>('[role="option"]')[index];
     if (!option) throw new Error(`No search suggestion at index ${index}.`);
     await this.user.click(option);
   }

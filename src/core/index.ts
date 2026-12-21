@@ -22,4 +22,4 @@ export type {
 export { OverlayTriggerController } from './overlay-trigger';
 export type { KpziOverlayTriggerMode, KpziOverlayTriggerOptions } from './overlay-trigger';
 export { KpziComboboxController } from './combobox';
-export type { KpziComboboxElements, KpziComboboxOption } from './combobox';
+export type { KpziComboboxConfig, KpziComboboxOption } from './combobox';
