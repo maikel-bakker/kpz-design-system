@@ -33,4 +33,5 @@
 @import '../components/search/search.css' layer(kpzi.components);
 @import '../components/slider/slider.css' layer(kpzi.components);
 @import '../components/top-app-bar/top-app-bar.css' layer(kpzi.components);
+@import '../components/navigation-drawer/navigation-drawer.css' layer(kpzi.components);
 @import '../components/sheet/sheet.css' layer(kpzi.components);
