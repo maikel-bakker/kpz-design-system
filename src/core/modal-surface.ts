@@ -33,6 +33,8 @@ export class KpziModalSurfaceController {
   readonly #dialog: HTMLDialogElement;
   readonly #options: KpziModalSurfaceOptions;
   #pressedOutside = false;
+  /** Set while an Escape keydown belongs to a field inside, so the native `cancel` it causes is ignored. */
+  #escapeOwnedByField = false;
 
   constructor(dialog: HTMLDialogElement, options: KpziModalSurfaceOptions = {}) {
     this.#dialog = dialog;
@@ -93,6 +95,11 @@ export class KpziModalSurfaceController {
   }
 
   #onCancel = (event: Event): void => {
+    // WebKit still fires the dialog's native `cancel` for an Escape that a search field handled.
+    if (this.#escapeOwnedByField) {
+      event.preventDefault();
+      return;
+    }
     this.#options.onCancel?.(event);
     if (!event.defaultPrevented) this.close();
   };
@@ -106,8 +113,13 @@ export class KpziModalSurfaceController {
     if (event.key !== 'Escape' || event.defaultPrevented || openSurfaces.at(-1) !== this) return;
     const path = event.composedPath();
     const target = path[0];
-    if (target instanceof HTMLInputElement && target.type === 'search' && target.value !== '')
+    if (target instanceof HTMLInputElement && target.type === 'search' && target.value !== '') {
+      this.#escapeOwnedByField = true;
+      setTimeout(() => {
+        this.#escapeOwnedByField = false;
+      });
       return;
+    }
     if (hasOpenPopover(this.#options.escapeRoot ?? this.#dialog)) return;
     if (
       !path.includes(this.#dialog) &&

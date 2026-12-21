@@ -33,28 +33,75 @@ export class KpziSheetObject extends KpziComponentObject<KpziSheet> {
   static of(host: KpziSheet, user?: KpziUser): KpziSheetObject {
     return new KpziSheetObject(host, user);
   }
-  get inner(): HTMLDialogElement {
-    const inner = this.shadow.querySelector<HTMLDialogElement>('.kpzi-sheet');
-    if (!inner) throw new Error('Missing sheet');
+  /** The rendered sheet: the `<dialog>` (modal) or the `<aside>` (standard). */
+  get inner(): HTMLElement {
+    const inner = this.shadow.querySelector<HTMLElement>('.kpzi-sheet');
+    if (!inner) throw new Error('<kpzi-sheet> rendered no sheet.');
     return inner;
   }
+
+  /** The text content of the sheet (its light DOM). */
   get text(): string {
     return normaliseText(this.host.textContent);
   }
+
   get side(): KpziSheetSide {
     return this.host.side;
   }
+
+  /** Whether the host reports the sheet as open. */
   get isOpen(): boolean {
     return this.host.open;
   }
+
+  /** Whether the sheet is showing on screen. */
+  get isShowing(): boolean {
+    return this.inner.checkVisibility();
+  }
+
+  /** Whether the sheet is a modal dialog in the top layer (the page behind it is inert). */
+  get isModal(): boolean {
+    return this.inner.matches(':modal');
+  }
+
+  /** The element that renders the sheet: `dialog` (modal) or `aside` (standard). */
+  get element(): string {
+    return this.inner.localName;
+  }
+
+  /** The rendered box of the sheet. */
   get placement(): DOMRect {
     return this.inner.getBoundingClientRect();
   }
-  async click(): Promise<void> {
-    await this.user.click(this.inner);
+
+  /** The accessible name source: the headline text, or `aria-label`. */
+  get accessibleName(): string {
+    const labelledBy = this.inner.getAttribute('aria-labelledby');
+    if (labelledBy) return normaliseText(this.shadow.getElementById(labelledBy)?.textContent);
+    return this.inner.getAttribute('aria-label') ?? '';
   }
+
+  // ---- Actions ----
+
+  /** Presses Escape where focus is. */
   async pressEscape(): Promise<void> {
-    this.inner.focus();
     await this.user.keyboard('{Escape}');
+  }
+
+  /** Clicks the scrim: presses and releases outside the sheet's box. */
+  async clickScrim(): Promise<void> {
+    const box = this.placement;
+    const view = this.host.ownerDocument.documentElement;
+    const coords =
+      box.top > 8
+        ? { x: box.left + box.width / 2, y: box.top / 2 }
+        : {
+            x: box.left > 8 ? box.left / 2 : box.right + (view.clientWidth - box.right) / 2,
+            y: box.top + box.height / 2,
+          };
+    await this.user.pointer([
+      { keys: '[MouseLeft>]', target: this.inner, coords },
+      { keys: '[/MouseLeft]', target: this.inner, coords },
+    ]);
   }
 }

@@ -10,24 +10,55 @@ Modal sheets use native dialog semantics, a visible or explicit accessible name,
 
 ## Keyboard and focus
 
-| Key | Result | Evidence |
-|---|---|---|
-| Escape | Requests close from the topmost modal sheet | [interaction test](?path=/story/components-sheet-interaction-tests--open-close-light) |
-| Tab | Traverses the modal surface while the page is inert | Manual browser check |
+| Key or action | Result | Evidence |
+| --- | --- | --- |
+| Opening a modal sheet | Focus moves to the first focusable element inside, or the sheet itself | [Modal test](?path=/story/components-sheet-interaction-tests--modal-light) |
+| Escape | Closes the topmost modal sheet, after a cancelable `close-request`; focus returns to the opener | Modal and close-request tests; `modal-surface.test.ts` |
+| Escape in a search field with text, or with a popover open | Left to the field or the popover | `modal-surface.test.ts`, in Chromium, Firefox and WebKit |
+| Click on the scrim | Closes a modal sheet (cancelable) | [Scrim test](?path=/story/components-sheet-interaction-tests--scrim-click-closes-light) |
+| Tab | Stays in the modal sheet: the page behind is inert (native modal `<dialog>`) | Native `showModal()`; manual Tab check |
+| Opening a standard sheet | No focus change | [Standard test](?path=/story/components-sheet-interaction-tests--standard-light) |
 
-## WCAG mapping
+## Screen readers
 
-| Criterion | Owner | Evidence |
-|---|---|---|
-| 1.3.1 Info and relationships | Component | Native dialog and heading; axe |
-| 2.1.1 Keyboard | Component | Interaction story |
-| 2.4.3 Focus order | Component | Native modal focus; manual Tab check |
-| 4.1.2 Name, role, value | Shared | `headline` or `label`; axe |
+| Situation | Exposed as | Evidence |
+| --- | --- | --- |
+| Modal sheet | A modal dialog named by its headline (or `label`) | Native `<dialog>` opened with `showModal()`; axe; name checked in the tests |
+| Standard sheet | A `complementary` region named by its headline | `<aside>`; axe (`landmark-unique` checked in the themes story) |
+| Handle | Hidden (`aria-hidden`) | DOM |
 
-## Contrast and testing
+## WCAG 2.2 mapping
 
-Text and handle use semantic tokens in both themes; forced colors use `CanvasText` and `Highlight`. Interaction stories and axe run in light and dark themes. Manually verify forced colors, screen-reader announcement and speech-input targeting before merge.
+| Criterion | Level | Owner | How it is met | Evidence |
+| --- | --- | --- | --- | --- |
+| 1.3.1 Info and Relationships | A | Component | Dialog or complementary region, named by a real heading | Tests; axe |
+| 1.4.3 Contrast (Minimum) | AA | Component | Headline and body text on `surface-overlay`, both themes | Contrast record below |
+| 2.1.1 Keyboard | A | Component | Escape closes; everything inside is native and keyboard-operable | Interaction tests |
+| 2.1.2 No Keyboard Trap | A | Component | Escape always offers a way out unless the app cancels `close-request`, and then a Close button in the content does | Close-request test |
+| 2.4.3 Focus Order | A | Component | Focus moves into a modal sheet and back to the opener | Modal test |
+| 2.4.11 Focus Not Obscured | AA | Component | The page behind a modal sheet is inert, so focus can't be hidden under it | Native modal dialog |
+| 4.1.2 Name, Role, Value | A | Shared | Role from the native element; name from `headline` or `label` | Tests; axe |
 
-## Your responsibilities and known gaps
+## Contrast record
 
-Provide a visible `headline` where possible and label icon-only actions. Drag-to-dismiss and detents are intentionally out of scope; see [#189](https://github.com/maikel-bakker/kpz-design-system/issues/189).
+Measured from the rendered bottom sheet in Chromium on 2026-12-21:
+
+| Pair | Light | Dark | Needs |
+| --- | --- | --- | --- |
+| Headline `text` on `surface-overlay` | 13.94:1 | 11.08:1 | 4.5:1 |
+| Content `text-muted` on `surface-overlay` | 7.63:1 | 8.42:1 | 4.5:1 |
+| Handle (`text-muted`) on `surface-overlay` | 7.63:1 | 8.42:1 | none (decorative) |
+
+The scrim is not a boundary that needs contrast. In forced colours the sheet gets a `CanvasText` border and the focus ring uses `Highlight`.
+
+## Your responsibilities
+
+- Give every sheet a `headline`, or a `label` when there is no visible headline.
+- Put a close button in the content when the app cancels `close-request`, and in side sheets.
+- Use a standard sheet only where there is room for it beside the content.
+
+## Known gaps
+
+- Forced colours, a screen reader and speech input were not checked by hand for this release.
+- The sheet fades rather than slides; motion is instant under `prefers-reduced-motion`.
+- The modal surface follows the recommendation in [#189](https://github.com/maikel-bakker/kpz-design-system/issues/189), which is still open.

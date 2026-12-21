@@ -22,6 +22,12 @@
   transition-behavior: allow-discrete;
 }
 
+/* `display: flex` above would otherwise show a closed <dialog>; the discrete display transition keeps
+   it visible while it fades out. */
+dialog.kpzi-sheet:not([open]) {
+  display: none;
+}
+
 .kpzi-sheet[open] {
   opacity: 1;
 }
@@ -42,9 +48,13 @@
   );
   max-inline-size: var(--kpzi-sheet-max-inline-size);
   max-block-size: 90%;
+
+  /* Centred along the bottom edge; only the corners away from the edge are rounded. */
   margin-block: auto 0;
-  border-start-start-radius: var(--kpzi-sheet-radius);
-  border-start-end-radius: var(--kpzi-sheet-radius);
+  margin-inline: auto;
+  border-block-end: 0;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
 }
 
 .kpzi-sheet--inline-end {
@@ -55,6 +65,10 @@
   border-block-end: 0;
   border-inline-end: 0;
   border-radius: 0;
+}
+
+.kpzi-sheet[hidden] {
+  display: none;
 }
 
 .kpzi-sheet--standard {
