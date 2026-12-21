@@ -1,4 +1,5 @@
 import { FormControlController, KpziElement, bool, num, str } from '../../core';
+import { moveCalendarDate, renderCalendarGrid } from '../../core/calendar';
 import { positionAnchor } from '../../core/anchor';
 import '../dialog';
 import type { KpziDialog } from '../dialog/kpzi-dialog';
@@ -7,15 +8,7 @@ import '../../icons/calendar-today';
 import '../../icons/chevron-backward';
 import '../../icons/chevron-forward';
 import { dateRangePickerHostStyles, dateRangePickerStyles } from './kpzi-date-range-picker.css';
-import {
-  addDays,
-  addMonths,
-  firstDayOfWeek,
-  isoDate,
-  parseDate,
-  parseIsoDate,
-  startOfWeekOffset,
-} from '../../core/dates';
+import { addMonths, firstDayOfWeek, isoDate, parseDate, parseIsoDate } from '../../core/dates';
 
 /**
  * The public API, declared once. Observed attributes, accessors, React props and JSX types derive
@@ -24,6 +17,10 @@ import {
 export const dateRangePickerProps = {
   /** Required. The visible label. */
   label: str(),
+  /** The translated label for the start input. Default: "Start date". */
+  startLabel: str(),
+  /** The translated label for the end input. Default: "End date". */
+  endLabel: str(),
   /** The start date as ISO `yyyy-mm-dd`, or empty. */
   start: str(),
   /** The end date as ISO `yyyy-mm-dd`, or empty. */
@@ -62,6 +59,12 @@ export const dateRangePickerProps = {
   cancelLabel: str(),
   /** The modal dialog's confirm button. Default "OK". */
   confirmLabel: str(),
+  /** Suffix announced for a selected start day. Default: "start date". */
+  startDateLabel: str(),
+  /** Suffix announced for a selected end day. Default: "end date". */
+  endDateLabel: str(),
+  /** Suffix announced for a day inside the selected range. Default: "in range". */
+  inRangeLabel: str(),
 };
 
 let warnedMissingLabel = false;
@@ -78,6 +81,9 @@ const CALENDAR_PROPS = new Set<string>([
   'isDateDisabled',
   'previousMonthLabel',
   'nextMonthLabel',
+  'startDateLabel',
+  'endDateLabel',
+  'inRangeLabel',
 ]);
 
 /**
@@ -120,8 +126,10 @@ export class KpziDateRangePicker extends KpziElement({
     this.update(new Set(['isDateDisabled']));
   }
   readonly #form: FormControlController;
-  readonly #field = document.createElement('div');
-  readonly #legend = document.createElement('div');
+  readonly #field = document.createElement('fieldset');
+  readonly #legend = document.createElement('legend');
+  readonly #startField = document.createElement('div');
+  readonly #endField = document.createElement('div');
   readonly #startLabel = document.createElement('label');
   readonly #endLabel = document.createElement('label');
   readonly #startInput = document.createElement('input');
@@ -164,6 +172,8 @@ export class KpziDateRangePicker extends KpziElement({
     this.#startLabel.htmlFor = 'start-input';
     this.#endLabel.className = 'kpzi-text-field__label';
     this.#endLabel.htmlFor = 'end-input';
+    this.#startField.className = 'kpzi-date-range-picker__field';
+    this.#endField.className = 'kpzi-date-range-picker__field';
     for (const [input, id] of [
       [this.#startInput, 'start-input'],
       [this.#endInput, 'end-input'],
@@ -192,12 +202,15 @@ export class KpziDateRangePicker extends KpziElement({
     error.className = 'kpzi-text-field__error';
     error.id = 'error';
     this.#legend.textContent = this.label;
-    this.#startLabel.append(this.#labelText('Start date'), control);
+    this.#startLabel.textContent = 'Start date';
+    this.#startField.append(this.#startLabel, control);
     const endControl = document.createElement('div');
     endControl.className = 'kpzi-text-field__control';
     endControl.append(this.#endInput);
-    this.#endLabel.append(this.#labelText('End date'), endControl);
-    field.append(this.#legend, this.#startLabel, this.#endLabel, helper, error);
+    this.#endLabel.textContent = 'End date';
+    this.#endField.append(this.#endLabel, endControl);
+    helper.classList.add('kpzi-date-range-picker__helper');
+    field.append(this.#legend, this.#startField, this.#endField, helper, error);
 
     // The calendar: built once, moved into the popover or the dialog when it opens.
     this.#calendar.className = 'kpzi-calendar';
@@ -407,8 +420,8 @@ export class KpziDateRangePicker extends KpziElement({
     this.#endInput.required = this.required;
     this.#toggle.disabled = disabled;
     this.#legend.textContent = this.label;
-    this.#startLabel.firstChild?.replaceWith(this.#labelText('Start date'));
-    this.#endLabel.firstChild?.replaceWith(this.#labelText('End date'));
+    this.#startLabel.textContent = this.startLabel || 'Start date';
+    this.#endLabel.textContent = this.endLabel || 'End date';
 
     const choose = this.chooseLabel || 'Choose dates';
     this.#toggle.setAttribute('aria-label', choose);
@@ -433,6 +446,9 @@ export class KpziDateRangePicker extends KpziElement({
         `Format: ${this.#format(new Date(Date.UTC(2020, 11, 31)), { dateStyle: 'short' })}`,
       error: this.error,
     });
+    const describedBy = this.#startInput.getAttribute('aria-describedby');
+    if (describedBy) this.#endInput.setAttribute('aria-describedby', describedBy);
+    else this.#endInput.removeAttribute('aria-describedby');
     // The date's own constraints, on top of the inner input's (`required`): typed text that is
     // not a date, and a date outside `min`, `max` or the allowed days. Like the native date
     // input's, they set validity but are not shown; the field shows only `error` (#80).
@@ -453,81 +469,48 @@ export class KpziDateRangePicker extends KpziElement({
       return { flags: { valueMissing: true }, message: 'Enter a start and end date.' };
     if (start && end && end < start)
       return { flags: { customError: true }, message: 'End date must be after start date.' };
-    const date = start ?? end;
-    if (!date) return null;
-    const iso = isoDate(date);
-    if (this.min && iso < this.min)
+    if (!start && !end) return null;
+    if ([start, end].some((date) => date && this.min && isoDate(date) < this.min))
       return { flags: { rangeUnderflow: true }, message: 'Choose a later date.' };
-    if (this.max && iso > this.max)
+    if ([start, end].some((date) => date && this.max && isoDate(date) > this.max))
       return { flags: { rangeOverflow: true }, message: 'Choose an earlier date.' };
     if ((start && this.#isUnavailable(start)) || (end && this.#isUnavailable(end)))
       return { flags: { customError: true }, message: 'Choose an available date.' };
     return null;
   }
 
-  #labelText(text: string): Text {
-    return document.createTextNode(text);
-  }
-
   #renderCalendar(): void {
     const hadFocus = this.#days.contains(this.shadowRoot?.activeElement ?? null);
     this.#heading.textContent = this.#format(this.#month, { month: 'long', year: 'numeric' });
     const firstDay = this.#weekStart();
-    const weekStart = addDays(this.#month, -startOfWeekOffset(this.#month, firstDay));
-
-    this.#weekdays.replaceChildren(
-      ...Array.from({ length: 7 }, (_, i) => {
-        const day = addDays(weekStart, i);
-        const th = document.createElement('th');
-        th.className = 'kpzi-calendar__weekday';
-        th.scope = 'col';
-        th.abbr = this.#format(day, { weekday: 'long' });
-        th.textContent = this.#format(day, { weekday: 'narrow' });
-        return th;
-      }),
-    );
-
     const chosen = this.#modalChoice();
-    const todayIso = isoDate(today());
-    const rows: HTMLTableRowElement[] = [];
-    for (let week = 0; week < 6; week++) {
-      const row = document.createElement('tr');
-      for (let i = 0; i < 7; i++) {
-        const date = addDays(weekStart, week * 7 + i);
-        const cell = document.createElement('td');
-        if (date.getUTCMonth() === this.#month.getUTCMonth()) {
-          cell.setAttribute('role', 'gridcell');
-          const iso = isoDate(date);
-          const isStart = chosen.start === iso;
-          const isEnd = chosen.end === iso;
-          const start = parseIsoDate(chosen.start);
-          const end = parseIsoDate(chosen.end);
-          const inRange = !!start && !!end && date > start && date < end;
-          cell.setAttribute('aria-selected', String(isStart || isEnd));
-          if (isStart) cell.classList.add('kpzi-calendar__cell--range-start');
-          if (isEnd) cell.classList.add('kpzi-calendar__cell--range-end');
-          if (inRange) cell.classList.add('kpzi-calendar__cell--in-range');
-          const day = document.createElement('button');
-          day.type = 'button';
-          day.className = 'kpzi-calendar__day';
-          day.dataset.date = iso;
-          day.tabIndex = iso === isoDate(this.#active) ? 0 : -1;
-          day.textContent = this.#format(date, { day: 'numeric' });
-          day.setAttribute(
-            'aria-label',
-            `${this.#format(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}${isStart ? ', start date' : isEnd ? ', end date' : inRange ? ', in range' : ''}`,
-          );
-          if (iso === todayIso) day.setAttribute('aria-current', 'date');
-          // aria-disabled, not disabled: keyboard focus still moves through unavailable days.
-          if (this.#isUnavailable(date)) day.setAttribute('aria-disabled', 'true');
-          cell.append(day);
-        }
-        row.append(cell);
-      }
-      // A sixth week that is entirely in the next month stays out.
-      if (week < 5 || row.querySelector('button')) rows.push(row);
-    }
-    this.#days.replaceChildren(...rows);
+    const start = parseIsoDate(chosen.start);
+    const end = parseIsoDate(chosen.end);
+    renderCalendarGrid(this.#weekdays, this.#days, {
+      month: this.#month,
+      active: this.#active,
+      locale: this.#locale(),
+      firstDay,
+      selected: (_date, iso) => chosen.start === iso || chosen.end === iso,
+      disabled: (date) => this.#isUnavailable(date),
+      label: (date, iso) => {
+        const suffix =
+          chosen.start === iso
+            ? this.startDateLabel || 'start date'
+            : chosen.end === iso
+              ? this.endDateLabel || 'end date'
+              : start && end && date > start && date < end
+                ? this.inRangeLabel || 'in range'
+                : '';
+        return `${this.#format(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}${suffix ? `, ${suffix}` : ''}`;
+      },
+      decorateCell: (cell, date, iso) => {
+        if (chosen.start === iso) cell.classList.add('kpzi-calendar__cell--range-start');
+        if (chosen.end === iso) cell.classList.add('kpzi-calendar__cell--range-end');
+        if (start && end && date > start && date < end)
+          cell.classList.add('kpzi-calendar__cell--in-range');
+      },
+    });
     if (hadFocus) this.#focusActive();
   }
 
@@ -582,43 +565,21 @@ export class KpziDateRangePicker extends KpziElement({
     }
     const target = event.target as HTMLElement;
     if (!target.classList.contains('kpzi-calendar__day')) return;
-    const forward = getComputedStyle(this).direction === 'rtl' ? -1 : 1;
     const firstDay = this.#weekStart();
     const active = this.#active;
-    let next: Date;
-    switch (event.key) {
-      case 'ArrowRight':
-        next = addDays(active, forward);
-        break;
-      case 'ArrowLeft':
-        next = addDays(active, -forward);
-        break;
-      case 'ArrowDown':
-        next = addDays(active, 7);
-        break;
-      case 'ArrowUp':
-        next = addDays(active, -7);
-        break;
-      case 'Home':
-        next = addDays(active, -startOfWeekOffset(active, firstDay));
-        break;
-      case 'End':
-        next = addDays(active, 6 - startOfWeekOffset(active, firstDay));
-        break;
-      case 'PageUp':
-        next = addMonths(active, event.shiftKey ? -12 : -1);
-        break;
-      case 'PageDown':
-        next = addMonths(active, event.shiftKey ? 12 : 1);
-        break;
-      case 'Enter':
-      case ' ':
-        event.preventDefault();
-        if (!this.#isUnavailable(active)) this.#pick(active);
-        return;
-      default:
-        return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      if (!this.#isUnavailable(active)) this.#pick(active);
+      return;
     }
+    const next = moveCalendarDate(
+      active,
+      event.key,
+      firstDay,
+      getComputedStyle(this).direction === 'rtl' ? 'rtl' : 'ltr',
+      event.shiftKey,
+    );
+    if (!next) return;
     event.preventDefault();
     this.#active = next;
     this.#month = startOfMonth(next);

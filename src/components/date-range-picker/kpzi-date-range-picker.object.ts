@@ -42,6 +42,26 @@ export class KpziDateRangePickerObject extends KpziComponentObject<KpziDateRange
   get label(): string {
     return this.shadow.querySelector('.kpzi-date-range-picker__legend')?.textContent ?? '';
   }
+  get group(): HTMLFieldSetElement {
+    return this.shadow.querySelector('fieldset.kpzi-date-range-picker')!;
+  }
+  get groupLabel(): string {
+    return this.group.querySelector('legend')?.textContent ?? '';
+  }
+  get startLabel(): string {
+    return this.startInput.labels?.[0]?.textContent?.trim() ?? '';
+  }
+  get endLabel(): string {
+    return this.endInput.labels?.[0]?.textContent?.trim() ?? '';
+  }
+  get startDescription(): string {
+    const id = this.startInput.getAttribute('aria-describedby');
+    return id ? (this.shadow.getElementById(id)?.textContent ?? '') : '';
+  }
+  get endDescription(): string {
+    const id = this.endInput.getAttribute('aria-describedby');
+    return id ? (this.shadow.getElementById(id)?.textContent ?? '') : '';
+  }
   get start(): string {
     return this.host.start;
   }
@@ -53,6 +73,15 @@ export class KpziDateRangePickerObject extends KpziComponentObject<KpziDateRange
   }
   get isInvalidShown(): boolean {
     return this.startInput.getAttribute('aria-invalid') === 'true';
+  }
+  get hasCustomError(): boolean {
+    return this.host.validity.customError;
+  }
+  get hasRangeUnderflow(): boolean {
+    return this.host.validity.rangeUnderflow;
+  }
+  get hasRangeOverflow(): boolean {
+    return this.host.validity.rangeOverflow;
   }
   get isOpen(): boolean {
     return this.host.open;
@@ -94,6 +123,9 @@ export class KpziDateRangePickerObject extends KpziComponentObject<KpziDateRange
   }
   get toggleHasFocus(): boolean {
     return this.shadow.activeElement === this.toggle;
+  }
+  get focusedDate(): string {
+    return (this.shadow.activeElement as HTMLElement | null)?.dataset.date ?? '';
   }
   async open(): Promise<void> {
     await this.user.click(this.toggle);

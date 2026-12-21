@@ -35,7 +35,7 @@ Without JavaScript, use a named fieldset with two native date inputs. The contra
 <kpzi-date-range-picker label="Stay" name="stay" start="2026-12-21" end="2026-12-24"></kpzi-date-range-picker>
 ```
 
-`name="stay"` derives `stay-start` and `stay-end`; use `start-name` and `end-name` for explicit names. `start` and `end` are ISO dates. `min`, `max`, `required`, `disabled`, `modal`, `locale`, `disable-weekends`, and `isDateDisabled` follow the Date picker contract.
+`name="stay"` derives `stay-start` and `stay-end`; use `start-name` and `end-name` for explicit names. `start` and `end` are ISO dates. `start-label` and `end-label` localize endpoint labels; `start-date-label`, `end-date-label`, and `in-range-label` localize calendar announcements. `min`, `max`, `required`, `disabled`, `modal`, `locale`, `disable-weekends`, and `isDateDisabled` follow the Date picker contract.
 
 ```tsx
 import { KpziDateRangePicker } from '@kpzi/design-system/date-range-picker/react';
@@ -47,3 +47,7 @@ import { KpziDateRangePicker } from '@kpzi/design-system/date-range-picker/react
 The group has a visible label and each endpoint has its own label. Calendar days use grid semantics, announce start/end/in-range state in their accessible names, and support arrows, Home/End, Page Up/Down, Enter/Space, and Escape. See the [accessibility record](?path=/docs/components-date-range-picker-accessibility--docs).
 
 Both themes, RTL, forced colours, docked/modal modes, and the HTML/CSS layer are covered in Storybook. The in-range band uses `action-subtle`; start and end retain the selected-day contrast.
+
+## Open decisions
+
+The two-entry form submission contract is the current implementation recommendation and remains open for confirmation in [#201](https://github.com/maikel-bakker/kpz-design-system/issues/201).

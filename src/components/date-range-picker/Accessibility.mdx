@@ -9,7 +9,7 @@ Target: WCAG 2.2 AA. Reviewed 2026-12-21 for the docked and modal range flows, l
 ## Summary
 
 - Role: two labelled text inputs and a calendar grid; modal mode also uses the shared dialog.
-- Name: visible group label plus “Start date” and “End date”.
+- Name: a visible fieldset label names the group, and separate localized labels name the start and end inputs.
 - State: incomplete, reversed, unavailable and required ranges are invalid; error text is announced through the labelled field.
 
 ## Keyboard
@@ -56,4 +56,4 @@ Automated: typecheck, lint, unit tests, Storybook interaction tests in Chromium/
 
 ## Known gaps
 
-Preset ranges and non-Gregorian calendars remain out of scope. Range submission and the native HTML equivalent are settled by [#201](https://github.com/maikel-bakker/kpz-design-system/issues/201) and [#202](https://github.com/maikel-bakker/kpz-design-system/issues/202) in this PR.
+Preset ranges and non-Gregorian calendars remain out of scope. The two-entry range submission recommendation remains open in [#201](https://github.com/maikel-bakker/kpz-design-system/issues/201).

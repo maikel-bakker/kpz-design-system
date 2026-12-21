@@ -56,6 +56,11 @@
 /* ---- Field ---- */
 
 .kpzi-date-range-picker {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--kpzi-space-3);
@@ -67,8 +72,12 @@
   font: var(--kpzi-type-label);
 }
 
-.kpzi-date-range-picker > .kpzi-text-field__label {
+.kpzi-date-range-picker__field {
   min-inline-size: 0;
+}
+
+.kpzi-date-range-picker__helper {
+  grid-column: 1 / -1;
 }
 
 .kpzi-text-field__input.kpzi-date-range-picker__input {

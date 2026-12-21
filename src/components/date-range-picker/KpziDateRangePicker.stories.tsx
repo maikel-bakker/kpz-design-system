@@ -34,7 +34,17 @@ export const Modal: Story = {
 export const ArabicRTL: Story = {
   render: () => (
     <div dir="rtl" lang="ar">
-      <kpzi-date-range-picker label="الإقامة" name="stay" start="2026-12-21" end="2026-12-24" />
+      <kpzi-date-range-picker
+        label="الإقامة"
+        start-label="تاريخ البدء"
+        end-label="تاريخ الانتهاء"
+        start-date-label="تاريخ البدء"
+        end-date-label="تاريخ الانتهاء"
+        in-range-label="ضمن النطاق"
+        name="stay"
+        start="2026-12-21"
+        end="2026-12-24"
+      />
     </div>
   ),
 };
