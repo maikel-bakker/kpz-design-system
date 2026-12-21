@@ -1079,6 +1079,36 @@
     --kpzi-list-item-focus-ring-color: var(--kpzi-focus-ring-color);
     --kpzi-list-item-focus-ring-width: var(--kpzi-focus-ring-width);
 
+    /* Search bar and suggestion list. Component tokens alias semantic tokens only. */
+    --kpzi-search-background: var(--kpzi-color-surface-raised);
+    --kpzi-search-suggestion-background: var(--kpzi-color-surface-overlay);
+    --kpzi-search-suggestion-selected: var(--kpzi-color-action-subtle);
+    --kpzi-search-border: var(--kpzi-color-border);
+    --kpzi-search-text: var(--kpzi-color-text);
+    --kpzi-search-placeholder: var(--kpzi-color-text-muted);
+    --kpzi-search-icon: var(--kpzi-color-text-muted);
+    --kpzi-search-padding-inline: var(--kpzi-space-4);
+    --kpzi-search-gap: var(--kpzi-space-3);
+    --kpzi-search-border-width: var(--kpzi-border-width-thin);
+    --kpzi-search-radius: var(--kpzi-radius-xl);
+    --kpzi-search-control-size: var(--kpzi-control-height-md);
+    --kpzi-search-input: var(--kpzi-type-body);
+    --kpzi-search-focus-ring-color: var(--kpzi-focus-ring-color);
+    --kpzi-search-focus-ring-width: var(--kpzi-focus-ring-width);
+    --kpzi-search-focus-ring-offset: var(--kpzi-focus-ring-offset);
+    --kpzi-search-suggestion-height: var(--kpzi-control-height-md);
+    --kpzi-search-suggestion-padding-block: var(--kpzi-space-2);
+    --kpzi-search-suggestion-padding-inline: var(--kpzi-space-4);
+    --kpzi-search-suggestion-radius: var(--kpzi-radius-md);
+    --kpzi-search-suggestion-text: var(--kpzi-type-body);
+    --kpzi-search-elevation: var(--kpzi-elevation-2);
+    --kpzi-search-suggestion-selected-text: var(--kpzi-color-on-action-subtle);
+    --kpzi-search-state-layer: var(--kpzi-color-text);
+    --kpzi-search-min-height: 56px;
+    --kpzi-search-icon-size: var(--kpzi-icon-size-md);
+    --kpzi-search-disabled-background: var(--kpzi-color-surface-disabled);
+    --kpzi-search-disabled-text: var(--kpzi-color-text-disabled);
+
     /* grid: the current window size class's values. */
     --kpzi-grid-columns: var(--kpzi-grid-compact-columns);
     --kpzi-grid-margin: var(--kpzi-grid-compact-margin);

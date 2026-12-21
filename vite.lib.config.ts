@@ -79,6 +79,8 @@ export default defineConfig({
         'card-react': 'src/components/card/react.tsx',
         'segmented-button': 'src/components/segmented-button/index.ts',
         'segmented-button-react': 'src/components/segmented-button/react.tsx',
+        search: 'src/components/search/index.ts',
+        'search-react': 'src/components/search/react.tsx',
         ...iconEntries,
       },
     },

@@ -2,7 +2,7 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "33.2 kB"
+    "limit": "35.2 kB"
   },
   {
     "name": "@kpzi/design-system/badge",
@@ -101,7 +101,7 @@
     "name": "tokens.css",
     "path": "dist/css/tokens.css",
     "rolldown": false,
-    "limit": "5 kB"
+    "limit": "5.05 kB"
   },
   {
     "name": "fonts.css",
@@ -113,7 +113,7 @@
     "name": "components.css",
     "path": "dist/css/components.css",
     "rolldown": false,
-    "limit": "10.5 kB"
+    "limit": "10.9 kB"
   },
   {
     "name": "@kpzi/design-system/radio",
@@ -218,6 +218,17 @@
     "path": "dist/card-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/search",
+    "path": "dist/search.js",
+    "limit": "6 kB"
+  },
+  {
+    "name": "@kpzi/design-system/search/react",
+    "path": "dist/search-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "6.1 kB"
   },
   {
     "name": "@kpzi/design-system/tooltip/react",
