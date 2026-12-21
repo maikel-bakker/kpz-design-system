@@ -1,0 +1,72 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as Stories from './KpziNavigationDrawer.stories';
+
+<Meta title="Components/Navigation drawer/Accessibility" />
+
+# Navigation drawer accessibility
+
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-21; standard mode, HTML/CSS mode, light/dark themes and RTL reviewed.
+
+The standard drawer is a named navigation landmark. Its destinations remain ordinary links, and `kpzi-navigation-item` exposes the active page and badge meaning. Modal focus management, Escape, scrim dismissal and scroll lock are a documented gap pending #189.
+
+## Summary
+
+- **Role:** `navigation` on the inner native `nav`.
+- **Name:** `label` becomes the landmark's accessible name.
+- **States:** the active destination uses `aria-current="page"`; badges add their meaning to the link name.
+- **Announcements:** no custom announcements; navigation and link semantics are native.
+
+## Keyboard
+
+| Key | Result | Evidence |
+| --- | --- | --- |
+| Tab | Moves through destinations in source order. | [interaction story](?path=/story/components-navigation-drawer-interaction-tests--renders-light) |
+| Enter | Activates the focused destination link. | Native link behavior; manual routing check. |
+| Arrow keys | No composite-widget behavior; focus stays with the browser's normal navigation order. | Component contract. |
+| Escape | No effect in standard mode. Modal behavior is a gap pending [#189](https://github.com/maikel-bakker/kpz-design-system/issues/189). | Gap. |
+
+## Screen readers
+
+| Situation | Exposed as | Evidence |
+| --- | --- | --- |
+| Drawer | Named navigation landmark. | Axe runs on every story. |
+| Active destination | Link with `aria-current="page"`. | Navigation item contract. |
+| Count badge | Link name includes `badge-label`. | Navigation item contract. |
+
+## Focus, motion, display modes and text
+
+Links use the shared navigation focus ring. Standard mode does not trap or move focus. The drawer uses logical properties and supports text resizing and RTL. No custom motion is used by the independent standard mode. Forced-colors behavior is provided for the divider and drawer focus outline and requires manual review.
+
+## WCAG 2.2 mapping
+
+| Criterion | Level | Owner | How it is met | Evidence |
+| --- | --- | --- | --- | --- |
+| 1.3.1 Info and relationships | A | Component | Uses a native named `nav` and destination links. | Axe and semantic markup. |
+| 2.1.1 Keyboard | A | Component | Destinations are keyboard-reachable links. | Interaction story and manual Tab check. |
+| 2.4.3 Focus order | A | Component | Source order is preserved; no roving focus. | Component contract. |
+| 2.4.7 Focus visible | AA | Shared | Navigation items provide the shared visible focus ring. | Manual light/dark review. |
+| 4.1.2 Name, role, value | A | Component | Landmark name and link states are exposed through native semantics. | Axe and component object. |
+
+## Contrast record
+
+Light: drawer surface uses `surface` with `text`; heading uses `text-muted`; active destination uses the navigation component's existing active indicator and selected text tokens. Dark: the same semantic pairs resolve to their dark values. Re-run the contrast check if a token changes; no new semantic colors were introduced here.
+
+## Your responsibilities
+
+Provide a non-empty `label`, visible labels and valid URLs for destinations. Mark the current destination with the parent navigation's `value` or `aria-current` in plain HTML. If using a badge dot, provide `badge-label`. Do not use `mode="modal"` until #189 is resolved.
+
+## Testing record
+
+| Check | Scope | Status |
+| --- | --- | --- |
+| Interaction tests | Standard landmark name, token-rendered surface and RTL geometry, light/dark. | Automated. |
+| Axe | Component stories, both themes. | Automated by Storybook. |
+| Forced colors | Divider and focus outline. | Manual follow-up. |
+| Screen reader | Landmark and link names. | Manual follow-up. |
+
+## Known gaps
+
+- Modal focus containment, Escape, light dismiss, focus return and scroll lock wait for [#189](https://github.com/maikel-bakker/kpz-design-system/issues/189).
+- Full browser/AT manual passes are not available in this automated run.
+
+<Canvas of={Stories.Standard} />

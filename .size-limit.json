@@ -5,6 +5,17 @@
     "limit": "35.75 kB"
   },
   {
+    "name": "@kpzi/design-system/navigation-drawer",
+    "path": "dist/navigation-drawer.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/navigation-drawer/react",
+    "path": "dist/navigation-drawer-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
+  },
+  {
     "name": "@kpzi/design-system/badge",
     "path": "dist/badge.js",
     "limit": "5 kB"

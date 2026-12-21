@@ -198,6 +198,14 @@
       "types": "./dist/types/components/navigation/react.d.ts",
       "default": "./dist/navigation-react.js"
     },
+    "./navigation-drawer": {
+      "types": "./dist/types/components/navigation-drawer/index.d.ts",
+      "default": "./dist/navigation-drawer.js"
+    },
+    "./navigation-drawer/react": {
+      "types": "./dist/types/components/navigation-drawer/react.d.ts",
+      "default": "./dist/navigation-drawer-react.js"
+    },
     "./card": {
       "types": "./dist/types/components/card/index.d.ts",
       "default": "./dist/card.js"
@@ -304,6 +312,8 @@
     "./dist/menu-react.js",
     "./dist/navigation.js",
     "./dist/navigation-react.js",
+    "./dist/navigation-drawer.js",
+    "./dist/navigation-drawer-react.js",
     "./dist/card.js",
     "./dist/card-react.js",
     "./dist/segmented-button.js",

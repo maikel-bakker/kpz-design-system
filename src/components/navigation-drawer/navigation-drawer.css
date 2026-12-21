@@ -1,0 +1,90 @@
+/*
+ * KPZI Navigation drawer: HTML/CSS layer.
+ *
+ * Standalone, class-based styles for a native <nav>. No JavaScript and no shadow DOM needed:
+ *
+ *   <nav class="kpzi-navigation-drawer">…</nav>
+ *
+ * The <kpzi-navigation-drawer> Web Component renders the same markup in its shadow root and adopts this exact
+ * stylesheet, so both look identical.
+ *
+ * Classes (BEM):
+ *   .kpzi-navigation-drawer                 block; on its own it is the default variant and size
+ *   .kpzi-navigation-drawer--<modifier>     modifiers match the Web Component's attribute values
+ *   .kpzi-navigation-drawer__<element>      inner elements
+ * States come from native semantics (:disabled, [aria-invalid='true'], ...), not state classes.
+ *
+ * Rules:
+ * - Only `--kpzi-navigation-drawer-*` component tokens and semantic `--kpzi-*` tokens. No palette primitives.
+ * - No shadow-only selectors (:host, ::slotted, :host-context). Those live in kpzi-navigation-drawer.css.ts.
+ * - No theme-specific CSS: both themes come from the tokens.
+ * - Logical properties and values only (padding-inline, inset-inline-start, text-align: start),
+ *   so it works right-to-left.
+ *
+ */
+
+.kpzi-navigation-drawer {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  inline-size: min(var(--kpzi-navigation-drawer-width), 100%);
+  block-size: 100%;
+  min-block-size: 0;
+  padding-block: var(--kpzi-navigation-drawer-padding-block);
+  padding-inline: var(--kpzi-navigation-drawer-padding-inline);
+  gap: var(--kpzi-navigation-drawer-gap);
+  background: var(--kpzi-navigation-drawer-background);
+  color: var(--kpzi-navigation-drawer-text);
+  font: var(--kpzi-type-body);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.kpzi-navigation-drawer__heading {
+  flex: none;
+  box-sizing: border-box;
+  margin: 0;
+  padding-block: var(--kpzi-space-2);
+  padding-inline: var(--kpzi-space-4);
+  color: var(--kpzi-navigation-drawer-heading);
+  font: var(--kpzi-navigation-drawer-heading-label);
+  text-align: start;
+}
+
+.kpzi-navigation-drawer__list {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: var(--kpzi-space-1);
+}
+
+.kpzi-navigation-drawer__divider {
+  flex: none;
+  inline-size: 100%;
+  block-size: var(--kpzi-navigation-drawer-divider-width);
+  margin-block: var(--kpzi-space-2);
+  border: 0;
+  background: var(--kpzi-navigation-drawer-divider);
+}
+
+.kpzi-navigation-drawer--modal {
+  background: var(--kpzi-navigation-drawer-background-overlay);
+  border-start-end-radius: var(--kpzi-navigation-drawer-radius-modal);
+  border-end-end-radius: var(--kpzi-navigation-drawer-radius-modal);
+}
+
+.kpzi-navigation-drawer:focus-visible {
+  outline: var(--kpzi-navigation-drawer-focus-ring-width) solid
+    var(--kpzi-navigation-drawer-focus-ring-color);
+  outline-offset: calc(var(--kpzi-navigation-drawer-focus-ring-width) * -1);
+}
+
+@media (forced-colors: active) {
+  .kpzi-navigation-drawer__divider {
+    background: CanvasText;
+  }
+
+  .kpzi-navigation-drawer:focus-visible {
+    outline-color: Highlight;
+  }
+}

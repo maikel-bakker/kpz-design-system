@@ -1,0 +1,97 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './KpziNavigationDrawer.stories';
+
+<Meta of={Stories} />
+
+# Navigation drawer
+
+**Status:** Standard mode ready. Modal mode is blocked by [decision #189](https://github.com/maikel-bakker/kpz-design-system/issues/189), which must establish the shared modal surface controller before any drawer duplicates focus containment, Escape, light dismiss or scroll locking.
+
+<Canvas of={Stories.Standard} />
+
+## When to use
+
+Use a drawer for more than seven top-level destinations or for a navigation set with sections. Use navigation bar or rail for three to seven destinations, and tabs for in-page sections.
+
+## Anatomy and content
+
+The drawer is a named `nav` containing an optional `heading` slot, a list of [`kpzi-navigation-item`](?path=/docs/components-navigation--navigation) destinations, and optional dividers. Give every destination a visible label and a meaningful `href`; add `badge` and `badge-label` when a count or new-item signal is useful.
+
+<Canvas of={Stories.Sections} />
+
+## Modes and behaviour
+
+`mode="standard"` keeps the drawer in the layout at the inline start. `mode="auto"` is the default API value and currently renders the standard layout while the responsive modal contract is pending. `mode="modal"` and `open` are reserved for the shared modal implementation from #189; they do not claim focus or dismissal behaviour in this release.
+
+Destinations remain ordinary links, so Tab moves through them in source order and routing remains the consumer's responsibility. The destination element's `drawer` prop applies the full-width row treatment without copying navigation styles.
+
+## Accessibility
+
+The component renders a named navigation landmark and reuses the navigation destination's link, current-page and badge-name semantics. Both themes use semantic tokens for the surface, labels, active destination and focus ring. The full evidence record is on the [Navigation drawer accessibility](?path=/docs/components-navigation-drawer-accessibility--docs) page.
+
+## HTML/CSS usage
+
+<Canvas of={Stories.HtmlCss} />
+
+```html
+<nav class="kpzi-navigation-drawer" aria-label="Main navigation">
+  <h2 class="kpzi-navigation-drawer__heading">Workspace</h2>
+  <div class="kpzi-navigation-drawer__list">
+    <a class="kpzi-navigation__item kpzi-navigation__item--drawer" href="/inbox" aria-current="page">
+      <span class="kpzi-navigation__indicator">…icon…</span>
+      <span class="kpzi-navigation__label">Inbox</span>
+    </a>
+  </div>
+</nav>
+```
+
+## Web Component
+
+```js
+import '@kpzi/design-system/navigation-drawer';
+```
+
+```html
+<kpzi-navigation-drawer label="Main navigation" mode="standard">
+  <span slot="heading">Workspace</span>
+  <kpzi-navigation-item drawer value="home" href="/" label="Home" icon="home"></kpzi-navigation-item>
+</kpzi-navigation-drawer>
+```
+
+## React
+
+```jsx
+import { KpziNavigationDrawer } from '@kpzi/design-system/navigation-drawer/react';
+
+<KpziNavigationDrawer label="Main navigation" mode="standard">
+  <span slot="heading">Workspace</span>
+</KpziNavigationDrawer>;
+```
+
+## API
+
+| Attribute / property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | — | Accessible name for the navigation landmark. |
+| `mode` | `standard \| modal \| auto` | `auto` | Layout mode; modal behavior is blocked by #189. |
+| `open` | `boolean` | `false` | Reserved modal state; no effect in standard mode. |
+
+Slots: default for destinations and dividers; `heading` for the optional heading. CSS part: `navigation-drawer`. Event: `change`, with `{ item, value }` in `detail`.
+
+## Light, dark and RTL
+
+<Canvas of={Stories.Themes} />
+
+<Canvas of={Stories.RightToLeft} />
+
+The component uses logical properties, so the inline-start placement and item alignment flip under RTL without a direction-specific stylesheet.
+
+## Known limitation and open decision
+
+- Modal drawer behavior is intentionally not implemented until [#189](https://github.com/maikel-bakker/kpz-design-system/issues/189) resolves the shared modal surface controller. The standard drawer is independent and complete.
+
+## Related
+
+- [Navigation](?path=/docs/components-navigation--navigation)
+- [Badge](?path=/docs/components-badge--badge)
+- [Shared modal surface decision #189](https://github.com/maikel-bakker/kpz-design-system/issues/189)
