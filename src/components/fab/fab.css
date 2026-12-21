@@ -22,7 +22,6 @@
  * - Logical properties and values only (padding-inline, inset-inline-start, text-align: start),
  *   so it works right-to-left.
  *
- * TODO: add component tokens to src/tokens/tokens.json (then npm run tokens), and style the anatomy.
  */
 
 .kpzi-fab {
@@ -32,8 +31,8 @@
   align-items: center;
   justify-content: center;
   gap: var(--kpzi-fab-gap);
-  min-width: var(--kpzi-fab-default-size);
-  min-height: var(--kpzi-fab-default-size);
+  min-inline-size: var(--kpzi-fab-default-size);
+  min-block-size: var(--kpzi-fab-default-size);
   padding-block: 0;
   padding-inline: var(--kpzi-fab-padding-inline);
   margin: 0;
@@ -84,42 +83,42 @@
 }
 
 .kpzi-fab--medium {
-  min-width: var(--kpzi-fab-medium-size);
-  min-height: var(--kpzi-fab-medium-size);
+  min-inline-size: var(--kpzi-fab-medium-size);
+  min-block-size: var(--kpzi-fab-medium-size);
 }
 
 .kpzi-fab--large {
-  min-width: var(--kpzi-fab-large-size);
-  min-height: var(--kpzi-fab-large-size);
+  min-inline-size: var(--kpzi-fab-large-size);
+  min-block-size: var(--kpzi-fab-large-size);
   border-radius: var(--kpzi-fab-large-radius);
 }
 
 .kpzi-fab--extended {
-  min-width: auto;
+  min-inline-size: auto;
 }
 
 .kpzi-fab[data-shrunk='true'] {
-  min-width: var(--kpzi-fab-default-size);
+  min-inline-size: var(--kpzi-fab-default-size);
   padding-inline: 0;
 }
 
 .kpzi-fab__icon {
   display: inline-flex;
   flex: none;
-  width: var(--kpzi-fab-icon-size);
-  height: var(--kpzi-fab-icon-size);
+  inline-size: var(--kpzi-fab-icon-size);
+  block-size: var(--kpzi-fab-icon-size);
   align-items: center;
   justify-content: center;
 }
 
 .kpzi-fab--medium .kpzi-fab__icon {
-  width: var(--kpzi-fab-medium-icon-size);
-  height: var(--kpzi-fab-medium-icon-size);
+  inline-size: var(--kpzi-fab-medium-icon-size);
+  block-size: var(--kpzi-fab-medium-icon-size);
 }
 
 .kpzi-fab--large .kpzi-fab__icon {
-  width: var(--kpzi-fab-large-icon-size);
-  height: var(--kpzi-fab-large-icon-size);
+  inline-size: var(--kpzi-fab-large-icon-size);
+  block-size: var(--kpzi-fab-large-icon-size);
 }
 
 .kpzi-fab__icon svg,
