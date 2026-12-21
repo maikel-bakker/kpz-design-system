@@ -89,7 +89,7 @@ export class KpziTopAppBar extends KpziElement({
   }
 
   /** Writes the current state into the shadow DOM. */
-  protected override update(): void {
+  protected override update(changed: ReadonlySet<keyof typeof topAppBarProps>): void {
     // The same classes plain-HTML users put on a native <header> (HTML/CSS layer). The bare
     // block is the default; the explicit default modifier is accepted too, as for Button.
     this.#inner.className = `kpzi-top-app-bar kpzi-top-app-bar--${this.variant}${this.scrolled ? ' kpzi-top-app-bar--scrolled' : ''}`;
@@ -103,13 +103,12 @@ export class KpziTopAppBar extends KpziElement({
     }
     this.#title.className = 'kpzi-top-app-bar__title';
     this.#internals.role = this.landmark ? 'banner' : null;
-    if (this.isConnected) this.#syncScrollTarget();
+    if (this.isConnected && changed.has('scrollTarget')) this.#syncScrollTarget();
   }
 
   /**
    * Observes the `scroll-target` element, looked up in the bar's own root (document or shadow root).
-   * The target must exist when the bar connects or when `scroll-target` is set; one added later is
-   * picked up the next time either happens.
+   * The helper also picks up targets inserted later in that same root.
    */
   #syncScrollTarget(): void {
     this.#disposeScroll?.();
