@@ -357,7 +357,7 @@ const autoCompact: Story = {
         await expect(search.isViewOpen).toBe(true);
         await expect(args.onToggle).toHaveBeenCalledTimes(1);
       });
-      await step('Crossing back to wide closes an open full-screen view cleanly', async () => {
+      await step('Crossing back to wide closes the view with exactly one toggle', async () => {
         await page.viewport(720, 844);
         await waitFor(() => expect(search.isViewOpen).toBe(false));
         await waitFor(() => expect(args.onToggle).toHaveBeenCalledTimes(2));

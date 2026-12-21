@@ -122,11 +122,8 @@ Events are `input`, `search` (`detail.query`), `change` (`detail.value`, `detail
 ## Resolved decisions
 
 - [Shared combobox pattern (#158)](https://github.com/maikel-bakker/kpz-design-system/issues/158): Search uses the internal, unit-tested `KpziComboboxController`; suggestions are property-supplied `{ id, value, label, disabled }` records; the APG variant is list autocomplete with manual selection; apps own fetching and debounce.
+- **2026-12-21:** [Full-screen search view (#209)](https://github.com/maikel-bakker/kpz-design-system/issues/209): full-screen is a mode of `kpzi-search`, not a separate component. `input` remains immediate and apps debounce fetching.
 
 ## Open decisions
 
 - No component API decisions remain open for the full-screen search view.
-
-## Resolved decisions
-
-- [Full-screen search view (#209)](https://github.com/maikel-bakker/kpz-design-system/issues/209): full-screen is a mode of `kpzi-search`, not a separate component. `input` remains immediate and apps debounce fetching.
