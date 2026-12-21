@@ -5,9 +5,9 @@ import * as Stories from './KpziNavigationDrawer.stories';
 
 # Navigation drawer accessibility
 
-**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-21; standard mode, HTML/CSS mode, light/dark themes and RTL reviewed.
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-21; standard, modal and auto modes, HTML/CSS mode, light/dark themes, RTL and forced-colours stories reviewed.
 
-The drawer is a named navigation landmark in the page layout. Its destinations are ordinary links; the one matching `value` is the current page (`aria-current="page"`), and badges add their meaning to the link's name. There is no modal drawer yet ([#189](https://github.com/maikel-bakker/kpz-design-system/issues/189)).
+The drawer is a named navigation landmark in every mode: standard renders a `<nav>`, and modal puts the same `<nav>` inside a named `<dialog>`. In modal mode the `<dialog>` is controlled by the shared modal surface from [#189](https://github.com/maikel-bakker/kpz-design-system/issues/189): the page is inert, the scrim is dismissible, focus enters and returns, and Escape closes.
 
 ## Summary
 
@@ -16,6 +16,7 @@ The drawer is a named navigation landmark in the page layout. Its destinations a
 - **States:** the destination matching `value` has `aria-current="page"`; badges add their meaning to the link name.
 - **Heading:** a heading element slotted at the top, and section headings between destinations, are real headings.
 - **Announcements:** no custom announcements; navigation and link semantics are native.
+- **Modal state:** native modal dialog semantics; `toggle` reflects visibility.
 
 ## Keyboard
 
@@ -25,6 +26,8 @@ The drawer is a named navigation landmark in the page layout. Its destinations a
 | Enter | Follows the focused link and makes it the current page | [Keyboard test](?path=/story/components-navigation-drawer-interaction-tests--keyboard-light) |
 | Arrow keys | Nothing: a list of links, not a composite widget | Component contract |
 | Escape | Nothing: the standard drawer is not an overlay | Component contract |
+| Escape (modal) | Closes the drawer and returns focus to the opener | [Modal test](?path=/story/components-navigation-drawer-interaction-tests--modal-light) |
+| Scrim click (modal) | Closes the drawer | [Destination/modal tests](?path=/story/components-navigation-drawer-interaction-tests--modal-light) |
 
 ## Screen readers
 
@@ -37,7 +40,7 @@ The drawer is a named navigation landmark in the page layout. Its destinations a
 
 ## Focus, motion, display modes and text
 
-Links use the shared navigation focus ring. The drawer never moves or traps focus. It uses logical properties and sits at the inline start right-to-left ([placement tests](?path=/story/components-navigation-drawer-interaction-tests--placement-rtl-light)). It has no motion. In forced colours the divider uses `CanvasText`; this was not checked by hand.
+Links use the shared navigation focus ring. Standard mode never moves or traps focus. Modal mode uses native dialog focus containment and return. Auto mode switches when its parent element crosses 600px, and becomes modal closed, so a resize never puts a dialog over the page. It uses logical properties and sits at the inline start right-to-left ([placement tests](?path=/story/components-navigation-drawer-interaction-tests--placement-rtl-light)). The modal drawer slides in from the inline-start edge and appears at once under reduced motion. In forced colours the divider and modal edge use system colours.
 
 ## WCAG 2.2 mapping
 
@@ -47,6 +50,7 @@ Links use the shared navigation focus ring. The drawer never moves or traps focu
 | 2.1.1 Keyboard | A | Component | Destinations are keyboard-reachable links. | Interaction story and manual Tab check. |
 | 2.4.3 Focus order | A | Component | Source order is preserved; no roving focus. | Component contract. |
 | 2.4.7 Focus visible | AA | Shared | Navigation items provide the shared visible focus ring. | Manual light/dark review. |
+| 2.4.11 Focus not obscured | AA | Component | Modal focus is inside the visible drawer; standard focus remains in layout. | Modal interaction story; Manual |
 | 1.4.1 Use of colour | A | Shared | The current page is also shown by the filled icon and the bold label | Current destination test |
 | 1.4.3 Contrast (minimum) | AA | Component | Labels and headings on the drawer surface, both themes | Contrast record below |
 | 4.1.2 Name, role, value | A | Component | Landmark name, link names and `aria-current` | Tests; axe |
@@ -70,14 +74,13 @@ Provide a non-empty `label`, visible labels and valid URLs for destinations. Set
 
 | Check | Scope | Status |
 | --- | --- | --- |
-| Interaction tests | Landmark name, heading, tokens, current page by click and by Enter, modified click, placement left-to-right and right-to-left; both themes | Automated |
+| Interaction tests | Landmark name, heading, tokens, current page, modal open/focus/Escape/return, destination close, auto breakpoint, placement LTR/RTL; both themes | Automated |
 | Axe | Component stories, both themes. | Automated by Storybook. |
 | Forced colors | Divider and focus outline. | Manual follow-up. |
 | Screen reader | Landmark and link names. | Manual follow-up. |
 
 ## Known gaps
 
-- No modal drawer yet; it will use the shared modal surface ([#189](https://github.com/maikel-bakker/kpz-design-system/issues/189)).
 - Full browser/AT manual passes are not available in this automated run.
 
 <Canvas of={Stories.Standard} />

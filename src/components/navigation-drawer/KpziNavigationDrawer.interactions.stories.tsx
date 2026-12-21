@@ -72,8 +72,12 @@ const renders: Story = {
     const drawer = await KpziNavigationDrawerObject.find(canvasElement, 'Mail', {
       user: userEvent,
     });
-    await step('Names the navigation landmark', async () => {
+    await step('Is a visible, named navigation landmark by default', async () => {
       await expect(drawer.accessibleName).toBe('Mail');
+      await expect(drawer.mode).toBe('standard');
+      await expect(drawer.element).toBe('nav');
+      await expect(drawer.navigationLandmark).toBe('Mail');
+      await expect(drawer.isVisible).toBe(true);
     });
     await step('Slots a real heading at the top', async () => {
       await expect(drawer.headingLevel).toBe(2);
@@ -162,3 +166,132 @@ export const PlacementLight = inTheme('light', placement(false));
 export const PlacementDark = inTheme('dark', placement(false));
 export const PlacementRtlLight = inTheme('light', inDirection('rtl', placement(true)));
 export const PlacementRtlDark = inTheme('dark', inDirection('rtl', placement(true)));
+
+const ModalDrawer = () => {
+  const ref = useRef<KpziNavigationDrawer>(null);
+  const [toggles, setToggles] = useState<string[]>([]);
+  useEffect(() => {
+    const drawer = ref.current;
+    if (!drawer) return;
+    const onToggle = () => setToggles((list) => [...list, drawer.open ? 'open' : 'closed']);
+    drawer.addEventListener('toggle', onToggle);
+    return () => drawer.removeEventListener('toggle', onToggle);
+  }, []);
+  return (
+    <div style={{ minBlockSize: 440, padding: 'var(--kpzi-space-6)' }}>
+      <button type="button" className="kpzi-button" onClick={() => ref.current?.show()}>
+        Open menu
+      </button>
+      <kpzi-navigation-drawer ref={ref} mode="modal" label="Main navigation" value="inbox">
+        <h2 slot="heading">Workspace</h2>
+        <kpzi-navigation-item drawer value="inbox" href="#inbox" label="Inbox" icon="home" />
+        <kpzi-navigation-item
+          drawer
+          value="settings"
+          href="#settings"
+          label="Settings"
+          icon="settings"
+        />
+      </kpzi-navigation-drawer>
+      <output data-testid="toggles">{toggles.join(',')}</output>
+    </div>
+  );
+};
+
+const toggles = (canvas: HTMLElement) =>
+  canvas.querySelector('[data-testid="toggles"]')?.textContent ?? '';
+
+const modal: Story = {
+  render: () => <ModalDrawer />,
+  play: async ({ canvasElement, userEvent, step }) => {
+    const drawer = KpziNavigationDrawerObject.get(canvasElement, 'Main navigation', {
+      user: userEvent,
+    });
+    const opener = canvasElement.querySelector<HTMLButtonElement>('button')!;
+    const rtl = getComputedStyle(canvasElement).direction === 'rtl';
+    await step('Starts closed, taking no space', async () => {
+      await expect(drawer.isVisible).toBe(false);
+    });
+    await step('Opens from the menu trigger, with focus on the first destination', async () => {
+      await userEvent.click(opener);
+      await waitFor(() => expect(drawer.isOpen).toBe(true));
+      await expect(drawer.isModal).toBe(true);
+      await expect(drawer.element).toBe('dialog');
+      await expect(drawer.focusedElement?.textContent).toBe('Inbox');
+    });
+    await step('Keeps the destinations in a named navigation landmark', async () => {
+      await expect(drawer.accessibleName).toBe('Main navigation');
+      await expect(drawer.navigationLandmark).toBe('Main navigation');
+    });
+    await step('Slides in to the inline-start edge', async () => {
+      const width = document.documentElement.clientWidth;
+      await waitFor(() =>
+        rtl
+          ? expect(Math.round(drawer.bounds.right)).toBe(width)
+          : expect(Math.round(drawer.bounds.left)).toBe(0),
+      );
+    });
+    await step('Escape closes and returns focus to the menu trigger', async () => {
+      await drawer.pressEscape();
+      await waitFor(() => expect(drawer.isOpen).toBe(false));
+      await expect(drawer.focusedElement).toBe(opener);
+      await expect(toggles(canvasElement)).toBe('open,closed');
+    });
+  },
+};
+export const ModalLight = inTheme('light', modal);
+export const ModalDark = inTheme('dark', modal);
+export const ModalRtlLight = inTheme('light', inDirection('rtl', modal));
+export const ModalRtlDark = inTheme('dark', inDirection('rtl', modal));
+
+const destinationCloses: Story = {
+  render: () => <ModalDrawer />,
+  play: async ({ canvasElement, userEvent }) => {
+    const drawer = KpziNavigationDrawerObject.get(canvasElement, 'Main navigation', {
+      user: userEvent,
+    });
+    await userEvent.click(canvasElement.querySelector('button')!);
+    await drawer.click('Settings');
+    await waitFor(() => expect(drawer.isOpen).toBe(false));
+    await expect(drawer.value).toBe('settings');
+  },
+};
+export const DestinationClosesLight = inTheme('light', destinationCloses);
+export const DestinationClosesDark = inTheme('dark', destinationCloses);
+
+const auto: Story = {
+  render: () => (
+    <div style={{ display: 'flex', inlineSize: 520, blockSize: 440 }}>
+      <kpzi-navigation-drawer mode="auto" label="Responsive navigation" value="inbox">
+        <h2 slot="heading">Workspace</h2>
+        <kpzi-navigation-item drawer value="inbox" href="#inbox" label="Inbox" icon="home" />
+      </kpzi-navigation-drawer>
+      <main>Page content</main>
+    </div>
+  ),
+  play: async ({ canvasElement, userEvent, step }) => {
+    const drawer = KpziNavigationDrawerObject.get(canvasElement, 'Responsive navigation', {
+      user: userEvent,
+    });
+    const layout = canvasElement.firstElementChild as HTMLElement;
+    await step('Below 600px the drawer is modal and closed', async () => {
+      await waitFor(() => expect(drawer.element).toBe('dialog'));
+      await expect(drawer.isVisible).toBe(false);
+    });
+    await step('At 600px and wider it is a standard drawer beside the content', async () => {
+      layout.style.inlineSize = '720px';
+      await waitFor(() => expect(drawer.element).toBe('nav'));
+      await expect(drawer.isModal).toBe(false);
+      await expect(drawer.isVisible).toBe(true);
+      await expect(drawer.navigationLandmark).toBe('Responsive navigation');
+    });
+    await step('Narrowing again makes it modal and closed, never open over the page', async () => {
+      layout.style.inlineSize = '520px';
+      await waitFor(() => expect(drawer.element).toBe('dialog'));
+      await expect(drawer.isOpen).toBe(false);
+      await expect(drawer.isVisible).toBe(false);
+    });
+  },
+};
+export const AutoModeLight = inTheme('light', auto);
+export const AutoModeDark = inTheme('dark', auto);

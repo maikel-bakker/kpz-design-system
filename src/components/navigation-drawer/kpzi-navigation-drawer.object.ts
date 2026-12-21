@@ -55,6 +55,22 @@ export class KpziNavigationDrawerObject extends KpziComponentObject<KpziNavigati
     return this.host.value;
   }
 
+  get mode(): string {
+    return this.host.mode;
+  }
+
+  get isOpen(): boolean {
+    return this.host.open;
+  }
+
+  get isModal(): boolean {
+    return this.inner.matches(':modal');
+  }
+
+  get element(): string {
+    return this.inner.localName;
+  }
+
   get items(): KpziNavigationItem[] {
     return [...this.host.querySelectorAll<KpziNavigationItem>(':scope > kpzi-navigation-item')];
   }
@@ -146,10 +162,40 @@ export class KpziNavigationDrawerObject extends KpziComponentObject<KpziNavigati
   }
 
   get expectedBackgroundColor(): string {
-    return tokenColor(this.host, '--kpzi-navigation-drawer-background');
+    return tokenColor(
+      this.host,
+      this.isModal
+        ? '--kpzi-navigation-drawer-modal-background'
+        : '--kpzi-navigation-drawer-background',
+    );
   }
 
   get bounds(): DOMRect {
     return this.inner.getBoundingClientRect();
+  }
+
+  /** The name of the navigation landmark the destinations are in, or null when there is none. */
+  get navigationLandmark(): string | null {
+    const nav = this.shadow.querySelector('nav');
+    return nav ? nav.getAttribute('aria-label') : null;
+  }
+
+  /** Whether the drawer takes space on the page (a closed modal drawer does not). */
+  get isVisible(): boolean {
+    const box = this.inner.getBoundingClientRect();
+    return this.inner.checkVisibility() && box.width > 0 && box.height > 0;
+  }
+
+  async pressEscape(): Promise<void> {
+    await this.user.keyboard('{Escape}');
+  }
+
+  async clickScrim(): Promise<void> {
+    const box = this.bounds;
+    await this.user.pointer({
+      keys: '[MouseLeft]',
+      target: this.inner,
+      coords: { clientX: box.right + 20, clientY: box.top + 20 },
+    });
   }
 }
