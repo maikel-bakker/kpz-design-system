@@ -1,0 +1,60 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Foundations/Iteration 6 decisions" />
+
+# Iteration 6 decisions
+
+**Status:** Resolved on 2026-12-21. These are foundation contracts for the upcoming Segmented button and Search work. They intentionally do not define implementation selectors, prop names or component internals.
+
+## Segmented button selection semantics
+
+**Decision:** use native form-control semantics for both modes.
+
+- **Single-select** is a labelled radio group. It has one tab stop; <kbd>ArrowUp</kbd>/<kbd>ArrowDown</kbd> and the inline arrow keys move and select, with “next” following the document direction. Once a choice is made, the group cannot be empty. If no choice is a valid answer, “None” is an explicit radio option.
+- **Multi-select** is a labelled checkbox group. Each segment is a tab stop and <kbd>Space</kbd> toggles it. Any number, including zero, may be selected.
+- The plain HTML/CSS layer uses a native `<fieldset>` and `<legend>` with native radio or checkbox inputs. The Web Component may add behaviour, but it must preserve those roles, states, form submission and keyboard conventions. `aria-pressed` buttons are not the contract for either mode.
+- The group has an accessible name. Prefer a visible legend; a visually-hidden legend is allowed only when the surrounding UI already supplies the visible question. Helper and error text are descriptions of the group, not part of each segment's label.
+- A disabled group follows native `<fieldset disabled>` behaviour. A disabled option remains present in the group but is skipped by arrow-key movement and cannot be selected. Error state is represented by text and `aria-invalid` on the group, never by colour alone.
+
+This resolves [#157](https://github.com/maikel-bakker/kpz-design-system/issues/157). It does not resolve [#84](https://github.com/maikel-bakker/kpz-design-system/issues/84): a future checkbox-group component may still own group-level validation, helper/error text and form validity.
+
+### Acceptance contract
+
+The component work must prove, in both themes and in LTR/RTL where arrows are used:
+
+- the group is named and described in the accessibility tree;
+- single-select exposes radio semantics and one tab stop, and multi-select exposes checkbox semantics and independent tab stops;
+- keyboard selection, disabled-option skipping, form data and reset follow the rules above;
+- a visible focus ring, forced-colours rendering, long labels and a missing/explicit “None” choice are covered;
+- axe, interaction tests and the component accessibility page link to the evidence.
+
+## Shared combobox contract
+
+**Decision:** build a shared internal combobox controller in `src/core/` and have Search host it. Do not make a public `kpzi-combobox` API part of this iteration. The controller is the reusable contract; a public component can be proposed later once a second consumer proves the API.
+
+The first autocomplete mode is **list autocomplete with manual selection**:
+
+- The text input keeps exactly what the user typed while suggestions are shown. Moving the active option does not alter the input value.
+- <kbd>ArrowDown</kbd> opens the list and moves to the first enabled option; <kbd>ArrowUp</kbd> moves backwards. Repeated movement wraps only if the host documents wrapping; the initial Search contract should not wrap unexpectedly.
+- The active option is exposed with `aria-activedescendant`; the input exposes `role="combobox"`, `aria-expanded`, and `aria-controls` for the owned listbox. The list has `role="listbox"` and each row has `role="option"` with a stable id and selected state.
+- <kbd>Enter</kbd> commits the active option and updates the input and the host's selected value. <kbd>Escape</kbd> closes the list without committing. <kbd>Tab</kbd> follows normal focus order and does not silently commit an option.
+- The host supplies the current option records/elements, including stable ids, names and values. Async fetching and replacement of the list belong to the host; the controller must tolerate an empty, loading, stale or replaced result set. Option rows may reuse the List HTML/CSS layer, but list styling must not replace `role="option"` semantics.
+- One polite live region announces a changed result count, for example “5 suggestions”. It does not announce every keystroke, repeated unchanged count or active-option movement. It is cleared when the list closes and must not create multiple simultaneous announcements.
+- The input has a visible label or an explicit accessible name. Loading, no-results and error states are textually exposed; no state relies on colour. The popup remains usable at 200% text size, in forced colours and in RTL.
+
+This resolves [#158](https://github.com/maikel-bakker/kpz-design-system/issues/158). The controller's public surface, option rendering adapter and the Search API are implementation work for the Search PR, not part of this decision record.
+
+### Acceptance contract
+
+The Search/component work must prove, in both themes and in LTR/RTL:
+
+- the input, listbox, options, expanded state and active descendant are exposed correctly;
+- manual selection does not overwrite typed text, while Enter commits and Escape does not;
+- async replacement, empty results, loading, errors, disabled options and result-count announcements are covered;
+- arrow behaviour follows direction, focus remains visible, and no duplicate live regions are created;
+- axe, interaction tests, unit tests for the controller and the component accessibility page link to the evidence.
+
+## Resolved decisions
+
+- **2026-12-21, segmented button semantics:** native radio groups for single-select and native checkbox groups for multi-select; no implicit empty single-select and no `aria-pressed` substitute. [#157](https://github.com/maikel-bakker/kpz-design-system/issues/157)
+- **2026-12-21, shared combobox:** an internal controller with list autocomplete/manual selection, host-supplied option records/elements and a single polite changed-count announcement; no public `kpzi-combobox` yet. [#158](https://github.com/maikel-bakker/kpz-design-system/issues/158)
