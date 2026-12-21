@@ -44,9 +44,13 @@ const opens: Story = {
       await expect(component.periodGroup.getAttribute('aria-label')).toBe('AM or PM');
     });
     await step('Cancel closes without changing the value', async () => {
+      await component.typeMinute('30');
       await component.cancel();
       await expect(component.value).toBe('09:15');
       await waitFor(() => expect(component.focusedElement).toBe(component.input));
+      await component.open();
+      await expect(component.minute.value).toBe('15');
+      await component.cancel();
     });
   },
 };
@@ -61,6 +65,7 @@ const dialSemantics: Story = {
     });
     await component.open();
     await expect(component.dial.hidden).toBe(false);
+    await expect(getComputedStyle(component.periodGroup).display).toBe('none');
     await expect(component.dialButtons).toHaveLength(24);
     await expect(component.dial.getAttribute('role')).toBe('group');
     await expect(component.dial.getAttribute('aria-label')).toBe('Time dial, Hour');
@@ -102,7 +107,7 @@ export const ExternallyOpenLight = inTheme('light', externallyOpen);
 export const ExternallyOpenDark = inTheme('dark', externallyOpen);
 
 const openProperty: Story = {
-  render: () => <kpzi-time-picker label="Property open" value="10:00" />,
+  render: () => <kpzi-time-picker label="Property open" value="10:00" hour-cycle="h23" />,
   play: async ({ canvasElement, userEvent }) => {
     const component = await KpziTimePickerObject.find(canvasElement, 'Property open', {
       user: userEvent,
@@ -110,8 +115,13 @@ const openProperty: Story = {
     component.host.open = true;
     await expect(component.isOpen).toBe(true);
     await expect(component.dialog.getAttribute('aria-labelledby')).toBe('headline');
+    await component.typeHour('15');
     component.host.open = false;
     await expect(component.isOpen).toBe(false);
+    await expect(component.value).toBe('10:00');
+    component.host.open = true;
+    await expect(component.hour.value).toBe('10');
+    component.host.open = false;
   },
 };
 export const OpenPropertyLight = inTheme('light', openProperty);
@@ -179,6 +189,9 @@ const periodRadios: Story = {
     await expect(component.focusedElement).toBe(component.periodButtons[1]);
     await expect(component.periodButtons[1].getAttribute('aria-checked')).toBe('true');
     await expect(component.focusedElement).toBe(component.periodButtons[1]);
+    await component.typeHour('12');
+    await expect(component.hour.getAttribute('aria-valuetext')).toBe('12:00 PM');
+    await expect(component.focusedElement).toBe(component.hour);
     await component.commit();
     await expect(component.value).toBe('12:00');
     await waitFor(() => expect(component.focusedElement).toBe(component.input));
@@ -303,11 +316,42 @@ const localizedInput: Story = {
       await expect(component.input.value).toBe('2:30 PM');
       await component.type('12:05 AM');
       await expect(component.value).toBe('00:05');
+      await component.clear();
+      await expect(component.value).toBe('');
+      await expect(component.input.value).toBe('');
     });
   },
 };
 export const LocalizedInputLight = inTheme('light', localizedInput);
 export const LocalizedInputDark = inTheme('dark', localizedInput);
+
+const localizedPrefixAndDigits: Story = {
+  render: () => (
+    <>
+      <kpzi-time-picker label="Chinese time" value="13:05" hour-cycle="h12" lang="zh-CN" />
+      <kpzi-time-picker
+        label="Bengali time"
+        value="13:05"
+        hour-cycle="h12"
+        lang="bn-BD-u-nu-beng"
+      />
+    </>
+  ),
+  play: async ({ canvasElement, userEvent }) => {
+    const chinese = await KpziTimePickerObject.find(canvasElement, 'Chinese time', {
+      user: userEvent,
+    });
+    await chinese.type('下午2:30');
+    await expect(chinese.value).toBe('14:30');
+    const bengali = await KpziTimePickerObject.find(canvasElement, 'Bengali time', {
+      user: userEvent,
+    });
+    await bengali.type('২:৩০ PM');
+    await expect(bengali.value).toBe('14:30');
+  },
+};
+export const LocalizedPrefixAndDigitsLight = inTheme('light', localizedPrefixAndDigits);
+export const LocalizedPrefixAndDigitsDark = inTheme('dark', localizedPrefixAndDigits);
 
 const localizedDial: Story = {
   render: () => (

@@ -55,9 +55,6 @@ const fromMinutes = (value: number): string => {
   const minutes = ((value % 1440) + 1440) % 1440;
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 };
-const toAsciiDigits = (value: string): string =>
-  value.replace(/[٠-٩۰-۹]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(digit) % 10));
-
 /** A timezone-free ISO `HH:mm` time-of-day picker with typed and dial entry. */
 export class KpziTimePicker extends KpziElement({
   props: timePickerProps,
@@ -89,6 +86,9 @@ export class KpziTimePicker extends KpziElement({
   #dialPart: 'hour' | 'minute' = 'hour';
   #formDisabled = false;
   #defaultValue = '';
+  #wasOpen = false;
+  #digitLocale = '';
+  #digits: string[] = [];
 
   constructor() {
     super();
@@ -211,6 +211,10 @@ export class KpziTimePicker extends KpziElement({
 
   protected override update(): void {
     const disabled = this.disabled || this.#formDisabled;
+    if (this.open !== this.#wasOpen) {
+      this.#draft = this.open ? this.value : '';
+      this.#wasOpen = this.open;
+    }
     if (!this.open) this.#activeMode = this.mode;
     this.#field.className = `kpzi-text-field kpzi-time-picker kpzi-time-picker--${this.variant}`;
     this.#label.textContent = this.label;
@@ -282,7 +286,7 @@ export class KpziTimePicker extends KpziElement({
     const dialAngle =
       this.#dialPart === 'hour'
         ? (hour24 % 12) * 30
-        : Number(toAsciiDigits(this.#minute.value)) * 6;
+        : Number(this.#toAsciiDigits(this.#minute.value)) * 6;
     this.#dial.style.setProperty('--kpzi-time-picker-hand-angle', `${dialAngle}deg`);
     this.#dial.setAttribute(
       'aria-label',
@@ -311,8 +315,8 @@ export class KpziTimePicker extends KpziElement({
       `${(inner ? hour - 12 : hour % 12) * 30}deg`,
     );
     const selected = minuteMode
-      ? !inner && minute === Number(toAsciiDigits(this.#minute.value))
-      : hour === Number(toAsciiDigits(this.#hour.value));
+      ? !inner && minute === Number(this.#toAsciiDigits(this.#minute.value))
+      : hour === Number(this.#toAsciiDigits(this.#hour.value));
     button.setAttribute('aria-pressed', String(selected));
     return button;
   }
@@ -348,6 +352,12 @@ export class KpziTimePicker extends KpziElement({
   }
   #onControlEvent = (event: Event): void => {
     if (event.type !== 'input') return;
+    if (!this.#input.value) {
+      this.#draft = '';
+      this.value = '';
+      this.update();
+      return;
+    }
     const parsed = this.#parseValue(this.#input.value);
     this.#draft = parsed === null ? this.#input.value : '';
     if (parsed !== null) this.value = fromMinutes(parsed);
@@ -425,14 +435,15 @@ export class KpziTimePicker extends KpziElement({
     this.#draft = this.#draftIso();
     this.#renderDialog();
     if (this.#activeMode === 'dial') {
-      const minutePosition = Math.round(Number(toAsciiDigits(this.#minute.value)) / 5) % 12 || 12;
+      const minutePosition =
+        Math.round(Number(this.#toAsciiDigits(this.#minute.value)) / 5) % 12 || 12;
       this.#dial.querySelector<HTMLButtonElement>(`[data-hour="${minutePosition}"]`)?.focus();
     }
   };
   #onSegmentInput = (event: Event): void => {
     const input = event.currentTarget as HTMLInputElement;
     if (!input.value) return;
-    const parsed = Number(toAsciiDigits(input.value));
+    const parsed = Number(this.#toAsciiDigits(input.value));
     const isHour = input.dataset.part === 'hour';
     const min = isHour && this.#uses12Hour() ? 1 : 0;
     const max = isHour ? (this.#uses12Hour() ? 12 : 23) : 59;
@@ -445,7 +456,7 @@ export class KpziTimePicker extends KpziElement({
         min,
         max,
         this.#uses12Hour()
-          ? this.#formatValue(fromMinutes((parsed % 12) * 60))
+          ? this.#formatValue(fromMinutes(Math.floor(this.#draftMinutes() / 60) * 60))
           : this.#formatUnit(parsed, 'hour'),
       );
     else this.#setSpinAttributes(input, parsed, min, max, this.#formatUnit(parsed, 'minute'));
@@ -470,7 +481,7 @@ export class KpziTimePicker extends KpziElement({
           ? min
           : event.key === 'End'
             ? max - 1 + min
-            : ((Number(toAsciiDigits(this.#hour.value)) - min + delta + max) % max) + min;
+            : ((Number(this.#toAsciiDigits(this.#hour.value)) - min + delta + max) % max) + min;
       this.#hour.value = this.#formatNumber(value, this.#uses12Hour() ? 1 : 2);
     } else {
       const step = Math.max(1, this.step || 1);
@@ -479,7 +490,7 @@ export class KpziTimePicker extends KpziElement({
           ? 0
           : event.key === 'End'
             ? 59
-            : (Number(toAsciiDigits(this.#minute.value)) + delta * step + 60) % 60;
+            : (((Number(this.#toAsciiDigits(this.#minute.value)) + delta * step) % 60) + 60) % 60;
       this.#minute.value = this.#formatNumber(value, 2);
     }
     this.#draft = this.#draftIso();
@@ -488,14 +499,18 @@ export class KpziTimePicker extends KpziElement({
       const value = toMinutes(this.#draft) ?? 0;
       const nextHour = Math.floor(value / 60);
       const nextMinute = value % 60;
-      const position = isHour ? nextHour : Math.round(nextMinute / 5) % 12 || 12;
+      const position = isHour
+        ? this.#uses12Hour()
+          ? nextHour % 12 || 12
+          : nextHour
+        : Math.round(nextMinute / 5) % 12 || 12;
       this.#dial.querySelector<HTMLButtonElement>(`[data-hour="${position}"]`)?.focus();
     }
     event.preventDefault();
   };
   #draftMinutes(): number {
-    const hour = Number(toAsciiDigits(this.#hour.value)) || 0;
-    const minute = clamp(Number(toAsciiDigits(this.#minute.value)) || 0, 0, 59);
+    const hour = Number(this.#toAsciiDigits(this.#hour.value)) || 0;
+    const minute = clamp(Number(this.#toAsciiDigits(this.#minute.value)) || 0, 0, 59);
     let hour24 = hour;
     if (this.#uses12Hour()) {
       const selected = this.#periods
@@ -537,19 +552,40 @@ export class KpziTimePicker extends KpziElement({
   #formatHint(): string {
     return `${this.formatLabel}: ${this.#formatValue('13:05')}`;
   }
+  #toAsciiDigits(value: string): string {
+    if (/^\p{ASCII}*$/u.test(value)) return value;
+    const locale = this.#locale();
+    if (locale !== this.#digitLocale) {
+      const formatter = new Intl.NumberFormat(locale, { useGrouping: false });
+      this.#digits = Array.from({ length: 10 }, (_, digit) => formatter.format(digit));
+      this.#digitLocale = locale;
+    }
+    this.#digits.forEach((digit, index) => {
+      value = value.replaceAll(digit, String(index));
+    });
+    return value;
+  }
   #parseValue(text: string): number | null {
-    const parts = toAsciiDigits(text)
-      .trim()
-      .match(/^(\d{1,2})\D+(\d{2})(?:\s+(.+))?$/);
+    let normalized = text.replace(/[\u200e\u200f\u061c]/g, '').trim();
+    let pm = false;
+    if (this.#uses12Hour()) {
+      const amLabel = this.#periodLabel(0);
+      const pmLabel = this.#periodLabel(12);
+      const labels = [amLabel, pmLabel];
+      const label = labels.find((item) => normalized.startsWith(item) || normalized.endsWith(item));
+      if (!label) return null;
+      pm = label === pmLabel;
+      normalized = normalized.startsWith(label)
+        ? normalized.slice(label.length).trim()
+        : normalized.slice(0, -label.length).trim();
+    }
+    const parts = this.#toAsciiDigits(normalized).match(/^(\d{1,2})\D+(\d{2})$/);
     if (!parts) return null;
     let hour = Number(parts[1]);
     const minute = Number(parts[2]);
     if (minute > 59) return null;
     if (this.#uses12Hour()) {
       if (hour < 1 || hour > 12) return null;
-      const period = parts[3]?.trim();
-      const pm = period === this.#periodLabel(12);
-      if (!period || (period !== this.#periodLabel(0) && !pm)) return null;
       hour = (hour % 12) + (pm ? 12 : 0);
     } else if (hour > 23) return null;
     const result = hour * 60 + minute;

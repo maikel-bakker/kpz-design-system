@@ -88,7 +88,8 @@ Events are composed `input`, `change`, and `toggle` events. The package exports 
 
 ## Known limitations
 
-- The current contract supports minutes only; seconds and non-Gregorian calendars are out of scope.
+- The current implementation supports minutes only. The resolved record in [#255](https://github.com/maikel-bakker/kpz-design-system/pull/255) also mentions seconds when `step` requests them, but the minute-based `step` API cannot express that; this discrepancy needs clarification.
+- Non-Gregorian calendars are out of scope.
 - Forced-colors behavior is styled and must still be manually checked in Windows High Contrast.
 
 ## Related

@@ -135,6 +135,12 @@ export class KpziTimePickerObject extends KpziComponentObject<KpziTimePicker> {
       initialSelectionEnd: this.input.value.length,
     });
   }
+  async clear(): Promise<void> {
+    await this.user.type(this.input, '{Backspace}', {
+      initialSelectionStart: 0,
+      initialSelectionEnd: this.input.value.length,
+    });
+  }
   async cancel(): Promise<void> {
     await this.user.click(this.cancelButton);
   }

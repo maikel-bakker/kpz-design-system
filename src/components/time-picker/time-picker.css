@@ -45,6 +45,10 @@
   margin-block-end: var(--kpzi-space-3);
 }
 
+.kpzi-time-picker__periods[hidden] {
+  display: none;
+}
+
 .kpzi-time-picker__period {
   min-block-size: var(--kpzi-control-height-sm);
   padding-block: var(--kpzi-space-1);
