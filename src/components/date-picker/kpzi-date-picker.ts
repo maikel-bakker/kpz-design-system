@@ -1,4 +1,5 @@
 import { FormControlController, KpziElement, bool, num, str } from '../../core';
+import { moveCalendarDate, renderCalendarGrid } from '../../core/calendar';
 import { positionAnchor } from '../../core/anchor';
 import '../dialog';
 import type { KpziDialog } from '../dialog/kpzi-dialog';
@@ -7,15 +8,7 @@ import '../../icons/calendar-today';
 import '../../icons/chevron-backward';
 import '../../icons/chevron-forward';
 import { datePickerHostStyles, datePickerStyles } from './kpzi-date-picker.css';
-import {
-  addDays,
-  addMonths,
-  firstDayOfWeek,
-  isoDate,
-  parseDate,
-  parseIsoDate,
-  startOfWeekOffset,
-} from '../../core/dates';
+import { addMonths, firstDayOfWeek, isoDate, parseDate, parseIsoDate } from '../../core/dates';
 
 /**
  * The public API, declared once. Observed attributes, accessors, React props and JSX types derive
@@ -400,53 +393,17 @@ export class KpziDatePicker extends KpziElement({
     const hadFocus = this.#days.contains(this.shadowRoot?.activeElement ?? null);
     this.#heading.textContent = this.#format(this.#month, { month: 'long', year: 'numeric' });
     const firstDay = this.#weekStart();
-    const weekStart = addDays(this.#month, -startOfWeekOffset(this.#month, firstDay));
-
-    this.#weekdays.replaceChildren(
-      ...Array.from({ length: 7 }, (_, i) => {
-        const day = addDays(weekStart, i);
-        const th = document.createElement('th');
-        th.className = 'kpzi-calendar__weekday';
-        th.scope = 'col';
-        th.abbr = this.#format(day, { weekday: 'long' });
-        th.textContent = this.#format(day, { weekday: 'narrow' });
-        return th;
-      }),
-    );
-
     const chosen = this.#modalChoice();
-    const todayIso = isoDate(today());
-    const rows: HTMLTableRowElement[] = [];
-    for (let week = 0; week < 6; week++) {
-      const row = document.createElement('tr');
-      for (let i = 0; i < 7; i++) {
-        const date = addDays(weekStart, week * 7 + i);
-        const cell = document.createElement('td');
-        if (date.getUTCMonth() === this.#month.getUTCMonth()) {
-          cell.setAttribute('role', 'gridcell');
-          const iso = isoDate(date);
-          cell.setAttribute('aria-selected', String(chosen === iso));
-          const day = document.createElement('button');
-          day.type = 'button';
-          day.className = 'kpzi-calendar__day';
-          day.dataset.date = iso;
-          day.tabIndex = iso === isoDate(this.#active) ? 0 : -1;
-          day.textContent = this.#format(date, { day: 'numeric' });
-          day.setAttribute(
-            'aria-label',
-            this.#format(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
-          );
-          if (iso === todayIso) day.setAttribute('aria-current', 'date');
-          // aria-disabled, not disabled: keyboard focus still moves through unavailable days.
-          if (this.#isUnavailable(date)) day.setAttribute('aria-disabled', 'true');
-          cell.append(day);
-        }
-        row.append(cell);
-      }
-      // A sixth week that is entirely in the next month stays out.
-      if (week < 5 || row.querySelector('button')) rows.push(row);
-    }
-    this.#days.replaceChildren(...rows);
+    renderCalendarGrid(this.#weekdays, this.#days, {
+      month: this.#month,
+      active: this.#active,
+      locale: this.#locale(),
+      firstDay,
+      selected: (_date, iso) => chosen === iso,
+      disabled: (date) => this.#isUnavailable(date),
+      label: (date) =>
+        this.#format(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+    });
     if (hadFocus) this.#focusActive();
   }
 
@@ -493,43 +450,21 @@ export class KpziDatePicker extends KpziElement({
     }
     const target = event.target as HTMLElement;
     if (!target.classList.contains('kpzi-calendar__day')) return;
-    const forward = getComputedStyle(this).direction === 'rtl' ? -1 : 1;
     const firstDay = this.#weekStart();
     const active = this.#active;
-    let next: Date;
-    switch (event.key) {
-      case 'ArrowRight':
-        next = addDays(active, forward);
-        break;
-      case 'ArrowLeft':
-        next = addDays(active, -forward);
-        break;
-      case 'ArrowDown':
-        next = addDays(active, 7);
-        break;
-      case 'ArrowUp':
-        next = addDays(active, -7);
-        break;
-      case 'Home':
-        next = addDays(active, -startOfWeekOffset(active, firstDay));
-        break;
-      case 'End':
-        next = addDays(active, 6 - startOfWeekOffset(active, firstDay));
-        break;
-      case 'PageUp':
-        next = addMonths(active, event.shiftKey ? -12 : -1);
-        break;
-      case 'PageDown':
-        next = addMonths(active, event.shiftKey ? 12 : 1);
-        break;
-      case 'Enter':
-      case ' ':
-        event.preventDefault();
-        if (!this.#isUnavailable(active)) this.#pick(active);
-        return;
-      default:
-        return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      if (!this.#isUnavailable(active)) this.#pick(active);
+      return;
     }
+    const next = moveCalendarDate(
+      active,
+      event.key,
+      firstDay,
+      getComputedStyle(this).direction === 'rtl' ? 'rtl' : 'ltr',
+      event.shiftKey,
+    );
+    if (!next) return;
     event.preventDefault();
     this.#active = next;
     this.#month = startOfMonth(next);

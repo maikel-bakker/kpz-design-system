@@ -136,6 +136,47 @@ export const Variants: Story = {
       <kpzi-top-app-bar>
         Very long page title that truncates rather than pushing actions away
       </kpzi-top-app-bar>
+      <kpzi-top-app-bar variant="medium">Medium title on its expanded second row</kpzi-top-app-bar>
+      <kpzi-top-app-bar variant="large">
+        Large title with enough room for a second line when the page title is longer
+      </kpzi-top-app-bar>
+      <kpzi-top-app-bar variant="large" collapsed>
+        Large title collapsed into the app-bar row
+      </kpzi-top-app-bar>
+    </div>
+  ),
+};
+
+/** Medium and large variants keep one heading and move it between expanded and collapsed rows. */
+export const MediumAndLarge: Story = {
+  name: 'Medium and large (expanded and collapsed)',
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div className="sb-column" style={{ inlineSize: 'min(100%, 560px)' }}>
+      <kpzi-top-app-bar variant="medium">
+        <Navigation kind="back" />
+        Settings
+        <Overflow />
+      </kpzi-top-app-bar>
+      <kpzi-top-app-bar variant="large">
+        <Navigation kind="menu" />
+        Notifications and activity from your workspace
+        <Overflow />
+      </kpzi-top-app-bar>
+      <kpzi-top-app-bar variant="large" collapsed scrolled>
+        <Navigation kind="menu" />
+        Notifications and activity from your workspace
+        <Overflow />
+      </kpzi-top-app-bar>
+      <header className="kpzi-top-app-bar kpzi-top-app-bar--large">
+        <div className="kpzi-top-app-bar__navigation">
+          <button aria-label="Back">←</button>
+        </div>
+        <h1 className="kpzi-top-app-bar__title">Plain HTML/CSS large title</h1>
+        <div className="kpzi-top-app-bar__actions">
+          <button aria-label="More">⋮</button>
+        </div>
+      </header>
     </div>
   ),
 };
@@ -215,6 +256,31 @@ export const LongTitle: Story = {
         <kpzi-icon-button slot="actions" label="Search">
           <kpzi-icon name="search" />
         </kpzi-icon-button>
+        <Overflow />
+      </kpzi-top-app-bar>
+    </div>
+  ),
+};
+
+/** Medium keeps a long title to one line; large allows two lines and ellipsizes the remainder. */
+export const LongTitleMediumLarge: Story = {
+  name: 'Long title (medium and large)',
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div className="sb-column" style={{ inlineSize: 360 }}>
+      <kpzi-top-app-bar variant="medium">
+        <Navigation kind="back" />
+        Quarterly financial reporting overview for the northern region
+        <Overflow />
+      </kpzi-top-app-bar>
+      <kpzi-top-app-bar variant="large">
+        <Navigation kind="menu" />
+        Notifications and activity from your workspace across all teams
+        <Overflow />
+      </kpzi-top-app-bar>
+      <kpzi-top-app-bar variant="large" collapsed>
+        <Navigation kind="menu" />
+        Notifications and activity from your workspace across all teams
         <Overflow />
       </kpzi-top-app-bar>
     </div>

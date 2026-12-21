@@ -95,7 +95,8 @@ import { KpziSlider } from '@kpzi/design-system/slider/react';
 | `value-text` | string | `""` | `aria-valuetext` when the number alone isn't meaningful ("40 percent"). |
 | `value-text-start`, `value-text-end` | string | `""` | Range: each thumb's `aria-valuetext` ("€20", "€80"). |
 | `label-start`, `label-end` | string | `Minimum <label>`, `Maximum <label>` | Range: each thumb's name. Set them in the page's language. |
-| `name` | string | `""` | Form name. Range submits two values under this name; see decision [#201](https://github.com/maikel-bakker/kpz-design-system/issues/201). |
+| `name` | string | `""` | Base form name. Range derives `<name>-start` and `<name>-end`. |
+| `start-name`, `end-name` | string | `""` | Explicit range entry names. Override the names derived from `name`. |
 | `disabled`, `required`, `helper`, `error` | boolean/string | — | Form and validation states. |
 
 The component dispatches `input` while moving and `change` when the native control commits a value.
@@ -116,8 +117,13 @@ record.
 
 ## Open decisions
 
-- Range form submission uses two entries under one name pending [#201](https://github.com/maikel-bakker/kpz-design-system/issues/201).
 - Range has no standalone HTML/CSS equivalent pending [#202](https://github.com/maikel-bakker/kpz-design-system/issues/202).
+
+## Resolved decisions
+
+- Range form submission uses two explicit entries: a base `name` derives
+  `<name>-start` and `<name>-end`, or `start-name` and `end-name` override those names.
+  [#201](https://github.com/maikel-bakker/kpz-design-system/issues/201)
 
 ## Related
 

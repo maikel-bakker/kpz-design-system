@@ -78,6 +78,10 @@ export class KpziTopAppBarObject extends KpziComponentObject<KpziTopAppBar> {
     return this.host.scrolled;
   }
 
+  get collapsed(): boolean {
+    return this.host.collapsed;
+  }
+
   get heading(): HTMLElement {
     const heading = this.shadow.querySelector<HTMLElement>('.kpzi-top-app-bar__title');
     if (!heading) throw new Error('<kpzi-top-app-bar> rendered no title heading.');
@@ -119,6 +123,11 @@ export class KpziTopAppBarObject extends KpziComponentObject<KpziTopAppBar> {
     return this.heading.getBoundingClientRect();
   }
 
+  /** Computed expanded-title bottom padding, used to verify collapsed alignment resets it. */
+  get titlePaddingBlockEnd(): string {
+    return getComputedStyle(this.heading).paddingBlockEnd;
+  }
+
   /** Rendered box of each slotted navigation control. */
   get navigationRects(): DOMRect[] {
     return this.#slotted('navigation').map((el) => el.getBoundingClientRect());
@@ -132,6 +141,11 @@ export class KpziTopAppBarObject extends KpziComponentObject<KpziTopAppBar> {
   /** Whether the title overflows its box and is cut off with an ellipsis. */
   get titleTruncated(): boolean {
     return this.heading.scrollWidth > this.heading.clientWidth;
+  }
+
+  /** Whether a multi-line title is clamped vertically by its line limit. */
+  get titleClamped(): boolean {
+    return this.heading.scrollHeight > this.heading.clientHeight;
   }
 
   /** The element named by `scroll-target`, looked up in the bar's root. */
