@@ -36,7 +36,7 @@ const Drawer = ({ label = 'Mail', rtl = false }: { label?: string; rtl?: boolean
   }, []);
   return (
     <div dir={rtl ? 'rtl' : undefined} style={{ display: 'flex', blockSize: '420px' }}>
-      <kpzi-navigation-drawer ref={ref} label={label} value="inbox">
+      <kpzi-navigation-drawer ref={ref} mode="standard" label={label} value="inbox">
         <h2 slot="heading">{label}</h2>
         <kpzi-navigation-item drawer value="inbox" href="#inbox" label="Inbox" icon="home" />
         <kpzi-navigation-item
@@ -162,3 +162,94 @@ export const PlacementLight = inTheme('light', placement(false));
 export const PlacementDark = inTheme('dark', placement(false));
 export const PlacementRtlLight = inTheme('light', inDirection('rtl', placement(true)));
 export const PlacementRtlDark = inTheme('dark', inDirection('rtl', placement(true)));
+
+const ModalDrawer = () => (
+  <div style={{ minBlockSize: 440, padding: 'var(--kpzi-space-6)' }}>
+    <button
+      type="button"
+      className="kpzi-button"
+      onClick={(event) => {
+        const drawer =
+          event.currentTarget.parentElement?.querySelector<KpziNavigationDrawer>(
+            'kpzi-navigation-drawer',
+          );
+        drawer?.show();
+      }}
+    >
+      Open menu
+    </button>
+    <kpzi-navigation-drawer mode="modal" label="Main navigation" value="inbox">
+      <h2 slot="heading">Workspace</h2>
+      <kpzi-navigation-item drawer value="inbox" href="#inbox" label="Inbox" icon="home" />
+      <kpzi-navigation-item
+        drawer
+        value="settings"
+        href="#settings"
+        label="Settings"
+        icon="settings"
+      />
+    </kpzi-navigation-drawer>
+  </div>
+);
+
+const modal: Story = {
+  render: () => <ModalDrawer />,
+  play: async ({ canvasElement, userEvent, step }) => {
+    const drawer = KpziNavigationDrawerObject.get(canvasElement, 'Main navigation', {
+      user: userEvent,
+    });
+    const opener = canvasElement.querySelector<HTMLButtonElement>('button')!;
+    await step('The modal drawer opens from the menu trigger and receives focus', async () => {
+      await userEvent.click(opener);
+      await waitFor(() => expect(drawer.isOpen).toBe(true));
+      await expect(drawer.isModal).toBe(true);
+      await expect(drawer.element).toBe('dialog');
+      await expect(drawer.focusedElement?.textContent).toBe('Inbox');
+    });
+    await step('Escape closes and returns focus to the menu trigger', async () => {
+      await drawer.pressEscape();
+      await waitFor(() => expect(drawer.isOpen).toBe(false));
+      await expect(drawer.focusedElement).toBe(opener);
+    });
+  },
+};
+export const ModalLight = inTheme('light', modal);
+export const ModalDark = inTheme('dark', modal);
+
+const destinationCloses: Story = {
+  render: () => <ModalDrawer />,
+  play: async ({ canvasElement, userEvent }) => {
+    const drawer = KpziNavigationDrawerObject.get(canvasElement, 'Main navigation', {
+      user: userEvent,
+    });
+    await userEvent.click(canvasElement.querySelector('button')!);
+    await drawer.click('Settings');
+    await waitFor(() => expect(drawer.isOpen).toBe(false));
+    await expect(drawer.value).toBe('settings');
+  },
+};
+export const DestinationClosesLight = inTheme('light', destinationCloses);
+export const DestinationClosesDark = inTheme('dark', destinationCloses);
+
+const auto: Story = {
+  render: () => (
+    <div style={{ inlineSize: 520, blockSize: 440 }}>
+      <kpzi-navigation-drawer mode="auto" label="Responsive navigation" value="inbox">
+        <h2 slot="heading">Workspace</h2>
+        <kpzi-navigation-item drawer value="inbox" href="#inbox" label="Inbox" icon="home" />
+      </kpzi-navigation-drawer>
+    </div>
+  ),
+  play: async ({ canvasElement, userEvent }) => {
+    const drawer = KpziNavigationDrawerObject.get(canvasElement, 'Responsive navigation', {
+      user: userEvent,
+    });
+    await waitFor(() => expect(drawer.element).toBe('dialog'));
+    const container = canvasElement.firstElementChild as HTMLElement;
+    container.style.inlineSize = '720px';
+    await waitFor(() => expect(drawer.element).toBe('aside'));
+    await expect(drawer.isModal).toBe(false);
+  },
+};
+export const AutoModeLight = inTheme('light', auto);
+export const AutoModeDark = inTheme('dark', auto);

@@ -1097,6 +1097,12 @@
     --kpzi-navigation-drawer-heading: var(--kpzi-color-text-muted);
     --kpzi-navigation-drawer-heading-label: var(--kpzi-type-title);
     --kpzi-navigation-drawer-width: 360px;
+    --kpzi-navigation-drawer-modal-width: 360px;
+    --kpzi-navigation-drawer-modal-background: var(--kpzi-color-surface-overlay);
+    --kpzi-navigation-drawer-modal-scrim: var(--kpzi-color-scrim);
+    --kpzi-navigation-drawer-modal-radius: var(--kpzi-radius-xl);
+    --kpzi-navigation-drawer-modal-elevation: var(--kpzi-elevation-3);
+    --kpzi-navigation-drawer-modal-exit-duration: var(--kpzi-motion-duration-moderate);
     --kpzi-navigation-drawer-padding-block: var(--kpzi-space-4);
     --kpzi-navigation-drawer-padding-inline: var(--kpzi-space-3);
     --kpzi-navigation-drawer-gap: var(--kpzi-space-2);

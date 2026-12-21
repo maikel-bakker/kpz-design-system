@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { KpziNavigationDrawer } from './kpzi-navigation-drawer';
 import './index';
 import type {} from './jsx';
 import '../navigation';
@@ -16,7 +17,7 @@ const meta: Meta = {
     docs: {
       description: {
         component:
-          'A navigation landmark for apps with more destinations than a navigation bar or rail can hold. The standard drawer sits in the layout at the inline start; the modal drawer waits for the shared modal surface decision in #189.',
+          'A navigation landmark for apps with more destinations than a navigation bar or rail can hold. It is standard, modal, or responsive auto mode.',
       },
     },
   },
@@ -114,6 +115,40 @@ export const HtmlCss: Story = {
   ),
 };
 
+export const HtmlCssModal: Story = {
+  name: 'HTML/CSS modal',
+  render: () => (
+    <div style={{ minBlockSize: '460px', padding: 'var(--kpzi-space-6)' }}>
+      <dialog
+        open
+        id="html-drawer"
+        className="kpzi-navigation-drawer kpzi-navigation-drawer--modal"
+        aria-label="Main navigation"
+      >
+        <h2 className="kpzi-navigation-drawer__heading">Workspace</h2>
+        <div className="kpzi-navigation-drawer__list">
+          <a
+            className="kpzi-navigation__item kpzi-navigation__item--drawer"
+            href="#home"
+            aria-current="page"
+          >
+            <span className="kpzi-navigation__indicator">
+              <kpzi-icon name="home-filled" />
+            </span>
+            <span className="kpzi-navigation__label">Home</span>
+          </a>
+          <a className="kpzi-navigation__item kpzi-navigation__item--drawer" href="#settings">
+            <span className="kpzi-navigation__indicator">
+              <kpzi-icon name="settings" />
+            </span>
+            <span className="kpzi-navigation__label">Settings</span>
+          </a>
+        </div>
+      </dialog>
+    </div>
+  ),
+};
+
 export const Themes: Story = {
   name: 'Light and dark',
   render: () => (
@@ -156,6 +191,80 @@ export const RightToLeft: Story = {
           label="الإعدادات"
           icon="settings"
         />
+      </kpzi-navigation-drawer>
+    </div>
+  ),
+};
+
+export const Modal: Story = {
+  render: () => (
+    <div style={{ minBlockSize: '460px', padding: 'var(--kpzi-space-6)' }}>
+      <button
+        type="button"
+        className="kpzi-button"
+        onClick={(event) => {
+          const drawer = event.currentTarget.parentElement?.querySelector('kpzi-navigation-drawer');
+          drawer?.show();
+        }}
+      >
+        Open menu
+      </button>
+      <kpzi-navigation-drawer mode="modal" label="Main navigation" value="home">
+        <h2 slot="heading">Workspace</h2>
+        <Destinations />
+      </kpzi-navigation-drawer>
+    </div>
+  ),
+};
+
+export const ModalRightToLeft: Story = {
+  render: () => (
+    <div dir="rtl" lang="ar" style={{ minBlockSize: '460px', padding: 'var(--kpzi-space-6)' }}>
+      <button
+        type="button"
+        className="kpzi-button"
+        onClick={(event) => {
+          event.currentTarget.parentElement
+            ?.querySelector<KpziNavigationDrawer>('kpzi-navigation-drawer')
+            ?.show();
+        }}
+      >
+        فتح القائمة
+      </button>
+      <kpzi-navigation-drawer mode="modal" label="التنقل الرئيسي" value="home">
+        <h2 slot="heading">مساحة العمل</h2>
+        <kpzi-navigation-item drawer value="home" href="#home" label="الرئيسية" icon="home" />
+        <kpzi-navigation-item
+          drawer
+          value="settings"
+          href="#settings"
+          label="الإعدادات"
+          icon="settings"
+        />
+      </kpzi-navigation-drawer>
+    </div>
+  ),
+};
+
+export const Auto: Story = {
+  render: () => (
+    <div style={{ inlineSize: '100%', blockSize: '460px' }}>
+      <kpzi-navigation-drawer mode="auto" label="Responsive navigation" value="home">
+        <h2 slot="heading">Workspace</h2>
+        <Destinations />
+      </kpzi-navigation-drawer>
+    </div>
+  ),
+};
+
+export const ForcedColors: Story = {
+  render: () => (
+    <div style={{ blockSize: '460px', forcedColorAdjust: 'none' }}>
+      <kpzi-navigation-drawer mode="modal" open label="Main navigation" value="home">
+        <h2 slot="heading">Workspace</h2>
+        <Destinations />
+        <hr />
+        <h3>Support</h3>
       </kpzi-navigation-drawer>
     </div>
   ),

@@ -5,7 +5,7 @@ import * as Stories from './KpziNavigationDrawer.stories';
 
 # Navigation drawer
 
-**Status:** the standard drawer is ready. The modal drawer follows once the shared modal surface ([#189](https://github.com/maikel-bakker/kpz-design-system/issues/189)) is settled.
+**Status:** Ready. Standard, modal and responsive auto modes use the shared modal surface from [#189](https://github.com/maikel-bakker/kpz-design-system/issues/189).
 
 <Canvas of={Stories.Standard} />
 
@@ -22,6 +22,8 @@ The drawer is a named `nav` with an optional heading at the top, a list of [`kpz
 ## Current page and behaviour
 
 The drawer sits in the layout at the inline start. Set `value` to the current page's destination: that destination gets `aria-current="page"`, its filled icon and the active indicator, as in the navigation bar and rail. A click on another destination sets `value` and fires `change`; the link still navigates, so routing stays with the app. A click with a modifier key or the middle button opens the link elsewhere and leaves `value` alone.
+
+`mode="standard"` keeps the drawer in the layout. `mode="modal"` opens it over the page with a native modal dialog, scrim and light dismiss; call `show()` or set `open`, and `hide()` closes it. Focus moves into the first destination, Escape and the scrim close it, and focus returns to the menu trigger. Choosing a destination also closes it. `mode="auto"` (the default) is modal below the drawer's 600px container breakpoint and standard at 600px and wider.
 
 Destinations remain ordinary links, so Tab moves through them in source order. The destination element's `drawer` prop applies the full-width row treatment without copying navigation styles.
 
@@ -52,7 +54,7 @@ import '@kpzi/design-system/navigation-drawer';
 ```
 
 ```html
-<kpzi-navigation-drawer label="Main navigation" value="home">
+<kpzi-navigation-drawer mode="auto" label="Main navigation" value="home">
   <h2 slot="heading">Workspace</h2>
   <kpzi-navigation-item drawer value="home" href="/" label="Home" icon="home"></kpzi-navigation-item>
   <kpzi-navigation-item drawer value="people" href="/people" label="People" icon="person"></kpzi-navigation-item>
@@ -78,8 +80,10 @@ import { KpziNavigationDrawer } from '@kpzi/design-system/navigation-drawer/reac
 | --- | --- | --- | --- |
 | `label` | `string` | — | Accessible name for the navigation landmark. |
 | `value` | `string` | — | The current page's destination `value`. Empty: none is current. |
+| `mode` | `standard | modal | auto` | `auto` | Layout mode; auto is modal below 600px and standard from 600px. |
+| `open` | `boolean` | `false` | Modal visibility. Ignored by standard mode. |
 
-Slots: default for destinations, dividers (`<hr>`) and section headings (`<h3>`); `heading` for a heading element at the top. CSS part: `navigation-drawer`. Event: `change`, with `{ value, item }` in `detail`, when a click changes `value`.
+Slots: default for destinations, dividers (`<hr>`) and section headings (`<h3>`); `heading` for a heading element at the top. CSS part: `navigation-drawer`. Methods: `show()`, `hide()`. Events: `toggle` when modal visibility changes; `change`, with `{ value, item }` in `detail`, when a click changes `value`.
 
 ## Light, dark and RTL
 
@@ -89,16 +93,13 @@ Slots: default for destinations, dividers (`<hr>`) and section headings (`<h3>`)
 
 The component uses logical properties, so the inline-start placement and item alignment flip under RTL without a direction-specific stylesheet.
 
-## Known limitations
-
-- There is no modal drawer yet: on narrow screens use the navigation bar.
-
 ## Open decisions
 
-- One modal surface for dialog, sheets and the modal drawer: [#189](https://github.com/maikel-bakker/kpz-design-system/issues/189). The modal drawer is built on it once settled.
+- Collapsible sections, if real apps need them.
+- Whether `kpzi-navigation` and the drawer should become one adaptive navigation component later.
 
 ## Related
 
 - [Navigation](?path=/docs/components-navigation--navigation)
 - [Badge](?path=/docs/components-badge--badge)
-- [Shared modal surface decision #189](https://github.com/maikel-bakker/kpz-design-system/issues/189)
+- [Shared modal surface decision #189](https://github.com/maikel-bakker/kpz-design-system/issues/189) (implemented here; the shared controller remains the source of truth)

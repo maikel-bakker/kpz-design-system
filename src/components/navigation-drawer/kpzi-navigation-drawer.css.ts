@@ -59,6 +59,12 @@ export const navigationDrawerHostStyles = `
   background: var(--kpzi-navigation-drawer-divider);
 }
 
+/* The slotted content is moved between the native dialog and aside; the layer styles the inner
+   surface, while this host rule keeps a standard drawer visible in the layout. */
+:host([mode='standard']) {
+  display: block;
+}
+
 @media (forced-colors: active) {
   ::slotted(hr) {
     background: CanvasText;

@@ -39,6 +39,46 @@
   overscroll-behavior: contain;
 }
 
+/* Modal mode is a native dialog controlled by KpziModalSurfaceController. The logical inset keeps
+   the drawer at inline-start in both writing directions. */
+dialog.kpzi-navigation-drawer:not([open]) {
+  display: none;
+}
+
+.kpzi-navigation-drawer--modal {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: min(var(--kpzi-navigation-drawer-modal-width), 100%);
+  block-size: 100%;
+  max-block-size: none;
+  margin: 0;
+  border: 0;
+  border-start-end-radius: var(--kpzi-navigation-drawer-modal-radius);
+  border-end-end-radius: var(--kpzi-navigation-drawer-modal-radius);
+  background: var(--kpzi-navigation-drawer-modal-background);
+  box-shadow: var(--kpzi-navigation-drawer-modal-elevation);
+  opacity: 0;
+  transition:
+    opacity var(--kpzi-navigation-drawer-modal-exit-duration),
+    display var(--kpzi-navigation-drawer-modal-exit-duration),
+    overlay var(--kpzi-navigation-drawer-modal-exit-duration);
+  transition-behavior: allow-discrete;
+}
+
+.kpzi-navigation-drawer--modal[open] {
+  opacity: 1;
+}
+
+.kpzi-navigation-drawer--modal::backdrop {
+  background: var(--kpzi-color-transparent);
+  transition: background var(--kpzi-navigation-drawer-modal-exit-duration);
+}
+
+.kpzi-navigation-drawer--modal[open]::backdrop {
+  background: var(--kpzi-navigation-drawer-modal-scrim);
+}
+
 .kpzi-navigation-drawer__heading {
   flex: none;
   box-sizing: border-box;
@@ -79,5 +119,16 @@
 
   .kpzi-navigation-drawer:focus-visible {
     outline-color: Highlight;
+  }
+
+  .kpzi-navigation-drawer--modal {
+    border: 1px solid CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kpzi-navigation-drawer--modal,
+  .kpzi-navigation-drawer--modal::backdrop {
+    transition-duration: 0ms;
   }
 }
