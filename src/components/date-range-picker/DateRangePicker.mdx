@@ -48,6 +48,6 @@ The group has a visible label and each endpoint has its own label. Calendar days
 
 Both themes, RTL, forced colours, docked/modal modes, and the HTML/CSS layer are covered in Storybook. The in-range band uses `action-subtle`; start and end retain the selected-day contrast.
 
-## Open decisions
+## Resolved decisions
 
-The two-entry form submission contract is the current implementation recommendation and remains open for confirmation in [#201](https://github.com/maikel-bakker/kpz-design-system/issues/201).
+- Range form submission uses two explicit entries: a base `name` derives `<name>-start` and `<name>-end`, or `start-name` and `end-name` override those names. [#201](https://github.com/maikel-bakker/kpz-design-system/issues/201)
