@@ -7,7 +7,7 @@
  */
 import navigationLayerStyles from './navigation.css?inline';
 
-// TODO: the real variants. Each value is a `.kpzi-navigation--<value>` modifier in navigation.css.
+/** Layouts: each is a `.kpzi-navigation--<value>` modifier in navigation.css. */
 export const NAVIGATION_LAYOUTS = ['bar', 'rail', 'auto'] as const;
 
 /** The HTML/CSS layer, adopted first. */
@@ -20,6 +20,12 @@ export const navigationHostStyles = `
 }
 
 :host([hidden]) {
+  display: none;
+}
+
+/* The layer's elements set their own display, which beats the UA [hidden] rule; the components
+   hide parts (an absent icon, an empty badge) with the hidden attribute. */
+[hidden] {
   display: none;
 }
 `;

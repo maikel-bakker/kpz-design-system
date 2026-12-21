@@ -1,5 +1,6 @@
 import {
   KpziComponentObject,
+  normaliseText,
   pickOne,
   waitForObject,
   type KpziFindOptions,
@@ -23,7 +24,7 @@ export class KpziNavigationObject extends KpziComponentObject<KpziNavigation> {
   ): KpziNavigationObject {
     return pickOne(
       KpziNavigationObject.all(root, options),
-      (o) => o.text,
+      (o) => o.accessibleName,
       text,
       `<${KPZI_NAVIGATION_TAG}>`,
     );
@@ -40,36 +41,101 @@ export class KpziNavigationObject extends KpziComponentObject<KpziNavigation> {
   }
 
   get text(): string {
-    return this.items.map((item) => item.label).join(' ');
+    return normaliseText(this.host.textContent);
   }
+
   get inner(): HTMLElement {
-    return this.host.shadowRoot!.querySelector('.kpzi-navigation')!;
+    const inner = this.shadow.querySelector<HTMLElement>('nav');
+    if (!inner) throw new Error('<kpzi-navigation> rendered no <nav>.');
+    return inner;
   }
+
+  /** The landmark's name. */
+  get accessibleName(): string {
+    return this.inner.getAttribute('aria-label') ?? '';
+  }
+
   get layout(): KpziNavigationLayout {
     return this.host.layout;
   }
-  get activeItem(): KpziNavigationItem | undefined {
-    return this.items.find((item) => item.active);
-  }
+
   get items(): KpziNavigationItem[] {
-    return [...this.host.children].filter(
-      (child) => child.localName === 'kpzi-navigation-item',
-    ) as KpziNavigationItem[];
+    return [...this.host.querySelectorAll<KpziNavigationItem>(':scope > kpzi-navigation-item')];
   }
-  get itemLinks(): HTMLAnchorElement[] {
-    return this.items.map((item) => item.shadowRoot!.querySelector('a')!);
+
+  /** The destination link of the item labelled `label`. */
+  link(label: string): HTMLAnchorElement {
+    const item = this.items.find((i) => i.label === label);
+    const link = item?.shadowRoot?.querySelector<HTMLAnchorElement>('a');
+    if (!link) throw new Error(`<kpzi-navigation> has no destination "${label}".`);
+    return link;
   }
+
+  /** Labels of the destinations whose link has `aria-current="page"`. */
+  get currentLabels(): string[] {
+    return this.items
+      .filter((i) => this.link(i.label).getAttribute('aria-current') === 'page')
+      .map((i) => i.label);
+  }
+
+  /** The icon name the destination shows (its filled variant when active). */
+  iconOf(label: string): string | null {
+    return this.link(label).querySelector('kpzi-icon')?.getAttribute('name') ?? null;
+  }
+
+  /** The destination link's accessible name: its label plus the badge's meaning. */
+  nameOf(label: string): string {
+    // The link's text without aria-hidden parts (the visible badge): what its name is built from.
+    const visit = (node: Node): string => {
+      if (node instanceof Element && node.getAttribute('aria-hidden') === 'true') return '';
+      if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
+      return [...node.childNodes].map(visit).join('');
+    };
+    return normaliseText(visit(this.link(label)));
+  }
+
+  /** Whether `label`'s badge is shown, and as what: `'count'`, `'dot'` or `null`. */
+  badgeOf(label: string): 'count' | 'dot' | null {
+    const badge = this.link(label).querySelector<HTMLElement>('.kpzi-badge');
+    if (!badge || badge.hidden) return null;
+    return badge.classList.contains('kpzi-badge--dot') ? 'dot' : 'count';
+  }
+
+  /** Whether the destinations are laid out as a `'bar'` (in a row) or a `'rail'` (in a column). */
+  get renderedLayout(): 'bar' | 'rail' {
+    const [a, b] = this.items.map((i) => this.link(i.label).getBoundingClientRect());
+    if (!a || !b) throw new Error('<kpzi-navigation> needs two destinations to tell.');
+    return Math.abs(a.top - b.top) < 1 ? 'bar' : 'rail';
+  }
+
+  /** The destinations' inline-start edge relative to the host's, in the host's direction, in px. */
+  get destinationsInlineStartOffset(): number {
+    const host = this.host.getBoundingClientRect();
+    const first = this.link(this.items[0].label).getBoundingClientRect();
+    return getComputedStyle(this.host).direction === 'rtl'
+      ? host.right - first.right
+      : first.left - host.left;
+  }
+
   get textColor(): string {
     return getComputedStyle(this.inner).color;
   }
-  async click(label: string): Promise<void> {
-    const item = this.items.find((candidate) => candidate.label === label);
-    if (!item) throw new Error(`No navigation item named ${label}`);
-    await this.user.click(item.shadowRoot!.querySelector('a')!);
+
+  /** Whether keyboard focus is on `label`'s link. */
+  isLinkFocused(label: string): boolean {
+    return this.link(label).matches(':focus');
   }
-  focusItem(label: string): void {
-    const item = this.items.find((candidate) => candidate.label === label);
-    if (!item) throw new Error(`No navigation item named ${label}`);
-    item.focusLink();
+
+  async click(label: string): Promise<void> {
+    await this.user.click(this.link(label));
+  }
+
+  focus(label: string): Promise<void> {
+    this.link(label).focus();
+    return Promise.resolve();
+  }
+
+  async press(key: string): Promise<void> {
+    await this.user.keyboard(key);
   }
 }

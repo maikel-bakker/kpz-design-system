@@ -5,74 +5,158 @@ import * as NavigationStories from './KpziNavigation.stories';
 
 # Navigation
 
-`<kpzi-navigation>` switches between a bottom navigation bar and an inline-start navigation rail. It is for three to seven top-level destinations; each destination is a real link, preserving native navigation, focus and open-in-new-tab behavior.
+**Status:** Ready for review. Navigation switches between 3 to 7 top-level destinations of an app: a
+**bar** along the bottom of compact windows, a **rail** along the inline-start of medium and larger
+ones (window size classes, [#31](https://github.com/maikel-bakker/kpz-design-system/issues/31)).
 
 <Canvas of={NavigationStories.Bar} />
 
-## Use and anatomy
+## When to use
 
-Use Navigation for primary application destinations. Do not use it for in-page sections (Tabs), actions (Button or Menu), or nested destinations (a future navigation drawer). Each destination has an icon, visible label, optional Badge-compatible count or dot, and a native link. The active destination uses `aria-current="page"`, the `action-subtle` indicator, `on-action-subtle` icon colour and its filled icon variant.
+- The app's top-level destinations, three to seven of them.
 
-`layout="bar"` is horizontal for compact windows; `layout="rail"` is vertical at inline-start; `layout="auto"` uses a container query and switches at 600px. Rail content such as a FAB can use `slot="leading"`. Labels stay visible in both layouts.
+## When not to use
 
-## Accessibility
+- Sections within a page: use tabs.
+- More than seven destinations, or nested ones: a navigation drawer (planned).
+- Actions: use buttons or a menu.
 
-The component exposes a labelled `nav` landmark and native links. Tab moves between destinations and Enter follows the focused link; there is intentionally no arrow-key roving because this is navigation, not a tablist. Badge text is included in the destination accessible name. See the [Navigation accessibility](?path=/docs/components-navigation-accessibility--docs) record for evidence.
+## Anatomy
 
-## HTML/CSS
+| Part | Notes |
+| --- | --- |
+| Container | `surface-raised` for the bar, `surface` for the rail. The bar pads for the device's bottom safe area. |
+| Destination | A native link: icon and a label that is always shown. At least 48px tall. |
+| Active indicator | An `action-subtle` pill behind the icon, with the filled icon and a heavier label. |
+| Badge | The Badge component on the icon's corner ([#143](https://github.com/maikel-bakker/kpz-design-system/issues/143)): a count or a dot. |
+| Leading (rail) | An optional menu button or FAB above the destinations. |
+
+## Behaviour
+
+- The destination whose `value` equals the navigation's `value` is the current page:
+  `aria-current="page"`, the indicator, the filled icon (`<icon>-filled`, or `icon-active`) and
+  the heavier label. With no `value`, no destination is current; the navigation never guesses.
+- A click on a destination sets `value` and fires `change` (`detail: { value, item }`). The link
+  still navigates: an app that routes on the client calls `preventDefault()` on the click.
+- `layout="auto"` is a bar below 600px of the navigation's own inline size and a rail from 600px
+  up. It fills its container's inline size, so place it in an element whose width follows the window
+  (for example a full-width app shell area); a fixed `bar` or `rail` sizes to its content.
+- Tab moves between destinations and Enter follows one. Arrow keys do nothing: it is navigation, not a
+  tablist.
+
+<Canvas of={NavigationStories.Rail} />
+
+<Canvas of={NavigationStories.Auto} />
+
+## Content
+
+- Labels are one short word where possible. Long labels wrap; they are never truncated
+  ([#197](https://github.com/maikel-bakker/kpz-design-system/issues/197)).
+- A badge's meaning goes in `badge-label` ("3 new"); it is read after the label: "People, 3 new". A
+  `dot` needs `badge-label`.
+
+## HTML/CSS usage
+
+<Canvas of={NavigationStories.HtmlCss} />
 
 ```html
-<nav class="kpzi-navigation kpzi-navigation--bar" aria-label="Main navigation">
+<nav class="kpzi-navigation kpzi-navigation--bar" aria-label="Main">
   <div class="kpzi-navigation__list">
     <a class="kpzi-navigation__item" href="/" aria-current="page">
-      <span class="kpzi-navigation__indicator">…home-filled icon…</span>
+      <span class="kpzi-navigation__indicator"><kpzi-icon name="home-filled"></kpzi-icon></span>
       <span class="kpzi-navigation__label">Home</span>
+    </a>
+    <a class="kpzi-navigation__item" href="/people">
+      <span class="kpzi-navigation__indicator">
+        <span class="kpzi-badge-anchor">
+          <kpzi-icon name="person"></kpzi-icon>
+          <span class="kpzi-badge" aria-hidden="true">3</span>
+        </span>
+      </span>
+      <span class="kpzi-navigation__label">People</span>
+      <span class="kpzi-navigation__badge-label">, 3 new</span>
     </a>
   </div>
 </nav>
 ```
 
-<Canvas of={NavigationStories.HtmlCss} />
+Mark the current page with `aria-current="page"` and its filled icon yourself; the layer styles
+`[aria-current='page']`, never a class. Swap `--bar` for `--rail` or `--auto`; a rail's leading
+content goes in `<div class="kpzi-navigation__leading">` before the list.
 
-## Web Component and React
+## Web Component usage
 
 ```js
 import '@kpzi/design-system/navigation';
+import '@kpzi/design-system/icons/home';
+import '@kpzi/design-system/icons/home-filled';
 ```
 
 ```html
-<kpzi-navigation label="Main navigation" layout="auto" value="home">
-  <kpzi-navigation-item value="home" href="/" label="Home" icon="home" icon-active="home-filled"></kpzi-navigation-item>
-  <kpzi-navigation-item value="inbox" href="/inbox" label="Inbox" icon="person" badge="3" badge-label="3 new"></kpzi-navigation-item>
+<kpzi-navigation label="Main" layout="auto" value="home">
+  <kpzi-navigation-item value="home" href="/" label="Home" icon="home"></kpzi-navigation-item>
+  <kpzi-navigation-item value="people" href="/people" label="People" icon="person" badge="3" badge-label="3 new"></kpzi-navigation-item>
 </kpzi-navigation>
 ```
+
+### `<kpzi-navigation>`
+
+| Attribute | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `label` | string | | Required. The landmark's name, for example "Main". |
+| `layout` | `bar \| rail \| auto` | `auto` | See Behaviour. |
+| `value` | string | | The current page's destination. Empty: none. |
+
+Slots: the default slot for destinations, `leading` for the rail's menu button or FAB. Event: `change`.
+
+### `<kpzi-navigation-item>`
+
+| Attribute | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `label` | string | | Required. The visible label and the link's name. |
+| `href` | string | | The destination's URL. |
+| `value` | string | | Identifies the destination. |
+| `icon` | string | | The icon's name. Import the icon and its `-filled` variant. |
+| `icon-active` | string | `<icon>-filled` | The icon on the current page. |
+| `badge` | string | | A count, `dot`, or empty for none. |
+| `badge-label` | string | | The badge's meaning, added to the name. Required for a dot. |
+
+## React
 
 ```jsx
 import { KpziNavigation, KpziNavigationItem } from '@kpzi/design-system/navigation/react';
 
-<KpziNavigation label="Main navigation" layout="auto" value="home">
-  <KpziNavigationItem value="home" href="/" label="Home" icon="home" iconActive="home-filled" />
+<KpziNavigation label="Main" value={current} onChange={(e) => setCurrent(e.detail.value)}>
+  <KpziNavigationItem value="home" href="/" label="Home" icon="home" />
 </KpziNavigation>;
 ```
 
-## API
+## Accessibility
 
-| Element | Property | Description |
-| --- | --- | --- |
-| `kpzi-navigation` | `label` | Landmark name; defaults to `Main navigation`. |
-| `kpzi-navigation` | `layout` | `bar`, `rail` or `auto`; defaults to `auto`. |
-| `kpzi-navigation` | `value` | Active destination value. |
-| `kpzi-navigation-item` | `href`, `value`, `label` | Native link destination, stable value and visible label. |
-| `kpzi-navigation-item` | `icon`, `icon-active` | Unselected and selected registered icon names. |
-| `kpzi-navigation-item` | `badge`, `badge-label` | Empty, `dot`, or count/text plus its accessible description. |
+A labelled `nav` landmark of native links; the current page has `aria-current="page"` and three
+non-colour cues. The full record is on the [Navigation accessibility](?path=/docs/components-navigation-accessibility--docs) page.
 
-The `change` event has `{ value, item }` detail. The link's default navigation is not prevented; client-side routers can prevent it in their own handler. Slots are `item` (destination children) and `leading` (rail content). Exports are `navigation`, `navigation/react` and the global `components.css` layer.
+## Light, dark and right-to-left
 
-## Light, dark and RTL
+<Canvas of={NavigationStories.Themes} />
 
-All colours use semantic tokens and follow the page theme. Logical properties move the rail to inline-start in RTL. The [accessibility page](?path=/docs/components-navigation-accessibility--docs) records keyboard, contrast, forced-colors and RTL evidence.
+<Canvas of={NavigationStories.RightToLeft} />
 
+Colours come from semantic tokens. Right-to-left, the rail sits on the right and badges move to the
+icon's left corner.
 
-## Known limitation
+## Anti-patterns
 
-Badge (#143) is a separate dependency and is not yet merged. Navigation accepts the settled Badge-compatible count/dot contract and keeps the badge decorative while adding its meaning to the link name.
+- Marking a destination current when the page isn't one of them.
+- Fewer than three or more than seven destinations.
+- Hiding labels.
+
+## Open decisions
+
+- One adaptive element or separate bar and rail: [#196](https://github.com/maikel-bakker/kpz-design-system/issues/196).
+- Long labels wrap or truncate: [#197](https://github.com/maikel-bakker/kpz-design-system/issues/197).
+- Hide the bar on scroll: [#198](https://github.com/maikel-bakker/kpz-design-system/issues/198).
+
+## Resolved decisions
+
+- None yet.

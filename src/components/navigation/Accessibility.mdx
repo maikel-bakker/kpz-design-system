@@ -1,26 +1,82 @@
-import { Meta, Canvas } from '@storybook/addon-docs/blocks';
-import * as NavigationStories from './KpziNavigation.stories';
+import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Components/Navigation/Accessibility" />
 
 # Navigation accessibility
 
-**Target:** WCAG 2.2 AA. **Reviewed:** 2026-12-20; Storybook interaction tests, axe in both themes, native-link semantics and RTL layout reviewed.
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-20, implementation and automated Storybook review.
 
-Navigation exposes a labelled `nav` landmark containing native links. The active destination is exposed with `aria-current="page"`, selected icons use a filled variant, and badge counts are included in the link name so state is not conveyed by colour alone.
+## Summary
 
-| Requirement | Owner | Evidence |
+- **Role:** a `nav` landmark of native links.
+- **Name:** the landmark is named by `label`; each link by its label plus its badge's meaning
+  ("People, 3 new"). The visible badge is `aria-hidden`.
+- **States:** the current page has `aria-current="page"`, set only from `value`. With no `value`,
+  no link claims to be current.
+- **Announcements:** none of its own.
+
+## Keyboard
+
+| Key | Result | Evidence |
 | --- | --- | --- |
-| Keyboard and focus | Component | Tab, Enter and focus interaction stories in light/dark and RTL. |
-| Link purpose and names | Component | Visible labels and explicit names including badge text. |
-| Name, role, value | Component | Labelled `nav`, native links and `aria-current`; axe on stories. |
-| Non-text contrast | Component | Semantic action tokens and forced-colors Highlight fallback. |
-| Landmark content | Consumer | Consumers provide a meaningful landmark label and destination labels. |
+| Tab / Shift+Tab | Moves between destinations (and the rail's leading control). | Native links |
+| Enter | Follows the focused destination. | [keyboard story](?path=/story/components-navigation-interaction-tests--keyboard-light) |
+| Arrow keys | Nothing. | [keyboard story](?path=/story/components-navigation-interaction-tests--keyboard-light) |
 
-Tab moves through links in DOM order and Enter follows the focused link. Arrow keys do not move focus because Navigation is not a tablist. Screen readers announce the landmark, link label, badge description and current-page state. The indicator and filled icon reinforce, but do not replace, the semantic state.
+## Screen readers
 
-The component follows semantic light/dark tokens, has no theme-specific selectors, uses logical properties for RTL, and preserves the 48px target in the container-query layouts. Forced colors replace the selected indicator and focus ring with system Highlight colors.
+| Situation | Exposed as | Evidence |
+| --- | --- | --- |
+| Landmark | "Main, navigation" | axe; [current page story](?path=/story/components-navigation-interaction-tests--current-page-light) |
+| Current destination | "Home, link, current page" | [current page story](?path=/story/components-navigation-interaction-tests--current-page-light) |
+| Badge | "People, 3 new, link"; a dot reads its `badge-label` | [badges story](?path=/story/components-navigation-interaction-tests--badges-light) |
+| No `value` | No destination is current | [no current page story](?path=/story/components-navigation-interaction-tests--no-current-page-light) |
 
-Consumers must provide stable `value`, `href`, `label` and landmark `label` values, keep the list to three to seven destinations, and use `badge-label` when a count needs wording. Badge remains a dependency gap until #143 merges; manual screen-reader, speech-input and high-zoom passes remain release-checklist items.
+## Focus, motion and display
 
-<Canvas of={NavigationStories.Bar} />
+The focus ring surrounds the destination (`Highlight` in forced colours). There is no motion. In
+forced colours the current destination's indicator becomes `Highlight` with `HighlightText`, so
+it keeps a visible boundary. Labels wrap at larger text sizes.
+
+## WCAG 2.2 mapping
+
+| Criterion | Level | How it is met | Evidence |
+| --- | --- | --- | --- |
+| 1.3.1 Info and relationships | A | `nav` landmark, native links, `aria-current`. | axe; interaction stories |
+| 1.4.1 Use of colour | A | The current page also has the filled icon and the heavier label. | Current page story |
+| 1.4.3 Contrast (Minimum) | AA | See the contrast record. | Contrast record |
+| 1.4.11 Non-text Contrast | AA | The indicator is below 3:1 against the container by design; the filled icon and label weight carry the state, and the icon meets 3:1. | Contrast record; foundations |
+| 2.1.1 Keyboard | A | Native links. | Keyboard story |
+| 2.4.4 Link purpose | A | Each link is named by its visible label. | Badges story |
+| 2.4.7 Focus visible | AA | Focus ring on every destination. | Manual, light and dark |
+| 2.5.8 Target size (Minimum) | AA | Destinations are at least 48 by 48px. | Anatomy |
+| 4.1.2 Name, role, value | A | Native links; `aria-current`. | axe |
+
+## Contrast record
+
+| Pair | Light | Dark | Requirement |
+| --- | ---: | ---: | --- |
+| Label `text-muted` on `surface-raised` (bar) | 8.13:1 | 9.56:1 | 4.5:1 pass |
+| Current label `text` on `surface-raised` | 14.85:1 | 12.57:1 | 4.5:1 pass |
+| Icon `on-action-subtle` on the `action-subtle` indicator | 13.24:1 | 7.19:1 | 3:1 pass |
+| Indicator `action-subtle` vs `surface` / `surface-raised` | 1.29 / 1.13:1 | 2.08 / 1.75:1 | Below 3:1 by design; not the only cue |
+| Badge | See [Badge accessibility](?path=/docs/components-badge-accessibility--docs) | | |
+
+## Your responsibilities
+
+- Set `label` on the navigation and on every destination.
+- Set `value` from the current route, and only when the page is one of the destinations.
+- Import each icon and its `-filled` variant, and give every badge a `badge-label`.
+
+## Testing record
+
+| Check | Scope | Status |
+| --- | --- | --- |
+| Interaction tests | Current page, no current page, change, badges, keyboard, auto layout, rail placement left-to-right and right-to-left; Chromium, Firefox, WebKit; light and dark | Passing |
+| axe | Every story, light and dark | Passing, no exceptions |
+| Screen readers | VoiceOver and NVDA | Manual follow-up |
+| Forced colours | Current indicator and focus ring | Manual follow-up |
+
+## Known gaps
+
+- Screen reader and Windows forced-colours passes are still to be done by hand.

@@ -979,13 +979,21 @@
     --kpzi-navigation-padding-inline: var(--kpzi-space-2);
     --kpzi-navigation-gap: var(--kpzi-space-1);
     --kpzi-navigation-item-radius: var(--kpzi-radius-md);
-    --kpzi-navigation-label: var(--kpzi-type-label);
+    --kpzi-navigation-label-family: var(--kpzi-font-family-sans);
+    --kpzi-navigation-label-size: var(--kpzi-font-size-sm);
+    --kpzi-navigation-label-weight: var(--kpzi-font-weight-regular);
+    --kpzi-navigation-label-line-height: var(--kpzi-font-line-height-sm);
+    --kpzi-navigation-label: var(--kpzi-navigation-label-weight) var(--kpzi-navigation-label-size) /
+      var(--kpzi-navigation-label-line-height) var(--kpzi-navigation-label-family);
+    --kpzi-navigation-label-selected: var(--kpzi-type-label);
     --kpzi-navigation-text: var(--kpzi-color-text-muted);
     --kpzi-navigation-text-selected: var(--kpzi-color-text);
     --kpzi-navigation-icon: var(--kpzi-color-text-muted);
     --kpzi-navigation-icon-selected: var(--kpzi-color-on-action-subtle);
     --kpzi-navigation-indicator: var(--kpzi-color-action-subtle);
     --kpzi-navigation-state-layer: var(--kpzi-color-text);
+    --kpzi-navigation-item-padding: var(--kpzi-space-1);
+    --kpzi-navigation-indicator-padding-inline: var(--kpzi-space-3);
 
     /* grid: the current window size class's values. */
     --kpzi-grid-columns: var(--kpzi-grid-compact-columns);
