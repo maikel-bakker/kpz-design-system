@@ -1,0 +1,61 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as SheetStories from './KpziSheet.stories';
+
+<Meta of={SheetStories} />
+
+# Sheet
+
+Sheet presents supplementary content from the bottom or inline end of the viewport. Modal sheets are the default; standard side sheets remain in page flow.
+
+<Canvas of={SheetStories.Playground} />
+<Controls of={SheetStories.Playground} />
+
+## Use
+
+Use a bottom sheet for related actions or details and a side sheet for filters or contextual details. Use Dialog for confirmations, Navigation Drawer for navigation, and Snackbar for transient feedback. Nested sheets, detents and drag-to-dismiss are not supported.
+
+## Anatomy and behavior
+
+The handle is decorative, the headline names the surface, and content scrolls independently. Modal sheets use the shared controller: top layer, page scroll lock, focus move and return, Escape and scrim dismissal. `modal="false"` creates a standard side sheet without focus management or a scrim.
+
+## Accessibility
+
+Modal sheets are named native dialogs with `aria-modal="true"`; provide `headline` or `label`. See the [Sheet accessibility record](?path=/docs/components-sheet-accessibility--docs).
+
+## HTML/CSS
+
+<Canvas of={SheetStories.HtmlCss} />
+
+```html
+<dialog class="kpzi-sheet kpzi-sheet--block-end" aria-labelledby="sheet-title">
+  <h2 class="kpzi-sheet__headline" id="sheet-title">Share</h2>
+  <div class="kpzi-sheet__content">…</div>
+</dialog>
+```
+
+## Web Component and React
+
+```js
+import '@kpzi/design-system/sheet';
+```
+```html
+<kpzi-sheet side="inline-end" headline="Filters">…</kpzi-sheet>
+```
+```jsx
+import { KpziSheet } from '@kpzi/design-system/sheet/react';
+<KpziSheet headline="Filters">…</KpziSheet>
+```
+
+## API
+
+`side`: `block-end` or `inline-end` (default `block-end`). `modal`: boolean (default `true`). `open`: boolean. `headline`: visible name. `label`: accessible-name fallback. Methods: `show()`, `hide()`. Events: `toggle`, cancelable `close-request`. Slots: default content. Parts: `sheet`, `headline`, `content`.
+
+## Themes and direction
+
+<Canvas of={SheetStories.RTL} />
+
+Semantic tokens provide light and dark themes; logical properties flip inline-end automatically in RTL.
+
+## Resolved decisions
+
+Shared modal controller, scroll lock and light-dismiss policy are settled in [#189](https://github.com/maikel-bakker/kpz-design-system/issues/189), resolved by this PR.

@@ -2,7 +2,7 @@
 // dependency-free.
 export { KpziElement, KpziElementBase, defineElement } from './kpzi-element';
 export type { KpziElementClass, KpziElementOptions } from './kpzi-element';
-export { bool, num, oneOf, str, toAttributeName } from './props';
+export { bool, boolDefault, num, oneOf, str, toAttributeName } from './props';
 export type { AttributeName, PropDef, PropKey, PropKind, PropSchema, PropValues } from './props';
 export { FormControlController, warnHostAriaLabel } from './form-control';
 export type {
@@ -23,3 +23,5 @@ export { OverlayTriggerController } from './overlay-trigger';
 export type { KpziOverlayTriggerMode, KpziOverlayTriggerOptions } from './overlay-trigger';
 export { KpziComboboxController } from './combobox';
 export type { KpziComboboxConfig, KpziComboboxOption } from './combobox';
+export { KpziModalSurfaceController } from './modal-surface';
+export type { KpziModalSurfaceOptions } from './modal-surface';

@@ -79,9 +79,9 @@ function describeProp(property) {
   const description = docOf(property);
   let type;
   let fallback;
-  if (helper === 'bool') {
+  if (helper === 'bool' || helper === 'boolDefault') {
     type = 'boolean';
-    fallback = 'false';
+    fallback = helper === 'boolDefault' ? (call.arguments[0]?.getText() ?? 'false') : 'false';
   } else if (helper === 'str') {
     type = 'string';
     fallback = JSON.stringify(call.arguments[0] ? stringValue(call.arguments[0]) : '');

@@ -312,5 +312,16 @@
     "path": "dist/top-app-bar-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/sheet",
+    "path": "dist/sheet.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/sheet/react",
+    "path": "dist/sheet-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
   }
 ]

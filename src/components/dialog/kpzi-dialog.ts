@@ -1,4 +1,4 @@
-import { KpziElement, bool, str, warnHostAriaLabel } from '../../core';
+import { KpziElement, KpziModalSurfaceController, bool, str, warnHostAriaLabel } from '../../core';
 import { dialogHostStyles, dialogStyles } from './kpzi-dialog.css';
 
 /**
@@ -40,8 +40,6 @@ export const dialogProps = {
  * Open `<kpzi-dialog>` elements, the last opened last. Only the topmost handles Escape, so Escape
  * in a dialog opened from another dialog closes that one only.
  */
-const openDialogs: KpziDialog[] = [];
-
 /** Elements a user can reach with Tab, for the initial-focus fallback. */
 const FOCUSABLE =
   'a[href], area[href], button, input:not([type="hidden"]), select, textarea, iframe, summary, [contenteditable=""], [contenteditable="true"], [tabindex]';
@@ -58,16 +56,6 @@ const isFocusable = (element: Element): element is HTMLElement => {
  * Whether `root` holds an open popover that Escape closes (`auto` or `hint`, not `manual`),
  * looking into open shadow roots. The browser closes the topmost popover before the dialog.
  */
-const hasOpenPopover = (root: ParentNode): boolean => {
-  for (const element of root.querySelectorAll('*')) {
-    if (element.matches(':popover-open') && element.getAttribute('popover') !== 'manual') {
-      return true;
-    }
-    if (element.shadowRoot && hasOpenPopover(element.shadowRoot)) return true;
-  }
-  return false;
-};
-
 /**
  * `<kpzi-dialog>`: a modal dialog (Material 3 basic dialog) built on the native `<dialog>` and
  * `showModal()`. The browser puts it in the top layer, makes the page inert, moves focus into the
@@ -99,8 +87,7 @@ export class KpziDialog extends KpziElement({
   readonly #actions: HTMLDivElement;
   readonly #defaultSlot: HTMLSlotElement;
   readonly #actionsSlot: HTMLSlotElement;
-  /** Whether the current pointer press started outside the dialog box (light dismiss). */
-  #pressedOutside = false;
+  readonly #surface: KpziModalSurfaceController;
 
   constructor() {
     super();
@@ -137,12 +124,24 @@ export class KpziDialog extends KpziElement({
     this.#actions = actions;
     this.#defaultSlot = defaultSlot;
     this.#actionsSlot = actionsSlot;
+    this.#surface = new KpziModalSurfaceController(dialog, {
+      lightDismiss: () => this.#lightDismiss,
+      focusInitial: () => {
+        this.#syncScrollable();
+        this.#focusInitial();
+      },
+      onCancel: (event) => {
+        const forwarded = new Event('cancel', { cancelable: true });
+        if (!this.dispatchEvent(forwarded)) event.preventDefault();
+      },
+      onClose: () => {
+        if (!this.isConnected || this.#dialog.open) return;
+        this.open = false;
+        this.dispatchEvent(new Event('close'));
+      },
+    });
 
     actionsSlot.addEventListener('slotchange', this.#syncActions);
-    dialog.addEventListener('cancel', this.#onNativeCancel);
-    dialog.addEventListener('close', this.#onNativeClose);
-    dialog.addEventListener('pointerdown', this.#onPointerDown);
-    dialog.addEventListener('click', this.#onClick);
     // `<form method="dialog">` closes its nearest ancestor <dialog> in the same tree only, so a
     // slotted form never reaches the shadow dialog on its own. Submit bubbles in the light DOM.
     this.addEventListener('submit', this.#onSubmit);
@@ -184,9 +183,7 @@ export class KpziDialog extends KpziElement({
   /** Closes the dialog, optionally setting `returnValue`. Fires `close`, not `cancel`. */
   close(returnValue?: string): void {
     if (this.#dialog.open) {
-      if (returnValue === undefined) this.#dialog.close();
-      else this.#dialog.close(returnValue);
-      this.#untrack();
+      this.#surface.close(returnValue);
     } else if (returnValue !== undefined) {
       this.#dialog.returnValue = returnValue;
     }
@@ -198,13 +195,9 @@ export class KpziDialog extends KpziElement({
    * Asks the dialog to close as Escape does: fires a cancelable `cancel`, then closes unless a
    * listener called `preventDefault()`. Returns whether it closed.
    */
-  requestClose(returnValue?: string): boolean {
+  requestClose(_returnValue?: string): boolean {
     if (!this.#dialog.open) return false;
-    const cancel = new Event('cancel', { cancelable: true });
-    // Dispatched on the inner dialog, so it takes the same path as a native cancel.
-    if (!this.#dialog.dispatchEvent(cancel)) return false;
-    this.close(returnValue);
-    return true;
+    return this.#surface.requestClose();
   }
 
   // ---- Lifecycle ----
@@ -217,8 +210,7 @@ export class KpziDialog extends KpziElement({
   disconnectedCallback(): void {
     // A removed dialog leaves the top layer. Close it quietly (see #onNativeClose); the host keeps
     // `open`, so putting the element back opens it again.
-    if (this.#dialog.open) this.#dialog.close();
-    this.#untrack();
+    this.#surface.dispose();
   }
 
   // ---- Internals ----
@@ -259,29 +251,11 @@ export class KpziDialog extends KpziElement({
     if (!this.isConnected) return;
     if (this.open && !dialog.open) {
       dialog.returnValue = '';
-      dialog.showModal();
-      this.#track();
-      // Measured first: a scrolling content area is a candidate for initial focus.
-      this.#syncScrollable();
-      this.#focusInitial();
+      this.#surface.showModal();
       this.dispatchEvent(new Event('open'));
     } else if (!this.open && dialog.open) {
-      dialog.close();
-      this.#untrack();
+      this.#surface.close();
     }
-  }
-
-  /** Registers the open dialog for Escape handling. */
-  #track(): void {
-    this.#untrack();
-    openDialogs.push(this);
-    document.addEventListener('keydown', this.#onDocumentKeyDown);
-  }
-
-  #untrack(): void {
-    const index = openDialogs.indexOf(this);
-    if (index >= 0) openDialogs.splice(index, 1);
-    document.removeEventListener('keydown', this.#onDocumentKeyDown);
   }
 
   /**
@@ -324,22 +298,12 @@ export class KpziDialog extends KpziElement({
   };
 
   /** Forwards the inner dialog's `cancel` (Escape, a close request) to the host. */
-  #onNativeCancel = (event: Event): void => {
-    const forwarded = new Event('cancel', { cancelable: event.cancelable });
-    if (!this.dispatchEvent(forwarded)) event.preventDefault();
-  };
 
   /**
    * The native `close` arrives in a task after the dialog closed. By then the element may have
    * left the page (closing it is not the user's close) or the dialog may be open again; either
    * way the event is stale and is not reported.
    */
-  #onNativeClose = (): void => {
-    if (!this.isConnected || this.#dialog.open) return;
-    this.#untrack();
-    this.open = false;
-    this.dispatchEvent(new Event('close'));
-  };
 
   /**
    * Escape closes through `requestClose()` instead of the browser's own close request: the
@@ -349,27 +313,6 @@ export class KpziDialog extends KpziElement({
    * document because focus can leave the dialog (a click on the backdrop moves it to the body),
    * and only the topmost open dialog responds.
    */
-  #onDocumentKeyDown = (event: KeyboardEvent): void => {
-    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
-    if (openDialogs.at(-1) !== this || !this.#dialog.open) return;
-    const path = event.composedPath();
-    // Escape the browser gives to something above the dialog stays theirs, as in a native dialog:
-    // an open popover (a menu) closes first, and a search field with text clears first.
-    const target = path[0];
-    if (target instanceof HTMLInputElement && target.type === 'search' && target.value !== '') {
-      return;
-    }
-    if (hasOpenPopover(this)) return;
-    // Escape inside another open dialog (a plain <dialog> opened above this one) is its own.
-    if (
-      !path.includes(this.#dialog) &&
-      path.some((node) => node instanceof HTMLDialogElement && node.open)
-    ) {
-      return;
-    }
-    event.preventDefault();
-    this.requestClose();
-  };
 
   #syncScrollable = (): void => {
     const content = this.#content;
@@ -377,33 +320,10 @@ export class KpziDialog extends KpziElement({
     else content.removeAttribute('tabindex');
   };
 
-  /** True when a pointer event is on the backdrop: on the dialog element but outside its box. */
-  #isOutside(event: MouseEvent): boolean {
-    if (event.composedPath()[0] !== this.#dialog) return false;
-    const box = this.#dialog.getBoundingClientRect();
-    return (
-      event.clientX < box.left ||
-      event.clientX > box.right ||
-      event.clientY < box.top ||
-      event.clientY > box.bottom
-    );
-  }
-
-  #onPointerDown = (event: PointerEvent): void => {
-    this.#pressedOutside = this.#isOutside(event);
-  };
-
   /**
    * Light dismiss: a click that starts and ends on the backdrop closes the dialog, as Escape does.
    * A drag that starts inside the dialog (selecting text) and ends outside does not.
    */
-  #onClick = (event: MouseEvent): void => {
-    const pressedOutside = this.#pressedOutside;
-    this.#pressedOutside = false;
-    if (!pressedOutside || !this.#lightDismiss || !this.#isOutside(event)) return;
-    this.requestClose();
-  };
-
   #onSubmit = (event: SubmitEvent): void => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || !this.#dialog.open) return;

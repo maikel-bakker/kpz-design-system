@@ -44,6 +44,13 @@ export const bool = (): PropDef<boolean> => ({
   toAttribute: (value) => (value ? '' : null),
 });
 
+export const boolDefault = (fallback: boolean): PropDef<boolean> => ({
+  kind: 'boolean',
+  default: fallback,
+  fromAttribute: (value) => (value === null ? fallback : value !== 'false'),
+  toAttribute: (value) => (value === null || value === undefined ? null : value ? '' : 'false'),
+});
+
 /**
  * String attribute. An absent or empty attribute reads as `fallback`, so an empty
  * `loading-label=""` still announces the default text.
