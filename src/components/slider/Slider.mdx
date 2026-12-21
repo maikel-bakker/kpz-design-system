@@ -120,9 +120,10 @@ record.
 
 ## Resolved decisions
 
-- Range form submission uses two entries under one name: a base `name` derives
-  `<name>-start` and `<name>-end`, or `start-name` and `end-name` override those names.
-  [#201](https://github.com/maikel-bakker/kpz-design-system/issues/201)
+- The settled range form contract uses two explicit names: a base `name` derives
+  `<name>-start` and `<name>-end`, with explicit names overriding those defaults.
+  The slider currently still submits two values under the same name and does not
+  yet implement the settled contract. [#201](https://github.com/maikel-bakker/kpz-design-system/issues/201)
 
 ## Related
 
