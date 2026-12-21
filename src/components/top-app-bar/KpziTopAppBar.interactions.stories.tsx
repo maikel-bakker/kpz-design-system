@@ -92,8 +92,14 @@ export const StatesDark = inTheme('dark', states);
 const mediumLargeStates: Story = {
   render: () => (
     <div style={{ display: 'grid', gap: 'var(--kpzi-space-4)', inlineSize: 520 }}>
-      <kpzi-top-app-bar variant="medium">Medium title</kpzi-top-app-bar>
-      <kpzi-top-app-bar variant="large">Large title with two lines of content</kpzi-top-app-bar>
+      <kpzi-top-app-bar variant="medium">
+        Medium title
+        <IconButton slot="actions" label="Medium action" />
+      </kpzi-top-app-bar>
+      <kpzi-top-app-bar variant="large">
+        Large title with two lines of content
+        <IconButton slot="actions" label="Large action" />
+      </kpzi-top-app-bar>
       <kpzi-top-app-bar variant="large" collapsed scrolled>
         Collapsed large title
       </kpzi-top-app-bar>
@@ -121,11 +127,33 @@ const mediumLargeStates: Story = {
         tokenColor(collapsed.host, '--kpzi-color-surface-raised'),
       );
     });
+    await step('Expanded actions stay at the inline end', async () => {
+      const mediumAction = medium.actionRects.at(-1);
+      const largeAction = large.actionRects.at(-1);
+      if (!mediumAction || !largeAction)
+        throw new Error('Expected actions on medium and large bars.');
+      const mediumBox = medium.inner.getBoundingClientRect();
+      const largeBox = large.inner.getBoundingClientRect();
+      const direction = getComputedStyle(medium.inner).direction;
+      if (direction === 'rtl') {
+        await expect(mediumAction.right).toBeLessThanOrEqual(mediumBox.right);
+        await expect(mediumAction.left).toBeGreaterThanOrEqual(mediumBox.left);
+        await expect(largeAction.right).toBeLessThanOrEqual(largeBox.right);
+        await expect(largeAction.left).toBeGreaterThanOrEqual(largeBox.left);
+        await expect(Math.abs(mediumAction.left - mediumBox.left)).toBeLessThanOrEqual(16);
+        await expect(Math.abs(largeAction.left - largeBox.left)).toBeLessThanOrEqual(16);
+      } else {
+        await expect(Math.abs(mediumBox.right - mediumAction.right)).toBeLessThanOrEqual(16);
+        await expect(Math.abs(largeBox.right - largeAction.right)).toBeLessThanOrEqual(16);
+      }
+    });
   },
 };
 
 export const MediumLargeStatesLight = inTheme('light', mediumLargeStates);
 export const MediumLargeStatesDark = inTheme('dark', mediumLargeStates);
+export const MediumLargeStatesRtlLight = inTheme('light', inDirection('rtl', mediumLargeStates));
+export const MediumLargeStatesRtlDark = inTheme('dark', inDirection('rtl', mediumLargeStates));
 
 // ---- Scrolling the scroll target ----
 
@@ -235,6 +263,68 @@ export const TitlePlacementLight = inTheme('light', titlePlacement);
 export const TitlePlacementDark = inTheme('dark', titlePlacement);
 export const TitlePlacementRtlLight = inTheme('light', inDirection('rtl', titlePlacement));
 export const TitlePlacementRtlDark = inTheme('dark', inDirection('rtl', titlePlacement));
+
+const longMediumLargeTitle =
+  'Quarterly financial reporting overview for the northern region and every department across all offices and reporting periods';
+
+const longTitleMediumLarge: Story = {
+  render: () => (
+    <div style={{ inlineSize: 360 }}>
+      <kpzi-top-app-bar variant="medium">
+        <IconButton slot="navigation" label="Back" />
+        {longMediumLargeTitle}
+        <IconButton slot="actions" label="More options" />
+      </kpzi-top-app-bar>
+      <kpzi-top-app-bar variant="large">
+        <IconButton slot="navigation" label="Back" />
+        {longMediumLargeTitle}
+        <IconButton slot="actions" label="More options" />
+      </kpzi-top-app-bar>
+      <kpzi-top-app-bar variant="large" collapsed>
+        <IconButton slot="navigation" label="Back" />
+        {longMediumLargeTitle}
+        <IconButton slot="actions" label="More options" />
+      </kpzi-top-app-bar>
+    </div>
+  ),
+  play: async ({ canvasElement, userEvent, step }) => {
+    const user = { user: userEvent };
+    await step('Medium truncates to one line with an ellipsis', async () => {
+      const bar = KpziTopAppBarObject.all(canvasElement, user)[0];
+      await expect(bar.titleTruncated).toBe(true);
+      await expect(getComputedStyle(bar.heading).whiteSpace).toBe('nowrap');
+      await expect(bar.titleRect.bottom).toBeLessThanOrEqual(
+        bar.inner.getBoundingClientRect().bottom,
+      );
+    });
+    await step('Large expanded title is limited to two lines', async () => {
+      const bar = KpziTopAppBarObject.all(canvasElement, user)[1];
+      await expect(bar.titleClamped).toBe(true);
+      await expect(bar.titleRect.height).toBeLessThanOrEqual(88);
+      await expect(getComputedStyle(bar.heading).getPropertyValue('-webkit-line-clamp')).toBe('2');
+    });
+    await step('Large collapsed title returns to one line with an ellipsis', async () => {
+      const bar = KpziTopAppBarObject.all(canvasElement, user)[2];
+      await expect(bar.titleTruncated).toBe(true);
+      await expect(getComputedStyle(bar.heading).display).toBe('block');
+      await expect(getComputedStyle(bar.heading).whiteSpace).toBe('nowrap');
+      await expect(bar.titleRect.bottom).toBeLessThanOrEqual(
+        bar.inner.getBoundingClientRect().bottom,
+      );
+    });
+  },
+};
+
+export const LongTitleMediumLargeLight = inTheme('light', longTitleMediumLarge);
+export const LongTitleMediumLargeDark = inTheme('dark', longTitleMediumLarge);
+export const LongTitleMediumLargeRtlLight = inTheme(
+  'light',
+  inDirection('rtl', longTitleMediumLarge),
+);
+export const LongTitleMediumLargeRtlDark = inTheme(
+  'dark',
+  inDirection('rtl', longTitleMediumLarge),
+);
 
 // ---- Tab order ----
 

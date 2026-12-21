@@ -138,6 +138,11 @@ export class KpziTopAppBarObject extends KpziComponentObject<KpziTopAppBar> {
     return this.heading.scrollWidth > this.heading.clientWidth;
   }
 
+  /** Whether a multi-line title is clamped vertically by its line limit. */
+  get titleClamped(): boolean {
+    return this.heading.scrollHeight > this.heading.clientHeight;
+  }
+
   /** The element named by `scroll-target`, looked up in the bar's root. */
   get scrollTargetElement(): HTMLElement {
     const root = this.host.getRootNode() as Document | ShadowRoot;

@@ -1061,6 +1061,7 @@
     --kpzi-top-app-bar-height-large: calc(
       var(--kpzi-space-16) + var(--kpzi-space-12) + var(--kpzi-space-6) + var(--kpzi-space-4)
     );
+    --kpzi-top-app-bar-padding-block-end-expanded: var(--kpzi-space-4);
     --kpzi-top-app-bar-padding-inline: var(--kpzi-space-4);
     --kpzi-top-app-bar-gap: var(--kpzi-space-2);
     --kpzi-top-app-bar-title: var(--kpzi-type-heading-sm);

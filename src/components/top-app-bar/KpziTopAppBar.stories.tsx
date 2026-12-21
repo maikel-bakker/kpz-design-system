@@ -262,6 +262,31 @@ export const LongTitle: Story = {
   ),
 };
 
+/** Medium keeps a long title to one line; large allows two lines and ellipsizes the remainder. */
+export const LongTitleMediumLarge: Story = {
+  name: 'Long title (medium and large)',
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div className="sb-column" style={{ inlineSize: 360 }}>
+      <kpzi-top-app-bar variant="medium">
+        <Navigation kind="back" />
+        Quarterly financial reporting overview for the northern region
+        <Overflow />
+      </kpzi-top-app-bar>
+      <kpzi-top-app-bar variant="large">
+        <Navigation kind="menu" />
+        Notifications and activity from your workspace across all teams
+        <Overflow />
+      </kpzi-top-app-bar>
+      <kpzi-top-app-bar variant="large" collapsed>
+        <Navigation kind="menu" />
+        Notifications and activity from your workspace across all teams
+        <Overflow />
+      </kpzi-top-app-bar>
+    </div>
+  ),
+};
+
 /** `scroll-target` observes the content: scroll the list and the bar raises; back at the top it flattens. */
 export const ScrolledObserved: Story = {
   name: 'Scrolled (observed)',

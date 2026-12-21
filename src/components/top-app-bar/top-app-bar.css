@@ -49,27 +49,29 @@
 :is(.kpzi-top-app-bar--medium, .kpzi-top-app-bar--large) {
   grid-template-rows: var(--kpzi-top-app-bar-height) minmax(
       0,
-      calc(
-        var(--kpzi-top-app-bar-height-medium) - var(--kpzi-top-app-bar-height) -
-          var(--kpzi-top-app-bar-gap)
-      )
+      calc(var(--kpzi-top-app-bar-height-medium) - var(--kpzi-top-app-bar-height))
     );
+  row-gap: 0;
   block-size: var(--kpzi-top-app-bar-height-medium);
+}
+
+:is(.kpzi-top-app-bar--medium, .kpzi-top-app-bar--large) .kpzi-top-app-bar__navigation,
+:is(.kpzi-top-app-bar--medium, .kpzi-top-app-bar--large) .kpzi-top-app-bar__actions {
+  grid-row: 1;
 }
 
 :is(.kpzi-top-app-bar--medium, .kpzi-top-app-bar--large) .kpzi-top-app-bar__title {
   grid-column: 1 / -1;
   grid-row: 2;
+  box-sizing: border-box;
+  padding-block-end: var(--kpzi-top-app-bar-padding-block-end-expanded);
   font: var(--kpzi-top-app-bar-title-medium);
 }
 
 .kpzi-top-app-bar--large {
   grid-template-rows: var(--kpzi-top-app-bar-height) minmax(
       0,
-      calc(
-        var(--kpzi-top-app-bar-height-large) - var(--kpzi-top-app-bar-height) -
-          var(--kpzi-top-app-bar-gap)
-      )
+      calc(var(--kpzi-top-app-bar-height-large) - var(--kpzi-top-app-bar-height))
     );
   block-size: var(--kpzi-top-app-bar-height-large);
 }
@@ -79,6 +81,10 @@
   white-space: normal;
   display: -webkit-box;
   -webkit-box-orient: vertical;
+
+  /* Baseline's line-clamp support is paired with the WebKit fallback for older engines. */
+  /* stylelint-disable-next-line plugin/use-baseline -- paired with the prefixed fallback below */
+  line-clamp: 2;
   -webkit-line-clamp: 2;
 }
 
@@ -93,10 +99,14 @@
   grid-row: 1;
   font: var(--kpzi-top-app-bar-title);
   white-space: nowrap;
+  display: block;
+  /* stylelint-disable-next-line plugin/use-baseline -- reset the unprefixed clamp with its fallback */
+  line-clamp: unset;
   -webkit-line-clamp: unset;
 }
 
-/* The one state class: scrolling has no native state the CSS could select. */
+/* These state classes have no native state the CSS could select: scrolled is observed or app-controlled,
+   while collapsed is app-controlled until the shared scroll-state contract in #208/#211 lands. */
 .kpzi-top-app-bar--scrolled {
   background: var(--kpzi-top-app-bar-background-scrolled);
   box-shadow: var(--kpzi-top-app-bar-elevation-scrolled);
@@ -117,6 +127,11 @@
   gap: var(--kpzi-top-app-bar-gap);
 }
 
+.kpzi-top-app-bar__navigation {
+  grid-column: 1;
+  justify-content: flex-start;
+}
+
 .kpzi-top-app-bar__title {
   grid-column: 2;
   min-inline-size: 0;
@@ -127,6 +142,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
+}
+
+.kpzi-top-app-bar__actions {
+  grid-column: 3;
+  justify-content: flex-end;
 }
 
 /* Centre-aligned: two equal flexible side columns that never shrink below their content, so the title
