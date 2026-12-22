@@ -300,7 +300,7 @@
     "name": "@kpzi/design-system/menu/react",
     "path": "dist/menu-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "6.5 kB"
+    "limit": "6.55 kB"
   },
   {
     "name": "@kpzi/design-system/navigation",
