@@ -49,6 +49,17 @@
     "limit": "5 kB"
   },
   {
+    "name": "@kpzi/design-system/split-button",
+    "path": "dist/split-button.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/split-button/react",
+    "path": "dist/split-button-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
+  },
+  {
     "name": "@kpzi/design-system/checkbox",
     "path": "dist/checkbox.js",
     "limit": "5 kB"

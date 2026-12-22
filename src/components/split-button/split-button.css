@@ -1,0 +1,51 @@
+/*
+ * KPZI Split button: HTML/CSS layer.
+ *
+ * A plain-HTML split button is two adjacent native buttons. The menu button can be the trigger
+ * for <kpzi-menu>; the menu itself needs the Web Component for keyboard and focus behavior.
+ *
+ *   <div class="kpzi-split-button">
+ *     <button class="kpzi-button kpzi-button--primary kpzi-split-button__primary">Save</button>
+ *     <kpzi-menu>
+ *       <button slot="trigger" class="kpzi-button kpzi-button--primary kpzi-split-button__menu"
+ *         aria-label="More options for Save">…</button>
+ *       <kpzi-menu-item>Save as…</kpzi-menu-item>
+ *     </kpzi-menu>
+ *   </div>
+ *
+ * The Web Component renders <kpzi-button> controls around the same HTML/CSS classes; its host
+ * sheet styles the inner button parts where shadow DOM requires it.
+ */
+
+.kpzi-split-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  max-inline-size: 100%;
+  align-items: stretch;
+  vertical-align: middle;
+}
+
+.kpzi-split-button__primary {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.kpzi-split-button__menu {
+  position: relative;
+  z-index: 1;
+  margin-inline-start: calc(var(--kpzi-split-button-join-overlap) * -1);
+  padding-inline: var(--kpzi-split-button-menu-padding-inline);
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.kpzi-split-button__chevron {
+  display: block;
+  inline-size: var(--kpzi-split-button-chevron-size);
+  block-size: var(--kpzi-split-button-chevron-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
