@@ -755,6 +755,7 @@ const openProperty: Story = {
     });
     await step('Setting open shows the menu and fires toggle', async () => {
       menu.host.open = true;
+      await expect(menu.triggerExpanded).toBe('true');
       await menu.waitForOpen();
       await expect(menu.triggerExpanded).toBe('true');
       await waitFor(() => expect(onToggle).toHaveBeenLastCalledWith('open'));
