@@ -527,6 +527,37 @@
     --kpzi-fab-transition-easing: var(--kpzi-motion-easing-standard);
     --kpzi-fab-forced-colors-border: var(--kpzi-border-width-thin);
 
+    /* Floating action button menu. Component tokens alias semantic tokens only. */
+    --kpzi-fab-menu-min-inline-size: var(--kpzi-overlay-width-xs);
+    --kpzi-fab-menu-max-inline-size: var(--kpzi-overlay-width-md);
+    --kpzi-fab-menu-viewport-margin: var(--kpzi-space-2);
+    --kpzi-fab-menu-gap: var(--kpzi-space-2);
+    --kpzi-fab-menu-item-min-height: var(--kpzi-control-height-md);
+    --kpzi-fab-menu-item-gap: var(--kpzi-space-2);
+    --kpzi-fab-menu-item-padding-inline: var(--kpzi-space-2);
+    --kpzi-fab-menu-item-radius: var(--kpzi-radius-pill);
+    --kpzi-fab-menu-item-label-radius: var(--kpzi-radius-md);
+    --kpzi-fab-menu-item-label-padding-inline: var(--kpzi-space-3);
+    --kpzi-fab-menu-item-label-background: var(--kpzi-color-surface-overlay);
+    --kpzi-fab-menu-item-label-text: var(--kpzi-color-text);
+    --kpzi-fab-menu-item-icon-size: var(--kpzi-control-height-md);
+    --kpzi-fab-menu-item-icon-background: var(--kpzi-color-action-subtle);
+    --kpzi-fab-menu-item-icon-text: var(--kpzi-color-on-action-subtle);
+    --kpzi-fab-menu-item-state-layer: var(--kpzi-color-text);
+    --kpzi-fab-menu-item-disabled: var(--kpzi-color-text-disabled);
+    --kpzi-fab-menu-item-elevation: var(--kpzi-elevation-2);
+    --kpzi-fab-menu-focus-ring-color: var(--kpzi-focus-ring-color);
+    --kpzi-fab-menu-focus-ring-width: var(--kpzi-focus-ring-width);
+    --kpzi-fab-menu-focus-ring-offset: var(--kpzi-focus-ring-offset);
+    --kpzi-fab-menu-transition-duration: var(--kpzi-motion-duration-fast);
+    --kpzi-fab-menu-transition-easing: var(--kpzi-motion-easing-standard);
+    --kpzi-fab-menu-enter-duration: var(--kpzi-motion-duration-moderate);
+    --kpzi-fab-menu-enter-easing: var(--kpzi-motion-easing-standard-enter);
+    --kpzi-fab-menu-exit-duration: var(--kpzi-motion-duration-normal);
+    --kpzi-fab-menu-exit-easing: var(--kpzi-motion-easing-standard-exit);
+    --kpzi-fab-menu-enter-offset: var(--kpzi-space-2);
+    --kpzi-fab-menu-forced-colors-border: var(--kpzi-border-width-thin);
+
     /* Chip and chip set. Component tokens alias semantic tokens only. */
     --kpzi-chip-min-height: var(--kpzi-control-height-sm);
     --kpzi-chip-state-layer-size: var(--kpzi-control-height-md);
