@@ -91,6 +91,8 @@ export default defineConfig({
         'search-react': 'src/components/search/react.tsx',
         autocomplete: 'src/components/autocomplete/index.ts',
         'autocomplete-react': 'src/components/autocomplete/react.tsx',
+        carousel: 'src/components/carousel/index.ts',
+        'carousel-react': 'src/components/carousel/react.tsx',
         'date-picker': 'src/components/date-picker/index.ts',
         'date-picker-react': 'src/components/date-picker/react.tsx',
         'time-picker': 'src/components/time-picker/index.ts',

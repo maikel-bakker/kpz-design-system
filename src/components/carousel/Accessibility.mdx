@@ -1,0 +1,142 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as CarouselStories from './KpziCarousel.stories';
+
+<Meta title="Components/Carousel/Accessibility" />
+
+# Carousel accessibility
+
+**Target:** WCAG 2.2 level AA. **Status:** implementation and focused Chromium interaction/axe checks,
+including light/dark and right-to-left coverage. Manual Storybook visual review is complete for
+multi-browse, uncontained, light/dark and right-to-left states. Assistive-technology review remains
+pending.
+
+The carousel is a named region around a native list. The Web Component adds real previous and next
+buttons; it does not turn the list into a slideshow, hide off-screen items from assistive technology
+or autoplay. For purpose, content rules and API, see the
+[Carousel](?path=/docs/components-carousel--carousel) page.
+
+**How to read the evidence.** The interaction stories use a component object and run in the light and
+dark themes. Axe checks every component story. Rows marked **Manual** still need the stated real
+browser or assistive-technology check; **Gap** means that check has not been performed.
+
+## Summary
+
+- **Role.** A named `region` containing a native `list` and its `listitem` children.
+- **Name.** The required `label` names the region. The previous and next native buttons have
+  localisable `previous-label` and `next-label` names.
+- **States.** Previous and next buttons are natively disabled at their scroll limits. Items remain
+  in the list and are never `inert`.
+- **Announcements.** Screen readers receive the region name and the native list item count. No
+  slide counter or live region is added.
+
+## Keyboard
+
+| Key | Result | Evidence |
+| --- | --- | --- |
+| Tab | Focuses the native scrollport, then the previous/next buttons and item links or controls in DOM order. Focusing off-screen item content scrolls it into view. | <a href="./?path=/story/components-carousel-interaction-tests--focus-scroll-light" target="_top">Focus scroll</a>; shadow-root Tab order is Manual below. |
+| Left / Right Arrow | Scrolls the focused native list in the browser's physical direction; the writing direction determines which side is inline start. | <a href="./?path=/story/components-carousel-interaction-tests--keyboard-scroll-light" target="_top">Keyboard scrolling</a>; RTL manual check below. |
+| Enter / Space | Activates the focused previous or next native button. | <a href="./?path=/story/components-carousel-interaction-tests--keyboard-controls-light" target="_top">Keyboard controls</a> |
+| Pointer / touch | Scrolls the native list, or activates a previous/next button. | Browser-native behavior; axe checks all stories. |
+
+## Screen readers
+
+| Situation | Exposed as | Evidence |
+| --- | --- | --- |
+| Entering the component | Region named by `label`. | <a href="./?path=/story/components-carousel-interaction-tests--renders-light" target="_top">Renders</a>; axe. |
+| Browsing items | Native list and list items, including the browser's item count. | <a href="./?path=/story/components-carousel-interaction-tests--renders-light" target="_top">Renders</a>; axe. |
+| Previous / next | Native buttons with localisable names and native disabled state at the ends. | <a href="./?path=/story/components-carousel-interaction-tests--controls-light" target="_top">Controls</a>; axe. |
+| App-provided images and cards | The app's own image alternatives, headings and controls. | Consumer responsibility; Manual screen-reader check below. |
+
+## Focus
+
+The native list is a keyboard-scrollable Tab stop. The Web Component's controls are ordinary
+buttons, followed by slotted content in source order. The focus ring uses semantic focus tokens;
+the buttons keep their ring on their opaque surface so it does not depend on the image behind them.
+When a user focuses an off-screen item, the item scrolls into view without removing focus or
+changing the list order.
+
+## Motion, display modes and text
+
+- **Reduced motion:** item size transitions use a motion token that resolves to `0ms`; native
+  button scrolling uses `auto` and the scrollport disables smooth scrolling. No autoplay or
+  continuous motion exists. <a href="./?path=/story/components-carousel-interaction-tests--reduced-motion-light" target="_top">Reduced-motion rule</a>
+  verifies the stylesheet fallback.
+- **Forced colours:** controls retain a system-colour border and focus outline. Manual Windows High
+  Contrast review remains a gap.
+- **Text resize and spacing:** items have no fixed height; content wraps. At narrow widths the list
+  scrolls inside its own region.
+- **Right-to-left:** logical scroll alignment and the mirrored chevron follow the writing direction.
+  The controls run in both themes with RTL Storybook globals; a manual RTL browser pass remains.
+
+## WCAG 2.2 mapping
+
+**Owner** says who makes the criterion hold: **Component** (the component guarantees it), **Shared**
+(the component provides the means, and the consumer uses them correctly) or **Consumer** (it depends
+on the page).
+
+| Criterion | Level | Owner | How it is met | Evidence |
+| --- | --- | --- | --- | --- |
+| 1.1.1 Non-text Content | A | Consumer | Give meaningful images appropriate alternative text; use empty alternatives only for decorative images. | Manual content review; Gap: consumer content cannot be inferred. |
+| 1.3.1 Info and Relationships | A | Component | The named region contains a native list and list items; controls keep native button semantics. | <a href="./?path=/story/components-carousel-interaction-tests--renders-light" target="_top">Renders</a>; axe. |
+| 1.3.2 Meaningful Sequence | A | Component | Native source order stays the reading and tab order in both directions. | <a href="./?path=/story/components-carousel-interaction-tests--controls-rtl-light" target="_top">RTL controls</a>; Manual shadow-root tab order. |
+| 1.4.3 Contrast (Minimum) | AA | Component / Consumer | Control icons meet 4.5:1 on their semantic surfaces. Item text and imagery are app-owned. | Contrast record; Manual consumer-content review. |
+| 1.4.10 Reflow | AA | Shared | The horizontal list scrolls within its own region; items have no fixed height. | <a href="./?path=/story/components-carousel-interaction-tests--focus-scroll-light" target="_top">Focus scroll</a>; Manual at 320 CSS px and 400% zoom. |
+| 1.4.11 Non-text Contrast | AA | Component | Control borders and focus rings exceed 3:1 against their surfaces. | Contrast record; axe. |
+| 2.1.1 Keyboard | A | Component / Consumer | The list is keyboard-scrollable, buttons activate by Enter/Space, and app-provided links and controls remain focusable. | <a href="./?path=/story/components-carousel-interaction-tests--keyboard-scroll-light" target="_top">Keyboard scrolling</a>, <a href="./?path=/story/components-carousel-interaction-tests--keyboard-controls-light" target="_top">button activation</a>; Manual shadow-root tab order. |
+| 2.2.2 Pause, Stop, Hide | A | Component | There is no autoplay or continuously moving content. | <a href="./?path=/story/components-carousel-interaction-tests--controls-light" target="_top">Controls</a>; no timer or autoplay API. |
+| 2.4.3 Focus Order | A | Component / Consumer | Native controls, list and slotted content follow their source order. | Manual: verify real Tab order through the shadow root. |
+| 2.4.7 Focus Visible | AA | Component | The list and buttons use visible focus rings; the interaction checks keyboard-visible item focus. | <a href="./?path=/story/components-carousel-interaction-tests--focus-scroll-light" target="_top">Focus scroll</a>; contrast record. |
+| 2.4.11 Focus Not Obscured (Minimum) | AA | Component | The Web Component reserves space for its overlaid controls; focused items scroll into the visible list area. | <a href="./?path=/story/components-carousel-interaction-tests--focus-scroll-light" target="_top">Focus scroll</a>; Manual visual review. |
+| 2.5.8 Target Size (Minimum) | AA | Component | Previous and next buttons use the shared 44px control target. | `--kpzi-carousel-control-size` aliases `control.height-md`; Manual pointer review. |
+| 4.1.2 Name, Role, Value | A | Component | Region and button names are exposed; native disabled state reflects whether the list can move further. | <a href="./?path=/story/components-carousel-interaction-tests--renders-light" target="_top">Renders</a>, <a href="./?path=/story/components-carousel-interaction-tests--controls-light" target="_top">Controls</a>; axe. |
+
+## Contrast record
+
+The previous and next controls use `text` icons, a `surface` background, semantic surface hover and
+active backgrounds, and a `border-strong` outline. Their focus ring is inside the opaque control
+surface. Ratios use WCAG relative luminance.
+
+| Pair | Light | Dark | Requirement |
+| --- | ---: | ---: | --- |
+| `text` on `surface` (control icon) | 17.07:1 | 14.90:1 | 4.5:1 pass |
+| `text` on `surface-raised` (hover) | 14.85:1 | 12.57:1 | 4.5:1 pass |
+| `text` on `surface-overlay` (active) | 13.94:1 | 11.08:1 | 4.5:1 pass |
+| `border-strong` vs `surface` | 4.55:1 | 6.10:1 | 3:1 pass |
+| `border-strong` vs `surface-raised` | 3.96:1 | 5.14:1 | 3:1 pass |
+| `border-strong` vs `surface-overlay` | 3.72:1 | 4.53:1 | 3:1 pass |
+| `focus` ring vs `surface` | 6.44:1 | 11.33:1 | 3:1 pass |
+| `text-disabled` on `surface-disabled` | 2.44:1 | 2.70:1 | Exempt disabled state |
+
+Item and page colours are consumer-owned; use the [Colour foundation](?path=/docs/foundations-colour--docs)
+and verify any custom image or surface behind focus indicators.
+
+## Your responsibilities
+
+- Supply a non-empty `label`, and localise `previous-label` and `next-label`.
+- Keep essential content available outside the carousel; do not make slides the only way to reach it.
+- Provide correct image alternatives and keep nested links and controls usable.
+- For plain HTML/CSS, keep the region label, native `<ul>`/`<li>` structure and `tabindex="0"` on
+  the scrollport. The plain layer intentionally has no buttons or JavaScript.
+- Import the component and token stylesheets as documented. Ensure content backgrounds preserve
+  contrast and focus visibility.
+
+## Testing record
+
+| Check | Scope | Status |
+| --- | --- | --- |
+| Interaction tests | Previous/next, disabled ends, focus scroll, list scrolling, RTL, reduced-motion CSS rule; both themes. | All 156 focused carousel Storybook checks passed in Chromium, Firefox and WebKit. |
+| Axe | All carousel stories, both themes. | Automated Storybook a11y checks passed in focused carousel runs across all three engines. No exceptions configured. |
+| Visual review | Multi-browse, uncontained, cards, themes and RTL. | Manually reviewed in Storybook in light/dark and RTL; screenshots captured during the session. |
+| Screen readers | VoiceOver/Safari, NVDA/Firefox and VoiceOver/iOS. | Gap: not manually tested. |
+| Forced colours | Windows High Contrast. | Gap: system-colour rules are present; manual check not performed. |
+| Speech input | Voice Control / Dragon. | Gap: not manually tested. |
+| Keyboard order | Real Tab traversal into the shadow root and slotted items. | Manual: user-event does not traverse shadow-root Tab order. |
+
+## Known gaps
+
+- No manual screen-reader, speech-input, Windows High Contrast or real shadow-root Tab-order pass has
+  been completed.
+- Consumers must supply image alternatives and ensure their own item content meets contrast and
+  focus requirements.
+
+<Canvas of={CarouselStories.Playground} />
