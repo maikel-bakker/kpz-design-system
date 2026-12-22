@@ -104,7 +104,7 @@ export const Open: Story = {
 
 /**
  * A toggletip: an icon button next to a label opens a short explanation. The trigger is a native
- * `<button class="kpzi-icon-button">`, so it takes `aria-expanded` (#166).
+ * `<button class="kpzi-icon-button">`, which exposes `aria-expanded`.
  */
 export const Toggletip: Story = {
   parameters: { controls: { disable: true } },
@@ -231,8 +231,7 @@ export const ForAttribute: Story = {
 };
 
 /**
- * A `<kpzi-button>` trigger opens and closes the popover, but its expanded state is not exposed
- * yet: the host has no role and Button does not forward `aria-expanded` (#166).
+ * KPZI button triggers forward the popover's state to their inner native buttons.
  */
 export const KpziButtonTrigger: Story = {
   name: 'KPZI button trigger',

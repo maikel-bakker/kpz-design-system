@@ -5,6 +5,7 @@ import {
   anchorPositioningHostStyles,
   anchorPositioningStyles,
   bool,
+  isKpziTrigger,
   oneOf,
   str,
   warnHostAriaLabel,
@@ -61,10 +62,6 @@ export const menuProps = {
   open: bool(),
 };
 
-/**
- * False for a custom element with a shadow root (`<kpzi-button>`, `<kpzi-icon-button>`): ARIA on
- * its host does not reach the control inside it (#166).
- */
 const exposesAria = (trigger: HTMLElement): boolean =>
   !(trigger.localName.includes('-') && trigger.shadowRoot);
 
@@ -218,6 +215,13 @@ export class KpziMenu extends KpziElement({
     return this.#popup.matches(':popover-open');
   }
 
+  #setOpenState(open: boolean): void {
+    if (this.open === open) return;
+    this.#syncingOpen = true;
+    this.open = open;
+    this.#syncingOpen = false;
+  }
+
   /**
    * Wrapping: the inner menu is the popover and the host takes no box. With `for`: the host is the
    * popover, so it can be anchored to a trigger in the light DOM.
@@ -253,6 +257,8 @@ export class KpziMenu extends KpziElement({
       this.#disposeAnchor = this.#controller.anchor(this.#popup, { placement: this.placement });
       this.#popup.showPopover();
     }
+    this.#setOpenState(true);
+    this.#syncTrigger();
     if (focus === 'first') this.#focusItem(this.#navigable()[0]);
     else if (focus === 'last') this.#focusItem(this.#navigable().at(-1));
   }
@@ -260,6 +266,8 @@ export class KpziMenu extends KpziElement({
   #hide(restoreFocus: boolean): void {
     if (restoreFocus) this.trigger?.focus();
     if (this.#isOpen) this.#popup.hidePopover();
+    this.#setOpenState(false);
+    this.#syncTrigger();
   }
 
   #onToggle = (event: Event): void => {
@@ -271,9 +279,7 @@ export class KpziMenu extends KpziElement({
       this.#disposeAnchor?.();
       this.#disposeAnchor = null;
     }
-    this.#syncingOpen = true;
-    this.open = open;
-    this.#syncingOpen = false;
+    this.#setOpenState(open);
     this.#syncTrigger();
     // The inner menu's toggle event does not leave the shadow root; the host's own does.
     if (this.#popup === this.#menu) {
@@ -284,7 +290,12 @@ export class KpziMenu extends KpziElement({
 
   #onTriggerChange = (trigger: HTMLElement | null, previous: HTMLElement | null): void => {
     if (previous) {
-      for (const name of TRIGGER_ATTRIBUTES) previous.removeAttribute(name);
+      if (isKpziTrigger(previous)) {
+        previous.removeAttribute('expanded');
+        previous.removeAttribute('haspopup');
+      } else if (exposesAria(previous)) {
+        for (const name of TRIGGER_ATTRIBUTES) previous.removeAttribute(name);
+      }
       previous.removeEventListener('click', this.#onTriggerClick);
       previous.removeEventListener('keydown', this.#onTriggerKeydown);
       previous.removeEventListener('pointerdown', this.#onTriggerPointerdown, true);
@@ -299,19 +310,16 @@ export class KpziMenu extends KpziElement({
     this.#syncName();
   };
 
-  /**
-   * `aria-haspopup` and `aria-expanded` on the trigger; `aria-controls` only with `for` and a host
-   * id (an id reference cannot reach the inner menu in the shadow root). Not on a KPZI button
-   * trigger: its host has no role and does not forward them to its inner button, so they would
-   * not be exposed (#166, as Popover does).
-   */
+  /** Synchronize popup state without crossing a trigger's shadow boundary. */
   #syncTrigger(): void {
     const trigger = this.trigger;
     if (!trigger) return;
-    if (!exposesAria(trigger)) {
-      for (const name of TRIGGER_ATTRIBUTES) trigger.removeAttribute(name);
+    if (isKpziTrigger(trigger)) {
+      trigger.setAttribute('haspopup', 'menu');
+      trigger.setAttribute('expanded', String(this.#isOpen));
       return;
     }
+    if (!exposesAria(trigger)) return;
     trigger.setAttribute('aria-haspopup', 'menu');
     trigger.setAttribute('aria-expanded', String(this.#isOpen));
     if (this.#controller.mode === 'for' && this.id) trigger.setAttribute('aria-controls', this.id);

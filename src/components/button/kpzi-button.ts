@@ -1,4 +1,12 @@
-import { KpziElement, bool, oneOf, str } from '../../core';
+import {
+  KpziElement,
+  TRIGGER_EXPANDED_VALUES,
+  TRIGGER_POPUP_VALUES,
+  bool,
+  oneOf,
+  str,
+  syncNativeTriggerState,
+} from '../../core';
 import { BUTTON_SIZES, BUTTON_VARIANTS, buttonHostStyles, buttonStyles } from './kpzi-button.css';
 
 export type KpziButtonVariant = (typeof BUTTON_VARIANTS)[number];
@@ -26,6 +34,10 @@ export const KPZI_BUTTON_DEFAULT_LOADING_LABEL = 'Loading';
  * JSX attribute types are derived from this object, so add or change props here only.
  */
 export const buttonProps = {
+  /** Expanded state of a controlled popup; omit when there is no popup. */
+  expanded: oneOf(TRIGGER_EXPANDED_VALUES, ''),
+  /** Type of popup opened by this button; omit when there is no popup. */
+  haspopup: oneOf(TRIGGER_POPUP_VALUES, ''),
   /**
    * Action weight (`primary`, `secondary`, `tertiary`), or `danger` for the confirming action of
    * a destructive choice. Invalid values fall back to `secondary`.
@@ -183,6 +195,7 @@ export class KpziButton extends KpziElement({
   /** Writes the current state into the inner button. Cheap and idempotent, so it ignores `changed`. */
   protected override update(): void {
     const button = this.#button;
+    syncNativeTriggerState(button, this);
     // The same classes plain-HTML users put on a native <button> (HTML/CSS layer, button.css).
     button.className = `kpzi-button kpzi-button--${this.variant} kpzi-button--${this.size}`;
     button.disabled = this.#isDisabled;
