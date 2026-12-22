@@ -4,6 +4,8 @@ import '../../icons/more-vert';
 import { inDirection, inTheme } from '../../testing';
 import '../button/index';
 import type {} from '../button/jsx';
+import '../fab/index';
+import type {} from '../fab/jsx';
 import '../icon/index';
 import type {} from '../icon/jsx';
 import '../icon-button/index';
@@ -656,35 +658,37 @@ const kpziTriggers: Story = {
     const sort = await KpziMenuObject.find(canvasElement, 'Sort', { user: userEvent });
     const more = await KpziMenuObject.find(canvasElement, 'More actions', { user: userEvent });
 
-    await step(
-      'No ARIA is set on a KPZI button host, where it would not be exposed (#166)',
-      async () => {
-        await expect(sort.triggerHasPopup).toBeNull();
-        await expect(sort.triggerExpanded).toBeNull();
-        await expect(more.triggerHasPopup).toBeNull();
-      },
-    );
+    await step('Both inner controls expose their popup and collapsed state', async () => {
+      await expect(sort.triggerHasPopup).toBe('menu');
+      await expect(sort.triggerExpanded).toBe('false');
+      await expect(more.triggerHasPopup).toBe('menu');
+      await expect(more.triggerExpanded).toBe('false');
+    });
     await step('A <kpzi-button> trigger opens the menu with ArrowDown', async () => {
       await sort.focusTrigger();
       await expect(sort.isTriggerFocused).toBe(true);
       await sort.press('{ArrowDown}');
       await sort.waitForOpen();
+      await expect(sort.triggerExpanded).toBe('true');
       await expect(sort.focusedItem).toBe('Newest first');
     });
     await step('Escape returns focus to the button inside <kpzi-button>', async () => {
       await sort.press('{Escape}');
       await sort.waitForClosed();
+      await expect(sort.triggerExpanded).toBe('false');
       await expect(sort.isTriggerFocused).toBe(true);
     });
     await step('A <kpzi-icon-button> trigger names the menu and opens it on click', async () => {
       await expect(more.accessibleName).toBe('More actions');
       await more.clickTrigger();
       await more.waitForOpen();
+      await expect(more.triggerExpanded).toBe('true');
       await expect(more.focusedItem).toBe('Rename');
       await more.press('{End}');
       await expect(more.focusedItem).toBe('Delete');
       await more.press('{Enter}');
       await more.waitForClosed();
+      await expect(more.triggerExpanded).toBe('false');
       await expect(more.isTriggerFocused).toBe(true);
     });
   },
@@ -692,6 +696,52 @@ const kpziTriggers: Story = {
 
 export const KpziTriggersLight = inTheme('light', kpziTriggers);
 export const KpziTriggersDark = inTheme('dark', kpziTriggers);
+
+const fabTrigger: Story = {
+  render: () => (
+    <div style={stage}>
+      <kpzi-fab id="fab-trigger-first" label="Actions" icon="more-vert"></kpzi-fab>
+      <kpzi-fab id="fab-trigger-second" label="Other actions" icon="more-vert"></kpzi-fab>
+      <kpzi-menu for="fab-trigger-first" id="fab-trigger-menu" label="Actions">
+        <kpzi-menu-item>Rename</kpzi-menu-item>
+      </kpzi-menu>
+    </div>
+  ),
+  play: async ({ canvasElement, userEvent, step }) => {
+    const menu = await KpziMenuObject.find(canvasElement, 'Actions', { user: userEvent });
+    await step(
+      'The FAB exposes a collapsed menu without an invalid cross-shadow idref',
+      async () => {
+        await expect(menu.triggerExpanded).toBe('false');
+        await expect(menu.triggerHasPopup).toBe('menu');
+        await expect(menu.triggerControls).toBeNull();
+      },
+    );
+    await step('The FAB opens and closes the menu', async () => {
+      await menu.clickTrigger();
+      await menu.waitForOpen();
+      await expect(menu.triggerExpanded).toBe('true');
+      await menu.press('{Escape}');
+      await menu.waitForClosed();
+      await expect(menu.isTriggerFocused).toBe(true);
+      await expect(menu.triggerExpanded).toBe('false');
+    });
+    await step('Changing the trigger cleans up the old FAB', async () => {
+      menu.useTrigger('fab-trigger-second');
+      await expect(menu.triggerStateOf('fab-trigger-first')).toEqual([null, null]);
+      await expect(menu.triggerExpanded).toBe('false');
+      await expect(menu.triggerHasPopup).toBe('menu');
+    });
+    await step('Reconnecting restores the active trigger state', async () => {
+      await expect(menu.disconnectAndReconnect()).toEqual([null, null]);
+      await expect(menu.triggerExpanded).toBe('false');
+      await expect(menu.triggerHasPopup).toBe('menu');
+    });
+  },
+};
+
+export const FabTriggerLight = inTheme('light', fabTrigger);
+export const FabTriggerDark = inTheme('dark', fabTrigger);
 
 // ---- Open from code ----
 
@@ -705,6 +755,7 @@ const openProperty: Story = {
     });
     await step('Setting open shows the menu and fires toggle', async () => {
       menu.host.open = true;
+      await expect(menu.triggerExpanded).toBe('true');
       await menu.waitForOpen();
       await expect(menu.triggerExpanded).toBe('true');
       await waitFor(() => expect(onToggle).toHaveBeenLastCalledWith('open'));

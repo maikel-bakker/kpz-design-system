@@ -31,6 +31,31 @@ const renders: Story = {
 export const RendersLight = inTheme('light', renders);
 export const RendersDark = inTheme('dark', renders);
 
+const popupState: Story = {
+  render: () => <kpzi-fab label="Actions" icon="add" />,
+  play: async ({ canvasElement, userEvent, step }) => {
+    const fab = KpziFabObject.get(canvasElement, 'Actions', { user: userEvent });
+    await step('Popup state is absent unless configured', async () => {
+      await expect(fab.popupState).toEqual([null, null]);
+    });
+    await step('Properties reflect and survive unrelated updates', async () => {
+      fab.host.expanded = 'false';
+      fab.host.haspopup = 'menu';
+      fab.host.size = 'medium';
+      await expect(fab.popupState).toEqual(['false', 'menu']);
+      fab.host.expanded = 'true';
+      await expect(fab.popupState).toEqual(['true', 'menu']);
+    });
+    await step('Invalid and removed values clear the inner ARIA', async () => {
+      fab.host.setAttribute('expanded', 'invalid');
+      fab.host.removeAttribute('haspopup');
+      await expect(fab.popupState).toEqual([null, null]);
+    });
+  },
+};
+export const PopupStateLight = inTheme('light', popupState);
+export const PopupStateDark = inTheme('dark', popupState);
+
 const activation: Story = {
   args: { onClick: fn() },
   render: ({ onClick }) => <kpzi-fab label="Add item" icon="add" onClick={onClick} />,

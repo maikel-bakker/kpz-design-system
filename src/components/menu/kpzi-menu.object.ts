@@ -142,17 +142,23 @@ export class KpziMenuObject extends KpziComponentObject<KpziMenu> {
 
   /** The trigger's `aria-expanded`. */
   get triggerExpanded(): string | null {
-    return this.trigger.getAttribute('aria-expanded');
+    return (this.trigger.shadowRoot?.querySelector('button') ?? this.trigger).getAttribute(
+      'aria-expanded',
+    );
   }
 
   /** The trigger's `aria-haspopup`. */
   get triggerHasPopup(): string | null {
-    return this.trigger.getAttribute('aria-haspopup');
+    return (this.trigger.shadowRoot?.querySelector('button') ?? this.trigger).getAttribute(
+      'aria-haspopup',
+    );
   }
 
   /** The trigger's `aria-controls`. */
   get triggerControls(): string | null {
-    return this.trigger.getAttribute('aria-controls');
+    return (this.trigger.shadowRoot?.querySelector('button') ?? this.trigger).getAttribute(
+      'aria-controls',
+    );
   }
 
   /** The trigger's position on screen. */
@@ -243,6 +249,35 @@ export class KpziMenuObject extends KpziComponentObject<KpziMenu> {
     trigger.slot = 'trigger';
     this.host.prepend(trigger);
     await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+
+  /** Changes the externally associated trigger, as an application can. */
+  useTrigger(id: string): void {
+    this.host.setAttribute('for', id);
+  }
+
+  /** Reads the native control of a formerly associated trigger. */
+  triggerStateOf(id: string): [string | null, string | null] {
+    const trigger = this.host.ownerDocument.getElementById(id);
+    const control = trigger?.shadowRoot?.querySelector('button') ?? trigger;
+    return [
+      control?.getAttribute('aria-expanded') ?? null,
+      control?.getAttribute('aria-haspopup') ?? null,
+    ];
+  }
+
+  disconnectAndReconnect(): [string | null, string | null] {
+    const parent = this.host.parentNode;
+    const next = this.host.nextSibling;
+    const trigger = this.trigger;
+    this.host.remove();
+    const control = trigger.shadowRoot?.querySelector('button') ?? trigger;
+    const state: [string | null, string | null] = [
+      control.getAttribute('aria-expanded'),
+      control.getAttribute('aria-haspopup'),
+    ];
+    parent?.insertBefore(this.host, next);
+    return state;
   }
 
   async clickTrigger(): Promise<void> {

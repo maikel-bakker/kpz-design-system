@@ -1,4 +1,13 @@
-import { KpziElement, bool, oneOf, str, warnHostAriaLabel } from '../../core';
+import {
+  KpziElement,
+  TRIGGER_EXPANDED_VALUES,
+  TRIGGER_POPUP_VALUES,
+  bool,
+  oneOf,
+  str,
+  syncNativeTriggerState,
+  warnHostAriaLabel,
+} from '../../core';
 import {
   ICON_BUTTON_VARIANTS,
   iconButtonHostStyles,
@@ -23,6 +32,10 @@ export const KPZI_ICON_BUTTON_DEFAULT_TYPE: KpziIconButtonType = 'button';
  * derived from this object, so add or change props here only.
  */
 export const iconButtonProps = {
+  /** Expanded state of a controlled popup; omit when there is no popup. */
+  expanded: oneOf(TRIGGER_EXPANDED_VALUES, ''),
+  /** Type of popup opened by this button; omit when there is no popup. */
+  haspopup: oneOf(TRIGGER_POPUP_VALUES, ''),
   /**
    * Emphasis, named like Button's weights: `tertiary` (M3 standard, default), `secondary` (M3
    * outlined), `tonal` (M3 filled tonal), `primary` (M3 filled). Invalid values fall back to
@@ -151,6 +164,7 @@ export class KpziIconButton extends KpziElement({
   /** Writes the current state into the inner button. Cheap and idempotent, so it ignores `changed`. */
   protected override update(): void {
     const button = this.#button;
+    syncNativeTriggerState(button, this);
     // The same classes plain-HTML users put on a native <button> (HTML/CSS layer).
     button.className = `kpzi-icon-button kpzi-icon-button--${this.variant}`;
     button.disabled = this.#isDisabled;
