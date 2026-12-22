@@ -21,9 +21,17 @@ export type {
 } from './anchor';
 export { OverlayTriggerController } from './overlay-trigger';
 export type { KpziOverlayTriggerMode, KpziOverlayTriggerOptions } from './overlay-trigger';
+export {
+  TRIGGER_EXPANDED_VALUES,
+  TRIGGER_POPUP_VALUES,
+  isKpziTrigger,
+  syncNativeTriggerState,
+} from './trigger-state';
 export { observeScroll } from './scroll';
 export type { KpziScrollDisposer, KpziScrollOptions, KpziScrollState } from './scroll';
 export { KpziComboboxController } from './combobox';
 export type { KpziComboboxConfig, KpziComboboxOption } from './combobox';
 export { KpziModalSurfaceController } from './modal-surface';
 export type { KpziModalSurfaceOptions } from './modal-surface';
+export { RovingFocusController } from './roving-focus';
+export type { RovingFocusOptions } from './roving-focus';

@@ -2,18 +2,18 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "52.5 kB"
+    "limit": "55.1 kB"
   },
   {
     "name": "@kpzi/design-system/time-picker",
     "path": "dist/time-picker.js",
-    "limit": "12.5 kB"
+    "limit": "13 kB"
   },
   {
     "name": "@kpzi/design-system/time-picker/react",
     "path": "dist/time-picker-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "12.5 kB"
+    "limit": "13 kB"
   },
   {
     "name": "@kpzi/design-system/navigation-drawer",
@@ -43,10 +43,32 @@
     "limit": "5 kB"
   },
   {
+    "name": "@kpzi/design-system/button-group",
+    "path": "dist/button-group.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/button-group/react",
+    "path": "dist/button-group-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
+  },
+  {
     "name": "@kpzi/design-system/button/react",
     "path": "dist/button-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/split-button",
+    "path": "dist/split-button.js",
+    "limit": "8.8 kB"
+  },
+  {
+    "name": "@kpzi/design-system/split-button/react",
+    "path": "dist/split-button-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "8.9 kB"
   },
   {
     "name": "@kpzi/design-system/checkbox",
@@ -135,7 +157,7 @@
     "name": "components.css",
     "path": "dist/css/components.css",
     "rolldown": false,
-    "limit": "14.5 kB"
+    "limit": "15.25 kB"
   },
   {
     "name": "@kpzi/design-system/radio",
@@ -311,7 +333,7 @@
     "name": "@kpzi/design-system/menu/react",
     "path": "dist/menu-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "6.5 kB"
+    "limit": "6.6 kB"
   },
   {
     "name": "@kpzi/design-system/navigation",
@@ -338,7 +360,7 @@
   {
     "name": "@kpzi/design-system/date-picker",
     "path": "dist/date-picker.js",
-    "limit": "12 kB"
+    "limit": "12.25 kB"
   },
   {
     "name": "@kpzi/design-system/date-picker/react",
@@ -355,7 +377,7 @@
     "name": "@kpzi/design-system/date-range-picker/react",
     "path": "dist/date-range-picker-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "13 kB"
+    "limit": "13.25 kB"
   },
   {
     "name": "@kpzi/design-system/top-app-bar",
@@ -387,6 +409,17 @@
   {
     "name": "@kpzi/design-system/fab/react",
     "path": "dist/fab-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/toolbar",
+    "path": "dist/toolbar.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/toolbar/react",
+    "path": "dist/toolbar-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "5 kB"
   }

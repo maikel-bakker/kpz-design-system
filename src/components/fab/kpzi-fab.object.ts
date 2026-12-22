@@ -68,6 +68,9 @@ export class KpziFabObject extends KpziComponentObject<KpziFab> {
   get isDisabled(): boolean {
     return this.button.disabled;
   }
+  get popupState(): [string | null, string | null] {
+    return [this.button.getAttribute('aria-expanded'), this.button.getAttribute('aria-haspopup')];
+  }
   get renderedSize(): { width: number; height: number } {
     const box = this.button.getBoundingClientRect();
     return { width: box.width, height: box.height };

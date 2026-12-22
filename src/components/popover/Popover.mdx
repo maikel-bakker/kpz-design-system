@@ -42,7 +42,7 @@ It comes in three layers:
 
 | Part      | Element                                                             | Required    | Notes                                                                                                                        |
 | --------- | ------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Trigger   | `slot="trigger"`, or the element `for` names                        | Yes         | A native `<button>`, `<kpzi-button>` or `<kpzi-icon-button>`. Prefer the native button for now ([#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)). |
+| Trigger   | `slot="trigger"`, or the element `for` names                        | Yes         | A native `<button>`, `<kpzi-button>`, `<kpzi-icon-button>` or `<kpzi-fab>`. |
 | Container | `.kpzi-popover` (part `popover`)                                    | Yes         | `role="dialog"`, `surface-overlay`, elevation 2, medium radius, `space.4` padding. Up to 320px wide.                           |
 | Heading   | `.kpzi-popover__heading` (part `heading`), from `heading`           | Recommended | An `<h2>` in the title type role. It gives the popover its accessible name; without it, set `label`.                           |
 | Body      | `.kpzi-popover__body` (part `body`), the default slot               | Yes         | Supporting text in the body type role, in `text-muted`. Links, a short form.                                                  |
@@ -61,8 +61,8 @@ The default is `block-end-start`: below the trigger, aligned to its start edge.
 
 ## States
 
-- **Closed:** only the trigger shows. On a native trigger, `aria-expanded="false"`.
-- **Open:** the popover is in the top layer, next to the trigger. `open` is set on the host, and on a native trigger `aria-expanded="true"`.
+- **Closed:** only the trigger shows. The trigger button exposes `aria-expanded="false"`.
+- **Open:** the popover is in the top layer, next to the trigger. `open` is set on the host, and the trigger button exposes `aria-expanded="true"`.
 - **Focused container:** a popover with nothing focusable inside takes focus itself. It shows the focus ring just inside its edge.
 
 Both themes come from the tokens. In dark, the `surface-overlay` tone carries the elevation, where the shadow barely shows.
@@ -83,7 +83,7 @@ Both themes come from the tokens. In dark, the `surface-overlay` tone carries th
 A popover finds its trigger in one of two ways. This is the same for every overlay (foundations: "Overlay triggers", [#142](https://github.com/maikel-bakker/kpz-design-system/issues/142)).
 
 - **Wrap (default):** the trigger is a child with `slot="trigger"`. No ids are needed. The host takes no box of its own (`display: contents`).
-- **`for="<id>"`:** names a trigger in the popover's own tree scope, like `<label for>`. Use it when a wrapper would break a flex or grid layout, as in a toolbar. The host itself then becomes the popover. If the host has an `id`, the trigger also gets `aria-controls`.
+- **`for="<id>"`:** names a trigger in the popover's own tree scope, like `<label for>`. Use it when a wrapper would break a flex or grid layout, as in a toolbar. The host itself then becomes the popover. If the host has an `id`, a native trigger also gets `aria-controls`.
 
 If the popover has both, the slotted trigger wins.
 
@@ -108,7 +108,7 @@ The popover keeps its 320px maximum width at every size, and shrinks to the view
 
 ## Accessibility
 
-The popover is a non-modal `role="dialog"`, named by its heading or `label`. Opening it moves focus into it. <kbd>Escape</kbd> returns focus to the trigger. A native trigger gets `aria-expanded`. A `<kpzi-button>` trigger can't get it yet ([#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)). The heading and body text are 13.94:1 and 7.63:1 on `surface-overlay` in light, and 11.08:1 and 8.42:1 in dark.
+The popover is a non-modal `role="dialog"`, named by its heading or `label`. Opening it moves focus into it. <kbd>Escape</kbd> returns focus to the trigger. Native triggers expose `aria-expanded`; KPZI Button, Icon button and FAB forward `expanded` and `haspopup="dialog"` to their inner buttons. The heading and body text are 13.94:1 and 7.63:1 on `surface-overlay` in light, and 11.08:1 and 8.42:1 in dark.
 
 The **[Popover accessibility](?path=/docs/components-popover-accessibility--docs)** page has the full record: keyboard and screen-reader behaviour, the WCAG 2.2 mapping with evidence, the contrast record for both themes, consumer responsibilities, the testing record and known gaps.
 
@@ -248,8 +248,7 @@ The maximum width (320px) is `--kpzi-popover-max-inline-size`, which aliases `ov
 
 ## Known limitations
 
-- **No `aria-controls` when wrapping.** An idref can't point from the trigger in the light DOM into the popover's shadow root. Screen readers still get `aria-expanded` and the focus move. With `for`, set an `id` on the host to get `aria-controls`.
-- **KPZI button triggers don't expose `aria-expanded`** ([#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)). The popover opens, closes and returns focus the same way, but the button doesn't announce its expanded state. Use a native `<button class="kpzi-button">` or `<button class="kpzi-icon-button">` until #166 is settled.
+- **Limited `aria-controls`.** An idref cannot cross a shadow boundary. Only native triggers with `for` and a host `id` expose it.
 - **Wrap mode adds an element.** The host takes no box, but the trigger wrapper is an `inline-flex` box in the flex or grid parent. Use `for` where that matters.
 
 ## Related
@@ -262,11 +261,11 @@ The maximum width (320px) is `--kpzi-popover-max-inline-size`, which aliases `ov
 
 - Focus on open: into the popover, or stay on the trigger. [#167](https://github.com/maikel-bakker/kpz-design-system/issues/167)
 - Whether Tab out of the popover closes it. [#168](https://github.com/maikel-bakker/kpz-design-system/issues/168)
-- How overlays set `aria-expanded` on a KPZI button trigger. [#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)
 - Heading level of overlay headings. [#171](https://github.com/maikel-bakker/kpz-design-system/issues/171)
 
 ## Resolved decisions
 
+- **2026-12-21: Overlay trigger state.** Button, Icon button and FAB forward `expanded` and `haspopup` to the inner button. [#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)
 - **2026-12-20: Kept in the viewport, in every browser.** When neither the placement nor a flip fits, the shared anchor helper clamps the popover into the viewport ([#172](https://github.com/maikel-bakker/kpz-design-system/issues/172)), and browsers without CSS anchor positioning get the helper's JavaScript fallback instead of a centred popover ([#118](https://github.com/maikel-bakker/kpz-design-system/issues/118)).
 - **2026-12-20: Maximum width.** 320px, the M3 rich tooltip width, as a new `overlay-width` step: `lg` is now 320px and the basic dialog's 560px moved to `xl`. Popover's `max-inline-size` component token aliases it. [#180](https://github.com/maikel-bakker/kpz-design-system/issues/180)
 - **2026-12-20: Trigger association.** Wrap the trigger in `slot="trigger"` by default, with `for` as the escape hatch (foundations: "Overlay triggers"). [#142](https://github.com/maikel-bakker/kpz-design-system/issues/142)

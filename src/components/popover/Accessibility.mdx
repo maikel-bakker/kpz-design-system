@@ -10,7 +10,7 @@ import * as PopoverStories from './KpziPopover.stories';
 This page shows how `<kpzi-popover>` works for keyboard, screen-reader, speech-input and low-vision users:
 
 - **Keyboard:** the trigger opens it with <kbd>Enter</kbd> or <kbd>Space</kbd>, focus moves into it, and <kbd>Escape</kbd> closes it and returns focus to the trigger.
-- **Screen readers:** focus lands on a non-modal dialog named by its heading, and a native trigger reports whether it is expanded.
+- **Screen readers:** focus lands on a non-modal dialog named by its heading, and the trigger button reports whether it is expanded.
 - **Speech input:** users name the trigger to open the popover.
 - **Low vision:** the popover sits next to its trigger and flips to stay in the viewport.
 
@@ -29,7 +29,7 @@ Rows marked **Manual** are the checklist for the accessibility review. Rows mark
 
 - **Role.** The `.kpzi-popover` container has `role="dialog"`. It is non-modal: the page stays usable, and focus is not trapped. The host has no role.
 - **Name.** The `heading` (through `aria-labelledby`), or `label` (`aria-label`) when there is no heading.
-- **States.** A native trigger gets `aria-expanded="true"` or `"false"`. With `for` and an `id` on the host, it also gets `aria-controls`. A `<kpzi-button>` or `<kpzi-icon-button>` trigger gets neither ([#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)).
+- **States.** Native and KPZI button triggers expose `aria-expanded="true"` or `"false"`; KPZI button triggers also expose `aria-haspopup="dialog"`. A native trigger with `for` and an `id` on the host also gets `aria-controls`.
 - **Announcements.** None of its own. Moving focus into the dialog should make screen readers announce its name and role, then the focused element. That is the expected behaviour for a focused dialog; no screen-reader pass has confirmed it yet.
 
 ## Keyboard
@@ -59,8 +59,8 @@ The keys don't depend on direction. Placement does: <code>start</code> and <code
   </thead>
   <tbody>
     <tr><td>Trigger, closed</td><td>A button with <code>aria-expanded="false"</code> (native trigger).</td><td><a href="./?path=/story/components-popover-interaction-tests--pointer-light" target="_top">Pointer</a></td></tr>
-    <tr><td>Trigger, open</td><td>A button with <code>aria-expanded="true"</code>. With <code>for</code> and an <code>id</code> on the host, it also has <code>aria-controls</code>.</td><td><a href="./?path=/story/components-popover-interaction-tests--pointer-light" target="_top">Pointer</a>, <a href="./?path=/story/components-popover-interaction-tests--for-attribute-light" target="_top">For attribute</a></td></tr>
-    <tr><td>KPZI button trigger</td><td>A button with no expanded state.</td><td><a href="./?path=/story/components-popover-interaction-tests--kpzi-button-trigger-light" target="_top">KPZI button trigger</a>. <strong>Gap:</strong> <a href="https://github.com/maikel-bakker/kpz-design-system/issues/166" target="_blank">#166</a></td></tr>
+    <tr><td>Trigger, open</td><td>A button with <code>aria-expanded="true"</code>. A native trigger with <code>for</code> and an <code>id</code> on the host also has <code>aria-controls</code>.</td><td><a href="./?path=/story/components-popover-interaction-tests--pointer-light" target="_top">Pointer</a>, <a href="./?path=/story/components-popover-interaction-tests--for-attribute-light" target="_top">For attribute</a></td></tr>
+    <tr><td>KPZI button trigger</td><td>The inner button exposes the dialog popup type and expanded state.</td><td><a href="./?path=/story/components-popover-interaction-tests--kpzi-button-trigger-light" target="_top">KPZI button trigger</a>. Announcement: <strong>Manual</strong>.</td></tr>
     <tr><td>Popover open</td><td>A dialog, named by its heading or <code>label</code>. Focus moves into it.</td><td><a href="./?path=/story/components-popover-interaction-tests--pointer-light" target="_top">Pointer</a>, <a href="./?path=/story/components-popover-interaction-tests--keyboard-light" target="_top">Keyboard</a>; axe <code>aria-dialog-name</code>. How NVDA, JAWS, VoiceOver and TalkBack announce it: <strong>Manual</strong>.</td></tr>
     <tr><td>Popover closed</td><td>Not rendered (<code>display: none</code>), so it is out of the accessibility tree.</td><td>Native popover behaviour; <a href="./?path=/story/components-popover-interaction-tests--pointer-light" target="_top">Pointer</a> checks that it closes.</td></tr>
   </tbody>
@@ -91,7 +91,7 @@ The keys don't depend on direction. Placement does: <code>start</code> and <code
     <tr><th>Criterion</th><th>Level</th><th>Owner</th><th>How it is met</th><th>Evidence</th></tr>
   </thead>
   <tbody>
-    <tr><td>1.3.1 Info and Relationships</td><td>A</td><td>Shared</td><td><code>role="dialog"</code> with a heading. The trigger's relationship to the popover is shown with <code>aria-expanded</code>. <code>aria-controls</code> is possible only with <code>for</code>.</td><td>axe on every story; <a href="./?path=/story/components-popover-interaction-tests--pointer-light" target="_top">Pointer</a></td></tr>
+    <tr><td>1.3.1 Info and Relationships</td><td>A</td><td>Shared</td><td><code>role="dialog"</code> with a heading. The trigger's relationship to the popover is shown with <code>aria-expanded</code>. <code>aria-controls</code> is possible only with a native trigger and <code>for</code>.</td><td>axe on every story; <a href="./?path=/story/components-popover-interaction-tests--pointer-light" target="_top">Pointer</a></td></tr>
     <tr><td>1.3.2 Meaningful Sequence</td><td>A</td><td>Component</td><td>When the trigger is wrapped, the popover's content follows the trigger in DOM and focus order.</td><td><strong>Manual:</strong> read in order with a screen reader.</td></tr>
     <tr><td>1.4.3 Contrast (Minimum)</td><td>AA</td><td>Component</td><td>Heading, body and action text meet 4.5:1 on <code>surface-overlay</code> in both themes.</td><td>Contrast record; axe <code>color-contrast</code></td></tr>
     <tr><td>1.4.4 Resize Text, 1.4.10 Reflow, 1.4.12 Text Spacing</td><td>AA</td><td>Component</td><td>Content-sized up to 320px, capped at the viewport width, with wrapping text. When no flip fits, it is clamped into the viewport ([#172](https://github.com/maikel-bakker/kpz-design-system/issues/172)).</td><td><code>positionAnchor()</code> viewport tests at 320 CSS px wide and 400 CSS px tall, native and fallback, LTR and RTL (<code>src/core/anchor.test.ts</code>)</td></tr>
@@ -103,7 +103,7 @@ The keys don't depend on direction. Placement does: <code>start</code> and <code
     <tr><td>2.4.11 Focus Not Obscured (Minimum)</td><td>AA</td><td>Shared</td><td>The popover sits beside its trigger and flips at the viewport edge, so it doesn't cover the trigger.</td><td><a href="./?path=/story/components-popover-interaction-tests--flip-light" target="_top">Flip</a>. <strong>Gap:</strong> after <kbd>Tab</kbd> out, the popover stays open and can cover the next focused control (<a href="https://github.com/maikel-bakker/kpz-design-system/issues/168" target="_blank">#168</a>), and the focused element inside can be off-screen when no flip fits.</td></tr>
     <tr><td>2.5.3 Label in Name</td><td>A</td><td>Consumer</td><td>The trigger's name is yours. Start an icon button's <code>aria-label</code> with any visible text.</td><td>—</td></tr>
     <tr><td>3.2.1 On Focus</td><td>A</td><td>Component</td><td>Focus alone doesn't open it.</td><td><a href="./?path=/story/components-popover-interaction-tests--keyboard-light" target="_top">Keyboard</a> (focusing the trigger leaves it closed)</td></tr>
-    <tr><td>4.1.2 Name, Role, Value</td><td>A</td><td>Shared</td><td>Dialog role and name. <code>aria-expanded</code> on native triggers, not yet on KPZI buttons (#166).</td><td><a href="./?path=/story/components-popover-interaction-tests--pointer-light" target="_top">Pointer</a>; <strong>Gap</strong> for KPZI button triggers</td></tr>
+    <tr><td>4.1.2 Name, Role, Value</td><td>A</td><td>Shared</td><td>Dialog role and name, and <code>aria-expanded</code> on native and KPZI button triggers.</td><td><a href="./?path=/story/components-popover-interaction-tests--pointer-light" target="_top">Pointer</a>; <a href="./?path=/story/components-popover-interaction-tests--kpzi-button-trigger-light" target="_top">KPZI button trigger</a></td></tr>
   </tbody>
 </table>
 </div>
@@ -138,7 +138,6 @@ The surface isn't a control, so it has no 3:1 requirement against the page. Its 
 
 - Give every popover a name: set `heading`, or `label` when there is no visible heading. Without either, it logs a console warning once per page.
 - Give the trigger an accessible name. An icon-only trigger needs an `aria-label` that says what it explains, such as "About auto-archive".
-- Prefer a native `<button class="kpzi-button">` or `<button class="kpzi-icon-button">` trigger until [#166](https://github.com/maikel-bakker/kpz-design-system/issues/166) is settled, so the expanded state is announced.
 - Style links in the body so they stand out without colour alone, for example underlined. Use colours that meet 4.5:1 on `surface-overlay`, such as `inherit`.
 - Don't put the only copy of essential information or a long task in a popover.
 - **HTML/CSS layer:**
@@ -168,8 +167,7 @@ The surface isn't a control, so it has no 3:1 requirement against the page. Its 
 
 ## Known gaps
 
-- A `<kpzi-button>` or `<kpzi-icon-button>` trigger doesn't expose `aria-expanded`. [#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)
-- `aria-controls` is impossible when wrapping: an idref can't cross into the shadow root.
+- `aria-controls` is unavailable when wrapping or on KPZI button triggers: an idref can't cross a shadow boundary.
 - Focus on open and Tab out are provisional. [#167](https://github.com/maikel-bakker/kpz-design-system/issues/167), [#168](https://github.com/maikel-bakker/kpz-design-system/issues/168)
 - With `for`, `aria-controls` points at the host, which contains the dialog, not at the dialog element itself.
 - The heading is always an `<h2>`. [#171](https://github.com/maikel-bakker/kpz-design-system/issues/171)
