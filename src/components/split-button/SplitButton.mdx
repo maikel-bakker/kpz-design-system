@@ -1,0 +1,201 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as SplitButtonStories from './KpziSplitButton.stories';
+
+<Meta of={SplitButtonStories} />
+
+# Split button
+
+**Status:** Draft. `<kpzi-split-button>` pairs one primary action with a menu of related alternatives. It is implemented as three layers: `.kpzi-split-button` classes on native buttons, the Web Component that composes `<kpzi-button>` with `<kpzi-menu>`, and a thin React adapter. The split-button's two controls remain separate tab stops. The default variant is `primary`, following the issue's description of a primary action; set `variant` explicitly when the surrounding context calls for a different weight.
+
+<Canvas of={SplitButtonStories.Playground} />
+
+<Controls of={SplitButtonStories.Playground} />
+
+**On this page:** When to use · When not to use · Anatomy · Variants and sizes · States · Behaviour · Content · Responsive · Accessibility · HTML/CSS usage · Web Component usage · React usage · API · Styling hooks · Light and dark · Right-to-left · Known limitations · Related · Open decisions
+
+## When to use
+
+- One action is primary, and users may need a small menu of closely related alternatives, such as **Save** with **Save as…** and **Save a copy**.
+- The secondary actions are alternatives to the same primary task, not unrelated commands.
+
+## When not to use
+
+- **Unrelated actions.** Use separate buttons or a menu button.
+- **Choosing a value.** Use a select, radio group or segmented button.
+- **Navigation.** Use a link when the result is a new URL or a page location.
+
+### Anti-patterns
+
+- Do not put unrelated actions in the menu just to save space.
+- Do not use vague primary labels such as **Go** or **OK**. Name the outcome.
+- Do not give the menu trigger the same name as the primary action; its default name distinguishes the controls.
+- Do not use a split button to choose the action itself. The primary action should already make sense without opening the menu.
+
+## Anatomy
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Part</th><th>Element</th><th>Required</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Group</td><td><code>{'<div class="kpzi-split-button">'}</code></td><td>Yes</td><td>Visual grouping only; it does not add a group role or combine the controls.</td></tr>
+    <tr><td>Primary action</td><td><code>{'<kpzi-button>'}</code> with a native button inside</td><td>Yes</td><td>Visible name comes from <code>label</code>. Emits the native <code>click</code> event.</td></tr>
+    <tr><td>Menu button</td><td><code>{'<kpzi-button>'}</code> trigger for <code>{'<kpzi-menu>'}</code></td><td>Yes</td><td>Named by <code>menu-label</code>, or “More options for <code>label</code>”. Receives <code>aria-haspopup="menu"</code> and <code>aria-expanded</code> from Menu.</td></tr>
+    <tr><td>Menu</td><td><code>{'<kpzi-menu>'}</code> with slotted <code>{'<kpzi-menu-item>'}</code> children</td><td>Yes</td><td>Provides roving focus, keyboard navigation, top-layer display and focus restoration.</td></tr>
+    <tr><td>Chevron</td><td>Decorative inline SVG</td><td>Yes</td><td>Hidden from assistive technology; the menu button's accessible name describes its purpose.</td></tr>
+  </tbody>
+</table>
+</div>
+
+## Variants and sizes
+
+The split button reuses all four `<kpzi-button>` variants (`primary`, `secondary`, `tertiary`, `danger`) and both sizes (`md`, `sm`); the same variant and size apply to both controls. It defaults to `primary` and `md`. Prefer `md` for touch layouts; `sm` is for dense, pointer-first layouts with adequate target spacing.
+
+<Canvas of={SplitButtonStories.VariantsAndSizes} />
+
+The `danger` variant is for the confirming action of a destructive choice only. A destructive menu item does not make the split button itself a destructive confirmation.
+
+## States
+
+<Canvas of={SplitButtonStories.Disabled} />
+
+- **Enabled:** both buttons are independently focusable and actionable.
+- **Disabled:** `disabled` disables both buttons and closes the menu if it is open. Disabled controls are skipped by keyboard focus.
+- **Menu open:** the menu trigger exposes `aria-expanded="true"`; closed is `"false"`.
+- **Focus visible:** each button uses the Button focus ring.
+
+## Behaviour
+
+- The primary button emits `click`; the menu button does not activate the primary action.
+- Click, <kbd>Enter</kbd> or <kbd>Space</kbd> on the menu button opens or closes the menu.
+- <kbd>ArrowDown</kbd> opens the menu and focuses its first item; <kbd>ArrowUp</kbd> opens it at its last item, following Menu's trigger behavior.
+- Menu items keep their own `select` events. Selecting an action closes the menu and returns focus to the menu button. Checkbox items stay open as defined by Menu.
+- <kbd>Escape</kbd> closes the menu and returns focus to its button. <kbd>Tab</kbd> closes the menu and continues from the trigger.
+- The menu button's popup and expanded states are forwarded to its inner native button by the Button API added for overlay triggers (#166).
+
+## Content
+
+- Give `label` a short, specific action name: **Save**, **Send invoice**, **Publish**.
+- Provide related and clearly named `<kpzi-menu-item>` alternatives. Menu behavior, item types and selection events follow the [Menu](?path=/docs/components-menu--menu) contract.
+- Localise `menu-label` when the English default does not fit the page language. The default is **More options for {label}**.
+- Long labels wrap; nothing truncates. Keep the primary action intelligible when the menu is closed.
+
+<Canvas of={SplitButtonStories.LongTranslatedLabels} />
+
+## Responsive
+
+The group uses an intrinsic inline size and is bounded by its container. Button labels wrap rather than clip. If a split button cannot fit at a narrow width, use a full-width layout or replace it with a simpler menu pattern; do not make only one segment wrap away from the other.
+
+## Accessibility
+
+The primary action and menu trigger are separate native buttons with distinct accessible names and independent focus. The trigger announces its menu popup type and expanded state; ArrowDown opens the menu at its first item, and Escape or an action selection returns focus to the trigger. Both themes use the Button tokens and Menu's established contrast treatment.
+
+The **[Split button accessibility](?path=/docs/components-split-button-accessibility--docs)** page records keyboard behavior, screen-reader semantics, the WCAG 2.2 mapping, contrast in both themes, consumer responsibilities, testing and known gaps.
+
+## HTML/CSS usage
+
+The HTML/CSS layer styles native buttons. It provides visual grouping only; use `<kpzi-menu>` for menu behavior and items.
+
+<Canvas of={SplitButtonStories.HtmlCss} />
+
+```html
+<div class="kpzi-split-button">
+  <button type="button" class="kpzi-button kpzi-button--primary kpzi-split-button__primary">
+    Save
+  </button>
+  <kpzi-menu>
+    <button
+      slot="trigger"
+      type="button"
+      class="kpzi-button kpzi-button--primary kpzi-split-button__menu"
+      aria-label="More options for Save"
+    >
+      <!-- Decorative chevron SVG; see the HTML/CSS Storybook example. -->
+    </button>
+    <kpzi-menu-item>Save as…</kpzi-menu-item>
+    <kpzi-menu-item>Save a copy</kpzi-menu-item>
+  </kpzi-menu>
+</div>
+```
+
+Load `tokens.css`, `components.css`, and the Menu component. If you do not use `<kpzi-menu>`, you own all popup behavior, ARIA state, keyboard handling and focus restoration.
+
+## Web Component usage
+
+```js
+import '@kpzi/design-system/split-button';
+import '@kpzi/design-system/menu';
+```
+
+```html
+<kpzi-split-button label="Save">
+  <kpzi-menu-item value="save-as">Save as…</kpzi-menu-item>
+  <kpzi-menu-item value="save-copy">Save a copy</kpzi-menu-item>
+</kpzi-split-button>
+```
+
+## React usage
+
+```jsx
+import { KpziSplitButton } from '@kpzi/design-system/split-button/react';
+
+<KpziSplitButton label="Save">
+  <kpzi-menu-item value="save-as">Save as…</kpzi-menu-item>
+  <kpzi-menu-item value="save-copy">Save a copy</kpzi-menu-item>
+</KpziSplitButton>;
+```
+
+Listen for the primary `click` on the host. The menu's custom `select` event bubbles through the split button; in React, attach an event listener through a ref, as on `<kpzi-menu>`.
+
+## API
+
+| Attribute / property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | — | Required visible label and accessible name of the primary action. |
+| `menu-label` / `menuLabel` | `string` | `More options for <label>` | Accessible name of the icon-only menu button. Localise it. |
+| `variant` | `primary \| secondary \| tertiary \| danger` | `primary` | Variant applied to both buttons. |
+| `size` | `md \| sm` | `md` | Size applied to both buttons. |
+| `disabled` | `boolean` | `false` | Disables both controls and closes an open menu. |
+
+**Slot:** the default slot accepts `<kpzi-menu-item>` elements and optional `<hr>` separators.
+
+**CSS parts:** `group`, `primary` (the `<kpzi-button>` host) and `primary-button` (the inner native button). The menu trigger remains owned and styled by `<kpzi-menu>`.
+
+**Events:** `click` bubbles from the primary action only. `select` bubbles from `<kpzi-menu>` and includes `detail: { item, value }` as documented on the [Menu](?path=/docs/components-menu--menu) page.
+
+**Package entries:** `@kpzi/design-system/split-button`, `@kpzi/design-system/split-button/react`.
+
+## Styling hooks
+
+The split button adds no color or typography tokens of its own. It uses Button's component tokens for both controls, Menu's tokens for the popup, and the semantic `icon-size-sm`, `space-3` and `border-width-thin` tokens for the chevron and join.
+
+## Light and dark
+
+The component uses semantic Button and Menu tokens and has no theme-specific rules.
+
+<Canvas of={SplitButtonStories.Themes} />
+
+## Right-to-left
+
+The primary and menu controls are joined with logical corner radii and margins. The chevron is vertical and does not mirror.
+
+<Canvas of={SplitButtonStories.RightToLeft} />
+
+## Known limitations
+
+- The menu button's default accessible name is English. Set a localised `menu-label`.
+- The primary action exposes `click` only; submit/reset form behavior is not part of this component's API.
+- Tab order through nested shadow roots needs a manual browser check; user-event's Tab helper does not traverse them.
+- No manual screen-reader, speech-input, forced-colours, zoom or text-spacing review has been run for this component.
+
+## Related
+
+- [Button](?path=/docs/components-button--button)
+- [Menu](?path=/docs/components-menu--menu)
+- [Segmented button](?path=/docs/components-segmented-button--segmentedbutton) for choosing a value rather than performing an action.
+- [#221](https://github.com/maikel-bakker/kpz-design-system/issues/221): button-group and split-button semantics.
+
+## Open decisions
+
+- The separate split-button component follows the explicit approval for this implementation; the remaining button-group topics in [#221](https://github.com/maikel-bakker/kpz-design-system/issues/221) are outside this component's contract.

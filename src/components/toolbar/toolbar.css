@@ -1,0 +1,69 @@
+/*
+ * KPZI Toolbar: HTML/CSS layer.
+ *
+ * Standalone styles for a native element; the app owns docked/fixed/sticky placement:
+ *
+ *   <div class="kpzi-toolbar kpzi-toolbar--docked" role="toolbar" aria-label="Text formatting">…</div>
+ *
+ * The Web Component adopts this same stylesheet inside its shadow root.
+ */
+
+.kpzi-toolbar {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kpzi-toolbar-gap);
+  inline-size: 100%;
+  min-block-size: var(--kpzi-toolbar-height);
+  padding-block: var(--kpzi-toolbar-padding-block);
+  padding-inline: var(--kpzi-toolbar-padding-inline);
+  border: var(--kpzi-toolbar-border-width) solid transparent;
+  border-radius: 0;
+  background-color: var(--kpzi-toolbar-background);
+  box-shadow: none;
+  color: var(--kpzi-toolbar-text);
+  font: var(--kpzi-type-body);
+}
+
+.kpzi-toolbar--floating {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  border-radius: var(--kpzi-toolbar-floating-radius);
+  background-color: var(--kpzi-toolbar-floating-background);
+  box-shadow: var(--kpzi-toolbar-elevation);
+}
+
+.kpzi-toolbar--vertical {
+  flex-direction: column;
+  align-items: stretch;
+  inline-size: fit-content;
+}
+
+.kpzi-toolbar__divider {
+  box-sizing: border-box;
+  flex: none;
+  align-self: stretch;
+  inline-size: var(--kpzi-toolbar-border-width);
+  min-block-size: var(--kpzi-control-height-sm);
+  margin: 0;
+  border: 0;
+  background-color: var(--kpzi-toolbar-divider);
+}
+
+.kpzi-toolbar--vertical .kpzi-toolbar__divider {
+  inline-size: auto;
+  min-block-size: 0;
+  block-size: var(--kpzi-toolbar-border-width);
+}
+
+@media (forced-colors: active) {
+  .kpzi-toolbar {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+
+  .kpzi-toolbar__divider {
+    background-color: CanvasText;
+  }
+}

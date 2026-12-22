@@ -13,7 +13,7 @@ in Chromium, Firefox and WebKit in both themes.
 
 - **Role:** native `button`; `disabled` is native disabled state.
 - **Name:** `label` is the stable accessible name in both extended and shrunk states.
-- **States:** extended presentation is visual; shrinking never removes the name or focus.
+- **States:** extended presentation is visual; shrinking never removes the name or focus. `expanded` and `haspopup` forward popup state to the inner button.
 - **Announcements:** no live announcements are needed for a presentation-only width change.
 
 ## Keyboard
@@ -33,6 +33,7 @@ in Chromium, Firefox and WebKit in both themes.
 | Icon | Decorative; the button name carries the action. | Component implementation and axe on every story |
 | Shrunk extended FAB | Same button name as before shrinking. | [Extended](./?path=/story/components-fab-interaction-tests--extended-light) |
 | Disabled | Native disabled button state; activation is blocked. | [Disabled](./?path=/story/components-fab-interaction-tests--disabled-light) |
+| Menu trigger | Popup type and expanded state on the inner button. | [FAB trigger](./?path=/story/components-menu-interaction-tests--fab-trigger-light); announcement: manual verification remains |
 
 ## Focus
 

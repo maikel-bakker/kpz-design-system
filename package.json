@@ -35,6 +35,22 @@
       "types": "./dist/types/components/button/react.d.ts",
       "default": "./dist/button-react.js"
     },
+    "./split-button": {
+      "types": "./dist/types/components/split-button/index.d.ts",
+      "default": "./dist/split-button.js"
+    },
+    "./split-button/react": {
+      "types": "./dist/types/components/split-button/react.d.ts",
+      "default": "./dist/split-button-react.js"
+    },
+    "./button-group": {
+      "types": "./dist/types/components/button-group/index.d.ts",
+      "default": "./dist/button-group.js"
+    },
+    "./button-group/react": {
+      "types": "./dist/types/components/button-group/react.d.ts",
+      "default": "./dist/button-group-react.js"
+    },
     "./checkbox": {
       "types": "./dist/types/components/checkbox/index.d.ts",
       "default": "./dist/checkbox.js"
@@ -286,6 +302,14 @@
       "types": "./dist/types/components/fab/react.d.ts",
       "default": "./dist/fab-react.js"
     },
+    "./toolbar": {
+      "types": "./dist/types/components/toolbar/index.d.ts",
+      "default": "./dist/toolbar.js"
+    },
+    "./toolbar/react": {
+      "types": "./dist/types/components/toolbar/react.d.ts",
+      "default": "./dist/toolbar-react.js"
+    },
     "./list": {
       "types": "./dist/types/components/list/index.d.ts",
       "default": "./dist/list.js"
@@ -317,6 +341,10 @@
     "./dist/index.js",
     "./dist/button.js",
     "./dist/button-react.js",
+    "./dist/split-button.js",
+    "./dist/split-button-react.js",
+    "./dist/button-group.js",
+    "./dist/button-group-react.js",
     "./dist/checkbox.js",
     "./dist/checkbox-react.js",
     "./dist/checkbox-group.js",
@@ -385,7 +413,9 @@
     "./dist/list-item.js",
     "./dist/list-item-react.js",
     "./dist/fab.js",
-    "./dist/fab-react.js"
+    "./dist/fab-react.js",
+    "./dist/toolbar.js",
+    "./dist/toolbar-react.js"
   ],
   "engines": {
     "node": ">=20"
@@ -404,6 +434,7 @@
     "test": "vitest",
     "test-unit": "vitest run --project=unit",
     "test-storybook": "vitest run --project=storybook",
+    "test-button-group-keyboard": "node scripts/check-button-group-keyboard.mjs",
     "postinstall": "node scripts/install-browsers.mjs",
     "prepare": "husky",
     "build": "vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json && node scripts/build-assets.mjs && node scripts/build-manifest.mjs",

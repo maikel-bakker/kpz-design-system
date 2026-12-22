@@ -44,6 +44,10 @@
   border-style: solid;
   border-width: var(--kpzi-button-border-width);
   border-radius: var(--kpzi-button-radius);
+  border-start-start-radius: var(--kpzi-group-start-start, var(--kpzi-button-radius));
+  border-start-end-radius: var(--kpzi-group-start-end, var(--kpzi-button-radius));
+  border-end-start-radius: var(--kpzi-group-end-start, var(--kpzi-button-radius));
+  border-end-end-radius: var(--kpzi-group-end-end, var(--kpzi-button-radius));
   text-align: center;
   text-decoration: none;
   overflow-wrap: anywhere;

@@ -343,6 +343,8 @@ export function SaveBar({ saving }: { saving: boolean }) {
     <tr><th>Attribute</th><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr>
   </thead>
   <tbody>
+    <tr><td><code>expanded</code></td><td><code>expanded</code></td><td><code>'true' | 'false' | ''</code></td><td><code>''</code></td><td>Forwards to the inner button's <code>aria-expanded</code>; empty or invalid removes it.</td></tr>
+    <tr><td><code>haspopup</code></td><td><code>haspopup</code></td><td><code>'true' | 'false' | 'menu' | 'listbox' | 'tree' | 'grid' | 'dialog' | ''</code></td><td><code>''</code></td><td>Forwards to the inner button's <code>aria-haspopup</code>; empty or invalid removes it.</td></tr>
     <tr><td><code>variant</code></td><td><code>variant</code></td><td><code>'primary' | 'secondary' | 'tertiary' | 'danger'</code></td><td><code>'secondary'</code></td><td>Action weight. Unknown values fall back to the default.</td></tr>
     <tr><td><code>size</code></td><td><code>size</code></td><td><code>'md' | 'sm'</code></td><td><code>'md'</code></td><td>Control size. Unknown values fall back to the default.</td></tr>
     <tr><td><code>type</code></td><td><code>type</code></td><td><code>'button' | 'submit' | 'reset'</code></td><td><code>'button'</code></td><td>Form behaviour. Unknown values fall back to the default.</td></tr>
@@ -436,6 +438,8 @@ These are recorded, not settled. Do not build on them as conventions until they 
 All open KPZI decisions: [GitHub issues labelled `decision`](https://github.com/maikel-bakker/kpz-design-system/issues?q=is%3Aissue+is%3Aopen+label%3Adecision).
 
 ## Resolved decisions
+
+- **2026-12-21: Overlay trigger state.** `expanded` and `haspopup` forward to the inner button; Menu and Popover manage them for their triggers. [#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)
 
 - **2026-12-20, Spinner track:** the spinner's short arc sits on a faint track, the variant's text colour at 24% (`--kpzi-button-spinner-track-opacity`), because without one a still frame of the 0.1-turn arc is a 2–3px dash that hardly reads as a spinner. Chosen over a longer arc so the button keeps progress's shape. The track is decorative; the arc carries the contrast. [#170](https://github.com/maikel-bakker/kpz-design-system/issues/170)
 - **2026-12-20, Spinner tokens and progress reuse:** the loading spinner is the progress indicator's compact circular indeterminate drawing (24px, 4px ring, a tenth-of-a-turn arc on `motion-duration-slow` with standard easing, a static quarter turn under reduced motion), drawn in the variant's text colour (`currentColor`). Its size and thickness are the new `--kpzi-button-spinner-size` and `--kpzi-button-spinner-thickness`, aliases of `--kpzi-progress-circular-size-sm` and `--kpzi-progress-thickness`, replacing the values borrowed from the label line height and the border width. The old three-quarter border ring and its CSS are removed. `button.css` repeats the drawing rather than reusing the progress classes, so the HTML/CSS layer stays standalone. [#1](https://github.com/maikel-bakker/kpz-design-system/issues/1), [#140](https://github.com/maikel-bakker/kpz-design-system/issues/140)

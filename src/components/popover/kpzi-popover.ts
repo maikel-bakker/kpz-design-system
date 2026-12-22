@@ -4,6 +4,7 @@ import {
   anchorPositioningHostStyles,
   anchorPositioningStyles,
   bool,
+  isKpziTrigger,
   oneOf,
   str,
   warnHostAriaLabel,
@@ -101,10 +102,6 @@ const hasOpenPopover = (root: ParentNode, except: Element): boolean => {
 
 let warnedUnnamed = false;
 
-/**
- * An autonomous custom element (`<kpzi-button>`, `<kpzi-icon-button>`): its host has no role, so
- * ARIA states set on it are not exposed on the inner control (#166).
- */
 const isCustomElement = (element: Element): boolean => element.localName.includes('-');
 
 /**
@@ -126,8 +123,7 @@ const isCustomElement = (element: Element): boolean => element.localName.include
  *   the `popover` attribute), because an anchor in the light DOM cannot position an element in a
  *   shadow tree in Chromium or Firefox.
  *
- * @slot trigger - The control that opens the popover: a native `<button>` (recommended, #166),
- *   `<kpzi-button>` or `<kpzi-icon-button>`.
+ * @slot trigger - A native `<button>`, `<kpzi-button>`, `<kpzi-icon-button>` or `<kpzi-fab>`.
  * @slot - The body: supporting text, links, a small form.
  * @slot actions - Text buttons, aligned to the inline end.
  * @csspart trigger - The wrapper around the trigger slot: the anchor in wrap mode.
@@ -404,9 +400,14 @@ export class KpziPopover extends KpziElement({
   #syncTriggerAria(): void {
     const trigger = this.#trigger.trigger;
     if (this.#ariaTrigger && this.#ariaTrigger !== trigger) this.#clearTriggerAria();
-    // KPZI buttons cannot take aria-expanded on their host (#166): set nothing rather than an
-    // attribute that is not exposed.
-    if (!trigger || isCustomElement(trigger)) return;
+    if (!trigger) return;
+    if (isKpziTrigger(trigger)) {
+      this.#ariaTrigger = trigger;
+      trigger.setAttribute('expanded', String(this.#isOpen));
+      trigger.setAttribute('haspopup', 'dialog');
+      return;
+    }
+    if (isCustomElement(trigger)) return;
     this.#ariaTrigger = trigger;
     trigger.setAttribute('aria-expanded', String(this.#isOpen));
     // An idref cannot point from the trigger into the shadow root, so aria-controls is only
@@ -420,6 +421,12 @@ export class KpziPopover extends KpziElement({
   #clearTriggerAria(): void {
     const trigger = this.#ariaTrigger;
     if (!trigger) return;
+    if (isKpziTrigger(trigger)) {
+      trigger.removeAttribute('expanded');
+      trigger.removeAttribute('haspopup');
+      this.#ariaTrigger = null;
+      return;
+    }
     trigger.removeAttribute('aria-expanded');
     if (this.id && trigger.getAttribute('aria-controls') === this.id) {
       trigger.removeAttribute('aria-controls');

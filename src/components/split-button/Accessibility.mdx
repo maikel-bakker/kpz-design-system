@@ -1,0 +1,173 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as SplitButtonStories from './KpziSplitButton.stories';
+
+<Meta title="Components/Split button/Accessibility" />
+
+# Split button accessibility
+
+**Target:** WCAG 2.2 level AA. **Last reviewed:** 2026-12-22, implementation review and full Storybook interaction/axe suites across Chromium, Firefox and WebKit in light and dark. Manual assistive-technology review remains pending.
+
+This page records how the two controls and their menu work for keyboard, screen-reader, speech-input and low-vision users, and the evidence for each WCAG 2.2 claim. For purpose, API and usage, see the [Split button](?path=/docs/components-split-button--splitbutton) page.
+
+**How to read the evidence.** Interaction tests use the component object and real user-event input. Axe runs on each story. The full Storybook suite passed in Chromium, Firefox and WebKit, in both themes. Rows marked **Manual** are not yet completed; **Gap** identifies missing evidence.
+
+**On this page:** Summary · Keyboard · Screen readers · Focus · Motion, display modes and text · WCAG 2.2 mapping · Contrast record · Your responsibilities · Testing record · Known gaps
+
+## Summary
+
+- **Role.** Two separate native buttons: the primary action and a menu button. The `<kpzi-split-button>` host has no role of its own. The popup is a `<div role="menu">` and each menu item has its Menu-defined role.
+- **Name.** The primary button is named by its visible `label`. The icon-only menu button is named by `menu-label`, defaulting to “More options for {label}”.
+- **States.** Both buttons are disabled together. The menu trigger exposes `aria-haspopup="menu"` and `aria-expanded="true|false"` through the Button overlay-trigger API.
+- **Announcements.** The component adds no live region. A screen reader announces each native button, the popup state, and the focused menu item.
+
+## Keyboard
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Key</th><th>Result</th><th>Evidence</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Moves through the primary button and menu button as two separate stops. Disabled buttons are skipped.</td><td><a href="./?path=/story/components-split-button-interaction-tests--renders-light" target="_top">Renders</a> verifies both native controls are tabbable; actual nested-shadow Tab order: <strong>Manual</strong>.</td></tr>
+    <tr><td><kbd>Enter</kbd>, <kbd>Space</kbd> on the primary</td><td>Activates the primary action exactly once.</td><td><a href="./?path=/story/components-split-button-interaction-tests--primary-activation-light" target="_top">Primary activation</a></td></tr>
+    <tr><td><kbd>Enter</kbd>, <kbd>Space</kbd> on the menu button</td><td>Opens or closes the menu, as native button activation does.</td><td><a href="./?path=/story/components-split-button-interaction-tests--close-and-restore-light" target="_top">Close and restore</a></td></tr>
+    <tr><td><kbd>ArrowDown</kbd> on the menu button</td><td>Opens the menu and focuses its first item.</td><td><a href="./?path=/story/components-split-button-interaction-tests--arrow-down-light" target="_top">ArrowDown</a>, also right-to-left</td></tr>
+    <tr><td><kbd>ArrowUp</kbd> on the menu button</td><td>Opens the menu and focuses its last item, following Menu's trigger behavior.</td><td><a href="./?path=/story/components-menu-interaction-tests--trigger-keys-light" target="_top">Menu trigger keys</a>; <strong>Gap:</strong> not separately asserted through Split button.</td></tr>
+    <tr><td><kbd>Escape</kbd></td><td>Closes the menu and returns focus to the menu button.</td><td><a href="./?path=/story/components-split-button-interaction-tests--close-and-restore-light" target="_top">Close and restore</a></td></tr>
+    <tr><td><kbd>Enter</kbd> or <kbd>Space</kbd> on a menu action</td><td>Activates it, closes the menu and returns focus to the menu button.</td><td><a href="./?path=/story/components-split-button-interaction-tests--select-light" target="_top">Select</a> uses Enter; Menu also covers Space in <a href="./?path=/story/components-menu-interaction-tests--select-action-light" target="_top">Select action</a>.</td></tr>
+    <tr><td><kbd>Tab</kbd> from the open menu</td><td>Closes the menu and lets the browser continue from the trigger.</td><td>Menu contract: <a href="./?path=/story/components-menu-interaction-tests--closing-light" target="_top">Closing</a>. Actual destination: <strong>Manual</strong>.</td></tr>
+  </tbody>
+</table>
+</div>
+
+The menu is vertical, so its arrow-key navigation does not change in right-to-left text. Its anchored placement follows the logical direction.
+
+## Screen readers
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Situation</th><th>Exposed as</th><th>Evidence</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Primary action</td><td>Button, named by visible <code>label</code>.</td><td><a href="./?path=/story/components-split-button-interaction-tests--renders-light" target="_top">Renders</a>, axe <code>button-name</code></td></tr>
+    <tr><td>Menu button, closed</td><td>Button, named by <code>menu-label</code>, with <code>aria-haspopup="menu"</code> and <code>aria-expanded="false"</code>.</td><td><a href="./?path=/story/components-split-button-interaction-tests--renders-light" target="_top">Renders</a></td></tr>
+    <tr><td>Menu button, open</td><td><code>aria-expanded="true"</code>; the popup and focused item are exposed.</td><td><a href="./?path=/story/components-split-button-interaction-tests--arrow-down-light" target="_top">ArrowDown</a></td></tr>
+    <tr><td>Disabled</td><td>Both native buttons are disabled and unavailable.</td><td><a href="./?path=/story/components-split-button-interaction-tests--disabled-light" target="_top">Disabled</a></td></tr>
+    <tr><td>Menu action selected</td><td>Menu emits a composed <code>select</code> event with <code>detail: { item, value }</code>; this does not change the primary button's name.</td><td><a href="./?path=/story/components-split-button-interaction-tests--select-light" target="_top">Select</a></td></tr>
+  </tbody>
+</table>
+</div>
+
+The icon is decorative and `aria-hidden`; the menu button has a text accessible name. The menu is named from its trigger, following Menu's behavior.
+
+## Focus
+
+- **Two controls, two stops.** Focus is delegated by each `<kpzi-button>` to its inner native button. The split-button host itself is not focusable.
+- **Opening.** ArrowDown moves focus to the first menu item; ArrowUp to the last. Opening by pointer or Enter/Space follows Menu's first-item behavior.
+- **Closing.** Escape and selecting a menu action return focus to the menu button. Tab closes the menu and moves on. An outside pointer press follows Menu's light-dismiss behavior.
+- **Disabled.** Both controls become disabled. Disabling while the menu is open closes it; focus is not forcibly moved to a disabled control.
+- **Focus ring.** Each native button uses Button's 3px focus ring with a 2px offset. The ring is drawn on `:focus-visible`. **Manual:** inspect both controls on canvas and surface backgrounds in both themes.
+
+## Motion, display modes and text
+
+- **Reduced motion.** Button color transitions and Menu state-layer transitions follow the existing Button and Menu reduced-motion rules. Split button adds no animation.
+- **Forced colours.** Button and Menu provide their established forced-colours styles. **Manual:** not yet checked in Windows High Contrast.
+- **Text resize and spacing.** Buttons have minimum, not fixed, heights; primary and menu labels wrap. **Manual:** 200% zoom and text-spacing override.
+- **Right-to-left.** The menu button moves to inline end with logical layout, and the corner join flips. The vertical chevron does not mirror. <a href="./?path=/story/components-split-button-interaction-tests--layout-rtl-light" target="_top">RTL layout</a>.
+
+## WCAG 2.2 mapping
+
+**Owner** says who makes the criterion hold: **Component** (the component guarantees it), **Shared** (the component provides the means, and you must use them correctly) or **Consumer** (it depends on your page).
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Criterion</th><th>Level</th><th>Owner</th><th>How it is met</th><th>Evidence</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1.3.1 Info and relationships</td><td>A</td><td>Component</td><td>Two native buttons stay distinct; the popup and items use Menu roles.</td><td>Interaction story; axe on each story</td></tr>
+    <tr><td>1.3.2 Meaningful sequence</td><td>A</td><td>Component</td><td>Primary action precedes menu button, and menu items follow source order.</td><td>DOM and interaction story; actual Tab sequence: <strong>Manual</strong></td></tr>
+    <tr><td>1.4.3 Contrast (minimum)</td><td>AA</td><td>Component</td><td>Each variant uses Button's validated text and surface colors; menu items use Menu's validated contrast.</td><td>Contrast record, Button and Menu accessibility records</td></tr>
+    <tr><td>1.4.4 Resize text</td><td>AA</td><td>Component</td><td>Button labels wrap, and control heights are minimums.</td><td><strong>Manual</strong>: 200% zoom; long-label story</td></tr>
+    <tr><td>1.4.10 Reflow</td><td>AA</td><td>Shared</td><td>The group is bounded by its container and labels wrap. Choose another pattern if both controls cannot fit legibly.</td><td><strong>Manual</strong>: 320 CSS px viewport</td></tr>
+    <tr><td>1.4.11 Non-text contrast</td><td>AA</td><td>Component</td><td>Button boundaries and focus rings use Button's validated tokens. The menu's surface, border and focus ring follow Menu.</td><td>Contrast record and linked component records</td></tr>
+    <tr><td>1.4.12 Text spacing</td><td>AA</td><td>Component</td><td>No fixed control heights or clipped text.</td><td><strong>Manual</strong>: text-spacing override</td></tr>
+    <tr><td>2.1.1 Keyboard</td><td>A</td><td>Component</td><td>Both native controls work from the keyboard; Menu handles keyboard navigation.</td><td>Keyboard table and linked interaction stories</td></tr>
+    <tr><td>2.1.2 No keyboard trap</td><td>A</td><td>Component</td><td>Escape closes the menu and Tab continues from its trigger.</td><td>Close/restore interaction and Menu closing story</td></tr>
+    <tr><td>2.4.3 Focus order</td><td>A</td><td>Component</td><td>The primary action and menu button are separate tab stops; the menu returns focus to its trigger when appropriate.</td><td>Interaction focus getters; actual nested-shadow Tab sequence: <strong>Manual</strong></td></tr>
+    <tr><td>2.4.7 Focus visible</td><td>AA</td><td>Component</td><td>Both controls use Button's visible focus ring; menu items use Menu's focus treatment.</td><td>Button and Menu interaction evidence; split-specific visual check: <strong>Manual</strong></td></tr>
+    <tr><td>2.4.11 Focus not obscured (minimum)</td><td>AA</td><td>Shared</td><td>The menu uses the top layer; the page must not cover the focused controls.</td><td><strong>Manual</strong>: sticky headers and overlays</td></tr>
+    <tr><td>2.5.3 Label in name</td><td>A</td><td>Shared</td><td>The primary name matches its visible text. The menu button is icon-only and has a descriptive, localised name.</td><td>Names story; <strong>Manual</strong>: speech-input labels</td></tr>
+    <tr><td>2.5.8 Target size (minimum)</td><td>AA</td><td>Component</td><td><code>md</code> uses Button's 44px height; <code>sm</code> uses its 32px compact target.</td><td>Button size tokens; <strong>Manual</strong>: preserve target spacing in layout</td></tr>
+    <tr><td>3.2.1 On focus</td><td>A</td><td>Component</td><td>Focusing either button triggers no action.</td><td>By construction</td></tr>
+    <tr><td>4.1.2 Name, role, value</td><td>A</td><td>Component</td><td>Native button roles and names; menu popup and expanded states; menu item roles and checked states follow Menu.</td><td>Names/state interaction story and axe</td></tr>
+  </tbody>
+</table>
+</div>
+
+`md` also meets 2.5.5 Target Size (Enhanced, AAA) at its 44px minimum height. The compact `sm` size is below the enhanced target.
+
+## Contrast record
+
+The split button introduces no new colors: both segments use Button tokens, and the menu uses Menu tokens. These pairs therefore apply identically to both segments. Full surface combinations and menu-item states are recorded in the [Button](?path=/docs/components-button-accessibility--docs) and [Menu](?path=/docs/components-menu-accessibility--docs) records.
+
+**Light theme**
+
+| Pair | Ratio | Requirement |
+| --- | --- | --- |
+| Primary text on action / hover / pressed fills | 6.44 / 9.33 / 13.15:1 | 4.5:1 pass |
+| Danger text on danger / hover / pressed fills | 6.54 / 9.11 / 13.08:1 | 4.5:1 pass |
+| Secondary and tertiary action text on canvas / surface / raised / overlay | 6.28 / 6.44 / 5.60 / 5.26:1 | 4.5:1 pass |
+| Secondary outline on canvas / surface / raised / overlay | 4.44 / 4.55 / 3.96 / 3.72:1 | 3:1 pass |
+| Focus ring on canvas / surface / raised / overlay | 6.28 / 6.44 / 5.60 / 5.26:1 | 3:1 pass |
+| Disabled text on disabled surface / canvas | 2.44 / 3.09:1 | Exempt |
+| Menu surface against canvas | 1.19:1 | Surface edge is indicated by elevation; text contrast is in Menu record |
+
+**Dark theme**
+
+| Pair | Ratio | Requirement |
+| --- | --- | --- |
+| Primary text on action / hover / pressed fills | 7.71 / 10.20 / 11.57:1 | 4.5:1 pass |
+| Danger text on danger / hover / pressed fills | 7.66 / 10.29 / 11.59:1 | 4.5:1 pass |
+| Secondary and tertiary action text on canvas / surface / raised / overlay | 10.91 / 11.33 / 9.56 / 8.42:1 | 4.5:1 pass |
+| Secondary outline on canvas / surface / raised / overlay | 5.87 / 6.10 / 5.14 / 4.53:1 | 3:1 pass |
+| Focus ring on canvas / surface / raised / overlay | 10.91 / 11.33 / 9.56 / 8.42:1 | 3:1 pass |
+| Disabled text | Inactive controls use Button's disabled text and surface tokens | Exempt |
+| Menu surface against canvas | 1.29:1 | Surface edge is indicated by elevation; text contrast is in Menu record |
+
+The chevron uses the menu button's `currentColor`, so its contrast matches the label color for the selected Button variant. Re-run both records if those tokens change.
+
+## Your responsibilities
+
+- Provide a visible primary `label` and localise `menu-label`.
+- Keep menu items related to the primary task and give each a specific visible label.
+- Announce action outcomes when they are not otherwise visible.
+- In plain HTML/CSS, implement popup semantics, keyboard behavior and focus management yourself or use `<kpzi-menu>`.
+- Check the real Tab sequence through the nested shadow roots in supported browsers.
+
+## Testing record
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Check</th><th>Scope</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Focused interaction tests and axe</td><td>Chromium; light and dark; Split button and Menu stories, including selection and RTL</td><td>Passing, 156 tests, 2026-12-22</td></tr>
+    <tr><td>Full interaction suite</td><td>Chromium, Firefox and WebKit; light and dark</td><td>Passing, 1,716 tests per browser, 2026-12-22</td></tr>
+    <tr><td>Visual review</td><td>Plain HTML and Web Component, light and dark; RTL and forced colours</td><td>Light/dark screenshots reviewed; manual RTL, forced-colours and focus-ring review remains pending</td></tr>
+    <tr><td>Screen readers</td><td>VoiceOver, NVDA and JAWS; names, popup state, opening, selection and focus restoration</td><td><strong>Gap</strong>: not run</td></tr>
+    <tr><td>Speech input</td><td>Activate primary and menu buttons by their names</td><td><strong>Gap</strong>: not run</td></tr>
+  </tbody>
+</table>
+</div>
+
+## Known gaps
+
+- The nested-shadow Tab order and focus ring appearance need a manual browser review.
+- No screen-reader, speech-input, forced-colours, zoom or text-spacing review has been run.
+- Menu `aria-controls` cannot cross the nested shadow boundary; the trigger still exposes `aria-haspopup` and `aria-expanded` through the overlay-trigger API.
+- ArrowUp opening at the last item is inherited from Menu but not independently asserted in this component's interaction stories.
+
+<Canvas of={SplitButtonStories.Playground} />

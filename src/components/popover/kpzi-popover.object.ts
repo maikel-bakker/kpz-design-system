@@ -156,12 +156,17 @@ export class KpziPopoverObject extends KpziComponentObject<KpziPopover> {
 
   /** The trigger's `aria-expanded`, or `null` when it has none. */
   get triggerExpanded(): string | null {
-    return this.trigger?.getAttribute('aria-expanded') ?? null;
+    return this.triggerControl.getAttribute('aria-expanded');
+  }
+
+  /** Popup type exposed by the control. */
+  get triggerHasPopup(): string | null {
+    return this.triggerControl.getAttribute('aria-haspopup');
   }
 
   /** The trigger's `aria-controls`, or `null`. */
   get triggerControls(): string | null {
-    return this.trigger?.getAttribute('aria-controls') ?? null;
+    return this.triggerControl.getAttribute('aria-controls');
   }
 
   /** The element keyboard focus is on, followed into shadow roots. */
@@ -221,6 +226,34 @@ export class KpziPopoverObject extends KpziComponentObject<KpziPopover> {
   }
 
   // ---- Actions ----
+
+  /** Changes the externally associated trigger, as an application can. */
+  useTrigger(id: string): void {
+    this.host.setAttribute('for', id);
+  }
+
+  /** Reads the native control of a formerly associated trigger. */
+  triggerStateOf(id: string): [string | null, string | null] {
+    const trigger = this.host.ownerDocument.getElementById(id);
+    const control = trigger?.shadowRoot?.querySelector('button') ?? trigger;
+    return [
+      control?.getAttribute('aria-expanded') ?? null,
+      control?.getAttribute('aria-haspopup') ?? null,
+    ];
+  }
+
+  disconnectAndReconnect(): [string | null, string | null] {
+    const parent = this.host.parentNode;
+    const next = this.host.nextSibling;
+    const control = this.triggerControl;
+    this.host.remove();
+    const state: [string | null, string | null] = [
+      control.getAttribute('aria-expanded'),
+      control.getAttribute('aria-haspopup'),
+    ];
+    parent?.insertBefore(this.host, next);
+    return state;
+  }
 
   /** Clicks the trigger with the pointer. */
   async clickTrigger(): Promise<void> {
