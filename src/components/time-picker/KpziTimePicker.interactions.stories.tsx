@@ -421,8 +421,11 @@ const seconds: Story = {
     await expect(new FormData(form).get('time')).toBe('09:16:00');
     form.reset();
     await expect(component.value).toBe('09:15:30');
+    await component.clear();
     await component.type('09:15:15');
+    await expect(component.value).toBe('09:15:15');
     await expect(component.host.validity.stepMismatch).toBe(true);
+    await component.clear();
     await component.type('10:00:30');
     await expect(component.isValid).toBe(false);
   },

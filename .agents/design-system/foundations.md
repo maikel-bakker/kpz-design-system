@@ -187,7 +187,7 @@ Elevation is a shadow and a surface tone together ([#30](https://github.com/maik
   is resolved only in the caller's tree scope and re-resolved when removed and added again.
 - The helper reports state without animating or reading layout in a scroll handler. Consumers use
   the motion tokens for state transitions. Under reduced motion the state still changes, with every
-  motion duration resolving to `0ms`. The component behavior is an open decision in [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208).
+  motion duration resolving to `0ms`.
 
 ## Icons
 
@@ -376,8 +376,6 @@ Each item is tracked in a GitHub issue labelled `decision`, where it is discusse
 - **Tertiary affordance.** Tertiary (M3 text) relies on colour and position to read as interactive at rest. Decide whether context is sufficient or whether a non-colour cue (underline) is needed in some placements. [#9](https://github.com/maikel-bakker/kpz-design-system/issues/9)
 - **Visual regression testing.** Nothing catches a rendering regression in either theme; only behaviour is tested. [#34](https://github.com/maikel-bakker/kpz-design-system/issues/34)
 - **Server rendering.** The Web Components render in the browser only; server-rendered use is undocumented. [#37](https://github.com/maikel-bakker/kpz-design-system/issues/37)
-- **Scroll-driven app chrome.** Collapsing and hiding app bars, the navigation bar hiding on scroll and the extended FAB shrinking share one scroll signal, one reduced-motion rule and one focus rule (a focused control is never hidden). [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208)
-- **Range values in forms.** How the slider and the date range picker submit a start and an end, and their JavaScript value. [#201](https://github.com/maikel-bakker/kpz-design-system/issues/201)
 
 ## Resolved decisions
 

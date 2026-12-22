@@ -10,6 +10,7 @@ export const searchHostStyles = `
 :host { display: block; max-inline-size: 100%; }
 :host([hidden]) { display: none; }
 .kpzi-search__suggestions[hidden] { display: none; }
+.kpzi-search__view:not([open]) { display: none; }
 .kpzi-search__live { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 ${anchorPositioningStyles}
 `;

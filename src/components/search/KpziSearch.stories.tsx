@@ -5,7 +5,7 @@ import { KPZI_ICON_VIEW_BOX } from '../icon/registry';
 import '../button';
 import './index';
 import type {} from './jsx';
-import type { KpziSearch, KpziSearchSuggestion } from './kpzi-search';
+import type { KpziSearch, KpziSearchSuggestion, KpziSearchView } from './kpzi-search';
 
 const COMPONENTS: KpziSearchSuggestion[] = [
   { value: 'badge', label: 'Badge' },
@@ -71,6 +71,7 @@ function Search(props: {
   countText?: string;
   noResultsText?: string;
   clearLabel?: string;
+  view?: KpziSearchView;
 }) {
   const { source = COMPONENTS, open, countText, noResultsText, clearLabel, ...rest } = props;
   const ref = useSuggestions(source, open);
@@ -188,6 +189,24 @@ export const RightToLeft: Story = {
         countText="{count} اقتراحات"
         noResultsText="لا توجد اقتراحات"
       />
+    </div>
+  ),
+};
+
+/** The compact-window modal view with app-owned results below the suggestions. */
+export const FullScreen: Story = {
+  render: () => (
+    <div style={{ minBlockSize: '300px' }}>
+      <Search label="Search components" placeholder="Button, card…" view="full-screen" />
+    </div>
+  ),
+};
+
+/** The open modal state for visual review in both themes. */
+export const FullScreenOpen: Story = {
+  render: () => (
+    <div style={{ minBlockSize: '300px' }}>
+      <kpzi-search label="Search components" placeholder="Button, card…" view="full-screen" open />
     </div>
   ),
 };

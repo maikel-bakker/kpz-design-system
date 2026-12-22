@@ -1,0 +1,59 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Components/Date range picker/Accessibility" />
+
+# Date range picker accessibility
+
+Target: WCAG 2.2 AA. Reviewed 2026-12-21 for the docked and modal range flows, light/dark themes, RTL, forced colours, and form submission.
+
+## Summary
+
+- Role: two labelled text inputs and a calendar grid; modal mode also uses the shared dialog.
+- Name: a visible fieldset label names the group, and separate localized labels name the start and end inputs.
+- State: incomplete, reversed, unavailable and required ranges are invalid; error text is announced through the labelled field.
+
+## Keyboard
+
+| Key | Result | Evidence |
+| --- | --- | --- |
+| Alt+Down | Opens the calendar | [interaction story](?path=/story/components-date-range-picker-interaction-tests--selection-light) |
+| Arrow keys | Move the roving day focus; inline arrows reverse in RTL | [RTL interaction story](?path=/story/components-date-range-picker-interaction-tests--keyboard-rtl-light) |
+| Home/End | Move to the first/last day of the week | Date picker grid contract |
+| Enter/Space | Select start, then end | [interaction story](?path=/story/components-date-range-picker-interaction-tests--selection-light) |
+| Escape | Closes without committing | Shared dialog/popover contract |
+
+## Screen readers
+
+Calendar days expose full dates and append “start date”, “end date”, or “in range”; unavailable days use `aria-disabled`. Helper and error text describe both controls. The range is submitted as two named entries.
+
+## Focus and display
+
+The calendar has one roving tab stop. Closing returns focus to the calendar button. The in-range band is supplemented by accessible names and forced-colour outlines; no information depends on colour alone. RTL uses logical CSS. Motion follows shared reduced-motion tokens.
+
+## WCAG 2.2 mapping
+
+| Criterion | Level | Owner | How it is met | Evidence |
+| --- | --- | --- | --- | --- |
+| 1.3.1 Info and relationships | A | Component | Labels, grid roles, and named form entries | axe on every story |
+| 1.4.3 Contrast | AA | Component | Semantic tokens and selected-day contrast in both themes | Contrast record; axe |
+| 2.1.1 Keyboard | A | Component | Grid navigation and modal controls | Interaction stories |
+| 2.4.3 Focus order | A | Component | Roving grid focus and return to opener | Interaction stories |
+| 4.1.2 Name, role, value | A | Component | Endpoint labels, grid state and dialog semantics | axe; interaction stories |
+
+## Contrast record
+
+Light: selected day `on-action` on `action`; in-range `action-subtle` is a non-text band and day text remains `text`.
+
+Dark: selected day `on-action` on `action`; in-range `action-subtle` is a non-text band and day text remains `text`.
+
+## Your responsibilities
+
+Provide a meaningful `label`, explicit names when the derived names are not suitable, and localized `locale`. The plain HTML/CSS layer does not supply calendar behavior or validation.
+
+## Testing record
+
+Automated: typecheck, lint, unit tests, Storybook interaction tests in Chromium/Firefox/WebKit and light/dark axe checks. Manual: review RTL and forced-colours stories before merge.
+
+## Known gaps
+
+Preset ranges and non-Gregorian calendars remain out of scope. Range form submission uses two explicit entries, now settled in [#201](https://github.com/maikel-bakker/kpz-design-system/issues/201).

@@ -2,7 +2,7 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "46 kB"
+    "limit": "49.5 kB"
   },
   {
     "name": "@kpzi/design-system/time-picker",
@@ -123,7 +123,7 @@
     "name": "tokens.css",
     "path": "dist/css/tokens.css",
     "rolldown": false,
-    "limit": "5.75 kB"
+    "limit": "6 kB"
   },
   {
     "name": "fonts.css",
@@ -135,7 +135,7 @@
     "name": "components.css",
     "path": "dist/css/components.css",
     "rolldown": false,
-    "limit": "13 kB"
+    "limit": "13.75 kB"
   },
   {
     "name": "@kpzi/design-system/radio",
@@ -244,13 +244,13 @@
   {
     "name": "@kpzi/design-system/search",
     "path": "dist/search.js",
-    "limit": "6 kB"
+    "limit": "7.5 kB"
   },
   {
     "name": "@kpzi/design-system/search/react",
     "path": "dist/search-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "6.1 kB"
+    "limit": "7.5 kB"
   },
   {
     "name": "@kpzi/design-system/tooltip/react",
@@ -333,7 +333,18 @@
     "name": "@kpzi/design-system/date-picker/react",
     "path": "dist/date-picker-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "12 kB"
+    "limit": "12.25 kB"
+  },
+  {
+    "name": "@kpzi/design-system/date-range-picker",
+    "path": "dist/date-range-picker.js",
+    "limit": "13 kB"
+  },
+  {
+    "name": "@kpzi/design-system/date-range-picker/react",
+    "path": "dist/date-range-picker-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "13 kB"
   },
   {
     "name": "@kpzi/design-system/top-app-bar",
@@ -354,6 +365,17 @@
   {
     "name": "@kpzi/design-system/sheet/react",
     "path": "dist/sheet-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/fab",
+    "path": "dist/fab.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/fab/react",
+    "path": "dist/fab-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "5 kB"
   }

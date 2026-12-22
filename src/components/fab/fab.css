@@ -1,0 +1,150 @@
+/*
+ * KPZI Fab: HTML/CSS layer.
+ *
+ * Standalone, class-based styles for a native <button>. No JavaScript and no shadow DOM needed:
+ *
+ *   <button type="button" class="kpzi-fab" aria-label="Compose">…</button>
+ *
+ * The <kpzi-fab> Web Component renders the same markup in its shadow root and adopts this exact
+ * stylesheet, so both look identical.
+ *
+ * Classes (BEM):
+ *   .kpzi-fab                 block; on its own it is the subtle, default-size FAB
+ *   .kpzi-fab--<modifier>     modifiers match the Web Component's attribute values
+ *   .kpzi-fab__<element>      inner elements
+ * States come from native semantics (:disabled, :focus-visible); shrinking uses the
+ * [data-shrunk='true'] state set by the component or application.
+ *
+ * Rules:
+ * - Only `--kpzi-fab-*` component tokens and semantic `--kpzi-*` tokens. No palette primitives.
+ * - No shadow-only selectors (:host, ::slotted, :host-context). Those live in kpzi-fab.css.ts.
+ * - No theme-specific CSS: both themes come from the tokens.
+ * - Logical properties and values only (padding-inline, inset-inline-start, text-align: start),
+ *   so it works right-to-left.
+ *
+ */
+
+.kpzi-fab {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kpzi-fab-gap);
+  min-inline-size: var(--kpzi-fab-default-size);
+  min-block-size: var(--kpzi-fab-default-size);
+  padding-block: 0;
+  padding-inline: var(--kpzi-fab-padding-inline);
+  margin: 0;
+  border: 0;
+  border-radius: var(--kpzi-fab-radius);
+  box-shadow: var(--kpzi-fab-elevation);
+  color: var(--kpzi-fab-subtle-text);
+  background-color: var(--kpzi-fab-subtle-background);
+  font: var(--kpzi-fab-label);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: min-width, padding-inline, color, background-color, box-shadow;
+  transition-duration: var(--kpzi-fab-transition-duration);
+  transition-timing-function: var(--kpzi-fab-transition-easing);
+}
+
+.kpzi-fab:focus {
+  outline: none;
+}
+
+.kpzi-fab:focus-visible {
+  outline: var(--kpzi-fab-focus-ring-width) solid var(--kpzi-fab-focus-ring-color);
+  outline-offset: var(--kpzi-fab-focus-ring-offset);
+}
+
+.kpzi-fab:hover:not(:disabled) {
+  box-shadow: var(--kpzi-fab-elevation-hover);
+}
+
+.kpzi-fab:active:not(:disabled) {
+  box-shadow: var(--kpzi-fab-elevation);
+}
+
+.kpzi-fab:disabled {
+  cursor: default;
+  color: var(--kpzi-fab-disabled-text);
+  background-color: var(--kpzi-fab-disabled-background);
+  box-shadow: none;
+}
+
+.kpzi-fab--strong {
+  color: var(--kpzi-fab-strong-text);
+  background-color: var(--kpzi-fab-strong-background);
+}
+
+.kpzi-fab--medium {
+  min-inline-size: var(--kpzi-fab-medium-size);
+  min-block-size: var(--kpzi-fab-medium-size);
+}
+
+.kpzi-fab--large {
+  min-inline-size: var(--kpzi-fab-large-size);
+  min-block-size: var(--kpzi-fab-large-size);
+  border-radius: var(--kpzi-fab-large-radius);
+}
+
+.kpzi-fab--extended {
+  min-inline-size: auto;
+}
+
+.kpzi-fab[data-shrunk='true'] {
+  min-inline-size: var(--kpzi-fab-default-size);
+  padding-inline: 0;
+}
+
+.kpzi-fab__icon {
+  display: inline-flex;
+  flex: none;
+  inline-size: var(--kpzi-fab-icon-size);
+  block-size: var(--kpzi-fab-icon-size);
+  align-items: center;
+  justify-content: center;
+}
+
+.kpzi-fab--medium .kpzi-fab__icon {
+  inline-size: var(--kpzi-fab-medium-icon-size);
+  block-size: var(--kpzi-fab-medium-icon-size);
+}
+
+.kpzi-fab--large .kpzi-fab__icon {
+  inline-size: var(--kpzi-fab-large-icon-size);
+  block-size: var(--kpzi-fab-large-icon-size);
+}
+
+.kpzi-fab__icon svg,
+.kpzi-fab__icon kpzi-icon {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.kpzi-fab__label {
+  overflow: hidden;
+  max-width: 20ch;
+  opacity: 1;
+  transition:
+    max-width var(--kpzi-fab-transition-duration) var(--kpzi-fab-transition-easing),
+    opacity var(--kpzi-fab-transition-duration) var(--kpzi-fab-transition-easing);
+}
+
+.kpzi-fab[data-shrunk='true'] .kpzi-fab__label {
+  max-width: 0;
+  opacity: 0;
+}
+
+@media (forced-colors: active) {
+  .kpzi-fab {
+    border: var(--kpzi-fab-forced-colors-border) solid ButtonText;
+    box-shadow: none;
+  }
+}

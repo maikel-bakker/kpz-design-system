@@ -254,6 +254,14 @@
       "types": "./dist/types/components/time-picker/react.d.ts",
       "default": "./dist/time-picker-react.js"
     },
+    "./date-range-picker": {
+      "types": "./dist/types/components/date-range-picker/index.d.ts",
+      "default": "./dist/date-range-picker.js"
+    },
+    "./date-range-picker/react": {
+      "types": "./dist/types/components/date-range-picker/react.d.ts",
+      "default": "./dist/date-range-picker-react.js"
+    },
     "./top-app-bar": {
       "types": "./dist/types/components/top-app-bar/index.d.ts",
       "default": "./dist/top-app-bar.js"
@@ -261,6 +269,14 @@
     "./top-app-bar/react": {
       "types": "./dist/types/components/top-app-bar/react.d.ts",
       "default": "./dist/top-app-bar-react.js"
+    },
+    "./fab": {
+      "types": "./dist/types/components/fab/index.d.ts",
+      "default": "./dist/fab.js"
+    },
+    "./fab/react": {
+      "types": "./dist/types/components/fab/react.d.ts",
+      "default": "./dist/fab-react.js"
     },
     "./list": {
       "types": "./dist/types/components/list/index.d.ts",
@@ -350,12 +366,16 @@
     "./dist/date-picker-react.js",
     "./dist/time-picker.js",
     "./dist/time-picker-react.js",
+    "./dist/date-range-picker.js",
+    "./dist/date-range-picker-react.js",
     "./dist/top-app-bar.js",
     "./dist/top-app-bar-react.js",
     "./dist/list.js",
     "./dist/list-react.js",
     "./dist/list-item.js",
-    "./dist/list-item-react.js"
+    "./dist/list-item-react.js",
+    "./dist/fab.js",
+    "./dist/fab-react.js"
   ],
   "engines": {
     "node": ">=20"
