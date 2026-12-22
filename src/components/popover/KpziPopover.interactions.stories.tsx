@@ -376,9 +376,14 @@ const kpziButtonTrigger: Story = {
   play: async ({ canvasElement, userEvent, step }) => {
     const popover = await KpziPopoverObject.find(canvasElement, 'Filters', { user: userEvent });
 
+    await step('The inner button exposes its collapsed dialog state', async () => {
+      await expect(popover.triggerExpanded).toBe('false');
+      await expect(popover.triggerHasPopup).toBe('dialog');
+    });
     await step('A click on the inner button opens it; focus moves to the container', async () => {
       await popover.clickTrigger();
       await popover.waitForOpen();
+      await expect(popover.triggerExpanded).toBe('true');
       await expect(popover.containerHasFocus).toBe(true);
     });
 
@@ -389,14 +394,62 @@ const kpziButtonTrigger: Story = {
       await expect(popover.focusedElement).toBe(popover.triggerControl);
     });
 
-    await step('No aria-expanded on the host, where it would not be exposed (#166)', async () => {
-      await expect(popover.triggerExpanded).toBeNull();
+    await step('The inner button exposes its collapsed state again', async () => {
+      await expect(popover.triggerExpanded).toBe('false');
     });
   },
 };
 
 export const KpziButtonTriggerLight = inTheme('light', kpziButtonTrigger);
 export const KpziButtonTriggerDark = inTheme('dark', kpziButtonTrigger);
+
+const kpziForTrigger: Story = {
+  render: () => (
+    <div>
+      <kpzi-icon-button id="popover-trigger-first" label="Details">
+        <kpzi-icon name="info"></kpzi-icon>
+      </kpzi-icon-button>
+      <kpzi-icon-button id="popover-trigger-second" label="Other details">
+        <kpzi-icon name="info"></kpzi-icon>
+      </kpzi-icon-button>
+      <kpzi-popover for="popover-trigger-first" id="popover-for-custom" heading="Details">
+        More information.
+      </kpzi-popover>
+    </div>
+  ),
+  play: async ({ canvasElement, userEvent, step }) => {
+    const popover = await KpziPopoverObject.find(canvasElement, 'Details', { user: userEvent });
+    await step(
+      'The inner control exposes the dialog state without a cross-shadow idref',
+      async () => {
+        await expect(popover.triggerExpanded).toBe('false');
+        await expect(popover.triggerHasPopup).toBe('dialog');
+        await expect(popover.triggerControls).toBeNull();
+      },
+    );
+    await step('Opening and closing updates the state', async () => {
+      await popover.clickTrigger();
+      await popover.waitForOpen();
+      await expect(popover.triggerExpanded).toBe('true');
+      await popover.pressEscape();
+      await popover.waitForClosed();
+      await expect(popover.triggerExpanded).toBe('false');
+      await expect(popover.triggerHasFocus).toBe(true);
+    });
+    await step('Reassociation and disconnection clean up the old state', async () => {
+      popover.useTrigger('popover-trigger-second');
+      await expect(popover.triggerStateOf('popover-trigger-first')).toEqual([null, null]);
+      await expect(popover.triggerExpanded).toBe('false');
+      await expect(popover.triggerHasPopup).toBe('dialog');
+      await expect(popover.disconnectAndReconnect()).toEqual([null, null]);
+      await expect(popover.triggerExpanded).toBe('false');
+      await expect(popover.triggerHasPopup).toBe('dialog');
+    });
+  },
+};
+
+export const KpziForTriggerLight = inTheme('light', kpziForTrigger);
+export const KpziForTriggerDark = inTheme('dark', kpziForTrigger);
 
 // ---- Placement flips at the viewport edge, in both directions ----
 

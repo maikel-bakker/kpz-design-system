@@ -86,8 +86,11 @@ import { KpziFab } from '@kpzi/design-system/fab/react';
 | `extended` | boolean | `false` | Shows the label. |
 | `scroll-target` | string id | `''` | Observes the target's top sentinel and shrinks an extended FAB after scrolling. The id is resolved in the FAB's own document or shadow-root tree scope, including targets added later. |
 | `disabled` | boolean | `false` | Blocks activation. |
+| `expanded` | `'true' \| 'false' \| ''` | `''` | Forwards to the inner button's `aria-expanded`; empty or invalid removes it. |
+| `haspopup` | `'true' \| 'false' \| 'menu' \| 'listbox' \| 'tree' \| 'grid' \| 'dialog' \| ''` | `''` | Forwards to the inner button's `aria-haspopup`; empty or invalid removes it. |
 
 The native `click` event bubbles from the host. The inner button is exposed as `part="button"`.
+Menu and Popover manage these properties automatically when the FAB is their trigger.
 
 ## Light, dark, RTL and forced colours
 
@@ -106,6 +109,8 @@ layer.
 - No scroll-behavior decisions remain open.
 
 ## Resolved decisions
+
+- **2026-12-21: Overlay trigger state.** `expanded` and `haspopup` forward to the inner button; Menu and Popover manage them for their triggers. [#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)
 
 - An extended FAB shrinks on scroll through the shared `observeScroll()` helper. The app-controlled
   `extended` attribute remains available for applications that do not provide a scroll target.

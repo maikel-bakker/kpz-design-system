@@ -1,4 +1,13 @@
-import { KpziElement, bool, observeScroll, oneOf, str } from '../../core';
+import {
+  KpziElement,
+  TRIGGER_EXPANDED_VALUES,
+  TRIGGER_POPUP_VALUES,
+  bool,
+  observeScroll,
+  oneOf,
+  str,
+  syncNativeTriggerState,
+} from '../../core';
 import '../icon/index';
 import { FAB_SIZES, FAB_VARIANTS, fabHostStyles, fabStyles } from './kpzi-fab.css';
 
@@ -10,6 +19,10 @@ export const KPZI_FAB_DEFAULT_SIZE: KpziFabSize = 'default';
 
 /** Public API for `<kpzi-fab>`. */
 export const fabProps = {
+  /** Expanded state of a controlled popup; omit when there is no popup. */
+  expanded: oneOf(TRIGGER_EXPANDED_VALUES, ''),
+  /** Type of popup opened by this button; omit when there is no popup. */
+  haspopup: oneOf(TRIGGER_POPUP_VALUES, ''),
   /** Accessible name, also shown when `extended` is set. */
   label: str(),
   /** Registered KPZI icon name, rendered decoratively inside the button. */
@@ -83,6 +96,7 @@ export class KpziFab extends KpziElement({
   }
 
   protected override update(): void {
+    syncNativeTriggerState(this.#button, this);
     if (this.isConnected && this.scrollTarget.trim() !== this.#observedScrollTargetId) {
       this.#observeScrollTarget();
     }

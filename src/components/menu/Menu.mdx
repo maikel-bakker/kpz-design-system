@@ -104,7 +104,7 @@ The menu opens below the trigger, aligned to its inline start (`placement="block
 
 Wrap the trigger in `slot="trigger"`. When a wrapper would break a flex or grid row, give the trigger an id and name it with `for` instead: the `<kpzi-menu>` host then becomes the popover. A slotted trigger wins over `for`.
 
-The menu sets `aria-haspopup="menu"` and `aria-expanded` on a native `<button>` trigger, and `aria-controls` too when it uses `for` and the menu has an id. On a `<kpzi-button>` or `<kpzi-icon-button>` trigger it sets none of them: their host does not forward ARIA to the button inside, so the open state is not exposed yet ([#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)). Prefer a native `<button class="kpzi-button">` or `<button class="kpzi-icon-button">` trigger until that is settled.
+The menu sets `aria-haspopup="menu"` and `aria-expanded` on a native `<button>` trigger, and `aria-controls` too when it uses `for` and the menu has an id. For `<kpzi-button>`, `<kpzi-icon-button>` and `<kpzi-fab>`, it sets `haspopup="menu"` and `expanded="true"` or `"false"`; each forwards these to its inner native button. Those triggers cannot expose `aria-controls` across the shadow boundary.
 
 <Canvas of={MenuStories.ForTrigger} />
 
@@ -323,8 +323,7 @@ The `--kpzi-menu-*` component tokens alias semantic tokens:
 
 ## Known limitations
 
-- `aria-controls` is set only with `for` and a menu id: an id reference on a wrapped trigger cannot reach the menu in the shadow root.
-- A `<kpzi-button>` or `<kpzi-icon-button>` trigger does not expose `aria-haspopup` or `aria-expanded` ([#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)).
+- `aria-controls` is set only on a native trigger with `for` and a menu id: id references cannot cross shadow boundaries.
 - Items are 44px high (the KPZI touch target), not M3's 48px: there is no 48px control height token.
 - Supporting text (a shortcut) is part of the item's accessible name; the menu does not set `aria-keyshortcuts` ([#173](https://github.com/maikel-bakker/kpz-design-system/issues/173)).
 - Forced colours show no hover cue; the focus ring and the checkmark remain.
@@ -339,11 +338,11 @@ The `--kpzi-menu-*` component tokens alias semantic tokens:
 ## Open decisions
 
 - Submenus: [#149](https://github.com/maikel-bakker/kpz-design-system/issues/149)
-- How overlays set `aria-expanded` on a KPZI button trigger: [#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)
 - Keyboard shortcuts in items: supporting text in the name, or `aria-keyshortcuts`: [#173](https://github.com/maikel-bakker/kpz-design-system/issues/173)
 - A focus state-layer opacity (items reuse the hover opacity for focus): [#83](https://github.com/maikel-bakker/kpz-design-system/issues/83)
 
 ## Resolved decisions
 
+- **2026-12-21: Overlay trigger state.** Button, Icon button and FAB forward `expanded` and `haspopup` to the inner button. [#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)
 - **2026-12-20: Disabled items stay focusable.** A disabled item uses `aria-disabled="true"` instead of the native `disabled` attribute: the arrow keys, Home, End and typeahead reach it, and Enter, Space and clicks do nothing, so screen reader users can discover the option (APG menu pattern). In plain HTML, put `aria-disabled="true"` on the item and ignore its activation in your script. [#150](https://github.com/maikel-bakker/kpz-design-system/issues/150)
 - **2026-12-20: Trigger association.** Wrap the trigger in `slot="trigger"`, or name it with `for`, as for every overlay. [#142](https://github.com/maikel-bakker/kpz-design-system/issues/142)

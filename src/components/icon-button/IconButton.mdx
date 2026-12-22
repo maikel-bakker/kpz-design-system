@@ -350,6 +350,9 @@ The element flips `selected` itself, so keep React state in step from `onChange`
 
 ### Attributes and properties
 
+The `expanded` and `haspopup` properties use the same string values as
+[Button](?path=/docs/components-button--button). They forward popup state to the inner native button.
+
 <div style={{ overflowX: 'auto' }}>
 <table>
   <thead>
@@ -439,6 +442,8 @@ Style the icon button by overriding component tokens, not by targeting the inter
 - **Selected icon for toggles.** Filled icons now exist for selected states (`<name>-filled`, [Foundations/Icons](?path=/docs/foundations-icons--docs#filled-icons)); whether Icon button takes a selected icon of its own (a `selected-icon` slot) and swaps to it is open. [#108](https://github.com/maikel-bakker/kpz-design-system/issues/108)
 
 ## Resolved decisions
+
+- **2026-12-21: Overlay trigger state.** `expanded` and `haspopup` forward to the inner button; Menu and Popover manage them for their triggers. [#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)
 
 - **2026-12-19: Secondary-container colour.** The tonal variant uses the new `action-subtle` / `on-action-subtle` semantic colours (M3 secondary container and on-secondary-container) instead of `surface-raised` / `text`. The selected tonal toggle keeps the `action` fill. [#100](https://github.com/maikel-bakker/kpz-design-system/issues/100)
 - **2026-12-20: Focus state layer.** A new `state-layer-focus` token (0.10, M3) for the controls that draw a state layer on focus (checkbox, radio, switch, chip). Icon button and Button keep the focus ring alone. [#83](https://github.com/maikel-bakker/kpz-design-system/issues/83)
