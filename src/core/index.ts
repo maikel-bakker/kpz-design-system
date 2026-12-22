@@ -33,3 +33,5 @@ export { KpziComboboxController } from './combobox';
 export type { KpziComboboxConfig, KpziComboboxOption } from './combobox';
 export { KpziModalSurfaceController } from './modal-surface';
 export type { KpziModalSurfaceOptions } from './modal-surface';
+export { RovingFocusController } from './roving-focus';
+export type { RovingFocusOptions } from './roving-focus';

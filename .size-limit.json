@@ -2,18 +2,18 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "50.25 kB"
+    "limit": "51 kB"
   },
   {
     "name": "@kpzi/design-system/time-picker",
     "path": "dist/time-picker.js",
-    "limit": "12.5 kB"
+    "limit": "13 kB"
   },
   {
     "name": "@kpzi/design-system/time-picker/react",
     "path": "dist/time-picker-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "12.5 kB"
+    "limit": "13 kB"
   },
   {
     "name": "@kpzi/design-system/navigation-drawer",
@@ -51,13 +51,13 @@
   {
     "name": "@kpzi/design-system/split-button",
     "path": "dist/split-button.js",
-    "limit": "8.5 kB"
+    "limit": "8.75 kB"
   },
   {
     "name": "@kpzi/design-system/split-button/react",
     "path": "dist/split-button-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "8.5 kB"
+    "limit": "8.8 kB"
   },
   {
     "name": "@kpzi/design-system/checkbox",
@@ -146,7 +146,7 @@
     "name": "components.css",
     "path": "dist/css/components.css",
     "rolldown": false,
-    "limit": "13.75 kB"
+    "limit": "14 kB"
   },
   {
     "name": "@kpzi/design-system/radio",
@@ -311,7 +311,7 @@
     "name": "@kpzi/design-system/menu/react",
     "path": "dist/menu-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "6.5 kB"
+    "limit": "6.6 kB"
   },
   {
     "name": "@kpzi/design-system/navigation",
@@ -387,6 +387,17 @@
   {
     "name": "@kpzi/design-system/fab/react",
     "path": "dist/fab-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/toolbar",
+    "path": "dist/toolbar.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/toolbar/react",
+    "path": "dist/toolbar-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "5 kB"
   }

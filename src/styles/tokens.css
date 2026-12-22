@@ -479,6 +479,19 @@
     --kpzi-motion-easing-emphasized-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
     --kpzi-motion-easing-emphasized-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
 
+    /* Docked and floating action toolbars. Component tokens alias foundations only. */
+    --kpzi-toolbar-height: var(--kpzi-control-height-md);
+    --kpzi-toolbar-padding-inline: var(--kpzi-space-4);
+    --kpzi-toolbar-padding-block: var(--kpzi-space-2);
+    --kpzi-toolbar-gap: var(--kpzi-space-2);
+    --kpzi-toolbar-background: var(--kpzi-color-surface-raised);
+    --kpzi-toolbar-floating-background: var(--kpzi-color-surface-overlay);
+    --kpzi-toolbar-text: var(--kpzi-color-text);
+    --kpzi-toolbar-divider: var(--kpzi-color-border);
+    --kpzi-toolbar-floating-radius: var(--kpzi-radius-pill);
+    --kpzi-toolbar-elevation: var(--kpzi-elevation-2);
+    --kpzi-toolbar-border-width: var(--kpzi-border-width-thin);
+
     /* Floating action button. Component tokens alias semantic tokens only. */
     --kpzi-fab-default-size: 56px;
     --kpzi-fab-medium-size: 80px;
