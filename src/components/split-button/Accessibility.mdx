@@ -5,11 +5,11 @@ import * as SplitButtonStories from './KpziSplitButton.stories';
 
 # Split button accessibility
 
-**Target:** WCAG 2.2 level AA. **Last reviewed:** 2026-12-22, implementation review and focused Chromium interaction/axe tests in light and dark. Firefox, WebKit and manual assistive-technology review remain pending.
+**Target:** WCAG 2.2 level AA. **Last reviewed:** 2026-12-22, implementation review and full Storybook interaction/axe suites across Chromium, Firefox and WebKit in light and dark. Manual assistive-technology review remains pending.
 
-This page records how the two controls and their menu work for keyboard, screen-reader, speech-input and low-vision users, and the evidence for each WCAG 2.2 claim. For purpose, API and usage, see the [Split button](?path=/docs/components-split-button--split-button) page.
+This page records how the two controls and their menu work for keyboard, screen-reader, speech-input and low-vision users, and the evidence for each WCAG 2.2 claim. For purpose, API and usage, see the [Split button](?path=/docs/components-split-button--splitbutton) page.
 
-**How to read the evidence.** Interaction tests use the component object and real user-event input. Axe runs on each story. The focused split-button and menu run passed in Chromium, in both themes; the coordinated full run will cover Chromium, Firefox and WebKit. Rows marked **Manual** are not yet completed; **Gap** identifies missing evidence.
+**How to read the evidence.** Interaction tests use the component object and real user-event input. Axe runs on each story. The full Storybook suite passed in Chromium, Firefox and WebKit, in both themes. Rows marked **Manual** are not yet completed; **Gap** identifies missing evidence.
 
 **On this page:** Summary · Keyboard · Screen readers · Focus · Motion, display modes and text · WCAG 2.2 mapping · Contrast record · Your responsibilities · Testing record · Known gaps
 
@@ -155,8 +155,8 @@ The chevron uses the menu button's `currentColor`, so its contrast matches the l
   </thead>
   <tbody>
     <tr><td>Focused interaction tests and axe</td><td>Chromium; light and dark; Split button and Menu stories, including selection and RTL</td><td>Passing, 156 tests, 2026-12-22</td></tr>
-    <tr><td>Full interaction suite</td><td>Chromium, Firefox and WebKit; light and dark</td><td><strong>Pending coordination</strong></td></tr>
-    <tr><td>Visual review</td><td>Plain HTML and Web Component, both themes, RTL, forced colours</td><td><strong>Gap</strong>: not run manually</td></tr>
+    <tr><td>Full interaction suite</td><td>Chromium, Firefox and WebKit; light and dark</td><td>Passing, 1,716 tests per browser, 2026-12-22</td></tr>
+    <tr><td>Visual review</td><td>Plain HTML and Web Component, light and dark; RTL and forced colours</td><td>Light/dark screenshots reviewed; manual RTL, forced-colours and focus-ring review remains pending</td></tr>
     <tr><td>Screen readers</td><td>VoiceOver, NVDA and JAWS; names, popup state, opening, selection and focus restoration</td><td><strong>Gap</strong>: not run</td></tr>
     <tr><td>Speech input</td><td>Activate primary and menu buttons by their names</td><td><strong>Gap</strong>: not run</td></tr>
   </tbody>

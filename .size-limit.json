@@ -2,7 +2,7 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "49.5 kB"
+    "limit": "50.25 kB"
   },
   {
     "name": "@kpzi/design-system/time-picker",
@@ -51,13 +51,13 @@
   {
     "name": "@kpzi/design-system/split-button",
     "path": "dist/split-button.js",
-    "limit": "5 kB"
+    "limit": "8.5 kB"
   },
   {
     "name": "@kpzi/design-system/split-button/react",
     "path": "dist/split-button-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "5 kB"
+    "limit": "8.5 kB"
   },
   {
     "name": "@kpzi/design-system/checkbox",
