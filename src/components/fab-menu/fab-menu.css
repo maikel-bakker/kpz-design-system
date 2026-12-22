@@ -1,0 +1,168 @@
+/*
+ * KPZI FAB menu: standalone visual styles for a native menu and buttons.
+ *
+ * A plain-HTML version supplies its own popover, button semantics and interaction behaviour. The
+ * Web Components render these same classes in their shadow roots.
+ *
+ * Classes:
+ *   .kpzi-fab-menu                 menu surface and vertical action stack
+ *   .kpzi-fab-menu__item           a native menuitem button
+ *   .kpzi-fab-menu__label          the visible action label
+ *   .kpzi-fab-menu__icon           the decorative action icon
+ *
+ * Only component and semantic tokens are used. Logical layout keeps the action icons aligned with
+ * the FAB at inline-end in both directions. The popup position is supplied by the shared anchor
+ * helper or by the plain-HTML consumer.
+ */
+
+.kpzi-fab-menu {
+  box-sizing: border-box;
+  display: flex;
+  min-inline-size: var(--kpzi-fab-menu-min-inline-size);
+  max-inline-size: min(
+    var(--kpzi-fab-menu-max-inline-size),
+    calc(100vw - var(--kpzi-fab-menu-viewport-margin) * 2)
+  );
+  max-block-size: calc(100vh - var(--kpzi-fab-menu-viewport-margin) * 2);
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--kpzi-fab-menu-gap);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--kpzi-fab-menu-item-label-text);
+  font: var(--kpzi-type-body);
+  text-align: end;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.kpzi-fab-menu[popover] {
+  opacity: 0;
+  translate: 0 var(--kpzi-fab-menu-enter-offset);
+  transition:
+    opacity var(--kpzi-fab-menu-exit-duration) var(--kpzi-fab-menu-exit-easing),
+    translate var(--kpzi-fab-menu-exit-duration) var(--kpzi-fab-menu-exit-easing),
+    display var(--kpzi-fab-menu-exit-duration) allow-discrete,
+    overlay var(--kpzi-fab-menu-exit-duration) allow-discrete;
+}
+
+.kpzi-fab-menu[popover]:popover-open {
+  opacity: 1;
+  translate: 0 0;
+  transition-duration: var(--kpzi-fab-menu-enter-duration);
+  transition-timing-function: var(--kpzi-fab-menu-enter-easing);
+}
+
+@starting-style {
+  .kpzi-fab-menu[popover]:popover-open {
+    opacity: 0;
+    translate: 0 var(--kpzi-fab-menu-enter-offset);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kpzi-fab-menu[popover],
+  .kpzi-fab-menu[popover]:popover-open {
+    transition-duration: 0ms;
+    transition-delay: 0ms;
+  }
+}
+
+.kpzi-fab-menu__item {
+  display: flex;
+  box-sizing: border-box;
+  min-inline-size: 100%;
+  min-block-size: var(--kpzi-fab-menu-item-min-height);
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--kpzi-fab-menu-item-gap);
+  padding-block: 0;
+  padding-inline: var(--kpzi-fab-menu-item-padding-inline);
+  border: 0;
+  border-radius: var(--kpzi-fab-menu-item-radius);
+  background: transparent;
+  color: var(--kpzi-fab-menu-item-label-text);
+  font: var(--kpzi-type-label);
+  text-align: end;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kpzi-fab-menu__item:hover:not([aria-disabled='true']) .kpzi-fab-menu__label {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-fab-menu-item-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    var(--kpzi-fab-menu-item-label-background)
+  );
+}
+
+.kpzi-fab-menu__item:active:not([aria-disabled='true']) .kpzi-fab-menu__label {
+  background-color: color-mix(
+    in sRGB,
+    var(--kpzi-fab-menu-item-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
+    var(--kpzi-fab-menu-item-label-background)
+  );
+}
+
+.kpzi-fab-menu__item:focus-visible {
+  outline: var(--kpzi-fab-menu-focus-ring-width) solid var(--kpzi-fab-menu-focus-ring-color);
+  outline-offset: var(--kpzi-fab-menu-focus-ring-offset);
+}
+
+.kpzi-fab-menu__item[aria-disabled='true'] {
+  color: var(--kpzi-fab-menu-item-disabled);
+  cursor: default;
+}
+
+.kpzi-fab-menu__label {
+  box-sizing: border-box;
+  display: flex;
+  min-block-size: var(--kpzi-fab-menu-item-min-height);
+  flex: 0 1 auto;
+  align-items: center;
+  padding-block: var(--kpzi-space-2);
+  padding-inline: var(--kpzi-fab-menu-item-label-padding-inline);
+  border-radius: var(--kpzi-fab-menu-item-label-radius);
+  background-color: var(--kpzi-fab-menu-item-label-background);
+  box-shadow: var(--kpzi-fab-menu-item-elevation);
+  overflow-wrap: anywhere;
+}
+
+.kpzi-fab-menu__icon {
+  display: inline-flex;
+  box-sizing: border-box;
+  flex: none;
+  inline-size: var(--kpzi-fab-menu-item-icon-size);
+  block-size: var(--kpzi-fab-menu-item-icon-size);
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--kpzi-radius-pill);
+  background-color: var(--kpzi-fab-menu-item-icon-background);
+  box-shadow: var(--kpzi-fab-menu-item-elevation);
+  color: var(--kpzi-fab-menu-item-icon-text);
+}
+
+.kpzi-fab-menu__icon kpzi-icon,
+.kpzi-fab-menu__icon svg {
+  inline-size: var(--kpzi-icon-size-md);
+  block-size: var(--kpzi-icon-size-md);
+  pointer-events: none;
+}
+
+.kpzi-fab-menu__item[aria-disabled='true'] .kpzi-fab-menu__icon {
+  color: var(--kpzi-fab-menu-item-disabled);
+}
+
+@media (forced-colors: active) {
+  .kpzi-fab-menu__label,
+  .kpzi-fab-menu__icon {
+    border: var(--kpzi-fab-menu-forced-colors-border) solid ButtonText;
+    box-shadow: none;
+  }
+
+  .kpzi-fab-menu__item[aria-disabled='true'] {
+    color: GrayText;
+  }
+}

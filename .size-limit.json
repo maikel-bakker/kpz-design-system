@@ -378,5 +378,16 @@
     "path": "dist/fab-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/fab-menu",
+    "path": "dist/fab-menu.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/fab-menu/react",
+    "path": "dist/fab-menu-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
   }
 ]

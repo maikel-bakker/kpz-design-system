@@ -1,0 +1,173 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as FabMenuStories from './KpziFabMenu.stories';
+
+<Meta title="Components/Fab menu/Accessibility" />
+
+# FAB menu accessibility
+
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-22, component contract and automated interaction
+coverage. Manual assistive-technology and forced-colors review has not yet been performed.
+
+The FAB menu exposes a named menu button and a menu of focus-managed menuitems. Keyboard users can
+open it, move between actions, select one or return to the FAB with Escape. See the [FAB menu
+documentation](?path=/docs/components-fab-menu--fabmenu) for its API and usage.
+
+**How to read the evidence.** Storybook interaction tests and axe checks run in Chromium, Firefox
+and WebKit in the light and dark themes. RTL and reduced-motion behavior have dedicated interaction
+stories. Rows marked **Manual** are still review tasks; **Gap** means that the evidence is missing.
+
+## Summary
+
+- **Role:** native button trigger with `aria-haspopup="menu"`; popup container with `role="menu"`;
+  each action is a native button with `role="menuitem"`.
+- **Name:** the FAB's `label` remains its accessible name while the decorative icon changes. The
+  menu uses its `label` or the trigger name. Items use their visible label text.
+- **States:** `aria-expanded` tracks the popup; disabled items use `aria-disabled="true"` and stay
+  reachable by menu arrow keys.
+- **Announcements:** no live region is needed. Screen readers announce the menu and the focused
+  item as focus moves.
+
+## Keyboard
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Key</th><th>Result</th><th>Evidence</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Click, <kbd>Enter</kbd>, <kbd>Space</kbd></td><td>Open the menu and focus the first action.</td><td><a href="./?path=/story/components-fab-menu-interaction-tests--pointer-open-light" target="_top">Pointer</a>, <a href="./?path=/story/components-fab-menu-interaction-tests--trigger-keyboard-light" target="_top">Keyboard</a></td></tr>
+    <tr><td><kbd>ArrowDown</kbd>, <kbd>ArrowUp</kbd></td><td>Move to the next or previous action, wrapping. The list is vertical, so behavior is the same in RTL.</td><td><a href="./?path=/story/components-fab-menu-interaction-tests--arrow-keys-light" target="_top">Arrow keys</a>, <a href="./?path=/story/components-fab-menu-interaction-tests--arrow-keys-rtl-light" target="_top">RTL</a></td></tr>
+    <tr><td><kbd>Home</kbd>, <kbd>End</kbd></td><td>Focus the first and last actions.</td><td><a href="./?path=/story/components-fab-menu-interaction-tests--arrow-keys-light" target="_top">Arrow keys</a></td></tr>
+    <tr><td><kbd>Enter</kbd>, <kbd>Space</kbd> on an enabled item</td><td>Emit `select`, close the menu and return focus to the FAB.</td><td><a href="./?path=/story/components-fab-menu-interaction-tests--selection-light" target="_top">Selection</a></td></tr>
+    <tr><td><kbd>Escape</kbd></td><td>Close the menu and return focus to the FAB.</td><td><a href="./?path=/story/components-fab-menu-interaction-tests--trigger-keyboard-light" target="_top">Keyboard</a></td></tr>
+    <tr><td><kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Close the menu, return focus to the FAB, then let browser tab order continue.</td><td><strong>Manual</strong>: user-event does not walk through shadow roots with Tab.</td></tr>
+    <tr><td>RTL</td><td>Actions stay vertically ordered; the icon and popup align to inline-end.</td><td><a href="./?path=/story/components-fab-menu-interaction-tests--placement-rtl-light" target="_top">RTL placement</a></td></tr>
+  </tbody>
+</table>
+</div>
+
+## Screen readers
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Situation</th><th>Exposed as</th><th>Evidence</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>FAB, closed or open</td><td>Button named by `label`, `aria-haspopup="menu"` and current `aria-expanded` value.</td><td><a href="./?path=/story/components-fab-menu-interaction-tests--renders-light" target="_top">Renders</a>; actual spoken announcement: <strong>Manual</strong></td></tr>
+    <tr><td>Menu opens</td><td>Named menu; focus moves to its first item.</td><td><a href="./?path=/story/components-fab-menu-interaction-tests--pointer-open-light" target="_top">Pointer</a> and <a href="./?path=/story/components-fab-menu-interaction-tests--trigger-keyboard-light" target="_top">Keyboard</a></td></tr>
+    <tr><td>Action item</td><td>Button with `menuitem` role and visible label as its name; icon is decorative.</td><td><a href="./?path=/story/components-fab-menu-interaction-tests--renders-light" target="_top">Renders</a>; axe on all stories</td></tr>
+    <tr><td>Disabled action</td><td>Menuitem with `aria-disabled="true"`; reachable but not activated.</td><td><a href="./?path=/story/components-fab-menu-interaction-tests--disabled-light" target="_top">Disabled</a></td></tr>
+    <tr><td>Action selected</td><td>One `select` event is emitted; result announcements are the consumer's responsibility.</td><td><a href="./?path=/story/components-fab-menu-interaction-tests--selection-light" target="_top">Selection</a>; spoken result: <strong>Manual</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+## Focus
+
+The FAB host delegates focus to its inner native button. Opening by pointer or keyboard focuses the
+first menuitem; arrow keys move the focus; Escape or action selection returns it to the trigger.
+Items are not in the Tab order. A click outside closes the menu without moving focus away from the
+clicked target. The `:focus-visible` ring is drawn on each native item button.
+
+## Motion, display modes and text
+
+- **Reduced motion.** Entry and exit use motion tokens; the component stylesheet explicitly sets
+  their duration to zero under `prefers-reduced-motion: reduce`. The `ReducedMotion` interaction
+  story verifies that rule exists and that opening still moves focus correctly. System-preference
+  emulation is not available in the Storybook browser context, so computed behavior under an actual
+  reduced-motion preference remains **Manual**.
+- **Forced colors.** Each action label and icon has a system-color border; hover elevation is
+  removed. The Forced colors story exists; a Windows High Contrast pass remains **Manual**.
+- **Text resize and spacing.** Item rows have a 44px minimum target and long labels can wrap. A
+  200% zoom and text-spacing pass remains **Manual**.
+- **Right-to-left.** Logical alignment puts each item icon and the menu at inline-end. RTL placement
+  is interaction-tested in both themes.
+
+## WCAG 2.2 mapping
+
+**Owner** means who makes the criterion hold: **Component** guarantees it, **Shared** provides the
+means but requires correct use, and **Consumer** depends on the page.
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead>
+    <tr><th>Criterion</th><th>Level</th><th>Owner</th><th>How it is met</th><th>Evidence</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1.3.1 Info and relationships</td><td>A</td><td>Component</td><td>Menu and menuitem roles express the relationship.</td><td><a href="./?path=/story/components-fab-menu-interaction-tests--renders-light" target="_top">Renders</a>; axe roles and required children</td></tr>
+    <tr><td>1.3.2 Meaningful sequence</td><td>A</td><td>Component</td><td>Items follow source order for reading and arrow navigation.</td><td><a href="./?path=/story/components-fab-menu-interaction-tests--arrow-keys-light" target="_top">Arrow keys</a></td></tr>
+    <tr><td>1.4.3 Contrast (minimum)</td><td>AA</td><td>Component</td><td>Label and icon text contrast exceeds 4.5:1 in both themes.</td><td>Contrast record</td></tr>
+    <tr><td>1.4.4 Resize text</td><td>AA</td><td>Component</td><td>Labels wrap and rows use a minimum, not fixed, height.</td><td><strong>Manual</strong>: 200% text resize</td></tr>
+    <tr><td>1.4.10 Reflow</td><td>AA</td><td>Component</td><td>The menu is capped by the viewport and uses the shared anchor helper to flip and clamp placement.</td><td><a href="./?path=/story/components-fab-menu-interaction-tests--placement-light" target="_top">Placement</a>; 320 CSS px viewport pass: <strong>Manual</strong></td></tr>
+    <tr><td>1.4.11 Non-text contrast</td><td>AA</td><td>Component</td><td>The focus ring contrasts with label and icon surfaces; forced colors use system borders.</td><td>Contrast record; forced colors: <strong>Manual</strong></td></tr>
+    <tr><td>1.4.12 Text spacing</td><td>AA</td><td>Component</td><td>Labels can wrap without a fixed-height text container.</td><td><strong>Manual</strong>: WCAG text-spacing override</td></tr>
+    <tr><td>2.1.1 Keyboard</td><td>A</td><td>Component</td><td>Open, navigation, selection and close work from the keyboard.</td><td>Keyboard and arrow-key stories above</td></tr>
+    <tr><td>2.1.2 No keyboard trap</td><td>A</td><td>Component</td><td>Escape closes and returns focus; Tab closes and advances normally.</td><td>Escape: <a href="./?path=/story/components-fab-menu-interaction-tests--trigger-keyboard-light" target="_top">Keyboard</a>; Tab: <strong>Manual</strong></td></tr>
+    <tr><td>2.4.3 Focus order</td><td>A</td><td>Component</td><td>Opening moves focus to the first item; closing by Escape or action returns it to the FAB.</td><td><a href="./?path=/story/components-fab-menu-interaction-tests--selection-light" target="_top">Selection</a> and <a href="./?path=/story/components-fab-menu-interaction-tests--trigger-keyboard-light" target="_top">Keyboard</a></td></tr>
+    <tr><td>2.4.7 Focus visible</td><td>AA</td><td>Component</td><td>Keyboard focus on menuitems shows the focus ring.</td><td><a href="./?path=/story/components-fab-menu-interaction-tests--arrow-keys-light" target="_top">Arrow keys</a></td></tr>
+    <tr><td>2.4.11 Focus not obscured (minimum)</td><td>AA</td><td>Shared</td><td>The popup is in the top layer and flips or clamps to the viewport; page overlays remain the consumer's responsibility.</td><td><a href="./?path=/story/components-fab-menu-interaction-tests--placement-light" target="_top">Placement</a>; sticky headers: <strong>Manual</strong></td></tr>
+    <tr><td>2.5.3 Label in name</td><td>A</td><td>Component</td><td>The FAB name stays stable; each item's name is its visible label.</td><td><a href="./?path=/story/components-fab-menu-interaction-tests--renders-light" target="_top">Renders</a>; axe accessible names</td></tr>
+    <tr><td>2.5.8 Target size (minimum)</td><td>AA</td><td>Component</td><td>Each item button has a 44px minimum block size.</td><td>CSS token; rendered-size assertion in the interaction story</td></tr>
+    <tr><td>4.1.2 Name, role, value</td><td>A</td><td>Component</td><td>Trigger name, menu/item roles and expanded state are exposed; disabled state is programmatic.</td><td><a href="./?path=/story/components-fab-menu-interaction-tests--renders-light" target="_top">Renders</a>, <a href="./?path=/story/components-fab-menu-interaction-tests--disabled-light" target="_top">Disabled</a>; axe</td></tr>
+  </tbody>
+</table>
+</div>
+
+## Contrast record
+
+The label uses `surface-overlay` and `text`. The circular icon uses `action-subtle` and
+`on-action-subtle`. Focus rings use the shared `focus` token. Hover and pressed state layers use
+`text` at 8% and 12%, respectively, over the label surface. Disabled text is exempt as inactive
+content.
+
+**Light theme**
+
+| Pair | Ratio | Requirement |
+| --- | ---: | --- |
+| Label text on surface overlay | 13.94:1 | 4.5:1 |
+| Icon text on action subtle | 13.24:1 | 4.5:1 |
+| Label text on hover / pressed layer | 11.94:1 / 11.02:1 | 4.5:1 |
+| Focus ring on label / icon surface | 5.26:1 / 4.98:1 | 3:1 |
+| Disabled text | 2.59:1 | Exempt |
+
+**Dark theme**
+
+| Pair | Ratio | Requirement |
+| --- | ---: | --- |
+| Label text on surface overlay | 11.08:1 | 4.5:1 |
+| Icon text on action subtle | 7.19:1 | 4.5:1 |
+| Label text on hover / pressed layer | 8.95:1 / 7.99:1 | 4.5:1 |
+| Focus ring on label / icon surface | 8.42:1 / 5.45:1 | 3:1 |
+| Disabled text | 3.15:1 | Exempt |
+
+## Your responsibilities
+
+- Give the trigger and menu meaningful names; keep the FAB label action-oriented and stable.
+- Provide two to six related actions, a registered icon and a non-empty label for each item.
+- Use the plain HTML/CSS classes only when you also provide menu semantics, focus management,
+  keyboard behavior, and selection handling.
+- Reserve space so the app-placed FAB and the menu do not obscure important or focused content.
+- Announce an action's result when it is not otherwise visible.
+
+## Testing record
+
+| Check | Scope | Status |
+| --- | --- | --- |
+| Interaction tests | Click, Enter, Space, arrow keys, Home/End, Escape, selection, disabled, trigger replacement, RTL and reduced-motion CSS; both themes | Focused Chromium run passed: 6 files, 132 tests |
+| Axe | All component stories, light and dark | Automated in CI; no exceptions |
+| Visual themes and RTL | Storybook specimens | Stories provided; manual visual review pending |
+| Screen readers | VoiceOver, NVDA and JAWS; names, roles, state and selection | **Gap:** not run |
+| Forced colors | Windows High Contrast | **Gap:** not run |
+| Speech input | Trigger and action labels | **Gap:** not run |
+| Zoom and text spacing | 200% zoom and text-spacing override | **Gap:** not run |
+
+## Known gaps
+
+- No manual screen-reader, speech-input, forced-colors, zoom or text-spacing test has been performed.
+- The Storybook browser context cannot emulate the system reduced-motion preference; confirm the
+  computed transition duration manually with `prefers-reduced-motion: reduce` enabled.
+- Plain HTML/CSS users must implement the menu interaction contract themselves.
+- The application owns the FAB's page placement and avoidance of other fixed overlays.
+
+<Canvas of={FabMenuStories.Playground} />

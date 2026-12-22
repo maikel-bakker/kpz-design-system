@@ -95,6 +95,8 @@ export default defineConfig({
         'top-app-bar-react': 'src/components/top-app-bar/react.tsx',
         fab: 'src/components/fab/index.ts',
         'fab-react': 'src/components/fab/react.tsx',
+        'fab-menu': 'src/components/fab-menu/index.ts',
+        'fab-menu-react': 'src/components/fab-menu/react.tsx',
         ...iconEntries,
       },
     },

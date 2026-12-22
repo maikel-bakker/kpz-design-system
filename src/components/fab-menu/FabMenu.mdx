@@ -1,0 +1,207 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as FabMenuStories from './KpziFabMenu.stories';
+
+<Meta of={FabMenuStories} />
+
+# FAB menu
+
+**Status:** Ready for review. A FAB menu expands one floating action into a short list of two to six
+related primary actions. KPZI provides standalone `.kpzi-fab-menu` HTML/CSS classes, the
+`<kpzi-fab-menu>` and `<kpzi-fab-menu-item>` Web Components, and thin React adapters.
+
+<Canvas of={FabMenuStories.Playground} />
+<Controls of={FabMenuStories.Playground} />
+
+## When to use
+
+Use one when a screen has two to six related, high-priority creation actions, such as New message,
+New group and New channel. Keep the FAB's position under application control; the menu anchors to
+that trigger and opens above it, aligned to inline-end.
+
+## When not to use
+
+Use a FAB alone for one action. For more than six actions, navigation or actions that are not
+primary, use a menu, sheet or another appropriate pattern instead.
+
+### Anti-patterns
+
+- Do not use a FAB menu for navigation.
+- Do not put unrelated actions together.
+- Do not change the FAB's accessible name when the menu opens; its close icon is decorative.
+- Do not place a FAB where it obscures focused or scrollable content.
+
+## Anatomy
+
+| Part | Element | Required | Notes |
+| --- | --- | --- | --- |
+| Trigger | `<kpzi-fab slot="trigger">` | Yes | Retains its `label`; `icon` changes to the decorative close icon while open. |
+| Menu | `<div role="menu">` | Yes | Anchored above the trigger; its name comes from `label` or the trigger. |
+| Action | `<kpzi-fab-menu-item>` | Two to six | A menuitem button with a decorative icon and visible label. |
+
+## Variants and states
+
+There are no visual variants. The menu has closed, open, focused-item and disabled-item states. Open
+and disabled states work in both themes; the menu can flip to the opposite side when the viewport
+does not have room above the trigger.
+
+## Behaviour and keyboard
+
+- Click, Enter or Space on the FAB opens the menu and focuses the first item.
+- ArrowDown and ArrowUp move focus through the vertical list and wrap at either end. Home and End
+  focus the first and last item.
+- Escape closes the menu and returns focus to the FAB. Tab closes it and lets normal browser tab
+  order continue from the trigger.
+- Activating an enabled action emits one cancelable `select` event, closes the menu and returns
+  focus to the FAB. Cancel the event to keep the menu open.
+- Disabled items remain reachable with arrow keys but do not emit `select`.
+- Clicking the open FAB, clicking outside, or setting `open` to false closes the menu. Outside
+  clicks leave focus where the browser places it.
+- The FAB's accessible name does not change while its decorative icon switches between the
+  configured icon and `close`.
+
+## Content
+
+Give the FAB a short action-oriented `label`, such as `Create`. Each item needs a concise visible
+label and a registered icon. The `value` attribute can provide a stable value different from the
+visible label. Keep action labels specific and parallel; longer labels wrap within the menu's
+maximum width.
+
+## Responsive and direction
+
+The menu is capped at 280px and the viewport edges, scrolls when it is taller than the available
+space, and uses logical alignment. In right-to-left layouts the inline-end alignment follows the
+direction automatically.
+
+## Accessibility
+
+The trigger is a named menu button with `aria-haspopup="menu"` and a live `aria-expanded` state.
+The popup is named as a menu and contains focus-managed menuitems. Reduced-motion preferences make
+the token-based opening and closing transitions instant. The full evidence record is on the
+**[FAB menu accessibility](?path=/docs/components-fab-menu-accessibility--docs)** page.
+
+## HTML/CSS usage
+
+The HTML/CSS layer styles native buttons and menu markup only; it does not provide popup, keyboard,
+focus or selection behaviour. Plain HTML consumers own those behaviours.
+
+<Canvas of={FabMenuStories.HtmlCss} />
+
+```html
+<div class="kpzi-fab-menu" role="menu" aria-label="Create">
+  <button class="kpzi-fab-menu__item" type="button" role="menuitem">
+    <span class="kpzi-fab-menu__label">New message</span>
+    <span class="kpzi-fab-menu__icon" aria-hidden="true">
+      <kpzi-icon name="edit"></kpzi-icon>
+    </span>
+  </button>
+</div>
+```
+
+For a complete custom menu button, provide `aria-haspopup="menu"`, keep
+`aria-expanded` synchronized, and implement roving focus and the keyboard contract above.
+
+## Web Component usage
+
+```js
+import '@kpzi/design-system/fab-menu';
+import '@kpzi/design-system/icons/add';
+import '@kpzi/design-system/icons/edit';
+import '@kpzi/design-system/icons/person';
+```
+
+```html
+<kpzi-fab-menu>
+  <kpzi-fab slot="trigger" label="Create" icon="add"></kpzi-fab>
+  <kpzi-fab-menu-item icon="edit">New message</kpzi-fab-menu-item>
+  <kpzi-fab-menu-item icon="person">New group</kpzi-fab-menu-item>
+  <kpzi-fab-menu-item icon="add" value="channel">New channel</kpzi-fab-menu-item>
+</kpzi-fab-menu>
+```
+
+Listen for `select` on `<kpzi-fab-menu>`; it bubbles, is composed and cancelable, and its detail is
+`{ item, value }`. `toggle` is a bubbling `ToggleEvent`. `open` can be controlled from code.
+
+## React usage
+
+```jsx
+import { KpziFabMenu, KpziFabMenuItem } from '@kpzi/design-system/fab-menu/react';
+import { KpziFab } from '@kpzi/design-system/fab/react';
+
+<KpziFabMenu>
+  <KpziFab slot="trigger" label="Create" icon="add" />
+  <KpziFabMenuItem icon="edit">New message</KpziFabMenuItem>
+  <KpziFabMenuItem icon="person">New group</KpziFabMenuItem>
+</KpziFabMenu>;
+```
+
+The React adapters add no behavior. Use a ref and `addEventListener` for the Web Component's custom
+`select` and `toggle` events.
+
+## API
+
+### `<kpzi-fab-menu>`
+
+| Attribute / prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | string | `''` | Optional accessible name for the menu. Defaults to the FAB's name. |
+| `open` | boolean | `false` | Reflecting open state; can be controlled from code. Opening from code does not move focus. |
+
+| Slot / part / event | Description |
+| --- | --- |
+| `slot="trigger"` | Required `<kpzi-fab>` trigger. |
+| Default slot | `<kpzi-fab-menu-item>` actions, in reading and keyboard order. |
+| `part="trigger"` | Wrapper around the slotted FAB. |
+| `part="menu"` | Popup container with `role="menu"`. |
+| `select` | Cancelable action selection; `detail` has `item` and `value`. |
+| `toggle` | Bubbles when the popup opens or closes. |
+
+Methods: `show('first' | 'last' | null)`, `hide(restoreFocus = false)`, and `toggle()`.
+
+### `<kpzi-fab-menu-item>`
+
+| Attribute / prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `icon` | string | `''` | Registered icon name; rendered decoratively. |
+| `value` | string | `''` | `select` event value; defaults to the label text. |
+| `disabled` | boolean | `false` | Prevents activation but remains reachable in menu navigation. |
+
+| Slot / part | Description |
+| --- | --- |
+| Default slot | Required visible and accessible action label. |
+| `part="item"` | Inner native button with `role="menuitem"`. |
+| `part="icon"` | Decorative icon wrapper. |
+| `part="label"` | Visible action label. |
+
+## Styling hooks
+
+The classes are `.kpzi-fab-menu`, `.kpzi-fab-menu__item`, `.kpzi-fab-menu__label` and
+`.kpzi-fab-menu__icon`. Override the `--kpzi-fab-menu-*` component tokens in an application layer;
+they alias semantic roles, spacing, shape, elevation, focus and motion tokens.
+
+## Light, dark, RTL, reduced motion and forced colors
+
+<Canvas of={FabMenuStories.Themes} />
+<Canvas of={FabMenuStories.RightToLeft} />
+<Canvas of={FabMenuStories.ReducedMotion} />
+<Canvas of={FabMenuStories.ForcedColors} />
+
+## Known limitations
+
+- The plain HTML/CSS layer supplies visuals, not accessible menu behavior.
+- Screen-reader, speech-input and Windows forced-colors manual checks remain outstanding.
+- Application placement must leave enough page space for the FAB and menu.
+
+## Related
+
+- [Floating action button](?path=/docs/components-fab--fab)
+- [Menu](?path=/docs/components-menu--menu)
+- [Popover](?path=/docs/components-popover--popover)
+
+## Open decisions
+
+- None. The component contract is specified in [#229](https://github.com/maikel-bakker/kpz-design-system/issues/229).
+
+## Resolved decisions
+
+- The trigger label stays stable while the decorative FAB icon changes to the close icon when open,
+  as specified in [#229](https://github.com/maikel-bakker/kpz-design-system/issues/229).

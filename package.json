@@ -278,6 +278,14 @@
       "types": "./dist/types/components/fab/react.d.ts",
       "default": "./dist/fab-react.js"
     },
+    "./fab-menu": {
+      "types": "./dist/types/components/fab-menu/index.d.ts",
+      "default": "./dist/fab-menu.js"
+    },
+    "./fab-menu/react": {
+      "types": "./dist/types/components/fab-menu/react.d.ts",
+      "default": "./dist/fab-menu-react.js"
+    },
     "./list": {
       "types": "./dist/types/components/list/index.d.ts",
       "default": "./dist/list.js"
@@ -375,7 +383,9 @@
     "./dist/list-item.js",
     "./dist/list-item-react.js",
     "./dist/fab.js",
-    "./dist/fab-react.js"
+    "./dist/fab-react.js",
+    "./dist/fab-menu.js",
+    "./dist/fab-menu-react.js"
   ],
   "engines": {
     "node": ">=20"
