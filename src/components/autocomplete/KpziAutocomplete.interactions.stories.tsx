@@ -252,8 +252,12 @@ const strictFormRender: Story['render'] = ({ onChange, onInput }) => (
           };
         }}
       />
-      <button type="button">Next</button>
-      <button type="reset">Reset</button>
+      <button type="button" className="kpzi-button kpzi-button--primary">
+        Next
+      </button>
+      <button type="reset" className="kpzi-button kpzi-button--secondary">
+        Reset
+      </button>
     </div>
   </form>
 );
@@ -335,10 +339,16 @@ function ReactStrictForm() {
           required
           options={OPTIONS}
         />
-        <button type="button" onClick={() => setRevision((value) => value + 1)}>
+        <button
+          type="button"
+          className="kpzi-button kpzi-button--primary"
+          onClick={() => setRevision((value) => value + 1)}
+        >
           Re-render
         </button>
-        <button type="reset">Reset</button>
+        <button type="reset" className="kpzi-button kpzi-button--secondary">
+          Reset
+        </button>
       </div>
     </form>
   );
@@ -398,7 +408,9 @@ const freeText: Story = {
             };
           }}
         />
-        <button type="button">Next</button>
+        <button type="button" className="kpzi-button kpzi-button--primary">
+          Next
+        </button>
       </div>
     </form>
   ),
@@ -482,7 +494,9 @@ const forms: Story = {
   render: () => (
     <form>
       <kpzi-autocomplete label="Country" name="country" value="canada" options={OPTIONS} required />
-      <button type="reset">Reset</button>
+      <button type="reset" className="kpzi-button kpzi-button--secondary">
+        Reset
+      </button>
     </form>
   ),
   play: async ({ canvasElement, userEvent, step }) => {
