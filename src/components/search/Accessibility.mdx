@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Search accessibility
 
-**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-21; keyboard, name/role/state, announcements, themes, RTL and forced-colours implementation review.
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-21; keyboard, name/role/state, announcements, full-screen modal focus, themes, RTL and forced-colours implementation review.
 
 Search exposes a named `search` landmark and keeps focus in a native input while suggestions are navigated through `aria-activedescendant`. It uses manual selection so typing does not unexpectedly replace the query. The full interaction stories and axe checks run in light and dark themes.
 
@@ -14,6 +14,8 @@ Search exposes a named `search` landmark and keeps focus in a native input while
 - **Name:** `label` names both the landmark and the input (required: the component warns once without it). The listbox is named “&lt;label&gt; suggestions” (`suggestions-label`); the clear button “Clear search” (`clear-label`).
 - **States:** `aria-expanded`, `aria-controls`, `aria-activedescendant`, `aria-selected` on the active option, `aria-disabled` on unavailable suggestions, and the disabled input.
 - **Announcements:** one polite, atomic live region. Once results settle (300ms with no new results) it says the count (`count-text`, default “N suggestions”) or `no-results-text` (“No suggestions”); never the same message twice in a row, and it is cleared when the list closes.
+- **Full-screen view:** native modal `dialog` semantics through the shared modal surface; the page is inert and scroll-locked while open. The search label names it and the back button is named by `back-label`.
+- **Events:** `toggle` reports full-screen open/close only; docked mode does not emit it.
 
 ## Keyboard
 
@@ -24,6 +26,8 @@ Search exposes a named `search` landmark and keeps focus in a native input while
 | Enter | Commits the active suggestion (one `change`), or with none active fires `search` with the query. | [Keyboard](?path=/story/components-search-interaction-tests--keyboard-light) |
 | Escape | Closes the list without committing; on a closed list, clears the query. | [Escape](?path=/story/components-search-interaction-tests--escape-light) |
 | Tab | Closes the list without committing. | [Escape](?path=/story/components-search-interaction-tests--escape-light) |
+| Back button | Closes the full-screen view and returns focus to the bar. | [Full-screen](?path=/story/components-search-interaction-tests--full-screen-light) |
+| Escape in full-screen | Closes the empty view; list closing and query clearing follow the Search field order. | [Full-screen](?path=/story/components-search-interaction-tests--full-screen-light) |
 | Right-to-left | Suggestion navigation is vertical, so no key flips; the list lines up with the bar at its inline start. | [RTL](?path=/story/components-search-interaction-tests--rtl-light) |
 
 ## Screen readers
@@ -38,11 +42,11 @@ Search exposes a named `search` landmark and keeps focus in a native input while
 
 ## Focus
 
-The host delegates focus to the native input. Focus-visible styling is drawn around the whole bar, while the clear action has its own ring. Selecting a suggestion returns focus to the input; clearing also retains focus in the input.
+The host delegates focus to the native input. Focus-visible styling is drawn around the whole bar, while the clear and back actions have their own rings. Opening the full-screen view focuses the input; closing by back, Escape or selection returns focus to the bar input.
 
 ## Motion, display modes and text
 
-The component uses logical properties and remains usable in RTL. Forced colours replace the bar border with `CanvasText`, the active suggestion with `Highlight`/`HighlightText`, and disabled suggestions with `GrayText`. Text can wrap and grow the input; no content is conveyed by colour alone. The compact full-screen search view is out of scope.
+The component uses logical properties and remains usable in RTL; the directional back icon mirrors automatically. Forced colours replace the bar border with `CanvasText`, the active suggestion with `Highlight`/`HighlightText`, and disabled suggestions with `GrayText`. Text can wrap and grow the input; no content is conveyed by colour alone. The full-screen view is instant under reduced motion and fills the viewport without an extra heading requirement.
 
 ## WCAG 2.2 mapping
 
@@ -52,11 +56,12 @@ The component uses logical properties and remains usable in RTL. Forced colours 
 | 1.4.3 Contrast (minimum) | AA | Component | Text, placeholder and suggestions at 7:1 or more in both themes (see the record below). | Contrast record |
 | 1.4.11 Non-text contrast | AA | Component | Icons 8.13:1 / 9.56:1; focus ring 6.28:1 / 10.91:1. | Contrast record |
 | 2.1.1 Keyboard | A | Component | Arrow, Enter, Escape, Tab and clear behavior. | Keyboard, escape and click stories |
-| 2.4.3 Focus order | A | Shared | Focus stays in the input; consumers must place Search in a logical page order. | Interaction stories + Manual |
+| 2.4.3 Focus order | A | Component | Focus stays in the input, enters the modal view and returns to the bar; consumers must place Search in a logical page order. | Interaction stories + Manual |
 | 2.4.6 Headings and labels | AA | Component | `label` supplies the accessible name; placeholder is only a hint. | Axe + manual name check |
 | 3.2.2 On input | A | Component | Typing and arrowing never commit or navigate; only Enter or a click commits. | Keyboard story |
 | 4.1.2 Name, role, value | A | Component | States and active descendant are updated on the native input. | Axe + interaction stories |
 | 4.1.3 Status messages | AA | Component | The result count is announced in a polite live region without moving focus. | Async results story + unit tests |
+| 2.4.7 Focus visible | AA | Component | The bar, clear and back controls expose visible token-based focus rings. | Interaction stories + Manual |
 
 ## Contrast record
 
@@ -80,7 +85,9 @@ The bar's border is decorative: the bar is identified by its search icon and lab
 - Provide a meaningful `label`; do not rely on a placeholder.
 - Supply suggestion labels that are unique and understandable without colour or matching emphasis.
 - Fetch and debounce suggestions in the application; Search dispatches `input` immediately and opens the list when you set `suggestions`.
+- Treat `input` as immediate. Debounce network fetching in the application; the component intentionally has no debounce prop.
 - Set `count-text`, `no-results-text`, `clear-label` and `suggestions-label` in the page's language.
+- If you use `view="auto"`, test the compact breakpoint in the surrounding layout and handle browser-history gestures in the application.
 - The plain HTML/CSS layer requires the consumer to provide its own label and form action.
 
 ## Testing record
@@ -90,10 +97,10 @@ The bar's border is decorative: the bar is identified by its search icon and lab
 | Interaction stories | Chromium, Firefox, WebKit; light/dark | Automated in CI |
 | Axe | All Search stories, both themes | Automated in CI |
 | RTL | Search interaction stories | Automated in CI |
-| Forced colours | Bar and selected option tokens | Manual review required per browser |
+| Forced colours | Bar, selected option and full-screen surface tokens | Manual review required per browser |
 | Screen reader | NVDA/VoiceOver announcement timing | Manual pass required |
 
 ## Known gaps
 
-- Compact full-screen search is deferred ([#161](https://github.com/maikel-bakker/kpz-design-system/issues/161)).
+- The full-screen mode and immediate-input/debounce contract are settled in [#209](https://github.com/maikel-bakker/kpz-design-system/issues/209).
 - Voice input and recent-search persistence are not part of this component.

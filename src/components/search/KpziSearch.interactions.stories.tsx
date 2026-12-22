@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn } from 'storybook/test';
+import { page } from 'vitest/browser';
+import { expect, fn, waitFor } from 'storybook/test';
 import { inDirection, inTheme, tokenColor } from '../../testing';
 import './index';
 import type { KpziSearch } from './kpzi-search';
@@ -10,13 +11,14 @@ interface Args {
   onSearch: (query: string) => void;
   onChange: (value: string) => void;
   onInput: (value: string) => void;
+  onToggle: () => void;
 }
 
 const meta: Meta<Args> = {
   title: 'Components/Search/Interaction tests',
   tags: ['!autodocs'],
   parameters: { controls: { disable: true } },
-  args: { onSearch: fn(), onChange: fn(), onInput: fn() },
+  args: { onSearch: fn(), onChange: fn(), onInput: fn(), onToggle: fn() },
 };
 export default meta;
 type Story = StoryObj<Args>;
@@ -28,7 +30,7 @@ const RESULTS = [
 ];
 
 /** Listens with addEventListener: `search` and the `change` detail aren't React synthetic events. */
-const render: Story['render'] = ({ onSearch, onChange, onInput }) => (
+const render: Story['render'] = ({ onSearch, onChange, onInput, onToggle }) => (
   <div style={{ inlineSize: '360px', minBlockSize: '260px' }}>
     <kpzi-search
       label="Search components"
@@ -40,13 +42,16 @@ const render: Story['render'] = ({ onSearch, onChange, onInput }) => (
         const change = (event: Event) =>
           onChange((event as CustomEvent<{ value: string }>).detail.value);
         const input = () => onInput(host.value);
+        const toggle = () => onToggle();
         host.addEventListener('search', search);
         host.addEventListener('change', change);
         host.addEventListener('input', input);
+        host.addEventListener('toggle', toggle);
         return () => {
           host.removeEventListener('search', search);
           host.removeEventListener('change', change);
           host.removeEventListener('input', input);
+          host.removeEventListener('toggle', toggle);
         };
       }}
     />
@@ -222,3 +227,146 @@ const rtl: Story = {
 };
 export const RtlLight = inTheme('light', inDirection('rtl', rtl));
 export const RtlDark = inTheme('dark', inDirection('rtl', rtl));
+
+const fullScreen: Story = {
+  render: ({ onSearch, onChange, onInput, onToggle }) => (
+    <div style={{ minBlockSize: '240px' }}>
+      <kpzi-search
+        label="Search components"
+        placeholder="Button, card…"
+        view="full-screen"
+        ref={(host: KpziSearch | null) => {
+          if (!host) return;
+          const search = (event: Event) =>
+            onSearch((event as CustomEvent<{ query: string }>).detail.query);
+          const change = (event: Event) =>
+            onChange((event as CustomEvent<{ value: string }>).detail.value);
+          const input = () => onInput(host.value);
+          const toggle = () => onToggle();
+          host.addEventListener('search', search);
+          host.addEventListener('change', change);
+          host.addEventListener('input', input);
+          host.addEventListener('toggle', toggle);
+          return () => {
+            host.removeEventListener('search', search);
+            host.removeEventListener('change', change);
+            host.removeEventListener('input', input);
+            host.removeEventListener('toggle', toggle);
+          };
+        }}
+      >
+        <div slot="results" style={{ padding: '16px' }}>
+          App-owned results
+        </div>
+      </kpzi-search>
+      <main data-testid="behind-search">Page content</main>
+    </div>
+  ),
+  play: async ({ args, canvasElement, userEvent, step }) => {
+    const search = await KpziSearchObject.find(canvasElement, 'Search components', {
+      user: userEvent,
+    });
+    await step(
+      'Activating the bar opens the modal view and moves focus into its input',
+      async () => {
+        await search.click();
+        await expect(search.isViewOpen).toBe(true);
+        await expect(search.isFocused).toBe(true);
+        await expect(args.onToggle).toHaveBeenCalledTimes(1);
+        await expect(search.viewBounds.width).toBeGreaterThan(0);
+        await expect(search.viewBounds.height).toBeGreaterThan(0);
+      },
+    );
+    await step('Escape closes the list, then clears the query, then closes the view', async () => {
+      await search.type('b');
+      search.supply(RESULTS);
+      await expect(search.isExpanded).toBe(true);
+      await search.press('{Escape}');
+      await expect(search.isExpanded).toBe(false);
+      await expect(search.value).toBe('b');
+      await expect(search.isViewOpen).toBe(true);
+      await search.press('{Escape}');
+      await expect(search.value).toBe('');
+      await expect(search.isViewOpen).toBe(true);
+      await search.press('{Escape}');
+      await expect(search.isViewOpen).toBe(false);
+      await expect(search.isFocused).toBe(true);
+    });
+    await step('Choosing a suggestion closes the view and returns focus to the bar', async () => {
+      await search.click();
+      await search.type('b');
+      search.supply(RESULTS);
+      await search.choose(0);
+      await expect(search.value).toBe('button');
+      await expect(search.isViewOpen).toBe(false);
+      await expect(search.isFocused).toBe(true);
+    });
+    await step('Back closes the view and emits toggle', async () => {
+      await search.clickClear();
+      await search.click();
+      await search.clickBack();
+      await expect(search.isViewOpen).toBe(false);
+      await expect(search.isFocused).toBe(true);
+      await expect(args.onToggle).toHaveBeenCalled();
+    });
+  },
+};
+export const FullScreenLight = inTheme('light', fullScreen);
+export const FullScreenDark = inTheme('dark', fullScreen);
+
+const autoCompact: Story = {
+  render: ({ onToggle }) => (
+    <div style={{ minBlockSize: '240px' }}>
+      <kpzi-search
+        label="Search components"
+        view="auto"
+        ref={(host: KpziSearch | null) => {
+          if (!host) return;
+          const toggle = () => onToggle();
+          host.addEventListener('toggle', toggle);
+          return () => host.removeEventListener('toggle', toggle);
+        }}
+      />
+    </div>
+  ),
+  play: async ({ args, canvasElement, userEvent, step }) => {
+    const search = await KpziSearchObject.find(canvasElement, 'Search components', {
+      user: userEvent,
+    });
+    try {
+      await page.viewport(720, 844);
+      await step('Wide windows stay docked and do not emit full-screen toggle', async () => {
+        await search.click();
+        await expect(search.isViewOpen).toBe(false);
+        await expect(args.onToggle).not.toHaveBeenCalled();
+      });
+      await step('Compact windows open the full-screen view', async () => {
+        const media = window.matchMedia('(width < 600px)');
+        let changed = false;
+        const onChange = (): void => {
+          changed = true;
+        };
+        media.addEventListener('change', onChange);
+        try {
+          await page.viewport(390, 844);
+          await waitFor(() => expect(changed).toBe(true));
+        } finally {
+          media.removeEventListener('change', onChange);
+        }
+        await search.click();
+        await expect(search.isViewOpen).toBe(true);
+        await expect(args.onToggle).toHaveBeenCalledTimes(1);
+      });
+      await step('Crossing back to wide closes the view with exactly one toggle', async () => {
+        await page.viewport(720, 844);
+        await waitFor(() => expect(search.isViewOpen).toBe(false));
+        await waitFor(() => expect(args.onToggle).toHaveBeenCalledTimes(2));
+        await expect(search.isFocused).toBe(true);
+      });
+    } finally {
+      await page.viewport(1280, 720);
+    }
+  },
+};
+export const AutoCompactLight = inTheme('light', autoCompact);
+export const AutoCompactDark = inTheme('dark', autoCompact);

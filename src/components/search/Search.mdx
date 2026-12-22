@@ -5,7 +5,7 @@ import * as SearchStories from './KpziSearch.stories';
 
 # Search
 
-**Status:** Ready for review. Search is a prominent named search landmark for site or product search, with optional app-supplied suggestions. It does not fetch results or store recent searches.
+**Status:** Ready for review. Search is a prominent named search landmark for site or product search, with optional app-supplied suggestions and a compact-window full-screen mode. It does not fetch results or store recent searches.
 
 <Canvas of={SearchStories.Playground} />
 
@@ -19,6 +19,8 @@ The 56px bar holds a decorative search icon, a labelled native search input, a c
 
 The app owns fetching: on each `input` event it fetches (with its own debounce) and sets `suggestions` to `{ value, label, disabled? }` records. Results that arrive while the user is typing open the list; an empty result closes it. The behaviour comes from the shared combobox controller (`src/core/combobox.ts`, decision [#158](https://github.com/maikel-bakker/kpz-design-system/issues/158)): list autocomplete with manual selection.
 
+With `view="full-screen"`, or `view="auto"` below the compact 600px window breakpoint, activating the bar opens a modal full-screen view. The same input, suggestions and value move into a 72px header with a named back button. The view uses the shared modal surface ([#189](https://github.com/maikel-bakker/kpz-design-system/issues/189)): the page is inert and scroll-locked, focus enters the input, and closing returns focus to the bar. Slot app-owned result content into `results` below the suggestions. Browser-history handling for a back gesture remains the app's responsibility.
+
 | Key | Action |
 | --- | --- |
 | Typing | Fires `input`. Never commits a suggestion. |
@@ -26,6 +28,8 @@ The app owns fetching: on each `input` event it fetches (with its own debounce) 
 | <kbd>Enter</kbd> | Commits the active suggestion (`change`), or with none active fires `search` with the typed query. |
 | <kbd>Escape</kbd> | Closes the list without committing; on a closed list, clears the query. |
 | <kbd>Tab</kbd> | Closes the list without committing and moves on. |
+
+In the full-screen view, activating the bar, pressing Enter, or typing opens the view. The back button and Escape close it; Escape first closes an open suggestion list and then clears a non-empty query, matching Search's existing field behavior, before closing an empty view. Choosing a suggestion closes the view and returns focus to the bar.
 
 Clicking a suggestion commits it and keeps focus in the input. The clear button empties the query, keeps focus and fires `input`. Resetting the form restores the initial `value`.
 
@@ -90,9 +94,12 @@ import { KpziSearch } from '@kpzi/design-system/search/react';
 | `suggestions-label` | string | `"{label} suggestions"` | The listbox's name. |
 | `count-text` | string | `"{count} suggestions"` | Announced result count; `{count}` is replaced. |
 | `no-results-text` | string | `"No suggestions"` | Announced when a query has no suggestions. |
+| `view` | `"docked" \| "full-screen" \| "auto"` | `"docked"` | Full-screen mode, or full-screen below 600px when `auto`. |
+| `open` | boolean | `false` | Whether the full-screen view is open; ignored in docked mode and reflects. |
+| `back-label` | string | `"Close search"` | Accessible name of the full-screen back button. |
 | `suggestions` | `KpziSearchSuggestion[]` property | `[]` | `{ value, label, id?, disabled? }`. Set it when results arrive; an empty array closes the list. |
 
-Events are `input`, `search` (`detail.query`) and `change` (`detail.value`, `detail.label`). The `trailing` slot takes actions after the input. CSS parts are `input` and `suggestions`. Without `label` the component warns once in the console: a placeholder isn't a label.
+Events are `input`, `search` (`detail.query`), `change` (`detail.value`, `detail.label`) and `toggle` when the full-screen view opens or closes. `toggle` is not emitted in docked mode, including when `open` is set there. The `trailing` slot takes actions after the input; `results` supplies app-owned full-screen content. CSS parts are `input` and `suggestions`. Without `label` the component warns once in the console: a placeholder isn't a label.
 
 ## Content
 
@@ -104,6 +111,8 @@ Events are `input`, `search` (`detail.query`) and `change` (`detail.value`, `det
 <Canvas of={SearchStories.Themes} />
 <Canvas of={SearchStories.RightToLeft} />
 
+<Canvas of={SearchStories.FullScreen} />
+
 ## Related
 
 - [Text field](?path=/docs/components-text-field--textfield) for compact search or filtering.
@@ -113,7 +122,8 @@ Events are `input`, `search` (`detail.query`) and `change` (`detail.value`, `det
 ## Resolved decisions
 
 - [Shared combobox pattern (#158)](https://github.com/maikel-bakker/kpz-design-system/issues/158): Search uses the internal, unit-tested `KpziComboboxController`; suggestions are property-supplied `{ id, value, label, disabled }` records; the APG variant is list autocomplete with manual selection; apps own fetching and debounce.
+- **2026-12-21:** [Full-screen search view (#209)](https://github.com/maikel-bakker/kpz-design-system/issues/209): full-screen is a mode of `kpzi-search`, not a separate component. `input` remains immediate and apps debounce fetching.
 
 ## Open decisions
 
-- [#161](https://github.com/maikel-bakker/kpz-design-system/issues/161) leaves the compact-window full-screen search view for a later iteration.
+- No component API decisions remain open for the full-screen search view.

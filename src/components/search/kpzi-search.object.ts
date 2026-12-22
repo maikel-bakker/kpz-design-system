@@ -48,6 +48,11 @@ export class KpziSearchObject extends KpziComponentObject<KpziSearch> {
     if (!button) throw new Error('<kpzi-search> rendered no clear button.');
     return button;
   }
+  get back(): HTMLButtonElement {
+    const button = this.shadow.querySelector<HTMLButtonElement>('.kpzi-search__back');
+    if (!button) throw new Error('<kpzi-search> rendered no full-screen back button.');
+    return button;
+  }
   get label(): string {
     return this.input.getAttribute('aria-label') ?? '';
   }
@@ -62,6 +67,17 @@ export class KpziSearchObject extends KpziComponentObject<KpziSearch> {
   }
   get isExpanded(): boolean {
     return this.input.getAttribute('aria-expanded') === 'true';
+  }
+  get view(): string {
+    return this.host.view;
+  }
+  get isViewOpen(): boolean {
+    return this.host.open && Boolean(this.shadow.querySelector('dialog[open]'));
+  }
+  get viewBounds(): DOMRect {
+    const dialog = this.shadow.querySelector<HTMLDialogElement>('.kpzi-search__view');
+    if (!dialog) throw new Error('<kpzi-search> rendered no full-screen view.');
+    return dialog.getBoundingClientRect();
   }
   get activeDescendant(): string {
     return this.input.getAttribute('aria-activedescendant') ?? '';
@@ -145,5 +161,11 @@ export class KpziSearchObject extends KpziComponentObject<KpziSearch> {
   }
   async clickClear(): Promise<void> {
     await this.user.click(this.clear);
+  }
+  async click(): Promise<void> {
+    await this.user.click(this.input);
+  }
+  async clickBack(): Promise<void> {
+    await this.user.click(this.back);
   }
 }

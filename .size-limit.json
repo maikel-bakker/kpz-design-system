@@ -2,7 +2,7 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "44.75 kB"
+    "limit": "45.5 kB"
   },
   {
     "name": "@kpzi/design-system/navigation-drawer",
@@ -124,7 +124,7 @@
     "name": "components.css",
     "path": "dist/css/components.css",
     "rolldown": false,
-    "limit": "13 kB"
+    "limit": "13.25 kB"
   },
   {
     "name": "@kpzi/design-system/radio",
@@ -233,13 +233,13 @@
   {
     "name": "@kpzi/design-system/search",
     "path": "dist/search.js",
-    "limit": "6 kB"
+    "limit": "7.5 kB"
   },
   {
     "name": "@kpzi/design-system/search/react",
     "path": "dist/search-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "6.1 kB"
+    "limit": "7.5 kB"
   },
   {
     "name": "@kpzi/design-system/tooltip/react",
