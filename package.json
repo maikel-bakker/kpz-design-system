@@ -246,6 +246,14 @@
       "types": "./dist/types/components/date-picker/react.d.ts",
       "default": "./dist/date-picker-react.js"
     },
+    "./time-picker": {
+      "types": "./dist/types/components/time-picker/index.d.ts",
+      "default": "./dist/time-picker.js"
+    },
+    "./time-picker/react": {
+      "types": "./dist/types/components/time-picker/react.d.ts",
+      "default": "./dist/time-picker-react.js"
+    },
     "./date-range-picker": {
       "types": "./dist/types/components/date-range-picker/index.d.ts",
       "default": "./dist/date-range-picker.js"
@@ -356,6 +364,8 @@
     "./dist/search-react.js",
     "./dist/date-picker.js",
     "./dist/date-picker-react.js",
+    "./dist/time-picker.js",
+    "./dist/time-picker-react.js",
     "./dist/date-range-picker.js",
     "./dist/date-range-picker-react.js",
     "./dist/top-app-bar.js",

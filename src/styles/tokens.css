@@ -986,6 +986,40 @@
     --kpzi-date-picker-focus-ring-color: var(--kpzi-focus-ring-color);
     --kpzi-date-picker-focus-ring-width: var(--kpzi-focus-ring-width);
 
+    /*
+     * Time picker. Component tokens alias semantic tokens and the text-field and dialog contracts.
+     */
+    --kpzi-time-picker-gap: var(--kpzi-space-2);
+    --kpzi-time-picker-field-gap: var(--kpzi-text-field-gap);
+    --kpzi-time-picker-field-min-height: var(--kpzi-text-field-min-height);
+    --kpzi-time-picker-field-padding-inline: var(--kpzi-text-field-padding-inline);
+    --kpzi-time-picker-field-padding-block: var(--kpzi-text-field-padding-block);
+    --kpzi-time-picker-field-radius: var(--kpzi-text-field-radius);
+    --kpzi-time-picker-field-background: var(--kpzi-text-field-background);
+    --kpzi-time-picker-field-outline: var(--kpzi-text-field-outline);
+    --kpzi-time-picker-field-outline-focus: var(--kpzi-text-field-outline-focus);
+    --kpzi-time-picker-field-outline-error: var(--kpzi-text-field-outline-error);
+    --kpzi-time-picker-field-text: var(--kpzi-text-field-text);
+    --kpzi-time-picker-field-label: var(--kpzi-text-field-label);
+    --kpzi-time-picker-field-label-text: var(--kpzi-text-field-label-text);
+    --kpzi-time-picker-field-description: var(--kpzi-text-field-description);
+    --kpzi-time-picker-field-helper-text: var(--kpzi-text-field-helper-text);
+    --kpzi-time-picker-field-error: var(--kpzi-text-field-error);
+    --kpzi-time-picker-dialog-background: var(--kpzi-dialog-background);
+    --kpzi-time-picker-dialog-border: var(--kpzi-dialog-border);
+    --kpzi-time-picker-dialog-radius: var(--kpzi-dialog-radius);
+    --kpzi-time-picker-dialog-elevation: var(--kpzi-dialog-elevation);
+    --kpzi-time-picker-dialog-padding: var(--kpzi-dialog-padding);
+    --kpzi-time-picker-dialog-scrim: var(--kpzi-color-scrim);
+    --kpzi-time-picker-dial-size: 16rem;
+    --kpzi-time-picker-dial-background: var(--kpzi-color-surface-raised);
+    --kpzi-time-picker-dial-number: var(--kpzi-color-text);
+    --kpzi-time-picker-dial-selected: var(--kpzi-color-action);
+    --kpzi-time-picker-dial-selected-text: var(--kpzi-color-on-action);
+    --kpzi-time-picker-dial-hand: var(--kpzi-color-action);
+    --kpzi-time-picker-focus-ring-color: var(--kpzi-focus-ring-color);
+    --kpzi-time-picker-focus-ring-width: var(--kpzi-focus-ring-width);
+
     /* Date range picker calendar and range band. Component tokens alias semantic tokens only. */
     --kpzi-date-range-picker-toggle-inset: var(--kpzi-space-1);
     --kpzi-date-range-picker-calendar-inline-size: var(--kpzi-overlay-width-lg);

@@ -33,6 +33,7 @@
     "person": {},
     "person-filled": { "fill": true },
     "search": {},
+    "schedule": {},
     "send": { "mirror": true },
     "settings": {},
     "settings-filled": { "fill": true },

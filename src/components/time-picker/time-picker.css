@@ -1,0 +1,171 @@
+/* Time picker additions to the shared text-field, dialog, icon-button and button layers. */
+.kpzi-text-field__input.kpzi-time-picker__input {
+  padding-inline-end: calc(var(--kpzi-icon-button-target-size) + var(--kpzi-space-2));
+}
+
+.kpzi-time-picker__toggle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--kpzi-space-1);
+  margin-block: auto;
+}
+
+.kpzi-time-picker__display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kpzi-space-1);
+  margin-block-end: var(--kpzi-space-3);
+  color: var(--kpzi-color-text);
+  font: var(--kpzi-type-title-lg);
+}
+
+.kpzi-time-picker__segment {
+  inline-size: 3.5rem;
+  min-block-size: var(--kpzi-control-height-md);
+  padding-block: var(--kpzi-space-1);
+  padding-inline: var(--kpzi-space-2);
+  border: var(--kpzi-border-width-thin) solid var(--kpzi-color-outline);
+  border-radius: var(--kpzi-radius-sm);
+  background: var(--kpzi-color-surface);
+  color: inherit;
+  font: inherit;
+  text-align: center;
+}
+
+.kpzi-time-picker__segment:focus-visible {
+  outline: var(--kpzi-focus-ring-width) solid var(--kpzi-focus-ring-color);
+  outline-offset: var(--kpzi-focus-ring-offset);
+}
+
+.kpzi-time-picker__periods {
+  display: flex;
+  justify-content: center;
+  gap: var(--kpzi-space-1);
+  margin-block-end: var(--kpzi-space-3);
+}
+
+.kpzi-time-picker__periods[hidden] {
+  display: none;
+}
+
+.kpzi-time-picker__period {
+  min-block-size: var(--kpzi-control-height-sm);
+  padding-block: var(--kpzi-space-1);
+  padding-inline: var(--kpzi-space-3);
+  border: var(--kpzi-border-width-thin) solid var(--kpzi-color-outline);
+  border-radius: var(--kpzi-radius-pill);
+  background: transparent;
+  color: var(--kpzi-color-text);
+  font: inherit;
+}
+
+.kpzi-time-picker__period:focus-visible {
+  outline: var(--kpzi-focus-ring-width) solid var(--kpzi-focus-ring-color);
+  outline-offset: var(--kpzi-focus-ring-offset);
+}
+
+.kpzi-time-picker__period[aria-checked='true'] {
+  background: var(--kpzi-color-action);
+  color: var(--kpzi-color-on-action);
+}
+
+.kpzi-time-picker__mode {
+  display: block;
+  margin-inline: auto;
+}
+
+.kpzi-time-picker__dial {
+  position: relative;
+  inline-size: var(--kpzi-time-picker-dial-size);
+  block-size: var(--kpzi-time-picker-dial-size);
+  margin-inline: auto;
+  border-radius: var(--kpzi-radius-pill);
+  background: var(--kpzi-time-picker-dial-background);
+  isolation: isolate;
+}
+
+.kpzi-time-picker__dial::before {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 2px;
+  block-size: 6.5rem;
+  background: var(--kpzi-time-picker-dial-hand);
+  content: '';
+  transform: translate(-50%, -100%) rotate(var(--kpzi-time-picker-hand-angle, 0deg));
+  transform-origin: 50% 100%;
+  z-index: 0;
+}
+
+.kpzi-time-picker__dial::after {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: var(--kpzi-radius-pill);
+  background: var(--kpzi-time-picker-dial-hand);
+  content: '';
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+
+.kpzi-time-picker__dial-ring {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.kpzi-time-picker__dial-ring--inner {
+  transform: scale(0.62);
+}
+
+.kpzi-time-picker__dial-number {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  margin: -1.25rem;
+  border: 0;
+  border-radius: var(--kpzi-radius-pill);
+  background: transparent;
+  color: var(--kpzi-time-picker-dial-number);
+  font: var(--kpzi-type-body-md);
+  cursor: pointer;
+  transform: rotate(var(--kpzi-time-picker-dial-angle)) translateY(-6.5rem)
+    rotate(calc(-1 * var(--kpzi-time-picker-dial-angle)));
+}
+
+.kpzi-time-picker__dial-ring--inner .kpzi-time-picker__dial-number {
+  transform: rotate(var(--kpzi-time-picker-dial-angle)) translateY(-6.5rem)
+    rotate(calc(-1 * var(--kpzi-time-picker-dial-angle)));
+}
+
+.kpzi-time-picker__dial-number:focus-visible {
+  outline: var(--kpzi-focus-ring-width) solid var(--kpzi-focus-ring-color);
+  outline-offset: var(--kpzi-focus-ring-offset);
+}
+
+.kpzi-time-picker__dial-number[aria-pressed='true'] {
+  background: var(--kpzi-time-picker-dial-selected);
+  color: var(--kpzi-time-picker-dial-selected-text);
+}
+
+@media (forced-colors: active) {
+  .kpzi-time-picker__segment,
+  .kpzi-time-picker__period,
+  .kpzi-time-picker__dial {
+    border: var(--kpzi-border-width-thin) solid CanvasText;
+  }
+
+  .kpzi-time-picker__dial-number[aria-pressed='true'],
+  .kpzi-time-picker__period[aria-checked='true'] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

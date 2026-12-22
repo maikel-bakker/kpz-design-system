@@ -1,0 +1,107 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as TimePickerStories from './KpziTimePicker.stories';
+
+<Meta of={TimePickerStories} />
+
+# Time picker
+
+**Status:** Ready for review. Time picker chooses a timezone-free time of day. It provides a native HTML/CSS field, a form-associated Web Component, and a thin React adapter.
+
+<Canvas of={TimePickerStories.Playground} />
+<Controls of={TimePickerStories.Playground} />
+
+## When to use
+
+Use for appointments, alarms and opening hours. Values are ISO `HH:mm` or `HH:mm:ss` strings with no date or time zone.
+
+## When not to use
+
+Do not use for durations, date-time values or time-zone conversions.
+
+## Anatomy
+
+The field has a visible label, typed time input, clock-button trigger, helper/error text, and a modal picker with input fields, optional dial, period radios and Cancel/OK actions. A labeled button switches between input and dial modes.
+
+## Behaviour
+
+Typing is always available. The dialog opens from the clock button or `Alt+ArrowDown`; Escape and Cancel discard the draft, while OK commits it and restores focus to the text field. `step` is in whole seconds (default 60); seconds are enabled when the increment or step base is not a whole number of minutes. `min`/`max` are inclusive ISO bounds; step validity is measured from `min`, the initial value if there is no `min`, or midnight if neither is set. In dial mode focus a segment to choose which part the dial edits. The dial remains clockwise in RTL; logical layout and locale numerals follow the document language. The selected entry mode can be changed inside the dialog; `mode` selects the initial mode.
+
+## Accessibility
+
+The field has a visible label and native form semantics. The modal is a named native dialog; hour, minute and optional second are spinbuttons, and AM/PM is a radio group. Both themes, RTL keyboard behavior and forced-colors styles are covered by stories and interaction tests. See the [full accessibility record](?path=/docs/components-time-picker-accessibility--docs).
+
+## HTML/CSS usage
+
+<Canvas of={TimePickerStories.HtmlCss} />
+
+```html
+<label class="kpzi-text-field kpzi-time-picker">
+  <span class="kpzi-text-field__label">Start time</span>
+  <span class="kpzi-text-field__control">
+    <input class="kpzi-text-field__input kpzi-time-picker__input" type="time" name="start" />
+  </span>
+</label>
+```
+
+## Web Component usage
+
+```js
+import '@kpzi/design-system/time-picker';
+```
+
+```html
+<kpzi-time-picker label="Start time" value="09:15" name="start"></kpzi-time-picker>
+```
+
+## React usage
+
+```jsx
+import { KpziTimePicker } from '@kpzi/design-system/time-picker/react';
+
+<KpziTimePicker label="Start time" value="09:15" name="start" />
+```
+
+## API
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | string | `Time` | Visible accessible label. |
+| `value` | string | `''` | Live ISO `HH:mm` or `HH:mm:ss` value. |
+| `name` | string | `''` | Form name. |
+| `min`, `max` | string | — | Inclusive ISO bounds. |
+| `step` | number | `60` | Positive whole-second increment for validation and keyboard adjustment. |
+| `hour-cycle` | `h12 \| h23` | locale | Display hour cycle; ISO output stays 24-hour. |
+| `mode` | `input \| dial` | `input` | Initial dialog entry mode; the dialog button can switch modes. |
+| `required`, `disabled` | boolean | `false` | Native form states. |
+| `open` | boolean | `false` | Opens or closes the modal dialog; reflects as an attribute. |
+| `helper`, `error` | string | `''` | Supporting and validation text. |
+| `choose-label`, `select-label`, `cancel-label`, `confirm-label` | string | English fallback | Trigger name, dialog headline, dismiss and confirm labels. |
+| `hour-label`, `minute-label`, `second-label`, `periods-label`, `dial-label` | string | English fallback | Accessible names for the spinbuttons, period group and dial. |
+| `use-dial-label`, `use-input-label` | string | English fallback | Visible labels for switching entry modes. |
+| `format-label`, `invalid-label` | string | English fallback | Helper prefix and validation message; provide translations for your locale. |
+
+Events are composed `input`, `change`, and `toggle` events. The package exports `time-picker`, `time-picker/react`, and the root entry.
+
+## Light and dark
+
+<Canvas of={TimePickerStories.Themes} />
+
+## Known limitations
+
+- Subsecond precision is not supported.
+- Non-Gregorian calendars are out of scope.
+- Forced-colors behavior is styled and must still be manually checked in Windows High Contrast.
+
+## Related
+
+- Date picker: shared ISO, locale and modal conventions.
+- Dialog: shared modal-surface behavior.
+
+## Open decisions
+
+- Docked time picker variant (not in this issue).
+- Combined date and time picker (not in this issue).
+
+## Resolved decisions
+
+- ISO `HH:mm`/`HH:mm:ss`, locale hour-cycle display, typed entry and dial contract are settled in [decision #210](https://github.com/maikel-bakker/kpz-design-system/issues/210).
