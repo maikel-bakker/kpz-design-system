@@ -1,4 +1,4 @@
-import { KpziElement, bool, oneOf, str } from '../../core';
+import { KpziElement, RovingFocusController, bool, oneOf, str } from '../../core';
 import { TABS_ACTIVATIONS, TABS_VARIANTS, tabsHostStyles, tabsStyles } from './kpzi-tabs.css';
 import type { KpziTab } from './kpzi-tab';
 import type { KpziTabPanel } from './kpzi-tab-panel';
@@ -53,6 +53,15 @@ export class KpziTabs extends KpziElement({
   });
   #selected = '';
   #initialised = false;
+  readonly #roving = new RovingFocusController({
+    items: () => this.#tabs(),
+    orientation: 'horizontal',
+    skip: (tab) => !enabled(tab),
+    onMove: (tab) => {
+      tab.focus();
+      if (this.activation === 'automatic') this.#select(tab, true);
+    },
+  });
 
   constructor() {
     super();
@@ -171,20 +180,12 @@ export class KpziTabs extends KpziElement({
       .composedPath()
       .find((node): node is KpziTab => node instanceof HTMLElement && node.localName === TAB_TAG);
     if (!tab) return;
-    const tabs = this.#tabs().filter(enabled);
-    const index = tabs.indexOf(tab);
-    if (index < 0 || tabs.length === 0) return;
-    let target = -1;
-    const rtl = getComputedStyle(this).direction === 'rtl';
-    if (event.key === 'ArrowRight') target = (index + (rtl ? -1 : 1) + tabs.length) % tabs.length;
-    if (event.key === 'ArrowLeft') target = (index + (rtl ? 1 : -1) + tabs.length) % tabs.length;
-    if (event.key === 'Home') target = 0;
-    if (event.key === 'End') target = tabs.length - 1;
-    if (target >= 0) {
-      event.preventDefault();
-      tabs[target].focus();
-      if (this.activation === 'automatic') this.#select(tabs[target], true);
-    } else if ((event.key === 'Enter' || event.key === ' ') && this.activation === 'manual') {
+    if (!this.#tabs().includes(tab) || !enabled(tab)) return;
+    if (
+      !this.#roving.handle(event, tab) &&
+      (event.key === 'Enter' || event.key === ' ') &&
+      this.activation === 'manual'
+    ) {
       event.preventDefault();
       this.#select(tab, true);
     }

@@ -1,4 +1,4 @@
-import { KpziElement, bool, oneOf, str } from '../../core';
+import { KpziElement, RovingFocusController, bool, oneOf, str } from '../../core';
 import { CHIP_SELECTIONS, chipSetHostStyles, chipStyles } from './kpzi-chip.css';
 import type { KpziChip } from './kpzi-chip';
 
@@ -20,6 +20,22 @@ export class KpziChipSet extends KpziElement({
 }) {
   readonly #group: HTMLDivElement;
   readonly #slot: HTMLSlotElement;
+  readonly #roving = new RovingFocusController({
+    items: () => this.chips.filter((chip) => chip.type === 'filter'),
+    orientation: 'both',
+    homeEnd: false,
+    skip: (chip) => chip.disabled,
+    onMove: (next, _index, event) => {
+      const current = event
+        .composedPath()
+        .find((node): node is KpziChip => this.chips.some((chip) => chip === node));
+      if (!current) return;
+      next.selected = true;
+      current.selected = false;
+      next.focusControl();
+      next.dispatchEvent(new Event('change', { bubbles: true }));
+    },
+  });
 
   constructor() {
     super();
@@ -98,11 +114,7 @@ export class KpziChipSet extends KpziElement({
   };
 
   #onKeyDown = (event: KeyboardEvent): void => {
-    if (
-      this.selection !== 'single' ||
-      !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)
-    )
-      return;
+    if (this.selection !== 'single') return;
     const current = event
       .composedPath()
       .find(
@@ -113,20 +125,7 @@ export class KpziChipSet extends KpziElement({
           node.localName === 'kpzi-chip',
       );
     if (!current) return;
-    const enabled = this.chips.filter((chip) => chip.type === 'filter' && !chip.disabled);
-    const index = enabled.indexOf(current);
-    if (index < 0) return;
-    const rtl = getComputedStyle(this).direction === 'rtl';
-    const forward =
-      event.key === 'ArrowDown' ||
-      (event.key === 'ArrowRight' && !rtl) ||
-      (event.key === 'ArrowLeft' && rtl);
-    const next = enabled[(index + (forward ? 1 : -1) + enabled.length) % enabled.length];
-    event.preventDefault();
-    next.selected = true;
-    current.selected = false;
-    next.focusControl();
-    next.dispatchEvent(new Event('change', { bubbles: true }));
+    this.#roving.handle(event, current);
   };
 }
 

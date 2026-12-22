@@ -1,4 +1,4 @@
-import { KpziElement, bool, str, warnHostAriaLabel } from '../../core';
+import { KpziElement, RovingFocusController, bool, str, warnHostAriaLabel } from '../../core';
 import { segmentedButtonHostStyles, segmentedButtonStyles } from './kpzi-segmented-button.css';
 import {
   KPZI_SEGMENTED_BUTTON_TAG,
@@ -39,13 +39,6 @@ const isUpgraded = (segment: Segment): segment is HTMLElement & SegmentLink =>
 const isEnabled = (segment: Element): boolean => !segment.hasAttribute('disabled');
 const isShown = (segment: Element): boolean => !segment.hasAttribute('hidden');
 const isAvailable = (segment: Element): boolean => isEnabled(segment) && isShown(segment);
-
-const ARROW_STEPS: Readonly<Record<string, number>> = {
-  ArrowDown: 1,
-  ArrowRight: 1,
-  ArrowUp: -1,
-  ArrowLeft: -1,
-};
 
 let valueMissingMessage: string | undefined;
 /** The browser's own, localised message for a required radio group with nothing selected. */
@@ -93,6 +86,17 @@ export class KpziSegmentedButton
   #defaultValue: string | undefined;
   /** Set on first connection, once the initial selection has been read from the segments. */
   #initialised = false;
+  readonly #roving = new RovingFocusController({
+    items: () => this.segments,
+    orientation: 'both',
+    homeEnd: false,
+    skip: (segment) => !isAvailable(segment),
+    onMove: (segment) => {
+      segment.focus();
+      if (!segment.matches(':focus-within')) return false;
+      this[segmentInputByUser](segment, true);
+    },
+  });
 
   constructor() {
     super();
@@ -255,26 +259,10 @@ export class KpziSegmentedButton
   }
 
   #onKeydown = (event: KeyboardEvent): void => {
-    const step = ARROW_STEPS[event.key];
-    if (this.multiple || step === undefined || event.altKey || event.ctrlKey || event.metaKey)
-      return;
+    if (this.multiple) return;
     const current = (event.target as Element).closest?.<HTMLElement>(KPZI_SEGMENT_TAG);
     if (!current || this.#isDisabled) return;
-    const segments = this.segments;
-    const index = segments.indexOf(current);
-    if (index < 0) return;
-    event.preventDefault();
-    const horizontal = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
-    const delta = horizontal && getComputedStyle(current).direction === 'rtl' ? -step : step;
-    const n = segments.length;
-    for (let offset = 1; offset < n; offset++) {
-      const next = segments[(((index + delta * offset) % n) + n) % n];
-      if (!isAvailable(next)) continue;
-      next.focus();
-      if (!next.matches(':focus-within')) continue;
-      this[segmentInputByUser](next, true);
-      return;
-    }
+    this.#roving.handle(event, current);
   };
 
   /** Writes the group's state into its shadow DOM and its segments. Cheap and idempotent. */
