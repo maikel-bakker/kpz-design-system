@@ -1,0 +1,85 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Components/Checkbox group/Accessibility" />
+
+# Checkbox group accessibility
+
+Target: WCAG 2.2 AA. Reviewed 2026-12-22 in Chromium, light and dark, including real Tab navigation, forced colours and the accessibility tree. Automated interaction and axe checks are evidence only for the states they cover. **Manual screen-reader review is unverified: it has not been performed.**
+
+## Summary
+
+- **Role and name:** a fieldset named by its legend.
+- **States:** each option is a native checkbox; the optional parent has native checked and indeterminate states.
+- **Description:** the fieldset references the visible helper or error.
+- **Announcements:** an app-set error is not automatically announced; move focus to the invalid group after submission.
+
+## Keyboard
+
+| Key | Result | Evidence |
+| --- | --- | --- |
+| Tab | Moves to each enabled checkbox | 2026-12-22 Chromium keyboard review |
+| Space | Toggles a checkbox | [Interaction tests](?path=/story/components-checkbox-group-interaction-tests--selection-light) |
+| Space on select all | Selects or clears enabled options | [Interaction tests](?path=/story/components-checkbox-group-interaction-tests--limits-light) |
+
+## Screen readers
+
+| Situation | Exposure | Evidence |
+| --- | --- | --- |
+| Group | Legend and fieldset description | Gap: verify with screen readers |
+| Some selected | Parent checkbox has native mixed state | Interaction tests; Gap: verify announcement |
+| Error | Options have `aria-invalid` and group references error | Interaction tests; Gap: verify announcement |
+
+## Focus
+
+Each enabled option delegates focus to its native checkbox and uses the checkbox focus ring. The parent is a native checkbox. In Chromium, Tab reached the parent and enabled options in order, skipped the disabled option and showed a 3px focus ring in both themes. Other browser and assistive-technology combinations still need manual review.
+
+## Motion, display modes and text
+
+The checkbox respects reduced motion and forced colours. Chromium emulation showed system-colour borders in both themes. At 320px and 200% page zoom, long labels wrapped without horizontal overflow. Right-to-left layout was reviewed in both themes. Other browsers and text-spacing overrides need manual review.
+
+## WCAG 2.2 mapping
+
+| Criterion | Level | Owner | Evidence |
+| --- | --- | --- | --- |
+| 1.3.1 Info and relationships | A | Shared | Fieldset and legend; Gap: manual AT |
+| 1.4.3 Contrast | AA | Component | Contrast record; axe |
+| 1.4.11 Non-text contrast | AA | Component | Contrast record; forced-colours emulation |
+| 2.1.1 Keyboard | A | Component | Interaction tests; Chromium real Tab review |
+| 2.4.7 Focus visible | AA | Component | Chromium keyboard review in both themes |
+| 3.3.1 Error identification | A | Shared | Error text and invalid state; consumer supplies message |
+| 3.3.2 Labels or instructions | A | Shared | Consumer supplies legend and instructions |
+| 4.1.2 Name, role, value | A | Shared | Native inputs; Gap: screen-reader review |
+
+## Contrast record
+
+The legend and descriptions use the same semantic colours as the checkbox. Ratios on `canvas`, from the [checkbox contrast record](?path=/docs/components-checkbox--checkbox):
+
+| Pair | Light | Dark | Requirement |
+| --- | --- | --- | --- |
+| Legend and labels (`text`) | 16.65:1 | 14.35:1 | 4.5:1 |
+| Helper (`text-muted`) | 9.11:1 | 10.91:1 | 4.5:1 |
+| Error (`danger`) | 6.38:1 | 10.89:1 | 4.5:1 |
+| Unchecked outline (`border-strong`) | 4.44:1 | 5.87:1 | 3:1 |
+| Selected box and focus (`action`) | 6.28:1 | 10.91:1 | 3:1 |
+
+The linked record also covers raised surfaces and interaction states. Disabled controls are exempt.
+
+## Your responsibilities
+
+Provide a meaningful legend, explain the required number of choices in the legend or helper, and supply localised messages, select-all label and actionable errors. Plain HTML consumers implement group constraints, parent selection and error state themselves.
+
+## Testing record
+
+Interaction tests and axe run in the light and dark themes. No manual assistive-technology pass has been recorded.
+
+| Date | Check | Result |
+| --- | --- | --- |
+| — | Manual screen-reader pass | **Unverified:** not performed. |
+| 2026-12-22 | [Disabled-group validation](?path=/story/components-checkbox-group-interaction-tests--disabled-group-validation-light), Chromium, Firefox and WebKit, both themes | Pass: real `checkValidity()` and `requestSubmit()` ignore disabled-group child errors; required and custom errors resume after re-enabling, including an independently disabled child. |
+| 2026-12-22 | Chromium on macOS, built Storybook; light, dark and right-to-left; forced-colours emulation; Tab and 200% page zoom | Pass: names, descriptions and mixed/invalid states in the Chromium accessibility tree; real Tab order and focus rings; forced-colour borders; narrow long labels without horizontal overflow. No screen reader was used. |
+
+## Known gaps
+
+- `aria-controls` cannot refer to option inputs across separate shadow roots and is not set.
+- A group-disabled option cannot receive focus, does not submit and cannot invalidate the form, but its host still matches `:enabled` and `:valid`, not `:disabled`: the native fieldset is in another shadow root. The host exposes `:state(disabled)` for styling and `willValidate` returns false, but the browser's underlying form-associated element is still a validation candidate with its validity cleared. The child's own `disabled` attribute is never changed.
+- Screen-reader checks, text-spacing overrides and manual focus/forced-colour checks outside Chromium are outstanding.

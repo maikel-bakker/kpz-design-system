@@ -142,6 +142,11 @@ export class KpziCheckboxObject extends KpziComponentObject<KpziCheckbox> {
     return getComputedStyle(this.input).backgroundColor;
   }
 
+  /** Computed host outline style, for testing external state selectors. */
+  get hostOutlineStyle(): string {
+    return getComputedStyle(this.host).outlineStyle;
+  }
+
   /** Focus is delegated to the inner input: `isFocused` and `isFocusVisible` check it. */
   protected override get focusTarget(): Element {
     return this.input;

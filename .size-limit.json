@@ -2,7 +2,7 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "49.5 kB"
+    "limit": "50.5 kB"
   },
   {
     "name": "@kpzi/design-system/time-picker",
@@ -46,6 +46,16 @@
     "name": "@kpzi/design-system/button/react",
     "path": "dist/button-react.js",
     "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/checkbox-group",
+    "path": "dist/checkbox-group.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/checkbox-group/react",
+    "path": "dist/checkbox-group-react.js",
     "limit": "5 kB"
   },
   {

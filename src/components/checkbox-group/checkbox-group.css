@@ -1,0 +1,60 @@
+/* Fieldset and description styles shared by native HTML and the Web Component. */
+.kpzi-checkbox-group {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--kpzi-checkbox-text);
+  font: var(--kpzi-checkbox-label);
+}
+
+.kpzi-checkbox-group--horizontal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: var(--kpzi-checkbox-group-column-gap);
+}
+
+.kpzi-checkbox-group > .kpzi-checkbox[hidden] {
+  display: none;
+}
+
+.kpzi-checkbox-group__legend {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0;
+  padding-block: 0 var(--kpzi-checkbox-group-legend-gap);
+  padding-inline: 0;
+  color: var(--kpzi-checkbox-group-legend-text);
+  font: var(--kpzi-checkbox-group-legend);
+  overflow-wrap: anywhere;
+}
+
+.kpzi-checkbox-group:disabled > .kpzi-checkbox-group__legend {
+  color: var(--kpzi-checkbox-group-disabled);
+}
+
+.kpzi-checkbox-group__helper,
+.kpzi-checkbox-group__error {
+  box-sizing: border-box;
+  flex-basis: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--kpzi-checkbox-group-helper-text);
+  font: var(--kpzi-checkbox-group-description);
+  overflow-wrap: anywhere;
+}
+
+.kpzi-checkbox-group__error {
+  color: var(--kpzi-checkbox-group-error);
+}
+
+@media (forced-colors: active) {
+  .kpzi-checkbox-group:disabled > .kpzi-checkbox-group__legend {
+    color: GrayText;
+  }
+}

@@ -1,0 +1,89 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as Stories from './KpziCheckboxGroup.stories';
+
+<Meta of={Stories} />
+
+# Checkbox group
+
+Use a checkbox group to ask one question with several independently selectable answers. Use a single checkbox for one yes/no answer, radios for exactly one choice, and a searchable picker for a long list.
+
+<Canvas of={Stories.Playground} />
+<Canvas of={Stories.SelectAllStates} />
+
+## Anatomy and behaviour
+
+The legend names the fieldset. Each option remains an independently form-associated checkbox and a separate Tab stop; Space toggles it. An optional parent checkbox selects or clears all enabled options; its native mixed state means some are selected. Its label defaults to “Select all” and can be localised. Disabled options are neither changed by select all nor counted in group validity.
+
+The `required`, `min`, and `max` constraints count enabled checked options. Explain the required number in the legend or helper: a fieldset cannot expose `aria-required`. `required` uses the browser's message; `min-message` and `max-message` customise the English defaults. An app-set `error` makes the group invalid and marks its checkboxes invalid; it replaces the helper after the options. Validate on submit and provide a clear error explaining how to fix the choice.
+
+Each checked, enabled option submits its own value. Its own `name` wins; the group's `name` is a fallback for an option with no name. The group itself contributes no entry. Reset restores each option's initial checked state. A disabled group does not submit its options.
+
+<Canvas of={Stories.Form} />
+
+## Layout and content
+
+Prefer a vertical list and a short question in the legend. Horizontal groups wrap and suit short labels. Labels and the legend wrap for longer content. Avoid links or other interactive elements inside labels.
+
+<Canvas of={Stories.Horizontal} />
+<Canvas of={Stories.RightToLeft} />
+<Canvas of={Stories.Themes} />
+
+## HTML/CSS
+
+Use a native fieldset and legend, `.kpzi-checkbox-group`, `.kpzi-checkbox-group__legend`, and the [checkbox classes](?path=/docs/components-checkbox--checkbox). Link the helper or error to the fieldset with `aria-describedby`. Native HTML does not implement group validation or select all for you.
+
+<Canvas of={Stories.HtmlCss} />
+<Canvas of={Stories.Comparison} />
+
+## Web Component
+
+```html
+<kpzi-checkbox-group label="Notifications" name="notice" helper="Choose any" select-all>
+  <kpzi-checkbox value="email" checked>Email</kpzi-checkbox>
+  <kpzi-checkbox value="sms">Text message</kpzi-checkbox>
+</kpzi-checkbox-group>
+```
+
+```js
+import '@kpzi/design-system/checkbox-group';
+```
+
+## React
+
+```jsx
+import { KpziCheckboxGroup } from '@kpzi/design-system/checkbox-group/react';
+import { KpziCheckbox } from '@kpzi/design-system/checkbox/react';
+
+<KpziCheckboxGroup label="Notifications" name="notice">
+  <KpziCheckbox value="email">Email</KpziCheckbox>
+  <KpziCheckbox value="sms">Text message</KpziCheckbox>
+</KpziCheckboxGroup>;
+```
+
+## API
+
+| Attribute | Purpose |
+| --- | --- |
+| `label` | Required question rendered in the legend |
+| `helper`, `error` | Description after options; error replaces helper |
+| `required`, `min`, `max` | Constraints on enabled checked options |
+| `min-message`, `max-message` | Localised minimum and maximum messages |
+| `name` | Fallback name for options without one |
+| `disabled` | Disables the group and its options |
+| `orientation` | `vertical` (default) or `horizontal` |
+| `select-all`, `select-all-label` | Show and label the parent checkbox |
+
+The host exposes `checkboxes`, `form`, `labels`, `validity`, `validationMessage`, `willValidate`, `checkValidity()` and `reportValidity()`. User toggles emit bubbling, composed `input` and `change` events; select-all events target the group, while option events target the checkbox. Parts are `group`, `legend`, `select-all`, `helper`, and `error`. Styling uses `--kpzi-checkbox-group-*` tokens.
+
+## Accessibility and limitations
+
+The fieldset is named by its legend and described by the visible helper or error. Checkboxes use native inputs. The parent cannot reference option inputs with `aria-controls`: they are in separate shadow roots, so no such relationship is claimed. Group-disabled option hosts do not match native `:disabled`, although their native inputs are disabled and they do not submit or invalidate the form. To style a host for all effective disabled states, use `kpzi-checkbox:state(disabled)`. Screen-reader checks remain outstanding; see the [accessibility record](?path=/docs/components-checkbox-group-accessibility--docs).
+
+## Open decisions
+
+None.
+
+## Resolved decisions
+
+- **2026-12-21:** Provide a checkbox group with shared validation and description. [#84](https://github.com/maikel-bakker/kpz-design-system/issues/84)
+- **2026-12-21:** Place group helper and error after the options. [#91](https://github.com/maikel-bakker/kpz-design-system/issues/91)
