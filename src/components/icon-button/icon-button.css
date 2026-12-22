@@ -52,7 +52,7 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: var(--kpzi-icon-button-target-size);
+  width: var(--kpzi-icon-button-group-width, var(--kpzi-icon-button-target-size));
   height: var(--kpzi-icon-button-target-size);
   margin: 0;
   padding: 0;
@@ -73,10 +73,24 @@
   content: '';
   position: absolute;
   z-index: -1;
-  inset: calc((var(--kpzi-icon-button-target-size) - var(--kpzi-icon-button-container-size)) / 2);
+  inset: var(
+    --kpzi-icon-button-group-inset,
+    calc((var(--kpzi-icon-button-target-size) - var(--kpzi-icon-button-container-size)) / 2)
+  );
+  inset-inline: var(
+    --kpzi-icon-button-group-inline-inset,
+    var(
+      --kpzi-icon-button-group-inset,
+      calc((var(--kpzi-icon-button-target-size) - var(--kpzi-icon-button-container-size)) / 2)
+    )
+  );
   box-sizing: border-box;
   border: var(--kpzi-icon-button-border-width) solid var(--kpzi-color-transparent);
   border-radius: var(--kpzi-icon-button-radius);
+  border-start-start-radius: var(--kpzi-group-start-start, var(--kpzi-icon-button-radius));
+  border-start-end-radius: var(--kpzi-group-start-end, var(--kpzi-icon-button-radius));
+  border-end-start-radius: var(--kpzi-group-end-start, var(--kpzi-icon-button-radius));
+  border-end-end-radius: var(--kpzi-group-end-end, var(--kpzi-icon-button-radius));
   background-color: var(--kpzi-color-transparent);
   pointer-events: none;
   transition-property: background-color, border-color;
