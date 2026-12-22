@@ -1,0 +1,197 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as ToolbarStories from './KpziToolbar.stories';
+
+<Meta of={ToolbarStories} />
+
+# Toolbar
+
+**Status:** Draft, in review. The disabled-control exception is an explicit product decision, recorded below and in the accessibility page.
+
+`<kpzi-toolbar>` groups actions on the current view or selection—such as formatting, media and map actions—behind one Tab stop and arrow-key navigation. Use it for actions, not navigation destinations, a screen title or one prominent action. KPZI provides standalone `.kpzi-toolbar` HTML/CSS classes, a behavior-owning Web Component, and a thin React adapter. The visual reference is Material 3 Expressive; KPZI rules win where they differ.
+
+<Canvas of={ToolbarStories.Playground} />
+
+<Controls of={ToolbarStories.Playground} />
+
+**On this page:** When to use · When not to use · Anatomy · Variants · Behaviour · Content · Responsive placement · Accessibility · HTML/CSS · Web Component · React · API · Styling hooks · Light and dark · Right-to-left · Known limitations · Related
+
+## When to use
+
+- Several actions apply to the current view or selection.
+- People need to move quickly among those actions, for example Bold, Italic and Underline.
+- A small set of media or map actions belongs together.
+- A button group sits inside a larger toolbar; its individual light-DOM buttons join the same roving order.
+
+## When not to use
+
+- **Navigation between destinations:** use a navigation bar or rail.
+- **A screen title and its navigation/action areas:** use a [Top app bar](?path=/docs/components-top-app-bar--topappbar).
+- **One prominent action:** use a [FAB](?path=/docs/components-fab--fab).
+- **Choosing one value:** use a [Segmented button](?path=/docs/components-segmented-button--segmentedbutton).
+- **Two to five related actions without toolbar navigation:** use a button group when it is available; button groups keep ordinary Tab-through behavior.
+
+### Anti-patterns
+
+- Do not use the toolbar as a destination navigation list.
+- Do not give each toolbar child a separate Tab stop; the Web Component manages one roving stop.
+- Do not put unrelated actions together merely to save space.
+- Do not use a disabled native button when the user needs to discover its action by focus. Native disabled buttons cannot receive focus; see Known limitations.
+- Do not assume a floating or docked toolbar positions itself over the page.
+
+## Anatomy
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead><tr><th>Part</th><th>Element</th><th>Required</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Toolbar</td><td><code>{'<kpzi-toolbar>'}</code>; inner <code>{'<div role="toolbar">'}</code>, CSS part <code>toolbar</code></td><td>Yes</td><td>Requires a <code>label</code>. Owns focus management and exposes the role, name and orientation.</td></tr>
+    <tr><td>Controls</td><td>Default slot</td><td>At least one action</td><td>Buttons, button groups and dividers in keyboard order. Groups made of light-DOM buttons are discovered individually.</td></tr>
+    <tr><td>Divider</td><td><code>{'<hr class="kpzi-toolbar__divider">'}</code></td><td>No</td><td>Decorative separation only; it is not a keyboard item.</td></tr>
+    <tr><td>Attached FAB</td><td><code>slot="fab"</code></td><td>No</td><td>An optional prominent action beside the floating pill; it follows the default-slot controls in keyboard order.</td></tr>
+  </tbody>
+</table>
+</div>
+
+## Variants and orientation
+
+<Canvas of={ToolbarStories.MediaControls} />
+
+<Canvas of={ToolbarStories.FloatingWithFab} />
+
+<Canvas of={ToolbarStories.VerticalFloating} />
+
+| API | Default | Description |
+| --- | --- | --- |
+| `variant` | `docked` | Full-width surface. The page chooses fixed, sticky or in-flow placement. |
+| `variant="floating"` | — | Compact pill with elevation, placed by the app above its content. |
+| `orientation` | `horizontal` | Horizontal arrows move along the row. `vertical` is supported for floating toolbars and uses Up/Down. |
+
+`orientation="vertical"` has no layout or accessibility effect with the docked variant. Vertical toolbars expose `aria-orientation="vertical"`; horizontal toolbars use the ARIA default and omit the attribute.
+
+## States
+
+The toolbar itself has no selection, loading or error state. Child controls own their own state: toggle buttons retain `aria-pressed`, and disabled or busy states stay on the child. The toolbar neither changes toggle values nor activates controls during focus movement.
+
+<Canvas of={ToolbarStories.TextFormattingWithMenu} />
+
+Menus opened by a child keep their own semantics and return focus to their trigger when closed. The toolbar does not implement overflow into a “More” menu.
+
+## Behaviour
+
+- One focusable child is the Tab stop. Tab enters the toolbar there; after an arrow-key move, Tab leaves and Shift+Tab returns to the last focused child.
+- Horizontal toolbars use Left/Right; vertical floating toolbars use Up/Down. The active axis wraps. Home/End move to the first/last eligible control.
+- Left/Right reverse in right-to-left layouts. Keys from editable fields are left to the field.
+- Focus movement does not activate or select a child. Toggle controls keep their own `aria-pressed` values.
+- Natively disabled buttons remain native-disabled and are skipped during toolbar navigation. Focusable controls marked `aria-disabled` remain in the sequence; their child component is responsible for suppressing activation.
+
+## Content
+
+Use concise action labels and a meaningful toolbar name that identifies the task (“Text formatting”, “Media controls”). Prefer visible labels for actions that are not universally recognizable icons. Icon-only controls need their own accessible names.
+
+## Responsive placement and focus
+
+The docked style is full width; the floating style is content-sized and can wrap within its available width. Neither variant sets `position`, `inset` or `z-index`. The app chooses fixed or sticky placement and must keep focused controls visible. For a bottom toolbar, add sufficient bottom padding to the scroll container and appropriate `scroll-padding-block-end`; otherwise the toolbar can cover focused content (WCAG 2.4.11).
+
+## Accessibility
+
+The Web Component exposes a named `role="toolbar"` and uses one roving Tab stop. The child buttons own their names, pressed/disabled state and activation; the toolbar’s Arrow, Home and End handling is tested in both themes and in right-to-left. By documented exception, natively disabled controls are skipped because browser-native disabled buttons cannot receive focus without changing their semantics. Focusable `aria-disabled` controls remain eligible.
+
+The **[Toolbar accessibility](?path=/docs/components-toolbar-accessibility--docs)** page has the WCAG 2.2 record, interaction evidence, contrast record for both themes, consumer responsibilities and known gaps.
+
+## HTML/CSS usage
+
+The HTML/CSS layer provides appearance only. Plain HTML must provide the toolbar role and name, and implement roving focus itself if the interaction is needed; use the Web Component when you want KPZI to manage the keyboard behavior.
+
+<Canvas of={ToolbarStories.HtmlCss} />
+
+```html
+<div class="kpzi-toolbar" role="toolbar" aria-label="Text formatting">
+  <button class="kpzi-button" type="button" aria-pressed="false">Bold</button>
+  <button class="kpzi-button" type="button" aria-pressed="true">Italic</button>
+  <hr class="kpzi-toolbar__divider" aria-orientation="vertical">
+  <button class="kpzi-button" type="button">Underline</button>
+</div>
+```
+
+For the floating visual, add `kpzi-toolbar--floating`. For a vertical floating toolbar, also add `kpzi-toolbar--vertical` and set `aria-orientation="vertical"`.
+
+## Web Component usage
+
+```js
+import '@kpzi/design-system/toolbar';
+```
+
+```html
+<kpzi-toolbar label="Text formatting">
+  <button class="kpzi-button" type="button" aria-pressed="false">Bold</button>
+  <button class="kpzi-button" type="button" aria-pressed="true">Italic</button>
+  <hr class="kpzi-toolbar__divider" aria-orientation="vertical">
+</kpzi-toolbar>
+```
+
+```html
+<kpzi-toolbar label="Image actions" variant="floating">
+  <kpzi-button>Crop</kpzi-button>
+  <kpzi-fab slot="fab" label="Add image" icon="add"></kpzi-fab>
+</kpzi-toolbar>
+```
+
+## React usage
+
+```jsx
+import { KpziToolbar } from '@kpzi/design-system/toolbar/react';
+
+<KpziToolbar label="Text formatting" variant="floating">
+  <button type="button">Bold</button>
+</KpziToolbar>;
+```
+
+The adapter only forwards props and events; keyboard behavior stays in the Web Component.
+
+## API
+
+| Attribute / property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | — | Required accessible name for the toolbar. |
+| `variant` | `docked \| floating` | `docked` | Visual form. |
+| `orientation` | `horizontal \| vertical` | `horizontal` | Keyboard orientation. Vertical applies to floating only. |
+
+The default slot takes controls and dividers. The `fab` slot takes an optional attached FAB. The inner toolbar is exposed as CSS part `toolbar`. There are no toolbar-specific events.
+
+## Styling hooks
+
+Component tokens (each aliases a design-system token): `--kpzi-toolbar-height`, `--kpzi-toolbar-padding-inline`, `--kpzi-toolbar-padding-block`, `--kpzi-toolbar-gap`, `--kpzi-toolbar-background`, `--kpzi-toolbar-floating-background`, `--kpzi-toolbar-text`, `--kpzi-toolbar-divider`, `--kpzi-toolbar-floating-radius`, `--kpzi-toolbar-elevation` and `--kpzi-toolbar-border-width`.
+
+## Light and dark
+
+Toolbar surfaces and text use semantic tokens and have no theme-specific selectors. Both themes are included in Storybook.
+
+<Canvas of={ToolbarStories.Themes} />
+
+## Right-to-left
+
+Layout uses flexbox and logical sizing. Horizontal arrow keys reverse using the focused item’s computed direction.
+
+<Canvas of={ToolbarStories.RightToLeft} />
+
+## Known limitations
+
+- **Disabled controls (documented exception):** issue #226 originally required disabled controls to remain focusable. By decision recorded 2026-12-22, native-disabled controls are skipped, preserving their browser semantics; focusable `aria-disabled` controls remain included. The interaction test covers both native `<button disabled>` and `<kpzi-button disabled>`.
+- **Button-group integration:** the #221 recommendation keeps button groups as ordinary Tab-through controls outside a toolbar. This toolbar generically finds light-DOM buttons inside groups, so they join its roving order; #227 is being implemented independently and its final markup/behavior is not yet verified here.
+- **Plain HTML/CSS does not include JavaScript keyboard management.**
+- **Manual assistive-technology, forced-colors, placement and focus-obscuring review remains outstanding.**
+
+## Related
+
+- [Button](?path=/docs/components-button--button)
+- [Button group proposal #221](https://github.com/maikel-bakker/kpz-design-system/issues/221)
+- [Button group #227](https://github.com/maikel-bakker/kpz-design-system/issues/227)
+- [Toolbar issue #226](https://github.com/maikel-bakker/kpz-design-system/issues/226)
+
+## Open decisions
+
+- None.
+
+## Resolved decisions
+
+- **2026-12-22 — Native disabled toolbar controls are skipped.** Preserve child semantics instead of attempting to make native-disabled controls focusable; focusable `aria-disabled` children remain in the roving sequence. This is an explicit exception to the original behavior in [#226](https://github.com/maikel-bakker/kpz-design-system/issues/226#issuecomment-7958053034).

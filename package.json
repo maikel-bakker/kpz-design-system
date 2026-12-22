@@ -286,6 +286,14 @@
       "types": "./dist/types/components/fab/react.d.ts",
       "default": "./dist/fab-react.js"
     },
+    "./toolbar": {
+      "types": "./dist/types/components/toolbar/index.d.ts",
+      "default": "./dist/toolbar.js"
+    },
+    "./toolbar/react": {
+      "types": "./dist/types/components/toolbar/react.d.ts",
+      "default": "./dist/toolbar-react.js"
+    },
     "./list": {
       "types": "./dist/types/components/list/index.d.ts",
       "default": "./dist/list.js"
@@ -385,7 +393,9 @@
     "./dist/list-item.js",
     "./dist/list-item-react.js",
     "./dist/fab.js",
-    "./dist/fab-react.js"
+    "./dist/fab-react.js",
+    "./dist/toolbar.js",
+    "./dist/toolbar-react.js"
   ],
   "engines": {
     "node": ">=20"

@@ -2,18 +2,18 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "51.5 kB"
+    "limit": "52.5 kB"
   },
   {
     "name": "@kpzi/design-system/time-picker",
     "path": "dist/time-picker.js",
-    "limit": "12.5 kB"
+    "limit": "13 kB"
   },
   {
     "name": "@kpzi/design-system/time-picker/react",
     "path": "dist/time-picker-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "12.5 kB"
+    "limit": "13 kB"
   },
   {
     "name": "@kpzi/design-system/navigation-drawer",
@@ -387,6 +387,17 @@
   {
     "name": "@kpzi/design-system/fab/react",
     "path": "dist/fab-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/toolbar",
+    "path": "dist/toolbar.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/toolbar/react",
+    "path": "dist/toolbar-react.js",
     "ignore": ["react", "react-dom"],
     "limit": "5 kB"
   }
