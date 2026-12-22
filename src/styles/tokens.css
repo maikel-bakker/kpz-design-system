@@ -1280,6 +1280,23 @@
     --kpzi-search-disabled-background: var(--kpzi-color-surface-disabled);
     --kpzi-search-disabled-text: var(--kpzi-color-text-disabled);
 
+    /* Carousel. Component tokens alias semantic tokens only. */
+    --kpzi-carousel-item-gap: var(--kpzi-space-4);
+    --kpzi-carousel-control-size: var(--kpzi-control-height-md);
+    --kpzi-carousel-control-border-width: var(--kpzi-border-width-thin);
+    --kpzi-carousel-control-border: var(--kpzi-color-border-strong);
+    --kpzi-carousel-control-background: var(--kpzi-color-surface);
+    --kpzi-carousel-control-background-hover: var(--kpzi-color-surface-raised);
+    --kpzi-carousel-control-background-active: var(--kpzi-color-surface-overlay);
+    --kpzi-carousel-control-icon: var(--kpzi-color-text);
+    --kpzi-carousel-control-disabled-background: var(--kpzi-color-surface-disabled);
+    --kpzi-carousel-control-disabled-icon: var(--kpzi-color-text-disabled);
+    --kpzi-carousel-focus-ring-color: var(--kpzi-focus-ring-color);
+    --kpzi-carousel-focus-ring-width: var(--kpzi-focus-ring-width);
+    --kpzi-carousel-focus-ring-offset: var(--kpzi-focus-ring-offset);
+    --kpzi-carousel-transition-duration: var(--kpzi-motion-duration-fast);
+    --kpzi-carousel-transition-easing: var(--kpzi-motion-easing-standard);
+
     /* grid: the current window size class's values. */
     --kpzi-grid-columns: var(--kpzi-grid-compact-columns);
     --kpzi-grid-margin: var(--kpzi-grid-compact-margin);
