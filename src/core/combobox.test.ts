@@ -75,6 +75,51 @@ describe('KpziComboboxController', () => {
     cleanup();
   });
 
+  it('can keep a host-rendered empty state open without exposing an option', () => {
+    const { input, listbox, controller, supply, type, cleanup } = setup({
+      allowEmptyOpen: true,
+    });
+    type('missing');
+    supply([]);
+    controller.setOpen(true);
+    expect(controller.open).toBe(true);
+    expect(input.getAttribute('aria-expanded')).toBe('true');
+    expect(listbox.hidden).toBe(false);
+    expect(controller.activeOption).toBeUndefined();
+    cleanup();
+  });
+
+  it('lets a host keep a closed list closed while replacing options', () => {
+    const { controller, supply, type, press, cleanup } = setup({
+      openOnOptionsChange: false,
+    });
+    type('b');
+    supply(OPTIONS);
+    expect(controller.open).toBe(false);
+    controller.setOpen(true);
+    press('Escape');
+    expect(controller.open).toBe(false);
+    supply(OPTIONS.slice(0, 1));
+    expect(controller.open).toBe(false);
+    cleanup();
+  });
+
+  it('preserves host-owned attributes on a status option outside the option model', () => {
+    const { listbox, controller, type, supply, cleanup } = setup({
+      allowEmptyOpen: true,
+    });
+    type('missing');
+    supply([]);
+    const status = document.createElement('div');
+    status.setAttribute('role', 'option');
+    status.setAttribute('aria-disabled', 'true');
+    listbox.append(status);
+    controller.setOpen(true);
+    expect(status.getAttribute('aria-disabled')).toBe('true');
+    expect(status.getAttribute('aria-selected')).toBeNull();
+    cleanup();
+  });
+
   it('reports opening and closing once each', () => {
     const onOpenChange = vi.fn();
     const { supply, type, press, cleanup } = setup({ onOpenChange });
@@ -166,6 +211,17 @@ describe('KpziComboboxController', () => {
     press('Tab');
     expect(controller.open).toBe(false);
     expect(onCommit).not.toHaveBeenCalled();
+    cleanup();
+  });
+
+  it('calls onEscapeOpen after closing an open list', () => {
+    const onEscapeOpen = vi.fn();
+    const { controller, supply, type, press, cleanup } = setup({ onEscapeOpen });
+    type('b');
+    supply(OPTIONS);
+    press('Escape');
+    expect(controller.open).toBe(false);
+    expect(onEscapeOpen).toHaveBeenCalledTimes(1);
     cleanup();
   });
 
