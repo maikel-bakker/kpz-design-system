@@ -34,3 +34,4 @@ export * from './components/date-picker';
 export * from './components/time-picker';
 export * from './components/date-range-picker';
 export * from './components/top-app-bar';
+export * from './components/toolbar';
