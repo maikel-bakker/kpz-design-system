@@ -1,0 +1,201 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as CarouselStories from './KpziCarousel.stories';
+
+<Meta of={CarouselStories} />
+
+# Carousel
+
+**Status:** Ready for review. A carousel is a named region around a horizontal, scroll-snapped list for browsing visual items. It is available as standalone `.kpzi-carousel` HTML/CSS, the `<kpzi-carousel>` Web Component and a thin React adapter.
+
+<Canvas of={CarouselStories.Playground} />
+<Controls of={CarouselStories.Playground} />
+
+## When to use
+
+Use a carousel to browse optional images or cards when showing several items in a row makes scanning
+easier. It supports multi-browse items that change size as they move through the row, and equal-size
+uncontained items that continue past the visible edge.
+
+## When not to use
+
+- Essential information everyone must see: show it in the page instead of hiding it in a scrollable row.
+- A slideshow that advances by itself: carousels never autoplay.
+- Site or app navigation: use the appropriate navigation component.
+- Structured data or a long text list: use a table, list or page.
+
+### Anti-patterns
+
+- Hiding essential content beyond the visible edge.
+- Making the list a slideshow with autoplay or pagination.
+- Putting a whole card in the tab order; give its actual link or control focus instead.
+- Omitting the region's accessible name or image alternatives.
+
+## Anatomy
+
+| Part | Notes |
+| --- | --- |
+| Region | A required `label` names the carousel for assistive technology. |
+| List | Native `<ul>` and `<li>` semantics expose the item count; the scrollport itself is keyboard-focusable. |
+| Item | App-owned content, such as a card or image with meaningful alt text. |
+| Previous / next | Native buttons in the Web Component; names can be localised and each disables at its end. |
+
+## Variants
+
+<Canvas of={CarouselStories.MultiBrowse} />
+
+- **`multi-browse`** (default): one large, one medium and smaller items share the row. As the list
+  scrolls, the leading item grows, the next item becomes medium and the rest become small. Under
+  reduced motion the size change is instant.
+- **`uncontained`**: all items have equal width and the last visible item can continue past the edge.
+
+<Canvas of={CarouselStories.Uncontained} />
+
+## Behaviour
+
+- The list uses native horizontal scrolling and mandatory scroll snapping. Touch, trackpad and
+  Shift+wheel work without component JavaScript.
+- The list is a Tab stop; Left/Right Arrow keys scroll it. Tab continues to the real links and
+  controls in each item. Focusing off-screen content brings it into view.
+- The Web Component's previous and next buttons scroll by one item in logical order and disable
+  when the beginning or end is reached. They remain native buttons in right-to-left layouts.
+- There is no autoplay, pagination or live-region announcement. The named region and native list
+  communicate the context and number of items.
+
+## Content
+
+<Canvas of={CarouselStories.Cards} />
+
+Supply meaningful image `alt` text, or `alt=""` only when an image is decorative and its subject is
+already conveyed by nearby text. Keep each item's primary link or control in the tab order; use a
+heading and concise supporting text for cards. Items may grow vertically to fit their content.
+
+<Canvas of={CarouselStories.FewItems} />
+<Canvas of={CarouselStories.ManyItems} />
+<Canvas of={CarouselStories.Empty} />
+
+Few items remain useful without controls that can move nowhere. An empty carousel keeps its named
+region but has no active previous or next action.
+
+## Responsive
+
+The list keeps its content width and scrolls inside its own region rather than shrinking items until
+they become unreadable. Widths are based on the spacing scale, cap at the available inline size, and
+grow with text settings. Allow headings and supporting text to wrap; do not set a fixed item height.
+
+## HTML/CSS usage
+
+<Canvas of={CarouselStories.HtmlCss} />
+
+```html
+<section class="kpzi-carousel kpzi-carousel--multi-browse" aria-label="Featured places">
+  <ul class="kpzi-carousel__items" tabindex="0">
+    <li class="kpzi-carousel__item kpzi-carousel__item--large">
+      <img src="/coast.jpg" alt="A rocky coastline with a trail above the sea" />
+    </li>
+    <li class="kpzi-carousel__item kpzi-carousel__item--medium">
+      <article class="kpzi-card">
+        <h3 class="kpzi-card__headline">Mountain lake</h3>
+        <p class="kpzi-card__subhead">Early light on the water</p>
+      </article>
+    </li>
+    <li class="kpzi-carousel__item kpzi-carousel__item--small">…</li>
+  </ul>
+</section>
+```
+
+Import `@kpzi/design-system/tokens.css` and `@kpzi/design-system/components.css`. The HTML/CSS
+layer needs no JavaScript and intentionally has no navigation buttons; the native list remains
+available to touch, pointer and keyboard users.
+
+## Web Component usage
+
+```js
+import '@kpzi/design-system/carousel';
+```
+
+```html
+<kpzi-carousel
+  label="Featured places"
+  variant="multi-browse"
+  previous-label="Previous place"
+  next-label="Next place"
+>
+  <li><a href="/coast"><img src="/coast.jpg" alt="A rocky coastline above the sea" /></a></li>
+  <li><article class="kpzi-card">Mountain lake</article></li>
+</kpzi-carousel>
+```
+
+### `<kpzi-carousel>`
+
+| Attribute | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `label` | string | — | Required accessible name for the region. |
+| `variant` | `multi-browse \| uncontained` | `multi-browse` | Item sizing and layout. |
+| `previous-label` | string | `Previous item` | Localised accessible name for the previous button. |
+| `next-label` | string | `Next item` | Localised accessible name for the next button. |
+
+The default slot accepts direct native `<li>` items. Parts: `carousel`, `list`, `previous-button`
+and `next-button`. The package entry registers `<kpzi-icon>` and its directional chevron for the
+buttons.
+
+## React
+
+```jsx
+import { KpziCarousel } from '@kpzi/design-system/carousel/react';
+
+<KpziCarousel label="Featured places" variant="uncontained">
+  <li>Coastal trail</li>
+  <li>Mountain lake</li>
+</KpziCarousel>;
+```
+
+React adds no styles or behavior; all props derive from the Web Component API.
+
+## Styling hooks
+
+| Token | Use |
+| --- | --- |
+| `--kpzi-carousel-item-gap` | Space between items. |
+| `--kpzi-carousel-control-size` | Previous/next target size. |
+| `--kpzi-carousel-control-background`, `--kpzi-carousel-control-background-hover`, `--kpzi-carousel-control-background-active` | Control surfaces in each state. |
+| `--kpzi-carousel-control-icon`, `--kpzi-carousel-control-disabled-icon` | Control icon and disabled icon colours. |
+| `--kpzi-carousel-focus-ring-color`, `--kpzi-carousel-focus-ring-width`, `--kpzi-carousel-focus-ring-offset` | Focus treatment. |
+| `--kpzi-carousel-transition-duration`, `--kpzi-carousel-transition-easing` | Item resizing and control state transitions. |
+
+All component colour tokens alias semantic tokens and work in both themes.
+
+## Light, dark and right-to-left
+
+<Canvas of={CarouselStories.Themes} />
+<Canvas of={CarouselStories.RightToLeft} />
+
+The list starts at the inline start. The next button follows source order; icon mirroring and logical
+scroll alignment make the controls work in Arabic, Hebrew, Persian and Urdu too.
+
+## Accessibility
+
+The Web Component exposes a named region around a native list whose list items remain discoverable
+and focusable. Real previous and next buttons are labelled, disabled at the ends, and no content is
+made inert. The full WCAG 2.2 record, contrast data for both themes, and evidence are on the
+[Carousel accessibility](?path=/docs/components-carousel-accessibility--docs) page.
+
+## Known limitations
+
+- User-provided content and controls remain the consumer's responsibility; image alternatives and
+  nested card semantics cannot be inferred by the carousel.
+- The plain HTML/CSS layer has no previous/next buttons; scrolling is native.
+
+## Related
+
+- [Card](?path=/docs/components-card--card) for content grouped around one subject.
+- [List](?path=/docs/components-list--list) for a vertical collection of related rows.
+
+## Open decisions
+
+- None.
+
+## Resolved decisions
+
+- A named region around a native list; no autoplay or pagination; native previous/next buttons in
+  the Web Component; focusable items scroll into view; multi-browse and uncontained only. Decided
+  in [#222](https://github.com/maikel-bakker/kpz-design-system/issues/222).

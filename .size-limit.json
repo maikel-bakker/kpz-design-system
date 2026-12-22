@@ -2,7 +2,7 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "54.25 kB"
+    "limit": "56.1 kB"
   },
   {
     "name": "@kpzi/design-system/time-picker",
@@ -145,7 +145,7 @@
     "name": "tokens.css",
     "path": "dist/css/tokens.css",
     "rolldown": false,
-    "limit": "6.1 kB"
+    "limit": "6.25 kB"
   },
   {
     "name": "fonts.css",
@@ -157,7 +157,7 @@
     "name": "components.css",
     "path": "dist/css/components.css",
     "rolldown": false,
-    "limit": "15 kB"
+    "limit": "15.4 kB"
   },
   {
     "name": "@kpzi/design-system/radio",
@@ -267,6 +267,17 @@
     "name": "@kpzi/design-system/search",
     "path": "dist/search.js",
     "limit": "7.5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/carousel",
+    "path": "dist/carousel.js",
+    "limit": "5 kB"
+  },
+  {
+    "name": "@kpzi/design-system/carousel/react",
+    "path": "dist/carousel-react.js",
+    "ignore": ["react", "react-dom"],
+    "limit": "5 kB"
   },
   {
     "name": "@kpzi/design-system/search/react",

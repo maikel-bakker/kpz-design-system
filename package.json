@@ -254,6 +254,14 @@
       "types": "./dist/types/components/search/react.d.ts",
       "default": "./dist/search-react.js"
     },
+    "./carousel": {
+      "types": "./dist/types/components/carousel/index.d.ts",
+      "default": "./dist/carousel.js"
+    },
+    "./carousel/react": {
+      "types": "./dist/types/components/carousel/react.d.ts",
+      "default": "./dist/carousel-react.js"
+    },
     "./date-picker": {
       "types": "./dist/types/components/date-picker/index.d.ts",
       "default": "./dist/date-picker.js"
@@ -412,6 +420,8 @@
     "./dist/list-item-react.js",
     "./dist/fab.js",
     "./dist/fab-react.js",
+    "./dist/carousel.js",
+    "./dist/carousel-react.js",
     "./dist/fab-menu.js",
     "./dist/fab-menu-react.js",
     "./dist/toolbar.js",
