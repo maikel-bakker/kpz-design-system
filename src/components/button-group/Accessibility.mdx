@@ -1,0 +1,74 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Components/Button group/Accessibility" />
+
+# Button group accessibility
+
+**Target:** WCAG 2.2 AA. **Status:** in progress; manual review has not yet been performed.
+
+The host exposes a named group through `ElementInternals`. Children expose their own native button
+roles, names and pressed states. See the [button group](?path=/docs/components-button-group--buttongroup)
+page for usage.
+
+## Keyboard and focus
+
+Tab moves through enabled buttons. Enter and Space activate the focused button. The group introduces
+no keyboard interception. Focus indicators belong to the children. Real Tab and activation sequences
+were checked in Chromium, Firefox and WebKit in both themes and directions.
+
+## Screen readers
+
+The intended announcement is the supplied group name and group role followed by the child buttons'
+own names and, for toggles, pressed state. Screen-reader verification remains a gap.
+
+## Motion, display modes and text
+
+Pressing widens the active button and narrows its neighbours; reduced motion resolves the transition
+to zero. Real-pointer checks covered both layers, themes and directions in Chromium, Firefox and
+WebKit. Real keyboard checks cover the Web Component in those engines. In the standalone CSS layer,
+Space animates in the tested Chromium and WebKit but not Firefox; Enter does not animate in any of
+the three. Activation remains native. Chromium forced-colours emulation was visually reviewed in
+both light and dark schemes, including standard focus in LTR and connected focus in RTL. Native
+operating-system forced-colours and text-resizing reviews remain gaps. Connected corners use
+logical properties and are exercised in both directions.
+
+## WCAG 2.2 mapping
+
+| Criterion | Owner | Evidence / gap |
+| --- | --- | --- |
+| 1.3.1 Info and relationships | Shared | Named group and child semantics; screen-reader review pending. |
+| 1.4.3 Contrast (minimum) | Shared | Uses button and icon-button colours; see their contrast records. |
+| 2.1.1 Keyboard | Shared | Enter and Space interaction stories; real Tab and activation checks in all three engines. |
+| 2.4.7 Focus visible | Shared | Child buttons supply focus indicators; connected-group manual review pending. |
+| 2.5.8 Target size | Shared | Child target sizes apply; mixed sizes and connected states need manual review. |
+| 4.1.2 Name, role, value | Shared | Group label and child states; assistive-technology review pending. |
+
+## Contrast
+
+The group introduces no colours. Refer to the button and icon-button records for light and dark
+contrast; consumers remain responsible for the surrounding surface.
+
+## Your responsibilities
+
+- Provide a localised group label and name every child; do not rely on icons alone.
+- For plain HTML, set `role="group"` and `aria-label`, use native buttons, and manage toggle state.
+- Do not use the group for exclusive selection.
+
+## Testing record
+
+| Check | Scope | Status |
+| --- | --- | --- |
+| Interaction and axe | Chromium, Firefox and WebKit, light and dark, RTL corners | Full Storybook suite passed in each engine (2026-12-22). |
+| Real Tab and keyboard press, including the CSS-only fallback | Chromium, Firefox and WebKit, light, dark and RTL | Passed locally (2026-12-22); `npm run test-button-group-keyboard`. |
+| Accessibility tree | Chromium, connected, light and dark | Named group exposed locally (2026-12-21). |
+| Pointer press and reduced motion | Both layers, Chromium, Firefox and WebKit, light, dark and RTL | Passed locally (2026-12-22). |
+| Visual review | Light, dark, LTR and RTL | Rendered Storybook specimens reviewed (2026-12-22). |
+| Forced-colours emulation | Chromium, light and dark; standard LTR and connected RTL focus | Rendered specimens reviewed (2026-12-22). |
+| Manual keyboard and focus | Light, dark and RTL | Gap |
+| Screen reader, native forced colours and speech input | Supported combinations | Gap |
+
+## Known gaps
+
+- The HTML/CSS-only layer has browser-dependent keyboard animation, as described above; native
+  activation works in the three tested engines.
+- Manual keyboard, assistive-technology, native forced-colours and text-resizing reviews are outstanding.

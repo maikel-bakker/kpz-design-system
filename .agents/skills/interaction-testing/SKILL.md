@@ -66,6 +66,7 @@ The three rules below exist because a test can pass while the component is broke
 - Loading or busy: focus kept, activation suppressed by pointer and keyboard, announcement set and cleared.
 - Forms: submit with name and value, the host as `SubmitEvent.submitter`, reset, `type="button"` not submitting.
 - Keyboard: focus lands on the inner control (`isFocused`) and shows the focus ring (`isFocusVisible`), plus any arrow-key or Escape behavior with focus asserted after each key, in both directions when "next" depends on it (`inDirection`).
+- Roving widgets: test wrapping and their configured Home/End and disabled-item rules, assert the focused item after every key, and cover dynamic and hidden items. Test the shared controller's options in `src/core/roving-focus.test.ts`.
 - The key visual, rendered (see "Rendered output").
 - Announcements and accessible names (`label` overrides).
 - State changes over time: wait with the object's `waitFor*` helpers or Testing Library's `waitFor`, never with fixed sleeps longer than needed to prove that nothing happened.
