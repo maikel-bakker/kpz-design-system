@@ -2,6 +2,28 @@
 
 All notable changes to the Karpouzi (KPZI) design system are recorded here. The project uses semantic versioning; before 1.0, a breaking change bumps the minor version. From 0.1.0 on, [release-please](https://github.com/googleapis/release-please) writes each entry from the Conventional Commits merged to `main` (see "Releases" in `AGENTS.md`). Do not edit entries by hand; put migration steps in the commit's `BREAKING CHANGE:` footer. The 0.1.0 entry below was written by hand.
 
+## [0.12.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.11.0...v0.12.0) (2026-12-22)
+
+
+### Features
+
+* **core:** add shared scroll-state helper ([#242](https://github.com/maikel-bakker/kpz-design-system/issues/242)) ([e7b0999](https://github.com/maikel-bakker/kpz-design-system/commit/e7b09993250ea1444116227fd5445ead50a51fe7))
+* **date-range-picker:** add docked and modal range picker ([c255ebb](https://github.com/maikel-bakker/kpz-design-system/commit/c255ebb6a81c336bb1a9dd7e6b334ec9d8b177d1)), refs [#216](https://github.com/maikel-bakker/kpz-design-system/issues/216)
+* **fab:** add floating action button ([be42147](https://github.com/maikel-bakker/kpz-design-system/commit/be42147e6750aeddc641e039b5cec4c90c14a198))
+* **search:** add compact full-screen view ([23f53bc](https://github.com/maikel-bakker/kpz-design-system/commit/23f53bcaa137ed7bc368d883b6fa052ff38cce23))
+* **time-picker:** add typed and dial time picker ([699f92a](https://github.com/maikel-bakker/kpz-design-system/commit/699f92a8ddcbc93c9c1bde4e164741034cd857c4)), refs [#215](https://github.com/maikel-bakker/kpz-design-system/issues/215)
+* **top-app-bar:** add medium and large collapsing variants ([9986811](https://github.com/maikel-bakker/kpz-design-system/commit/99868119a12ec9c757cba6c8bc4f71c403d66a10))
+
+
+### Bug fixes
+
+* **slider:** submit range values under explicit names ([#256](https://github.com/maikel-bakker/kpz-design-system/issues/256)) ([dcf9e75](https://github.com/maikel-bakker/kpz-design-system/commit/dcf9e75b08414034db7b0b7cd8994f07bb13fb31))
+
+
+### Documentation
+
+* resolve iteration 8 decisions ([#255](https://github.com/maikel-bakker/kpz-design-system/issues/255)) ([b8a3d95](https://github.com/maikel-bakker/kpz-design-system/commit/b8a3d95476230614374cb5a0a07bf17042d7e13a))
+
 ## [0.11.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.10.0...v0.11.0) (2026-12-21)
 
 
