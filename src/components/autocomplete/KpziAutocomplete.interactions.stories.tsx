@@ -61,7 +61,9 @@ const render: Story['render'] = ({ onChange, onInput }) => (
           </option>
         ))}
       </kpzi-autocomplete>
-      <button type="button">Continue</button>
+      <button type="button" className="kpzi-button kpzi-button--primary">
+        Continue
+      </button>
     </div>
   </form>
 );

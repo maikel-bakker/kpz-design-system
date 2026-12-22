@@ -227,7 +227,9 @@ export const RequiredForm: Story = {
           </option>
         ))}
       </kpzi-autocomplete>
-      <button type="submit">Continue</button>
+      <button type="submit" className="kpzi-button kpzi-button--primary">
+        Continue
+      </button>
     </form>
   ),
 };
