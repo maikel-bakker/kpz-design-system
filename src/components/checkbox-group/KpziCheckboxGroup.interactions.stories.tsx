@@ -187,7 +187,9 @@ const disabledGroup: Story = {
           SMS
         </kpzi-checkbox>
       </kpzi-checkbox-group>
-      <button type="button">Other control</button>
+      <button type="button" className="kpzi-button">
+        Other control
+      </button>
     </form>
   ),
   play: async ({ canvasElement, userEvent }) => {

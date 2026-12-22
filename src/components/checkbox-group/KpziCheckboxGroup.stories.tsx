@@ -148,8 +148,12 @@ export const Form: Story = {
         </kpzi-checkbox>
         <kpzi-checkbox value="sms">SMS</kpzi-checkbox>
       </kpzi-checkbox-group>
-      <button type="submit">Save</button>
-      <button type="reset">Reset</button>
+      <button type="submit" className="kpzi-button kpzi-button--primary">
+        Save
+      </button>
+      <button type="reset" className="kpzi-button">
+        Reset
+      </button>
     </form>
   ),
 };
