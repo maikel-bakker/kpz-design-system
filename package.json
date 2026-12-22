@@ -35,6 +35,14 @@
       "types": "./dist/types/components/button/react.d.ts",
       "default": "./dist/button-react.js"
     },
+    "./split-button": {
+      "types": "./dist/types/components/split-button/index.d.ts",
+      "default": "./dist/split-button.js"
+    },
+    "./split-button/react": {
+      "types": "./dist/types/components/split-button/react.d.ts",
+      "default": "./dist/split-button-react.js"
+    },
     "./button-group": {
       "types": "./dist/types/components/button-group/index.d.ts",
       "default": "./dist/button-group.js"
@@ -325,6 +333,8 @@
     "./dist/index.js",
     "./dist/button.js",
     "./dist/button-react.js",
+    "./dist/split-button.js",
+    "./dist/split-button-react.js",
     "./dist/button-group.js",
     "./dist/button-group-react.js",
     "./dist/checkbox.js",

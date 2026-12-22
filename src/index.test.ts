@@ -6,6 +6,7 @@ describe('package root', () => {
     for (const tag of [
       'kpzi-icon',
       'kpzi-button',
+      'kpzi-split-button',
       'kpzi-icon-button',
       'kpzi-fab',
       'kpzi-menu',

@@ -668,6 +668,11 @@
     --kpzi-button-tertiary-border-active: var(--kpzi-color-transparent);
     --kpzi-button-tertiary-border-disabled: var(--kpzi-color-transparent);
 
+    /* Split button. Component tokens alias semantic tokens only. */
+    --kpzi-split-button-join-overlap: var(--kpzi-border-width-thin);
+    --kpzi-split-button-menu-padding-inline: var(--kpzi-space-3);
+    --kpzi-split-button-chevron-size: var(--kpzi-icon-size-sm);
+
     /*
      * Checkbox (M3 checkbox). Component tokens alias semantic tokens only. The 2px outline is
      * border-width.thick and the 2px corners radius.xs.

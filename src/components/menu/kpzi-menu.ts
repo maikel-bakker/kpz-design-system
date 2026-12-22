@@ -171,9 +171,16 @@ export class KpziMenu extends KpziElement({
 
   /** The items of this menu, in document order (not those of a nested menu). */
   get items(): KpziMenuItem[] {
-    return [...this.querySelectorAll<KpziMenuItem>(ITEM_TAG)].filter(
+    const items = [...this.querySelectorAll<KpziMenuItem>(ITEM_TAG)].filter(
       (item) => item.closest('kpzi-menu') === this,
     );
+    const renderedSlot = this.#menu.querySelector<HTMLSlotElement>('slot:not([name])');
+    for (const element of renderedSlot?.assignedElements({ flatten: true }) ?? []) {
+      if (element.localName === ITEM_TAG && !items.includes(element as KpziMenuItem)) {
+        items.push(element as KpziMenuItem);
+      }
+    }
+    return items;
   }
 
   /** Opens the menu. `focus` moves focus to the first or last item (default: none). */
@@ -351,7 +358,7 @@ export class KpziMenu extends KpziElement({
     for (const node of event.composedPath()) {
       if (node === this) return undefined;
       if (node instanceof HTMLElement && node.localName === ITEM_TAG) {
-        return node.closest('kpzi-menu') === this ? (node as KpziMenuItem) : undefined;
+        return this.items.includes(node as KpziMenuItem) ? (node as KpziMenuItem) : undefined;
       }
     }
     return undefined;
