@@ -67,6 +67,9 @@ export class KpziTimePickerObject extends KpziComponentObject<KpziTimePicker> {
   get minute(): HTMLInputElement {
     return this.shadow.querySelector<HTMLInputElement>('[data-part="minute"]')!;
   }
+  get second(): HTMLInputElement {
+    return this.shadow.querySelector<HTMLInputElement>('[data-part="second"]')!;
+  }
   get periodGroup(): HTMLElement {
     return this.shadow.querySelector<HTMLElement>('[role="radiogroup"]')!;
   }

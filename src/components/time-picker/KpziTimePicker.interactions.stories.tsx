@@ -129,7 +129,7 @@ export const OpenPropertyDark = inTheme('dark', openProperty);
 
 const modeAndSegments: Story = {
   render: () => (
-    <kpzi-time-picker label="Mode and segments" value="13:05" hour-cycle="h23" step={5} />
+    <kpzi-time-picker label="Mode and segments" value="13:05" hour-cycle="h23" step={300} />
   ),
   play: async ({ canvasElement, userEvent, step }) => {
     const component = await KpziTimePickerObject.find(canvasElement, 'Mode and segments', {
@@ -385,3 +385,106 @@ const bounds: Story = {
 };
 export const BoundsLight = inTheme('light', bounds);
 export const BoundsDark = inTheme('dark', bounds);
+
+const seconds: Story = {
+  render: () => (
+    <form>
+      <kpzi-time-picker
+        label="Seconds"
+        name="time"
+        value="09:15:30"
+        min="09:00"
+        max="10:00"
+        step={30}
+        hour-cycle="h23"
+        lang="en-GB"
+      />
+    </form>
+  ),
+  play: async ({ canvasElement, userEvent }) => {
+    const component = await KpziTimePickerObject.find(canvasElement, 'Seconds', {
+      user: userEvent,
+    });
+    const form = canvasElement.querySelector('form')!;
+    await expect(component.input.value).toMatch(/^0?9:15:30$/);
+    await expect(component.isValid).toBe(true);
+    await component.open();
+    const second = component.second;
+    await expect(second.getAttribute('aria-label')).toBe('Second');
+    await expect(second.getAttribute('aria-valuenow')).toBe('30');
+    await userEvent.click(second);
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(component.minute.value).toBe('16');
+    await expect(second.value).toBe('00');
+    await component.commit();
+    await expect(component.value).toBe('09:16:00');
+    await expect(new FormData(form).get('time')).toBe('09:16:00');
+    form.reset();
+    await expect(component.value).toBe('09:15:30');
+    await component.type('09:15:15');
+    await expect(component.host.validity.stepMismatch).toBe(true);
+    await component.type('10:00:30');
+    await expect(component.isValid).toBe(false);
+  },
+};
+export const SecondsLight = inTheme('light', seconds);
+export const SecondsDark = inTheme('dark', seconds);
+
+const localizedSeconds: Story = {
+  render: () => (
+    <kpzi-time-picker
+      label="Localized seconds"
+      value="14:03:15"
+      min="00:00:15"
+      step={60}
+      mode="dial"
+      hour-cycle="h12"
+      lang="en-US"
+    />
+  ),
+  play: async ({ canvasElement, userEvent }) => {
+    const component = await KpziTimePickerObject.find(canvasElement, 'Localized seconds', {
+      user: userEvent,
+    });
+    await expect(component.input.value).toBe('2:03:15 PM');
+    await component.type('2:04:15 PM');
+    await expect(component.value).toBe('14:04:15');
+    await expect(component.isValid).toBe(true);
+    await component.open();
+    await userEvent.click(component.second);
+    await expect(component.dial.getAttribute('aria-label')).toBe('Time dial, Second');
+    await userEvent.click(component.dialButton(9)!);
+    await component.commit();
+    await expect(component.value).toBe('14:04:45');
+    await expect(component.host.validity.stepMismatch).toBe(true);
+  },
+};
+export const LocalizedSecondsLight = inTheme('light', localizedSeconds);
+export const LocalizedSecondsDark = inTheme('dark', localizedSeconds);
+
+export const SecondsStepBase: Story = {
+  render: () => (
+    <kpzi-time-picker
+      label="Offset seconds"
+      value="09:15:15"
+      step={60}
+      hour-cycle="h23"
+      lang="en-GB"
+    />
+  ),
+  play: async ({ canvasElement, userEvent }) => {
+    const component = await KpziTimePickerObject.find(canvasElement, 'Offset seconds', {
+      user: userEvent,
+    });
+    await expect(component.isValid).toBe(true);
+    await component.open();
+    await expect(component.second.hidden).toBe(false);
+    await component.cancel();
+    await component.type('09:16:15');
+    await expect(component.isValid).toBe(true);
+    await component.clear();
+    await component.type('09:16:00');
+    await expect(component.value).toBe('09:16:00');
+    await expect(component.host.validity.stepMismatch).toBe(true);
+  },
+};

@@ -36,7 +36,19 @@ export const Dial24Hour: Story = {
 };
 export const RangeAndStep: Story = {
   render: () => (
-    <kpzi-time-picker label="Opening time" value="09:00" min="08:00" max="18:00" step={15} />
+    <kpzi-time-picker label="Opening time" value="09:00" min="08:00" max="18:00" step={900} />
+  ),
+};
+export const Seconds: Story = {
+  render: () => (
+    <kpzi-time-picker
+      label="Start time"
+      value="09:15:30"
+      step={30}
+      hour-cycle="h23"
+      lang="en-GB"
+      open
+    />
   ),
 };
 export const Error: Story = {
