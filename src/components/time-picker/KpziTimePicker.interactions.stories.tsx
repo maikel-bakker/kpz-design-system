@@ -491,3 +491,22 @@ export const SecondsStepBase: Story = {
     await expect(component.host.validity.stepMismatch).toBe(true);
   },
 };
+
+export const SecondsStepCarries: Story = {
+  render: () => (
+    <kpzi-time-picker label="Ninety seconds" value="09:00" step={90} hour-cycle="h23" />
+  ),
+  play: async ({ canvasElement, userEvent }) => {
+    const component = await KpziTimePickerObject.find(canvasElement, 'Ninety seconds', {
+      user: userEvent,
+    });
+    await component.open();
+    await userEvent.click(component.second);
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(component.minute.value).toBe('01');
+    await expect(component.second.value).toBe('30');
+    await component.commit();
+    await expect(component.value).toBe('09:01:30');
+    await expect(component.isValid).toBe(true);
+  },
+};
