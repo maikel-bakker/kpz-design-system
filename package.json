@@ -43,6 +43,14 @@
       "types": "./dist/types/components/split-button/react.d.ts",
       "default": "./dist/split-button-react.js"
     },
+    "./button-group": {
+      "types": "./dist/types/components/button-group/index.d.ts",
+      "default": "./dist/button-group.js"
+    },
+    "./button-group/react": {
+      "types": "./dist/types/components/button-group/react.d.ts",
+      "default": "./dist/button-group-react.js"
+    },
     "./checkbox": {
       "types": "./dist/types/components/checkbox/index.d.ts",
       "default": "./dist/checkbox.js"
@@ -327,6 +335,8 @@
     "./dist/button-react.js",
     "./dist/split-button.js",
     "./dist/split-button-react.js",
+    "./dist/button-group.js",
+    "./dist/button-group-react.js",
     "./dist/checkbox.js",
     "./dist/checkbox-react.js",
     "./dist/switch.js",
@@ -414,6 +424,7 @@
     "test": "vitest",
     "test-unit": "vitest run --project=unit",
     "test-storybook": "vitest run --project=storybook",
+    "test-button-group-keyboard": "node scripts/check-button-group-keyboard.mjs",
     "postinstall": "node scripts/install-browsers.mjs",
     "prepare": "husky",
     "build": "vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json && node scripts/build-assets.mjs && node scripts/build-manifest.mjs",

@@ -5,6 +5,7 @@
 export * from './components/icon';
 export * from './components/button';
 export * from './components/split-button';
+export * from './components/button-group';
 export * from './components/icon-button';
 export * from './components/fab';
 export * from './components/checkbox';
