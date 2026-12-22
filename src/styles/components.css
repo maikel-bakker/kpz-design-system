@@ -39,3 +39,4 @@
 @import '../components/time-picker/time-picker.css' layer(kpzi.components);
 @import '../components/fab/fab.css' layer(kpzi.components);
 @import '../components/date-range-picker/date-range-picker.css' layer(kpzi.components);
+@import '../components/button-group/button-group.css' layer(kpzi.components);

@@ -176,7 +176,7 @@ Filled containers step to solid tones, so their hover and pressed colours are ex
 
 - **Role and name.** A native `<button>` with `aria-label` from `label`. The host has no role. The icon is `aria-hidden`.
 - **Toggle state.** `aria-pressed="true"` or `"false"` on the inner button; screen readers announce it as a toggle button, "pressed" or "not pressed".
-- **Keyboard.** Tab reaches the inner button (focus delegation); <kbd>Enter</kbd> and <kbd>Space</kbd> activate. A disabled icon button is skipped.
+- **Keyboard.** Tab reaches the inner button (focus delegation); <kbd>Enter</kbd> and <kbd>Space</kbd> activate. In a button group the inner button explicitly has `tabindex="0"` so macOS WebKit includes it in Tab navigation even when full keyboard access is off; elsewhere it keeps native platform behaviour. A disabled icon button is skipped.
 - **Focus.** A 3px ring around the circle with a 2px offset, on `:focus-visible` only.
 - **Target size.** 44 × 44px, which meets WCAG 2.2 SC 2.5.8 (24px) and SC 2.5.5 (44px, AAA).
 - **Non-text contrast.** The icon is the information, so it meets 3:1 against its container in every state (WCAG 1.4.11); the records below. The tonal `action-subtle` container is quieter than 3:1 against the canvas and surfaces (light 1.06 to 1.29:1, dark 1.54 to 2.08:1); the icon identifies the control, as in M3. A selected tonal toggle switches to the `action` fill, 4.98:1 (light) and 5.45:1 (dark) against the unselected container, and changes the icon colour too.

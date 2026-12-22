@@ -152,6 +152,9 @@ export class KpziButton extends KpziElement({
   // ---- Lifecycle ----
 
   connectedCallback(): void {
+    // A group promises a Tab stop per child, even with macOS WebKit's default keyboard setting.
+    if (this.parentElement?.localName === 'kpzi-button-group') this.#button.tabIndex = 0;
+    else this.#button.removeAttribute('tabindex');
     if (!warnedHostAriaLabel && this.hasAttribute('aria-label')) {
       warnedHostAriaLabel = true;
       console.warn(

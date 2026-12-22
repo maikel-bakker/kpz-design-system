@@ -479,6 +479,14 @@
     --kpzi-motion-easing-emphasized-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
     --kpzi-motion-easing-emphasized-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
 
+    /* Spacing and shape for a group of related actions. */
+    --kpzi-button-group-gap: var(--kpzi-space-1);
+    --kpzi-button-group-min-item-width: var(--kpzi-control-height-md);
+    --kpzi-button-group-press-reserve: var(--kpzi-space-2);
+    --kpzi-button-group-icon-inset: var(--kpzi-space-1);
+    --kpzi-button-group-transition-duration: var(--kpzi-motion-duration-fast);
+    --kpzi-button-group-transition-easing: var(--kpzi-motion-easing-standard);
+
     /* Floating action button. Component tokens alias semantic tokens only. */
     --kpzi-fab-default-size: 56px;
     --kpzi-fab-medium-size: 80px;
