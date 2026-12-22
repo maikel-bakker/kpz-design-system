@@ -9,6 +9,8 @@ describe('package root', () => {
       'kpzi-split-button',
       'kpzi-icon-button',
       'kpzi-fab',
+      'kpzi-fab-menu',
+      'kpzi-fab-menu-item',
       'kpzi-menu',
       'kpzi-popover',
       'kpzi-dialog',
