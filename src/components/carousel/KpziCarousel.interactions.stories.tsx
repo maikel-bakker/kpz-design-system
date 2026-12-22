@@ -198,7 +198,9 @@ export const KeyboardScrollDark = inTheme('dark', keyboardScroll);
 const focusScroll: Story = {
   render: () => (
     <>
-      <button type="button">Before carousel</button>
+      <button type="button" className="kpzi-button kpzi-button--secondary">
+        Before carousel
+      </button>
       {renderCarousel()}
     </>
   ),
