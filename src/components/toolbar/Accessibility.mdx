@@ -1,0 +1,130 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as ToolbarStories from './KpziToolbar.stories';
+
+<Meta title="Components/Toolbar/Accessibility" />
+
+# Toolbar accessibility
+
+**Target:** WCAG 2.2 level AA. **Last reviewed:** 2026-12-22. This review records the selected native-disabled behavior and interaction coverage; no manual assistive-technology review has been performed.
+
+The Web Component exposes a named `role="toolbar"` and manages one roving Tab stop among its button controls. It leaves child activation, toggle states and menu behavior to those controls. For purpose, usage and API, see the [Toolbar](?path=/docs/components-toolbar--toolbar) page.
+
+**How to read the evidence.** Storybook interaction stories use the component object and real user-event input. Axe runs against stories in both themes. Rows marked **Manual** are review steps still required; **Gap** marks behavior that is not supported or not yet verified. The native-disabled exception below is an intentional contract choice, not a claim that disabled native controls are focusable.
+
+## Summary
+
+- **Role.** `toolbar` on the inner element.
+- **Name.** Required `label` property, exposed as `aria-label`. The consumer must provide a meaningful name.
+- **States.** Child controls retain their native disabled state and their own `aria-pressed` or busy states. Natively disabled controls are skipped; focusable `aria-disabled` controls remain eligible. The toolbar adds no selection state.
+- **Announcements.** The toolbar does not announce focus movement or action results; native buttons and child components expose their own names and states.
+
+## Keyboard
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead><tr><th>Key</th><th>Result</th><th>Evidence</th></tr></thead>
+  <tbody>
+    <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Enters at the one tab stop. Leaving and returning uses the last focused control. Natively disabled controls are skipped; focusable <code>aria-disabled</code> controls remain in the sequence.</td><td><a href="./?path=/story/components-toolbar-interaction-tests--navigation-light" target="_top">Navigation</a>; <a href="./?path=/story/components-toolbar-interaction-tests--disabled-light" target="_top">Disabled controls</a></td></tr>
+    <tr><td><kbd>Left</kbd> / <kbd>Right</kbd></td><td>Moves and wraps in a horizontal toolbar. Direction reverses in RTL.</td><td><a href="./?path=/story/components-toolbar-interaction-tests--navigation-light" target="_top">Navigation</a>, <a href="./?path=/story/components-toolbar-interaction-tests--rtl-navigation-light" target="_top">RTL navigation</a></td></tr>
+    <tr><td><kbd>Up</kbd> / <kbd>Down</kbd></td><td>Moves and wraps in a vertical floating toolbar.</td><td><a href="./?path=/story/components-toolbar-interaction-tests--vertical-light" target="_top">Vertical</a></td></tr>
+    <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>Moves to the first / last focusable control.</td><td><a href="./?path=/story/components-toolbar-interaction-tests--navigation-light" target="_top">Navigation</a></td></tr>
+    <tr><td>Arrow keys in an editable child</td><td>Remain with the input; the toolbar does not move focus.</td><td><a href="./?path=/story/components-toolbar-interaction-tests--editable-child-light" target="_top">Editable child</a></td></tr>
+    <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd></td><td>Activation is provided by the focused native button; the toolbar does not intercept these keys.</td><td><strong>Manual:</strong> activation of each child type remains a QA check.</td></tr>
+  </tbody>
+</table>
+</div>
+
+The interaction suite is pinned to light and dark. Direction-dependent horizontal navigation is also pinned to RTL in both themes.
+
+## Screen readers
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead><tr><th>Situation</th><th>Exposed as</th><th>Evidence</th></tr></thead>
+  <tbody>
+    <tr><td>Toolbar at rest</td><td>A named toolbar; `aria-label` comes from `label`.</td><td>Axe on the Storybook stories; <a href="./?path=/story/components-toolbar-interaction-tests--renders-light" target="_top">render and name interaction</a></td></tr>
+    <tr><td>Horizontal orientation</td><td>ARIA toolbar default orientation (horizontal); no explicit `aria-orientation`.</td><td><a href="./?path=/story/components-toolbar-interaction-tests--renders-light" target="_top">render and name interaction</a></td></tr>
+    <tr><td>Vertical floating orientation</td><td>`aria-orientation="vertical"`.</td><td><a href="./?path=/story/components-toolbar-interaction-tests--vertical-light" target="_top">Vertical</a></td></tr>
+    <tr><td>Toggle child</td><td>The button's own `aria-pressed` value is unchanged by toolbar navigation.</td><td><a href="./?path=/story/components-toolbar-interaction-tests--renders-light" target="_top">Render and toggle state</a></td></tr>
+    <tr><td>Natively disabled child</td><td>Native disabled state is exposed by the child; the toolbar skips it because browsers do not focus native-disabled buttons.</td><td><a href="./?path=/story/components-toolbar-interaction-tests--disabled-light" target="_top">Disabled controls</a>. Intentional exception to the original #226 request.</td></tr>
+    <tr><td>Focusable <code>aria-disabled</code> child</td><td>Remains in keyboard order; its component must suppress activation.</td><td><a href="./?path=/story/components-toolbar-interaction-tests--disabled-light" target="_top">Disabled controls</a> (busy KPZI button).</td></tr>
+    <tr><td>Actions and menus</td><td>Child buttons and menus retain their own names, roles and states; the toolbar does not change them.</td><td><strong>Manual:</strong> no screen-reader pass has been run.</td></tr>
+  </tbody>
+</table>
+</div>
+
+## Focus
+
+- A focus event on a toolbar control updates the sole `tabindex="0"` stop. Arrow keys focus the target and update the stop.
+- Focus rings are provided by child controls. Verify the child's focus indicator in the actual toolbar surface and in forced colors.
+- An editable input is not a toolbar item; its focus and arrow keys remain with the input.
+- **Native-disabled exception (selected 2026-12-22):** the toolbar deliberately skips `:disabled`/`disabled` controls, including native buttons and disabled KPZI button internals. This preserves the child’s native semantics; no child mutation or pretend focus is used. Focusable `aria-disabled` controls remain eligible when their own behavior suppresses activation. This differs from #226’s original APG-oriented request and is a documented product exception, not a claim of APG conformance for native-disabled children.
+- **Tab order through KPZI shadow controls:** story tests prove roving behavior with native light-DOM buttons. Manual browser review is still required for real Tab movement into KPZI buttons, since user-event does not walk into shadow roots.
+
+## Motion, display modes and text
+
+- **Reduced motion.** The toolbar adds no motion. Child buttons own their motion rules.
+- **Forced colors.** Toolbar borders and dividers use system text color and shadows are removed. **Manual:** inspect toolbar, child focus rings and divider in forced-colors mode.
+- **Text resize and spacing.** Height is a minimum; controls can wrap. **Manual:** verify at 200% zoom and with text-spacing overrides.
+- **Right-to-left.** Horizontal arrow direction uses the focused control's computed direction; layout uses flexbox. RTL interaction is tested in both themes.
+
+## WCAG 2.2 mapping
+
+**Owner** says who makes the criterion hold: **Component** guarantees it, **Shared** provides the means and requires correct use, **Consumer** depends on the page.
+
+<div style={{ overflowX: 'auto' }}>
+<table>
+  <thead><tr><th>Criterion</th><th>Level</th><th>Owner</th><th>How it is met</th><th>Evidence</th></tr></thead>
+  <tbody>
+    <tr><td>1.3.1 Info and Relationships</td><td>A</td><td>Component</td><td>The inner element exposes the toolbar role and the named action group.</td><td>Axe on toolbar stories; <a href="./?path=/story/components-toolbar-interaction-tests--renders-light" target="_top">render and name</a>.</td></tr>
+    <tr><td>1.4.3 Contrast (Minimum)</td><td>AA</td><td>Component</td><td>Toolbar text token meets 4.5:1 on both configured surfaces in both themes. Child controls own their own contrast.</td><td>Contrast record. Disabled text is exempt.</td></tr>
+    <tr><td>1.4.10 Reflow</td><td>AA</td><td>Shared</td><td>Controls may wrap and the floating variant is constrained to its container; the app must reflow its content.</td><td><strong>Manual:</strong> 320 CSS px.</td></tr>
+    <tr><td>1.4.12 Text Spacing</td><td>AA</td><td>Shared</td><td>No fixed toolbar height or clipped text; controls may wrap. Child controls and page layout must also allow overrides.</td><td><strong>Manual:</strong> text-spacing bookmarklet.</td></tr>
+    <tr><td>2.1.1 Keyboard</td><td>A</td><td>Component</td><td>Arrow, Home and End navigate eligible controls. Natively disabled controls are intentionally skipped; focusable <code>aria-disabled</code> controls remain eligible.</td><td><a href="./?path=/story/components-toolbar-interaction-tests--navigation-light" target="_top">Navigation</a>, <a href="./?path=/story/components-toolbar-interaction-tests--vertical-light" target="_top">Vertical</a>, <a href="./?path=/story/components-toolbar-interaction-tests--rtl-navigation-light" target="_top">RTL</a>, <a href="./?path=/story/components-toolbar-interaction-tests--disabled-light" target="_top">disabled exception</a>.</td></tr>
+    <tr><td>2.1.2 No Keyboard Trap</td><td>A</td><td>Component</td><td>The toolbar does not trap Tab; focus exits the toolbar after its active item.</td><td><a href="./?path=/story/components-toolbar-interaction-tests--navigation-light" target="_top">Navigation</a>.</td></tr>
+    <tr><td>2.4.3 Focus Order</td><td>A</td><td>Shared</td><td>DOM/slot order determines control order; the consumer supplies a logical order.</td><td><a href="./?path=/story/components-toolbar-interaction-tests--navigation-light" target="_top">Navigation</a>; manual Tab check for shadow controls.</td></tr>
+    <tr><td>2.4.7 Focus Visible</td><td>AA</td><td>Shared</td><td>Toolbar preserves child focus indicators; the child must provide a visible indicator.</td><td>Keyboard interaction; <strong>Manual:</strong> inspect each child over toolbar surfaces.</td></tr>
+    <tr><td>2.4.11 Focus Not Obscured (Minimum)</td><td>AA</td><td>Consumer</td><td>Fixed or sticky placement must not cover the focused control. Provide bottom padding and scroll padding for a bottom toolbar.</td><td><strong>Manual:</strong> page scroll-container check.</td></tr>
+    <tr><td>2.5.8 Target Size (Minimum)</td><td>AA</td><td>Shared</td><td>Child buttons should meet 24 by 24 CSS px or have sufficient spacing.</td><td><strong>Manual:</strong> check the composed toolbar.</td></tr>
+    <tr><td>4.1.2 Name, Role, Value</td><td>A</td><td>Shared</td><td>Set the required `label`; child controls expose their own name and state.</td><td>Axe on stories and <a href="./?path=/story/components-toolbar-interaction-tests--renders-light" target="_top">render/name test</a>.</td></tr>
+  </tbody>
+</table>
+</div>
+
+## Contrast record
+
+The toolbar sets a semantic text color on two semantic surfaces. These are token-derived WCAG relative-luminance ratios; child controls have their own contrast records. The decorative divider is not a control boundary.
+
+| Theme | Pair | Ratio | Requirement |
+| --- | --- | ---: | --- |
+| Light | `text` on docked `surface-raised` | 14.85:1 | 4.5:1 — pass |
+| Light | `text` on floating `surface-overlay` | 13.94:1 | 4.5:1 — pass |
+| Dark | `text` on docked `surface-raised` | 12.57:1 | 4.5:1 — pass |
+| Dark | `text` on floating `surface-overlay` | 11.08:1 | 4.5:1 — pass |
+
+## Your responsibilities
+
+- Give every toolbar a meaningful `label`; the plain HTML layer needs `role="toolbar"` and an accessible name.
+- Keep actions logically ordered and provide accessible names on icon-only controls.
+- Expect native-disabled controls to be skipped. If a disabled action must remain discoverable in the roving sequence, use a focusable `aria-disabled` child that also suppresses activation, and provide a visible explanation where needed.
+- Keep the toolbar from covering focused content. For bottom placement, reserve space in the scroll container.
+- Provide roving focus behavior yourself when using only the HTML/CSS layer.
+
+## Testing record
+
+| Check | Scope | Status |
+| --- | --- | --- |
+| Storybook interaction tests | Keyboard navigation, wrap, Home/End, last-focus return, vertical mode, RTL, native-disabled skip, focusable aria-disabled child, editable input; light/dark | Toolbar stories passed in Chromium, Firefox and WebKit. Full Storybook: Chromium 1695 passed / 1 failed (`Seconds Dark`, time-picker seconds-entry mismatch tracked in #260 and reproduced on unchanged main at `404f4f1`); Firefox 1696 passed; WebKit 1696 passed. |
+| Axe | All Toolbar stories in light/dark | Toolbar stories passed axe checks in Chromium, Firefox and WebKit. The only full-suite failure was the unrelated time-picker #260 seconds-entry mismatch in Chromium. |
+| Screen readers | NVDA/Firefox, VoiceOver/Safari, TalkBack/Chrome | **Gap:** no manual pass |
+| Forced colors | Toolbar, children, focus and divider | **Gap:** manual browser review pending |
+| 200% zoom / text spacing / narrow reflow | Floating and docked layouts | **Gap:** manual review pending |
+| Fixed/sticky focus visibility | Consumer scroll container | **Gap:** manual review pending |
+
+## Known gaps and exceptions
+
+- **Intentional exception, 2026-12-22:** native `<button disabled>` and `<kpzi-button disabled>` are skipped to preserve child semantics. `skipDisabled: false` cannot override browser focus behavior; a dedicated skip predicate excludes natively disabled controls while retaining focusable `aria-disabled` controls. See the [Toolbar page](?path=/docs/components-toolbar--toolbar) and [decision on #226](https://github.com/maikel-bakker/kpz-design-system/issues/226#issuecomment-7958053034).
+- The button-group recommendation from #221 is implemented generically for nested light-DOM buttons. #227 is concurrent; no integration with its final component API or behavior has been verified.
+- Manual assistive-technology, forced-colors, real shadow-DOM Tab, zoom/reflow and consumer placement checks remain outstanding.
+
+<Canvas of={ToolbarStories.DisabledControls} />
