@@ -1,0 +1,169 @@
+/*
+ * KPZI Carousel: HTML/CSS layer.
+ *
+ * Standalone, class-based styles for a named <section> containing a native <ul> of <li> items.
+ * The list scrolls and snaps without JavaScript; consumers add the previous and next buttons only
+ * when they need the Web Component.
+ *
+ *   <section class="kpzi-carousel kpzi-carousel--multi-browse" aria-label="Featured places">
+ *     <ul class="kpzi-carousel__items">
+ *       <li class="kpzi-carousel__item kpzi-carousel__item--large">…</li>
+ *       <li class="kpzi-carousel__item kpzi-carousel__item--medium">…</li>
+ *       <li class="kpzi-carousel__item kpzi-carousel__item--small">…</li>
+ *     </ul>
+ *   </section>
+ *
+ * The <kpzi-carousel> Web Component renders the same classes in its shadow root and adopts this
+ * exact stylesheet. Its host sheet styles only the slotted items, which live outside that root.
+ */
+
+.kpzi-carousel {
+  display: grid;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  color: var(--kpzi-color-text);
+  font: var(--kpzi-type-body);
+}
+
+.kpzi-carousel__items {
+  grid-area: 1 / 1;
+  display: flex;
+  min-inline-size: 0;
+  gap: var(--kpzi-carousel-item-gap);
+  margin: 0;
+  padding: var(--kpzi-space-2) 0;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--kpzi-space-2);
+  scroll-behavior: smooth;
+}
+
+.kpzi-carousel__items:focus {
+  outline: none;
+}
+
+.kpzi-carousel__items:focus-visible {
+  outline: var(--kpzi-carousel-focus-ring-width) solid var(--kpzi-carousel-focus-ring-color);
+  outline-offset: var(--kpzi-carousel-focus-ring-offset);
+}
+
+.kpzi-carousel__item {
+  box-sizing: border-box;
+  flex: 0 0
+    min(
+      100%,
+      calc(
+        var(--kpzi-space-16) + var(--kpzi-space-16) + var(--kpzi-space-16) + var(--kpzi-space-16)
+      )
+    );
+  min-inline-size: 0;
+  scroll-snap-align: start;
+  scroll-margin-inline: var(--kpzi-space-2);
+  transition: flex-basis var(--kpzi-carousel-transition-duration)
+    var(--kpzi-carousel-transition-easing);
+}
+
+.kpzi-carousel__item--large {
+  flex-basis: min(
+    100%,
+    calc(var(--kpzi-space-16) + var(--kpzi-space-16) + var(--kpzi-space-16) + var(--kpzi-space-16))
+  );
+}
+
+.kpzi-carousel__item--medium {
+  flex-basis: min(100%, calc(var(--kpzi-space-16) + var(--kpzi-space-16) + var(--kpzi-space-16)));
+}
+
+.kpzi-carousel__item--small {
+  flex-basis: min(100%, calc(var(--kpzi-space-16) + var(--kpzi-space-16)));
+}
+
+.kpzi-carousel__item--uncontained {
+  flex-basis: min(
+    100%,
+    calc(var(--kpzi-space-16) + var(--kpzi-space-16) + var(--kpzi-space-16) + var(--kpzi-space-16))
+  );
+}
+
+.kpzi-carousel__controls {
+  grid-area: 1 / 1;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: var(--kpzi-space-2);
+  pointer-events: none;
+}
+
+.kpzi-carousel__button {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--kpzi-carousel-control-size);
+  height: var(--kpzi-carousel-control-size);
+  margin: 0;
+  padding: 0;
+  border: var(--kpzi-carousel-control-border-width) solid var(--kpzi-carousel-control-border);
+  border-radius: var(--kpzi-radius-pill);
+  background: var(--kpzi-carousel-control-background);
+  color: var(--kpzi-carousel-control-icon);
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background-color var(--kpzi-carousel-transition-duration) var(--kpzi-carousel-transition-easing),
+    color var(--kpzi-carousel-transition-duration) var(--kpzi-carousel-transition-easing);
+}
+
+.kpzi-carousel__button:hover:not(:disabled) {
+  background: var(--kpzi-carousel-control-background-hover);
+}
+
+.kpzi-carousel__button:active:not(:disabled) {
+  background: var(--kpzi-carousel-control-background-active);
+}
+
+.kpzi-carousel__button:focus {
+  outline: none;
+}
+
+/* Keep the ring on the opaque button surface; controls can overlay app-provided images. */
+.kpzi-carousel__button:focus-visible {
+  outline: var(--kpzi-carousel-focus-ring-width) solid var(--kpzi-carousel-focus-ring-color);
+  outline-offset: calc(0px - var(--kpzi-carousel-focus-ring-offset));
+}
+
+.kpzi-carousel__button:disabled {
+  background: var(--kpzi-carousel-control-disabled-background);
+  color: var(--kpzi-carousel-control-disabled-icon);
+  cursor: default;
+}
+
+.kpzi-carousel__icon {
+  width: var(--kpzi-icon-size-md);
+  height: var(--kpzi-icon-size-md);
+}
+
+.kpzi-carousel__icon--previous {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kpzi-carousel__items {
+    scroll-behavior: auto;
+  }
+}
+
+@media (forced-colors: active) {
+  .kpzi-carousel__button {
+    border-color: ButtonText;
+  }
+
+  .kpzi-carousel__button:disabled {
+    border-color: GrayText;
+  }
+}
