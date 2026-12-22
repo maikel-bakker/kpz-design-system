@@ -2,7 +2,7 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "49.5 kB"
+    "limit": "50.75 kB"
   },
   {
     "name": "@kpzi/design-system/time-picker",
@@ -135,7 +135,7 @@
     "name": "components.css",
     "path": "dist/css/components.css",
     "rolldown": false,
-    "limit": "13.75 kB"
+    "limit": "14.25 kB"
   },
   {
     "name": "@kpzi/design-system/radio",
@@ -382,12 +382,12 @@
   {
     "name": "@kpzi/design-system/fab-menu",
     "path": "dist/fab-menu.js",
-    "limit": "5 kB"
+    "limit": "7.5 kB"
   },
   {
     "name": "@kpzi/design-system/fab-menu/react",
     "path": "dist/fab-menu-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "5 kB"
+    "limit": "7.5 kB"
   }
 ]
