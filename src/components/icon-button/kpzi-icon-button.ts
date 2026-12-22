@@ -128,6 +128,9 @@ export class KpziIconButton extends KpziElement({
   // ---- Lifecycle ----
 
   connectedCallback(): void {
+    // A group promises a Tab stop per child, even with macOS WebKit's default keyboard setting.
+    if (this.parentElement?.localName === 'kpzi-button-group') this.#button.tabIndex = 0;
+    else this.#button.removeAttribute('tabindex');
     warnHostAriaLabel(this);
     // Once per element, so every unnamed button on a page is reported. Checked in a microtask,
     // so frameworks that set attributes right after inserting the element do not trigger a false

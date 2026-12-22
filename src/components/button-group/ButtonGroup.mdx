@@ -1,0 +1,133 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as ButtonGroupStories from './KpziButtonGroup.stories';
+
+<Meta of={ButtonGroupStories} />
+
+# Button group
+
+**Status:** In progress. A button group presents two to five related actions or independent
+toggles. It does not manage a selected value.
+
+<Canvas of={ButtonGroupStories.Playground} />
+
+## When to use
+
+Group related actions, such as media controls, or independent toggles. The standard group separates
+buttons; `connected` joins their shapes. Children keep their own variants and heights. Standard
+groups distribute available width equally; a press widens that button while its neighbours narrow.
+Motion is removed when the user prefers reduced motion.
+
+## When not to use
+
+Use the [segmented button](?path=/docs/components-segmented-button--segmentedbutton) to choose a
+value, tabs for navigation between views, and separate buttons for unrelated actions. Do not use
+independent toggles to imitate an exclusive selection control.
+
+## Anatomy and states
+
+The group has a required accessible name and two to five button or icon-button children. Children
+own their disabled, loading, and pressed states. A toggle is an icon button with `toggle`; its
+`aria-pressed` state is managed by that button. Use the same size for each child.
+
+<Canvas of={ButtonGroupStories.Connected} />
+
+<Canvas of={ButtonGroupStories.IndependentToggles} />
+
+## Behaviour and content
+
+Name the group concisely, for example “Media controls”. Name each action and provide a `label` for
+every icon-only button. Tab visits each enabled button; Enter or Space activates it. The group does
+not add arrow-key navigation or change child state. A toolbar may provide its own focus management.
+Do not place so many actions or such long labels in a group that they cannot fit the available space.
+
+## Accessibility
+
+The host exposes a named `group`; each child remains a native button. Consumers must supply the
+group name and the children's names. See the [accessibility record](?path=/docs/components-button-group-accessibility--docs)
+for evidence and outstanding checks.
+
+## HTML/CSS
+
+Load `tokens.css` and `components.css`, use a named native group and native buttons:
+
+<Canvas of={ButtonGroupStories.HtmlCss} />
+
+```html
+<div class="kpzi-button-group kpzi-button-group--connected" role="group" aria-label="Media controls">
+  <button type="button" class="kpzi-button" tabindex="0">Back</button>
+  <button type="button" class="kpzi-button" tabindex="0">Play</button>
+</div>
+```
+
+Explicit `tabindex="0"` keeps plain buttons in the Tab order in macOS WebKit even when full
+keyboard access is off. Disabled native buttons remain unfocusable.
+
+## Web Component and React
+
+```html
+<kpzi-button-group label="Media controls" connected>
+  <kpzi-button>Back</kpzi-button>
+  <kpzi-button>Play</kpzi-button>
+</kpzi-button-group>
+```
+
+```js
+import '@kpzi/design-system/button-group';
+import '@kpzi/design-system/button';
+```
+
+```jsx
+import { KpziButtonGroup } from '@kpzi/design-system/button-group/react';
+import { KpziButton } from '@kpzi/design-system/button/react';
+
+<KpziButtonGroup label="Media controls" connected>
+  <KpziButton>Back</KpziButton>
+  <KpziButton>Play</KpziButton>
+</KpziButtonGroup>;
+```
+
+## API
+
+| Attribute / property | Type | Meaning |
+| --- | --- | --- |
+| `label` | string | Required accessible name for the group. |
+| `connected` | boolean | Join children with square inner corners. |
+
+The default slot holds the children. The `button-group` part is the layout container. The group
+fires no custom events; listen to the child buttons. `--kpzi-button-group-gap` controls standard
+spacing; `--kpzi-button-group-press-reserve` provides per-button room for standard text-group
+press motion. The `transition-duration` and `transition-easing` component tokens control its
+timing. Child buttons' own tokens control their colour and size.
+
+## Light and dark
+
+<Canvas of={ButtonGroupStories.Themes} />
+
+## Known limitations
+
+- The standalone HTML/CSS layer animates pointer presses. In the tested macOS browsers, Space
+  also animates in Chromium and WebKit, but not Firefox; Enter does not animate in any of the
+  three. Native keyboard activation still works. The Web Component animates both keys
+  ([#227](https://github.com/maikel-bakker/kpz-design-system/issues/227)).
+- When a container cannot accommodate the group's intrinsic width and press reserve, labels may
+  wrap, including during a press. Press motion reduces or stops at the minimum item width: at
+  least 44px, or the medium button's horizontal padding and borders if larger (50px with default
+  tokens). A container narrower than the combined minimum widths and gaps cannot contain the group.
+- Manual keyboard, native forced-colours, text-resizing and assistive-technology review remains outstanding.
+- Toolbar integration awaits the separate toolbar component
+  ([#226](https://github.com/maikel-bakker/kpz-design-system/issues/226)); it has not been verified.
+
+## Related
+
+[Button](?path=/docs/components-button--button), [Icon button](?path=/docs/components-icon-button--iconbutton),
+[Segmented button](?path=/docs/components-segmented-button--segmentedbutton).
+
+## Resolved decisions
+
+- 2026-12-22: reserve space for standard text-group labels during press motion; preserve the
+  minimum item width when space is constrained ([#227](https://github.com/maikel-bakker/kpz-design-system/issues/227)).
+- 2026-12-22: keep keyboard press animation in the Web Component and document the HTML/CSS-only
+  browser differences; no JavaScript enhancement is required for the standalone layer
+  ([#227](https://github.com/maikel-bakker/kpz-design-system/issues/227)).
+- 2026-12-21: use one group with a connected variant, Tab-through actions and independent toggles;
+  use segmented button for selection. The split button is separate ([#221](https://github.com/maikel-bakker/kpz-design-system/issues/221)).

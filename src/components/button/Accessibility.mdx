@@ -71,6 +71,7 @@ The live region sits next to the inner button, not inside it, so its text never 
 ## Focus
 
 - **Delegated focus.** The shadow root delegates focus, so calling `element.focus()` on the host focuses the inner button. Do not add `tabindex` or `role` to the host.
+- **Tab order in a button group.** The inner button explicitly has `tabindex="0"` there so macOS WebKit includes it in sequential Tab navigation even when full keyboard access is off. Elsewhere it keeps native platform behaviour. Disabled buttons remain skipped.
 - **Focus ring.** A 3px `focus-ring-color` outline with a 2px offset, shown on `:focus-visible` only. It appears immediately, sits on the parent surface and has at least 3:1 contrast on every validated surface in both themes (see the Contrast record).
 - **Loading keeps focus, disabled drops it.** Setting `disabled` on a focused button sends focus to the document body. To block repeat submissions, use `loading`.
 
