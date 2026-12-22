@@ -1,4 +1,11 @@
-import { KpziElement, bool, oneOf, str, warnHostAriaLabel } from '../../core';
+import {
+  KpziElement,
+  RovingFocusController,
+  bool,
+  oneOf,
+  str,
+  warnHostAriaLabel,
+} from '../../core';
 import { RADIO_GROUP_ORIENTATIONS, radioGroupHostStyles, radioStyles } from './kpzi-radio.css';
 import {
   KPZI_RADIO_GROUP_TAG,
@@ -62,14 +69,6 @@ const isShown = (radio: Element): boolean => !radio.hasAttribute('hidden');
 /** Can be the Tab stop or an arrow-key target: enabled and shown, as for native radios. */
 const isAvailable = (radio: Element): boolean => isEnabled(radio) && isShown(radio);
 
-/** Arrow keys and the step they take: +1 next, -1 previous (left to right). */
-const ARROW_STEPS: Readonly<Record<string, number>> = {
-  ArrowDown: 1,
-  ArrowRight: 1,
-  ArrowUp: -1,
-  ArrowLeft: -1,
-};
-
 // The browser's own, localised message for a required radio group with nothing selected.
 let valueMissingMessage: string | undefined;
 const nativeValueMissingMessage = (): string => {
@@ -128,6 +127,17 @@ export class KpziRadioGroup
    * must not be the Tab stop or counted in "2 of 3", so the group watches the attribute itself.
    */
   readonly #hiddenObserver = new MutationObserver(() => this.update());
+  readonly #roving = new RovingFocusController({
+    items: () => this.radios,
+    orientation: 'both',
+    homeEnd: false,
+    skip: (radio) => !isAvailable(radio),
+    onMove: (radio) => {
+      radio.focus();
+      if (!radio.matches(':focus-within')) return false;
+      this[selectByUser](radio);
+    },
+  });
 
   constructor() {
     super();
@@ -316,32 +326,9 @@ export class KpziRadioGroup
   }
 
   #onKeydown = (event: KeyboardEvent): void => {
-    const step = ARROW_STEPS[event.key];
-    if (step === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
     const current = (event.target as Element).closest?.<HTMLElement>(KPZI_RADIO_TAG);
     if (!current || this.#isDisabled) return;
-    const radios = this.radios;
-    const index = radios.indexOf(current);
-    if (index < 0) return;
-    event.preventDefault();
-
-    // Left and Right follow the reading direction: Right is "previous" right-to-left.
-    const horizontal = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
-    const rtl = getComputedStyle(current).direction === 'rtl';
-    const delta = horizontal && rtl ? -step : step;
-
-    // Next available radio in that direction, wrapping around; none when every other is disabled
-    // or hidden. A radio that cannot take focus (hidden by CSS, inert) is skipped too, as native,
-    // so the selection never moves to a radio the user cannot see.
-    for (let offset = 1; offset < radios.length; offset++) {
-      const n = radios.length;
-      const next = radios[(((index + delta * offset) % n) + n) % n];
-      if (!isAvailable(next)) continue;
-      next.focus();
-      if (!next.matches(':focus-within')) continue;
-      this[selectByUser](next);
-      return;
-    }
+    this.#roving.handle(event, current);
   };
 
   /** Writes the group's state into its shadow DOM and its radios. Cheap and idempotent. */

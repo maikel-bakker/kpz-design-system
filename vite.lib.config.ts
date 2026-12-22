@@ -97,6 +97,8 @@ export default defineConfig({
         'fab-react': 'src/components/fab/react.tsx',
         'fab-menu': 'src/components/fab-menu/index.ts',
         'fab-menu-react': 'src/components/fab-menu/react.tsx',
+        toolbar: 'src/components/toolbar/index.ts',
+        'toolbar-react': 'src/components/toolbar/react.tsx',
         ...iconEntries,
       },
     },

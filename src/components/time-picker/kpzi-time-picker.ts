@@ -1,4 +1,12 @@
-import { FormControlController, KpziElement, bool, num, oneOf, str } from '../../core';
+import {
+  FormControlController,
+  KpziElement,
+  RovingFocusController,
+  bool,
+  num,
+  oneOf,
+  str,
+} from '../../core';
 import '../button';
 import '../dialog';
 import '../icon';
@@ -81,6 +89,14 @@ export class KpziTimePicker extends KpziElement({
   readonly #second = this.#segment('second');
   readonly #secondSeparator = document.createElement('span');
   readonly #periods = document.createElement('div');
+  readonly #periodRoving = new RovingFocusController({
+    items: () => [...this.#periods.querySelectorAll<HTMLButtonElement>('[data-period]')],
+    orientation: 'both',
+    onMove: (button) => {
+      button.focus();
+      button.click();
+    },
+  });
   readonly #modeToggle = document.createElement('button');
   readonly #dial = document.createElement('div');
   readonly #outer = document.createElement('div');
@@ -447,22 +463,9 @@ export class KpziTimePicker extends KpziElement({
     this.#renderDialog();
   };
   #onPeriodKeydown = (event: KeyboardEvent): void => {
-    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key))
-      return;
     const buttons = [...this.#periods.querySelectorAll<HTMLButtonElement>('[data-period]')];
-    const current = buttons.findIndex((button) => button.getAttribute('aria-checked') === 'true');
-    const rtl = getComputedStyle(this.#periods).direction === 'rtl';
-    const delta =
-      event.key === 'ArrowDown'
-        ? 1
-        : event.key === 'ArrowUp'
-          ? -1
-          : (event.key === 'ArrowRight' ? 1 : -1) * (rtl ? -1 : 1);
-    const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : current + delta;
-    buttons[(next + 2) % 2]?.focus();
-    buttons[(next + 2) % 2]?.click();
-    event.preventDefault();
-    event.stopPropagation();
+    const current = buttons.find((button) => button.getAttribute('aria-checked') === 'true');
+    if (current && this.#periodRoving.handle(event, current)) event.stopPropagation();
   };
   #onDialClick = (event: Event): void => {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-hour]');

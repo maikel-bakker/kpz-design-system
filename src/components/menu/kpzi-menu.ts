@@ -1,6 +1,7 @@
 import {
   KpziElement,
   OverlayTriggerController,
+  RovingFocusController,
   anchorPositioningHostStyles,
   anchorPositioningStyles,
   bool,
@@ -120,6 +121,12 @@ export class KpziMenu extends KpziElement({
   #typeahead = '';
   #typeaheadTimer: ReturnType<typeof setTimeout> | undefined;
   #syncingOpen = false;
+  readonly #roving = new RovingFocusController({
+    items: () => this.items,
+    orientation: 'vertical',
+    skipDisabled: false,
+    onMove: (item) => this.#focusItem(item),
+  });
 
   constructor() {
     super();
@@ -208,6 +215,13 @@ export class KpziMenu extends KpziElement({
     return this.#popup.matches(':popover-open');
   }
 
+  #setOpenState(open: boolean): void {
+    if (this.open === open) return;
+    this.#syncingOpen = true;
+    this.open = open;
+    this.#syncingOpen = false;
+  }
+
   /**
    * Wrapping: the inner menu is the popover and the host takes no box. With `for`: the host is the
    * popover, so it can be anchored to a trigger in the light DOM.
@@ -243,6 +257,8 @@ export class KpziMenu extends KpziElement({
       this.#disposeAnchor = this.#controller.anchor(this.#popup, { placement: this.placement });
       this.#popup.showPopover();
     }
+    this.#setOpenState(true);
+    this.#syncTrigger();
     if (focus === 'first') this.#focusItem(this.#navigable()[0]);
     else if (focus === 'last') this.#focusItem(this.#navigable().at(-1));
   }
@@ -250,6 +266,8 @@ export class KpziMenu extends KpziElement({
   #hide(restoreFocus: boolean): void {
     if (restoreFocus) this.trigger?.focus();
     if (this.#isOpen) this.#popup.hidePopover();
+    this.#setOpenState(false);
+    this.#syncTrigger();
   }
 
   #onToggle = (event: Event): void => {
@@ -261,9 +279,7 @@ export class KpziMenu extends KpziElement({
       this.#disposeAnchor?.();
       this.#disposeAnchor = null;
     }
-    this.#syncingOpen = true;
-    this.open = open;
-    this.#syncingOpen = false;
+    this.#setOpenState(open);
     this.#syncTrigger();
     // The inner menu's toggle event does not leave the shadow root; the host's own does.
     if (this.#popup === this.#menu) {
@@ -412,25 +428,9 @@ export class KpziMenu extends KpziElement({
     if (!item || event.altKey || event.ctrlKey || event.metaKey) return;
     const items = this.#navigable();
     const index = items.indexOf(item);
+    if (this.#roving.handle(event, item)) return;
 
     switch (event.key) {
-      case 'ArrowDown':
-      case 'ArrowUp': {
-        event.preventDefault();
-        if (items.length === 0) return;
-        const step = event.key === 'ArrowDown' ? 1 : -1;
-        const from = index < 0 ? (step > 0 ? -1 : 0) : index;
-        this.#focusItem(items[(from + step + items.length) % items.length]);
-        return;
-      }
-      case 'Home':
-        event.preventDefault();
-        this.#focusItem(items[0]);
-        return;
-      case 'End':
-        event.preventDefault();
-        this.#focusItem(items.at(-1));
-        return;
       case 'Escape':
         event.preventDefault();
         // Keep an enclosing dialog or popover open: this Escape belongs to the menu.

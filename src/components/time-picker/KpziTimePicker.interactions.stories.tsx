@@ -244,12 +244,16 @@ export const TranslatedLabelsLight = inTheme('light', translatedLabels);
 export const TranslatedLabelsDark = inTheme('dark', translatedLabels);
 
 const escapeReturn: Story = {
-  render: () => <kpzi-time-picker label="Escape time" value="08:45" />,
+  render: () => (
+    <kpzi-time-picker label="Escape time" value="08:45" hour-cycle="h12" lang="en-US" />
+  ),
   play: async ({ canvasElement, userEvent }) => {
     const component = await KpziTimePickerObject.find(canvasElement, 'Escape time', {
       user: userEvent,
     });
     await component.open();
+    await component.selectPeriod('AM');
+    await expect(component.focusedElement).toBe(component.periodButtons[0]);
     await userEvent.keyboard('{Escape}');
     await expect(component.isOpen).toBe(false);
     await expect(component.value).toBe('08:45');
