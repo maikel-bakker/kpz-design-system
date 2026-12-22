@@ -1,0 +1,273 @@
+/*
+ * KPZI Autocomplete: HTML/CSS layer, shared unchanged by the Web Component and plain HTML.
+ *
+ * Use this anatomy with a native input and datalist when JavaScript is unavailable:
+ * .kpzi-autocomplete > label + .kpzi-autocomplete__control(input + toggle) + helper/error.
+ * The interactive Web Component adds the controlled listbox and live region in its shadow root.
+ *
+ * Field tokens alias the outlined text field; popup and option tokens alias the menu. Both themes
+ * come from semantic tokens, and logical properties keep the field and list aligned in RTL.
+ */
+
+.kpzi-autocomplete {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kpzi-autocomplete-field-gap);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--kpzi-autocomplete-field-text);
+  font: var(--kpzi-autocomplete-field-input);
+}
+
+.kpzi-autocomplete__label {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  color: var(--kpzi-autocomplete-field-label-text);
+  font: var(--kpzi-autocomplete-field-label);
+  overflow-wrap: anywhere;
+}
+
+.kpzi-autocomplete:has(.kpzi-autocomplete__input:required) > .kpzi-autocomplete__label::after {
+  content: ' *' / '';
+}
+
+.kpzi-autocomplete__control {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.kpzi-autocomplete__input {
+  appearance: none;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--kpzi-autocomplete-field-min-height);
+  margin: 0;
+  padding-block: var(--kpzi-autocomplete-field-padding-block);
+  padding-inline: var(--kpzi-autocomplete-field-padding-inline)
+    calc(var(--kpzi-autocomplete-field-padding-inline) + var(--kpzi-autocomplete-field-min-height));
+  border: var(--kpzi-autocomplete-field-border-width) solid var(--kpzi-autocomplete-field-outline);
+  border-radius: var(--kpzi-autocomplete-field-radius);
+  outline: var(--kpzi-autocomplete-field-border-width) solid var(--kpzi-color-transparent);
+  outline-offset: calc(var(--kpzi-autocomplete-field-border-width) * -2);
+  background-color: var(--kpzi-autocomplete-field-background);
+  color: var(--kpzi-autocomplete-field-text);
+  font: var(--kpzi-autocomplete-field-input);
+  text-align: start;
+  transition-property: border-color, outline-color, color;
+  transition-duration: var(--kpzi-autocomplete-field-transition-duration);
+  transition-timing-function: var(--kpzi-autocomplete-field-transition-easing);
+}
+
+.kpzi-autocomplete__input::placeholder {
+  color: var(--kpzi-autocomplete-field-placeholder);
+  opacity: 1;
+}
+
+.kpzi-autocomplete__input:hover:where(:not(:focus-visible):not(:disabled)) {
+  border-color: var(--kpzi-autocomplete-field-outline-hover);
+}
+
+.kpzi-autocomplete__input:focus {
+  outline-color: var(--kpzi-color-transparent);
+}
+
+.kpzi-autocomplete__input:focus-visible {
+  border-color: var(--kpzi-autocomplete-field-outline-focus);
+  outline-color: var(--kpzi-autocomplete-field-outline-focus);
+}
+
+.kpzi-autocomplete:has(.kpzi-autocomplete__input:focus-visible) > .kpzi-autocomplete__label {
+  color: var(--kpzi-autocomplete-field-label-focus);
+}
+
+.kpzi-autocomplete__input[aria-invalid='true'] {
+  border-color: var(--kpzi-autocomplete-field-outline-error);
+}
+
+.kpzi-autocomplete__input[aria-invalid='true']:focus-visible {
+  border-color: var(--kpzi-autocomplete-field-outline-error);
+  outline-color: var(--kpzi-autocomplete-field-outline-error);
+}
+
+.kpzi-autocomplete:has(.kpzi-autocomplete__input[aria-invalid='true']) > .kpzi-autocomplete__label {
+  color: var(--kpzi-autocomplete-field-error);
+}
+
+.kpzi-autocomplete__input:disabled {
+  border-color: var(--kpzi-autocomplete-field-outline-disabled);
+  outline-color: var(--kpzi-color-transparent);
+  color: var(--kpzi-autocomplete-field-disabled);
+  cursor: default;
+}
+
+.kpzi-autocomplete__input:disabled::placeholder,
+.kpzi-autocomplete:has(.kpzi-autocomplete__input:disabled) > .kpzi-autocomplete__label,
+.kpzi-autocomplete:has(.kpzi-autocomplete__input:disabled) .kpzi-autocomplete__toggle {
+  color: var(--kpzi-autocomplete-field-disabled);
+}
+
+.kpzi-autocomplete__toggle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--kpzi-autocomplete-field-min-height);
+  min-height: var(--kpzi-autocomplete-field-min-height);
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  border-radius: var(--kpzi-autocomplete-field-radius);
+  padding: 0;
+  background: transparent;
+  color: var(--kpzi-autocomplete-field-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.kpzi-autocomplete__toggle::after {
+  content: '';
+  width: var(--kpzi-space-3);
+  height: var(--kpzi-space-3);
+  background-color: currentColor;
+  clip-path: polygon(0 25%, 16% 9%, 50% 43%, 84% 9%, 100% 25%, 50% 77%);
+}
+
+.kpzi-autocomplete__toggle:hover:where(:not(:disabled)) {
+  background: color-mix(
+    in sRGB,
+    var(--kpzi-autocomplete-option-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
+.kpzi-autocomplete__toggle:focus-visible {
+  outline: var(--kpzi-autocomplete-option-focus-ring-width) solid
+    var(--kpzi-autocomplete-option-focus-ring-color);
+  outline-offset: calc(var(--kpzi-autocomplete-option-focus-ring-width) * -2);
+}
+
+.kpzi-autocomplete__toggle:disabled {
+  color: var(--kpzi-autocomplete-field-disabled);
+  cursor: default;
+}
+
+.kpzi-autocomplete__listbox {
+  box-sizing: border-box;
+  min-inline-size: var(--kpzi-autocomplete-popup-min-inline-size);
+  max-inline-size: var(--kpzi-autocomplete-popup-max-inline-size);
+  max-block-size: 50vh;
+  overflow: auto;
+  margin: 0;
+  padding-block: var(--kpzi-autocomplete-popup-padding-block);
+  border: var(--kpzi-autocomplete-popup-border-width) solid var(--kpzi-autocomplete-popup-border);
+  border-radius: var(--kpzi-autocomplete-popup-radius);
+  background: var(--kpzi-autocomplete-popup-background);
+  color: var(--kpzi-autocomplete-option-text);
+  box-shadow: var(--kpzi-autocomplete-popup-elevation);
+  font: var(--kpzi-autocomplete-field-input);
+  overscroll-behavior: contain;
+}
+
+.kpzi-autocomplete__listbox.kpzi-anchor-positioned {
+  max-block-size: min(50vh, 100%);
+}
+
+.kpzi-autocomplete__option,
+.kpzi-autocomplete__message {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-block-size: var(--kpzi-autocomplete-option-min-height);
+  padding-block: var(--kpzi-space-2);
+  padding-inline: var(--kpzi-autocomplete-option-padding-inline);
+  color: var(--kpzi-autocomplete-option-text);
+  font: var(--kpzi-autocomplete-field-input);
+  overflow-wrap: anywhere;
+}
+
+.kpzi-autocomplete__option {
+  cursor: pointer;
+}
+
+.kpzi-autocomplete__option:hover:where(:not([aria-disabled='true'])),
+.kpzi-autocomplete__option[aria-selected='true'] {
+  background: color-mix(
+    in sRGB,
+    var(--kpzi-autocomplete-option-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
+    transparent
+  );
+}
+
+.kpzi-autocomplete__option[aria-selected='true'] {
+  outline: var(--kpzi-autocomplete-option-focus-ring-width) solid
+    var(--kpzi-autocomplete-option-focus-ring-color);
+  outline-offset: calc(var(--kpzi-autocomplete-option-focus-ring-width) * -1);
+}
+
+.kpzi-autocomplete__option[aria-disabled='true'] {
+  color: var(--kpzi-autocomplete-option-disabled);
+  cursor: default;
+}
+
+.kpzi-autocomplete__message {
+  color: var(--kpzi-autocomplete-field-helper-text);
+}
+
+.kpzi-autocomplete__helper,
+.kpzi-autocomplete__error {
+  box-sizing: border-box;
+  margin: 0;
+  padding-block: 0;
+  padding-inline: var(--kpzi-autocomplete-field-padding-inline);
+  color: var(--kpzi-autocomplete-field-helper-text);
+  font: var(--kpzi-autocomplete-field-description);
+  overflow-wrap: anywhere;
+}
+
+.kpzi-autocomplete__error {
+  color: var(--kpzi-autocomplete-field-error);
+}
+
+@media (forced-colors: active) {
+  .kpzi-autocomplete__input:not(:focus-visible) {
+    outline-style: none;
+  }
+
+  .kpzi-autocomplete__input:hover:where(:not(:focus-visible):not(:disabled)) {
+    border-color: CanvasText;
+  }
+
+  .kpzi-autocomplete__input:focus-visible {
+    border-color: Highlight;
+    outline-color: Highlight;
+  }
+
+  .kpzi-autocomplete__listbox {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+
+  .kpzi-autocomplete__option[aria-selected='true'] {
+    background: Highlight;
+    color: HighlightText;
+    outline-color: Highlight;
+  }
+
+  .kpzi-autocomplete__option[aria-disabled='true'],
+  .kpzi-autocomplete__input:disabled,
+  .kpzi-autocomplete__input:disabled::placeholder,
+  .kpzi-autocomplete:has(.kpzi-autocomplete__input:disabled) > .kpzi-autocomplete__label {
+    color: GrayText;
+  }
+}

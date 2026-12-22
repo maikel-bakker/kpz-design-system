@@ -1,0 +1,124 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as AutocompleteStories from './KpziAutocomplete.stories';
+
+<Meta title="Components/Autocomplete/Accessibility" />
+
+# Autocomplete accessibility
+
+**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-22; code and focused real-input interaction review across Chromium, Firefox and WebKit, including RTL and both KPZI themes. Manual assistive-technology and forced-colours passes have not yet been performed.
+
+Autocomplete keeps focus in a labelled native text input while its listbox is navigated through `aria-activedescendant`. Strict selection is manual: typing does not commit a value. One polite live region announces a settled result count, loading or no results.
+
+**How to read the evidence.** The linked interaction stories run with axe in each configured browser and theme. The focused interaction-file run for this change covered Chromium, Firefox and WebKit in light and dark. Rows marked **Manual** or **Gap** still need the stated review; they are not passing claims.
+
+## Summary
+
+- **Role:** native input with `role="combobox"` and `aria-autocomplete="list"`; an owned `role="listbox"` contains `role="option"` elements.
+- **Name:** the visible `label` names the input. The listbox uses `suggestions-label` or “&lt;label&gt; suggestions”; the toggle has `show-options-label`.
+- **States:** `aria-expanded`, `aria-controls`, `aria-activedescendant`, `aria-selected`, `aria-disabled`, `aria-busy`, `aria-invalid`, `required` and `disabled` expose current state.
+- **Announcements:** one polite, atomic status region announces a changed count after a 300ms quiet period, or `loading-text` / `no-results-text`. It clears when the list closes.
+- **Value:** in strict mode, text is not submitted until a user commits an option. Free-text mode is opt-in and accepts typed values.
+
+## Keyboard
+
+| Key | Result | Evidence |
+| --- | --- | --- |
+| Typing | Updates the query and options; does not commit in strict mode. | <a href="./?path=/story/components-autocomplete-interaction-tests--filtering-and-selection-light" target="_top">Filtering and selection</a> |
+| ArrowDown / ArrowUp | Opens and moves through enabled options, wrapping; focus stays in the input. | <a href="./?path=/story/components-autocomplete-interaction-tests--disabled-and-toggle-light" target="_top">Disabled options and toggle</a> |
+| Enter | Commits the active option; with no active option, strict pending text is not submitted. | <a href="./?path=/story/components-autocomplete-interaction-tests--filtering-and-selection-light" target="_top">Filtering and selection</a> |
+| Escape | Closes without committing and explicitly restores the previous strict value. | <a href="./?path=/story/components-autocomplete-interaction-tests--escape-restores-light" target="_top">Escape restores</a> |
+| Tab | Closes without committing; pending strict text remains visible and invalid, then focus follows normal document order. | **Manual:** user-event cannot traverse into a shadow-root input's Tab order. |
+| Pointer | The toggle opens all options; choosing an enabled row commits it without moving focus. | <a href="./?path=/story/components-autocomplete-interaction-tests--pointer-selection-light" target="_top">Pointer selection</a> |
+| Right-to-left | The popup aligns at inline start. Arrow keys remain vertical and do not reverse. | <a href="./?path=/story/components-autocomplete-interaction-tests--rtl-geometry-light" target="_top">RTL geometry and keys</a> |
+
+## Screen readers
+
+| Situation | Exposed as | Evidence |
+| --- | --- | --- |
+| Field entry | Visible label, combobox role, autocomplete mode and required/disabled state. | Axe on interaction stories; manual name check remains. |
+| Open list | Expanded combobox controls the named listbox; active option is exposed by id and `aria-selected`. | Filtering, toggle and RTL stories. |
+| Disabled option | Option with `aria-disabled="true"`; Arrow keys skip it and it cannot be committed. | Disabled options and toggle story. |
+| Pending strict query, including after blur | `aria-invalid="true"` with the visible, linked `invalid-text`; the query remains visible, the committed value is unchanged, and no form value is submitted. | <a href="./?path=/story/components-autocomplete-interaction-tests--strict-pending-text-light" target="_top">Strict pending text</a> |
+| React adapter | An unrelated React re-render preserves the pending query; form reset restores the initial committed value. | <a href="./?path=/story/components-autocomplete-interaction-tests--react-pending-text-light" target="_top">React pending text</a> |
+| Loading / no results | Disabled status option within the listbox plus one polite live-region message. | Async results story; axe. |
+| Settled count | One atomic polite status announcement; identical counts are de-duplicated by the shared controller. | Async results and announcements stories; controller unit tests. |
+
+## Focus
+
+The host delegates focus to the native input. The input is the only Tab stop; the toggle is `tabindex="-1"` and pointer presses do not take focus away. Arrow keys and option selection keep focus in the input. Escape explicitly restores the last committed strict value; blur closes the list but leaves uncommitted text visible and invalid. Form reset restores the initial committed value. The focus outline is drawn on the input. The options toggle has a visible `:focus-visible` ring if reached programmatically.
+
+## Motion, display modes and text
+
+- **Reduced motion:** the component does not animate its list or field.
+- **Forced colours:** the popup receives a system-colour border, the active option uses `Highlight` / `HighlightText`, and disabled text uses `GrayText`. **Manual:** confirm in Windows High Contrast.
+- **Text resize and spacing:** field and option heights are minimums, not fixed; option labels and helper text wrap. **Manual:** check 200% zoom and WCAG text-spacing overrides.
+- **Right-to-left:** logical properties mirror the toggle, text and popup alignment. Vertical arrow navigation stays the same.
+- **Reflow:** the anchored list flips and is constrained by the viewport. **Manual:** test at 320 CSS px and with sticky page chrome.
+
+## WCAG 2.2 mapping
+
+| Criterion | Level | Owner | How it is met | Evidence |
+| --- | --- | --- | --- | --- |
+| 1.3.1 Info and relationships | A | Component | Native input, combobox/listbox relationships, option roles and linked descriptions. | Axe + interaction stories |
+| 1.3.2 Meaningful sequence | A | Shared | Options keep the source order; provide a meaningful order. | Filtering story |
+| 1.4.3 Contrast (minimum) | AA | Component | Field and popup text meet 4.5:1 in both themes; see the contrast record. | Contrast record; axe |
+| 1.4.11 Non-text contrast | AA | Component | Focus ring and active state are distinguishable; see the contrast record. | Contrast record |
+| 1.4.10 Reflow | AA | Component | Popup flips and scrolls within viewport bounds. | **Manual:** 320 CSS px and narrow viewport |
+| 1.4.12 Text spacing | AA | Component | Text rows grow and wrap instead of using fixed heights. | **Manual:** WCAG text-spacing override |
+| 2.1.1 Keyboard | A | Component | Arrow, Enter and Escape operate the list without moving focus. | Filtering, toggle and restore stories |
+| 2.1.2 No keyboard trap | A | Component | Escape closes the list; Tab leaves it in the document order. | Escape story; **Manual** Tab traversal |
+| 2.4.3 Focus order | A | Consumer | The input is one focus stop; place the component in a logical form order. | **Manual:** page integration |
+| 2.4.7 Focus visible | AA | Component | Native input and toggle have token-based focus indicators. | **Manual:** visible ring review |
+| 2.4.11 Focus not obscured (minimum) | AA | Shared | The active option scrolls into view inside its listbox. | Controller behavior; **Manual:** sticky headers |
+| 2.5.3 Label in name | A | Component | The visible label names the input; option names match visible text. | Axe + manual accessibility-tree check |
+| 2.5.8 Target size (minimum) | AA | Component | Input, toggle and option rows have minimum 44px block size. | Token-backed styles; **Manual:** rendered measurement |
+| 3.2.2 On input | A | Component | Typing and arrowing do not commit an option. | Filtering and selection story |
+| 3.3.1 Error identification | A | Component | Uncommitted strict text sets invalid state and shows `invalid-text`. | Filtering story |
+| 3.3.2 Labels or instructions | A | Consumer | Provide a visible label; helper text is linked to the input. | Axe; **Manual:** content review |
+| 3.3.3 Error suggestion | AA | Shared | Localisable invalid message tells users to choose an option. | **Manual:** localised message review |
+| 4.1.2 Name, role, value | A | Component | Combobox states, listbox and options use native input and ARIA relationships. | Axe + interaction stories |
+| 4.1.3 Status messages | AA | Component | One polite region announces settled result status without moving focus. | Async and announcements stories; unit tests |
+
+## Contrast record
+
+Field values use the text-field semantic tokens; option rows and popup use menu semantic tokens. Ratios below are the inherited component-token measurements in light / dark themes.
+
+| Pair | Light | Dark | Requirement |
+| --- | ---: | ---: | ---: |
+| Input text on the field surface | 14.85:1 | 12.57:1 | 4.5:1 |
+| Placeholder on the field surface | 8.13:1 | 9.56:1 | 4.5:1 |
+| Helper / no-results text on the popup surface | 7.63:1 | 8.42:1 | 4.5:1 |
+| Option text on the popup surface | 13.94:1 | 11.08:1 | 4.5:1 |
+| Option text on the active state layer | 11.94:1 | 8.95:1 | 4.5:1 |
+| Focus ring on the active state layer | 4.51:1 | 6.81:1 | 3:1 |
+| Field outline against the canvas (decorative) | 1.66:1 | 1.99:1 | — |
+| Disabled option text | 2.59:1 | 3.15:1 | Inactive |
+
+The label identifies the field; the outline is decorative at rest. The keyboard focus ring exceeds 3:1 against the canvas (6.28:1 light, 10.91:1 dark).
+
+## Your responsibilities
+
+- Provide a visible, meaningful `label`; a placeholder is only a hint.
+- Localise `suggestions-label`, `count-text`, `no-results-text`, `loading-text`, `show-options-label` and `invalid-text`.
+- Use `free-text` only when any typed value is valid. For strict input, treat `input` as a query and `change` as a committed selection.
+- In the plain HTML/CSS layer, add a native datalist or provide all filtering, semantics, keyboard support, validation and announcements yourself.
+- Supply option labels that are unique and understandable without colour.
+
+## Testing record
+
+| Check | Scope | Status |
+| --- | --- | --- |
+| Interaction stories | Chromium, Firefox and WebKit, light/dark | Focused real-input run; full suite pending coordination |
+| Axe | All Autocomplete interaction stories, all three browsers and both themes | Automated in the focused interaction-file run |
+| RTL | Arrow navigation and popup alignment | Automated interaction story across Chromium, Firefox and WebKit |
+| Screen reader | NVDA / VoiceOver, browser and OS | **Gap:** manual pass not performed |
+| Forced colours | Border, focus, active and disabled option | **Gap:** manual pass not performed |
+| Reflow / text spacing | 320 CSS px, 200% zoom, WCAG spacing override | **Gap:** manual pass not performed |
+| Pointer selection | Click option / keep focus | Automated interaction story across Chromium, Firefox and WebKit |
+
+## Known gaps
+
+- Manual screen-reader, speech-input, forced-colours and text-resize checks are not complete.
+- User-event cannot verify the real Tab sequence into and out of a shadow-root input; verify it manually in the browser.
+
+<Canvas of={AutocompleteStories.Countries} />

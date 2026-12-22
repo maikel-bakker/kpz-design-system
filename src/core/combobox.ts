@@ -29,12 +29,18 @@ export interface KpziComboboxConfig {
   readonly onSubmit?: (query: string) => void;
   /** Escape while the list is already closed (a search field clears itself here). */
   readonly onEscapeClosed?: () => void;
+  /** Escape while the list is open (a strict autocomplete restores its committed value here). */
+  readonly onEscapeOpen?: () => void;
   /** The list opened or closed (the host positions the popup here). */
   readonly onOpenChange?: (open: boolean) => void;
   /** The announced message for a settled result count. The host localises it. */
   readonly countMessage?: (count: number) => string;
   /** Quiet period before a result count is announced, in ms. Default 300. */
   readonly announceDelay?: number;
+  /** Keep the listbox open for host-rendered loading or empty states when there are no options. */
+  readonly allowEmptyOpen?: boolean;
+  /** Let the host decide when replacement options should open the list. Defaults to true. */
+  readonly openOnOptionsChange?: boolean;
 }
 
 const defaultCountMessage = (count: number): string =>
@@ -76,7 +82,8 @@ export class KpziComboboxController {
     this.#options = value ?? [];
     this.#active = -1;
     const engaged = this.#isFocused() && this.#input.value !== '';
-    if (engaged) this.#setOpen(this.#options.length > 0);
+    if (engaged && this.#config.openOnOptionsChange !== false)
+      this.#setOpen(this.#options.length > 0 || this.#allowsEmptyOpen());
     else if (!this.#options.length) this.#setOpen(false);
     else this.#sync();
     if (engaged) this.#scheduleAnnouncement();
@@ -96,7 +103,9 @@ export class KpziComboboxController {
 
   /** Opens the list if it has options (and the input is enabled), or closes it. */
   setOpen(open: boolean): void {
+    const wasOpen = this.#open;
     this.#setOpen(open);
+    if (open && !wasOpen && this.#open) this.#scheduleAnnouncement();
   }
 
   /** Commits the option at `index` (a click on it): closes the list and calls `onCommit`. */
@@ -118,7 +127,9 @@ export class KpziComboboxController {
   }
 
   #setOpen(open: boolean): void {
-    const next = Boolean(open && this.#options.length && !this.#input.disabled);
+    const next = Boolean(
+      open && (this.#options.length > 0 || this.#allowsEmptyOpen()) && !this.#input.disabled,
+    );
     if (!next) {
       this.#active = -1;
       // The count belongs to an open list: clear it, so a closed list says nothing.
@@ -176,6 +187,7 @@ export class KpziComboboxController {
         if (this.#open) {
           event.preventDefault();
           this.#setOpen(false);
+          this.#config.onEscapeOpen?.();
         } else if (this.#config.onEscapeClosed) {
           event.preventDefault();
           this.#config.onEscapeClosed();
@@ -187,11 +199,16 @@ export class KpziComboboxController {
     }
   };
 
+  #allowsEmptyOpen(): boolean {
+    return this.#config.allowEmptyOpen === true;
+  }
+
   #sync(): void {
     this.#listbox.hidden = !this.#open;
     this.#input.setAttribute('aria-expanded', String(this.#open));
     const rendered = [...this.#listbox.querySelectorAll<HTMLElement>('[role="option"]')];
     rendered.forEach((element, index) => {
+      if (!this.#options[index]) return;
       element.setAttribute('aria-selected', String(index === this.#active));
       if (this.#options[index]?.disabled) element.setAttribute('aria-disabled', 'true');
       else element.removeAttribute('aria-disabled');

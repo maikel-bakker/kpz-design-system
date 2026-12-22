@@ -1,0 +1,212 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as AutocompleteStories from './KpziAutocomplete.stories';
+
+<Meta of={AutocompleteStories} />
+
+# Autocomplete
+
+`<kpzi-autocomplete>` helps people choose one value from a long list by typing to filter, or enter free text with suggestions. Strict option selection is the default; set `free-text` only when values that are not in the suggestions are valid.
+
+The HTML/CSS layer styles a native input and its field anatomy. The Web Component adds the controlled listbox, keyboard behavior, form association and announcements. The React adapter only forwards props to the Web Component.
+
+<Canvas of={AutocompleteStories.Countries} />
+
+## When to use
+
+- Choose one item from a long list, such as a country or an account.
+- Offer suggestions while allowing any typed value, such as tags or locations.
+- Use an app-filtered `options` property when the app owns search, async fetching or result ordering.
+
+## When not to use
+
+- Use [`kpzi-select`](?path=/docs/components-select--select) for a short list or a native platform picker.
+- Use [`kpzi-search`](?path=/docs/components-search--search) for site search or submitting a query.
+- Do not use this component for several selected values. Multi-select is not supported.
+
+### Anti-patterns
+
+- Do not treat a placeholder as the field's label.
+- Do not mark an unselected strict query as a committed value.
+- Do not use a disabled option to communicate an error or an unavailable application action without explaining why.
+
+## Anatomy
+
+| Part | Element | Required | Notes |
+| --- | --- | --- | --- |
+| Label | `<label>` | Yes | Visible and programmatically names the input. |
+| Input | Native `<input type="text">` | Yes | The only Tab stop; focus remains here while options are navigated. |
+| Options toggle | `<button tabindex="-1">` | Yes | Opens the current full list without changing the query. |
+| Listbox | `<div role="listbox">` | When open | Anchored below or above the field and named from `suggestions-label` or the label. |
+| Option | `<div role="option">` | When options exist | `aria-selected` indicates the active option; disabled options are skipped. |
+| Helper / error | Description text | Optional | Helper is hidden while an error is shown. |
+| Live region | `role="status"` | Yes in the component | One polite region announces settled result counts, loading or no results. |
+
+## Variants
+
+There are no visual variants. The value model is either strict (default) or free text (`free-text`).
+
+## States
+
+- **Idle:** the field is closed and displays its committed value.
+- **Filtering:** typing opens the list and updates static options locally; app-supplied options are used as supplied.
+- **Active option:** Arrow keys move the active descendant without changing the input's value or moving focus.
+- **Loading / empty:** the open list shows a localised status row; one polite region announces the same status.
+- **Pending strict text:** blur closes the list but keeps uncommitted text visible, marks the field invalid and submits no value.
+- **Disabled / invalid:** native disabled semantics or `aria-invalid` and linked error text expose the state.
+- **Free text:** typed text becomes the field value immediately and is submitted as typed.
+
+<Canvas of={AutocompleteStories.Async} />
+
+## Behavior
+
+- **Strict mode:** the host `value` remains the last committed option's `value`. While the user types, the query is not submitted and the field is invalid until an option is selected. Enter or clicking an enabled option commits its `value`; the input displays its `label`. Blur closes the list but preserves pending text and its invalid state. Escape explicitly discards the query and restores the last committed option; form reset restores the initial value.
+- **Free-text mode:** the host value and form entry track the text as the user types. A `change` event fires when the value is committed on blur.
+- **Options:** light-DOM `<option value>` or `<kpzi-option value>` children are static records, filtered by KPZI with accent- and case-insensitive matching through `Intl.Collator`. Assigning the `options` property supplies app-filtered records; KPZI does not filter these records. When using app-owned async options, set `loading` while a request is pending.
+- **Keyboard:** ArrowDown / ArrowUp opens and moves through enabled options, wrapping at either end. Enter commits the active option. Escape closes and restores the committed value. Tab closes without committing, leaves pending text visible and invalid, and follows page focus order.
+- **Announcements:** one polite live region announces a changed count after 300ms without a result update. It says `no-results-text` for an empty list and `loading-text` while loading, and clears when the list closes.
+- **Forms:** `name`, `value`, `required`, `disabled`, form reset and state restoration are supported. In strict mode only a committed, present option is submitted. Pending text remains visible but invalid and is not submitted, including after blur. Reset clears pending text and restores the initial committed value.
+- **Selection:** one value only; there are no chips or multi-select mode.
+
+## Content
+
+- Use a concise, persistent label and informative option names.
+- Give disabled options a reason where possible.
+- Localise `suggestions-label`, `count-text`, `no-results-text`, `loading-text`, `show-options-label` and `invalid-text`.
+- Long labels wrap; keep option text understandable without colour or match highlighting.
+- The default label and message strings are English fallbacks, not translations.
+
+## Responsive
+
+The popup follows the field's inline width, flips above when needed and remains scrollable within the viewport. The field and popup use logical properties and work in right-to-left layouts. Check narrow viewports and text enlargement in the surrounding form.
+
+## Accessibility
+
+The input exposes `role="combobox"`, `aria-autocomplete="list"`, `aria-expanded`, `aria-controls` and `aria-activedescendant`. Focus remains in the input; the component uses manual selection and one polite result-count region. Provide a visible label and localise every message prop.
+
+The **[Autocomplete accessibility](?path=/docs/components-autocomplete-accessibility--docs)** page records keyboard and screen-reader behavior, WCAG 2.2 mapping, contrast pairs, testing evidence and known gaps.
+
+## HTML/CSS usage
+
+The HTML/CSS layer styles the native field only; it does not implement filtering, listbox semantics, keyboard behavior, form validation or announcements. Use a native `<datalist>` as a no-JavaScript fallback:
+
+<Canvas of={AutocompleteStories.HtmlCss} />
+
+```html
+<div class="kpzi-autocomplete">
+  <label class="kpzi-autocomplete__label" for="country">Country</label>
+  <div class="kpzi-autocomplete__control">
+    <input
+      class="kpzi-autocomplete__input"
+      id="country"
+      name="country"
+      list="countries"
+      autocomplete="country-name"
+    />
+  </div>
+  <datalist id="countries">
+    <option value="Canada"></option>
+    <option value="Côte d’Ivoire"></option>
+  </datalist>
+</div>
+```
+
+## Web Component usage
+
+Static native options are filtered by KPZI:
+
+```js
+import '@kpzi/design-system/autocomplete';
+```
+
+```html
+<kpzi-autocomplete label="Country" name="country" required>
+  <option value="ca">Canada</option>
+  <option value="ci">Côte d’Ivoire</option>
+</kpzi-autocomplete>
+```
+
+For app-filtered or async options, assign stable option records:
+
+```js
+const field = document.querySelector('kpzi-autocomplete');
+field.options = [
+  { id: 'country-ca', value: 'ca', label: 'Canada' },
+  { id: 'country-ci', value: 'ci', label: 'Côte d’Ivoire' },
+];
+```
+
+The `input` event is immediate. Debounce network requests in the app, set `loading`, then replace `options` when results arrive.
+
+In strict mode, `value` is the committed option value. An uncommitted query stays visible and invalid after blur without changing `value` or submitting a form value. Select an option to commit, press Escape to discard the query, or reset the form to restore its initial value.
+
+## React usage
+
+```jsx
+import { KpziAutocomplete } from '@kpzi/design-system/autocomplete/react';
+
+<KpziAutocomplete
+  label="Tags"
+  freeText
+  options={[{ value: 'design', label: 'Design' }]}
+  showOptionsLabel="Show tag suggestions"
+/>;
+```
+
+<Canvas of={AutocompleteStories.FreeText} />
+
+In strict mode, React's `value` represents the committed option, not the current query. Keep the query in the component until an option is selected; an unmatched query remains visible and invalid after blur, while the committed value stays unchanged and is not submitted. Escape explicitly restores the committed value, and form reset restores the initial value.
+
+## API
+
+| Property / attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | `""` | Visible label and accessible name. Required for accessible use. |
+| `value` | `string` | `""` | Committed option value, or current text in free-text mode. |
+| `name` | `string` | `""` | Form field name. |
+| `placeholder` | `string` | `""` | Input hint, never a label. |
+| `autocomplete` | `string` | `"off"` | Native input autocomplete hint. |
+| `required` | `boolean` | `false` | Requires a selected strict option or non-empty free text. |
+| `disabled` | `boolean` | `false` | Disables the field and options toggle. |
+| `free-text` | `boolean` | `false` | Accepts arbitrary input. |
+| `loading` | `boolean` | `false` | App-owned results are pending. |
+| `suggestions-label` | `string` | `""` | Explicit listbox name; otherwise `"<label> suggestions"`. |
+| `count-text` | `string` | `"{count} suggestions"` | Localised count announcement. |
+| `no-results-text` | `string` | `"No results"` | Empty-state text and announcement. |
+| `loading-text` | `string` | `"Loading"` | Loading-state text and announcement. |
+| `show-options-label` | `string` | `"Show options"` | Accessible name of the options toggle. |
+| `invalid-text` | `string` | `"Choose an option from the list."` | Validation message for pending or unmatched strict text. |
+| `helper` | `string` | `""` | Helper description. |
+| `error` | `string` | `""` | App-provided error message. |
+| `options` property | `readonly KpziAutocompleteOption[]` | Static children | App-filtered option records: `{ id?, value, label, disabled? }`. |
+
+The component emits `input` while typing and `change` with `{ value, label }` when an option is selected or free text is committed. CSS parts are `container`, `label`, `input`, `toggle`, `listbox`, `helper` and `error`.
+
+## Styling hooks
+
+`--kpzi-autocomplete-*` tokens alias the text-field tokens for the field and menu tokens for the popup and options. Do not set component tokens to palette primitives.
+
+## Light and dark
+
+<Canvas of={AutocompleteStories.Themes} />
+
+## Known limitations
+
+- Static options are rendered from light-DOM `<option>` or `<kpzi-option>` records, not from an interactive option child component.
+- The plain HTML/CSS layer requires the consumer to provide native datalist behavior and has no custom listbox or live announcements.
+- Manual screen-reader, forced-colours, 200% zoom and narrow-viewport checks remain required.
+
+## Related
+
+- [`Text field`](?path=/docs/components-text-field--textfield) — the field anatomy and validation styles.
+- [`Select`](?path=/docs/components-select--select) — a native picker for shorter lists.
+- [`Search`](?path=/docs/components-search--search) — a query field for submitted searches.
+- [Shared combobox contract](../../../.agents/design-system/iteration-6-decisions.md).
+
+## Open decisions
+
+- None. The approved model is recorded in [the Iteration 9 decision log](../../../.agents/design-system/iteration-9-decisions.md) and [#220](https://github.com/maikel-bakker/kpz-design-system/issues/220).
+
+## Resolved decisions
+
+- **2026-12-21 — #220:** one strict-by-default autocomplete, with free-text opt-in, KPZI-filtered static options or app-filtered records, manual selection and no multi-select.
+- **2026-12-22 — #220 clarification:** unmatched strict text remains visible and invalid on blur; the host `value` stays at the last committed option and no form value is submitted. Escape explicitly restores the last committed option; form reset restores the initial value.
