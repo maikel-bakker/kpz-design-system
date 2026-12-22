@@ -63,7 +63,7 @@ export const RendersDark = inTheme('dark', renderToolbar);
 const navigation: Story = {
   render: () => (
     <div>
-      <button type="button" data-before>
+      <button className="kpzi-button" type="button" data-before>
         Before
       </button>
       <kpzi-toolbar label="Text formatting">
@@ -79,7 +79,7 @@ const navigation: Story = {
           </button>
         </div>
       </kpzi-toolbar>
-      <button type="button" data-after>
+      <button className="kpzi-button" type="button" data-after>
         After
       </button>
     </div>

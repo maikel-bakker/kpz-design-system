@@ -114,7 +114,7 @@ The toolbar sets a semantic text color on two semantic surfaces. These are token
 
 | Check | Scope | Status |
 | --- | --- | --- |
-| Storybook interaction tests | Keyboard navigation, wrap, Home/End, last-focus return, vertical mode, RTL, native-disabled skip, focusable aria-disabled child, editable input; light/dark | Toolbar stories passed in Chromium, Firefox and WebKit. Full Storybook: Chromium 1695 passed / 1 failed (`Seconds Dark`, time-picker seconds-entry mismatch tracked in #260 and reproduced on unchanged main at `404f4f1`); Firefox 1696 passed; WebKit 1696 passed. |
+| Storybook interaction tests | Keyboard navigation, wrap, Home/End, last-focus return, vertical mode, RTL, native-disabled skip, focusable aria-disabled child, editable input; light/dark | Toolbar stories passed in Chromium, Firefox and WebKit. Full Storybook: Chromium 1695 passed / 1 failed (the existing #260 time-picker seconds-entry mismatch appeared in `Seconds Light` and `Seconds Dark` across runs; reproduced on unchanged main at `404f4f1`); Firefox 1696 passed; WebKit 1696 passed. |
 | Axe | All Toolbar stories in light/dark | Toolbar stories passed axe checks in Chromium, Firefox and WebKit. The only full-suite failure was the unrelated time-picker #260 seconds-entry mismatch in Chromium. |
 | Screen readers | NVDA/Firefox, VoiceOver/Safari, TalkBack/Chrome | **Gap:** no manual pass |
 | Forced colors | Toolbar, children, focus and divider | **Gap:** manual browser review pending |
