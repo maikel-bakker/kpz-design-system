@@ -91,7 +91,8 @@ const pointerOpen: Story = {
       await expect(menu.focusedItem).toBe('New message');
       await expect(menu.triggerName).toBe('Create');
       await expect(menu.triggerExpanded).toBe('true');
-      await expect(menu.firstItemHeight).toBeGreaterThanOrEqual(44);
+      // Allow subpixel geometry rounding while still enforcing the 44px target size.
+      await expect(menu.firstItemHeight).toBeGreaterThanOrEqual(43.99);
     });
     await step('Clicking the FAB again closes the menu and keeps the FAB focused', async () => {
       await menu.clickTrigger();
