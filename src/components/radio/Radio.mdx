@@ -471,6 +471,7 @@ The 2px outline is `border-width-thick`. The 10px dot is half the radio size, be
 
 ## Resolved decisions
 
+- **2026-12-21, group descriptions follow the options.** Helper and error text remain after the radios and will also follow the options in checkbox groups. [#91](https://github.com/maikel-bakker/kpz-design-system/issues/91)
 - **2026-12-19, errors come from the app.** A KPZI form control shows an error only when the app sets `error`. Native constraints (`required`, `minlength`, the input type) still block submission and set `validity`, but never turn the field red or announce on their own, and the field is not marked invalid until `error` is set. Recommended: validate on submit, move focus to the first invalid field, then update errors live as each field is fixed (see the [validation pattern](?path=/docs/components-text-field--textfield)). [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)
 - **2026-12-20, 2px outline tokens.** The 2px outline uses the new `border-width-thick` token instead of `calc()` on `border-width-thin`. [#82](https://github.com/maikel-bakker/kpz-design-system/issues/82)
 - **2026-12-20, focus state layer.** Focus shows the state layer at the new `state-layer-focus` opacity (0.10, as in M3) instead of the hover opacity (0.08), with the focus ring unchanged. Hovered and focused at once shows the hover layer. [#83](https://github.com/maikel-bakker/kpz-design-system/issues/83)

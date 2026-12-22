@@ -59,6 +59,14 @@
       "types": "./dist/types/components/checkbox/react.d.ts",
       "default": "./dist/checkbox-react.js"
     },
+    "./checkbox-group": {
+      "types": "./dist/types/components/checkbox-group/index.d.ts",
+      "default": "./dist/checkbox-group.js"
+    },
+    "./checkbox-group/react": {
+      "types": "./dist/types/components/checkbox-group/react.d.ts",
+      "default": "./dist/checkbox-group-react.js"
+    },
     "./radio": {
       "types": "./dist/types/components/radio/index.d.ts",
       "default": "./dist/radio.js"
@@ -363,6 +371,8 @@
     "./dist/button-group-react.js",
     "./dist/checkbox.js",
     "./dist/checkbox-react.js",
+    "./dist/checkbox-group.js",
+    "./dist/checkbox-group-react.js",
     "./dist/switch.js",
     "./dist/switch-react.js",
     "./dist/icon.js",

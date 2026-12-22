@@ -1,5 +1,7 @@
 import { FormControlController, KpziElement, bool, str } from '../../core';
 import { checkboxHostStyles, checkboxStyles } from './kpzi-checkbox.css';
+import { checkboxChanged, checkboxDisabled, checkboxGroupState } from './checkbox-group-internals';
+import type { CheckboxGroupLink, CheckboxGroupState } from './checkbox-group-internals';
 
 /** Submitted when the checkbox is checked and has no `value`, as for a native checkbox. */
 export const KPZI_CHECKBOX_DEFAULT_VALUE = 'on';
@@ -57,6 +59,7 @@ export const checkboxProps = {
  * @csspart label - Wrapper around the default slot.
  * @csspart helper - Helper text (hidden when empty or while `error` is set).
  * @csspart error - Error text (hidden when empty).
+ * @cssstate disabled - Effectively disabled, including by a checkbox group.
  * @fires input - Native, composed: bubbles from the host when the user toggles the box.
  * @fires change - Re-dispatched from the host (bubbles, composed) when the user toggles the box.
  */
@@ -70,6 +73,8 @@ export class KpziCheckbox extends KpziElement({
   readonly #input: HTMLInputElement;
   readonly #form: FormControlController;
   #defaultChecked: boolean | undefined;
+  #group: (HTMLElement & CheckboxGroupLink) | null = null;
+  #groupState: CheckboxGroupState = { disabled: false, invalid: false, name: '' };
 
   constructor() {
     super();
@@ -152,7 +157,7 @@ export class KpziCheckbox extends KpziElement({
   }
 
   get willValidate(): boolean {
-    return this.#form.willValidate;
+    return !this.#groupState.disabled && this.#form.willValidate;
   }
 
   checkValidity(): boolean {
@@ -169,11 +174,22 @@ export class KpziCheckbox extends KpziElement({
   connectedCallback(): void {
     this.#defaultChecked ??= this.checked;
     this.#form.connected();
+    this.#group = this.closest('kpzi-checkbox-group');
+    this.#group?.[checkboxChanged]?.();
+  }
+
+  disconnectedCallback(): void {
+    const group = this.#group;
+    this.#group = null;
+    this.#groupState = { disabled: false, invalid: false, name: '' };
+    this.update();
+    group?.[checkboxChanged]?.();
   }
 
   formDisabledCallback(disabled: boolean): void {
     this.#form.setFormDisabled(disabled);
     this.update();
+    this.#group?.[checkboxChanged]?.();
   }
 
   formResetCallback(): void {
@@ -187,23 +203,48 @@ export class KpziCheckbox extends KpziElement({
 
   // ---- Internals ----
 
+  [checkboxGroupState](state: CheckboxGroupState): void {
+    if (
+      state.disabled === this.#groupState.disabled &&
+      state.invalid === this.#groupState.invalid &&
+      state.name === this.#groupState.name
+    )
+      return;
+    this.#groupState = state;
+    this.update();
+  }
+
+  get [checkboxDisabled](): boolean {
+    return this.#form.isDisabled || this.#groupState.disabled;
+  }
+
   /** Writes the current state into the inner input. Cheap and idempotent, so it ignores `changed`. */
-  protected override update(): void {
+  protected override update(changed?: ReadonlySet<keyof typeof checkboxProps>): void {
     const input = this.#input;
     input.checked = this.checked;
     input.indeterminate = this.indeterminate;
-    input.disabled = this.#form.isDisabled;
+    input.disabled = this[checkboxDisabled];
     input.required = this.required;
+    // Native :disabled cannot cross from the group's shadow fieldset to this host.
+    const states = this.#form.internals.states;
+    if (input.disabled) states?.add('disabled');
+    else states?.delete('disabled');
 
     const label = this.label;
     if (label) input.setAttribute('aria-label', label);
     else input.removeAttribute('aria-label');
 
-    this.#form.setFormValue(
-      this.checked ? this.value : null,
-      this.checked ? 'checked' : 'unchecked',
-    );
+    let value: string | FormData | null = this.checked && !input.disabled ? this.value : null;
+    if (value !== null && !this.name && this.#groupState.name) {
+      const entries = new FormData();
+      entries.append(this.#groupState.name, value);
+      value = entries;
+    }
+    this.#form.setFormValue(value, this.checked ? 'checked' : 'unchecked');
     this.#form.sync({ helper: this.helper, error: this.error });
+    if (this.#groupState.disabled) this.#form.internals.setValidity({});
+    if (this.#groupState.invalid) input.setAttribute('aria-invalid', 'true');
+    if (changed) this.#group?.[checkboxChanged]?.();
   }
 }
 

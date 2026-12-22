@@ -39,6 +39,7 @@
 @import '../components/time-picker/time-picker.css' layer(kpzi.components);
 @import '../components/fab/fab.css' layer(kpzi.components);
 @import '../components/date-range-picker/date-range-picker.css' layer(kpzi.components);
+@import '../components/checkbox-group/checkbox-group.css' layer(kpzi.components);
 @import '../components/autocomplete/autocomplete.css' layer(kpzi.components);
 @import '../components/carousel/carousel.css' layer(kpzi.components);
 @import '../components/fab-menu/fab-menu.css' layer(kpzi.components);

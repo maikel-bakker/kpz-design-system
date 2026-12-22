@@ -783,6 +783,16 @@
     --kpzi-radio-disabled: var(--kpzi-color-text-disabled);
     --kpzi-radio-text: var(--kpzi-color-text);
 
+    /* Checkbox group legend, layout and descriptions. */
+    --kpzi-checkbox-group-legend: var(--kpzi-type-title);
+    --kpzi-checkbox-group-legend-text: var(--kpzi-color-text);
+    --kpzi-checkbox-group-legend-gap: var(--kpzi-space-1);
+    --kpzi-checkbox-group-column-gap: var(--kpzi-space-4);
+    --kpzi-checkbox-group-description: var(--kpzi-type-body-sm);
+    --kpzi-checkbox-group-helper-text: var(--kpzi-color-text-muted);
+    --kpzi-checkbox-group-error: var(--kpzi-color-danger);
+    --kpzi-checkbox-group-disabled: var(--kpzi-color-text-disabled);
+
     /*
      * Radio group: the fieldset, legend and group-level helper and error text around radio buttons.
      */

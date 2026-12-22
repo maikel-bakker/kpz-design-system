@@ -10,6 +10,7 @@ export * from './components/icon-button';
 export * from './components/fab';
 export * from './components/fab-menu';
 export * from './components/checkbox';
+export * from './components/checkbox-group';
 export * from './components/radio';
 export * from './components/select';
 export * from './components/switch';

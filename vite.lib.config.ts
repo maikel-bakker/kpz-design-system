@@ -39,6 +39,8 @@ export default defineConfig({
         'button-group-react': 'src/components/button-group/react.tsx',
         checkbox: 'src/components/checkbox/index.ts',
         'checkbox-react': 'src/components/checkbox/react.tsx',
+        'checkbox-group': 'src/components/checkbox-group/index.ts',
+        'checkbox-group-react': 'src/components/checkbox-group/react.tsx',
         radio: 'src/components/radio/index.ts',
         'radio-react': 'src/components/radio/react.tsx',
         switch: 'src/components/switch/index.ts',
