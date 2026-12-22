@@ -773,6 +773,51 @@
     --kpzi-text-field-disabled: var(--kpzi-color-text-disabled);
 
     /*
+     * Autocomplete field and suggestions. Field geometry and text alias the outlined text field;
+     * the popup and option rows alias menu tokens.
+     */
+    --kpzi-autocomplete-field-min-height: var(--kpzi-text-field-min-height);
+    --kpzi-autocomplete-field-padding-inline: var(--kpzi-text-field-padding-inline);
+    --kpzi-autocomplete-field-padding-block: var(--kpzi-text-field-padding-block);
+    --kpzi-autocomplete-field-gap: var(--kpzi-text-field-gap);
+    --kpzi-autocomplete-field-radius: var(--kpzi-text-field-radius);
+    --kpzi-autocomplete-field-border-width: var(--kpzi-text-field-border-width);
+    --kpzi-autocomplete-field-label: var(--kpzi-text-field-label);
+    --kpzi-autocomplete-field-input: var(--kpzi-text-field-input);
+    --kpzi-autocomplete-field-description: var(--kpzi-text-field-description);
+    --kpzi-autocomplete-field-transition-duration: var(--kpzi-text-field-transition-duration);
+    --kpzi-autocomplete-field-transition-easing: var(--kpzi-text-field-transition-easing);
+    --kpzi-autocomplete-field-background: var(--kpzi-text-field-background);
+    --kpzi-autocomplete-field-outline: var(--kpzi-text-field-outline);
+    --kpzi-autocomplete-field-outline-hover: var(--kpzi-text-field-outline-hover);
+    --kpzi-autocomplete-field-outline-focus: var(--kpzi-text-field-outline-focus);
+    --kpzi-autocomplete-field-outline-error: var(--kpzi-text-field-outline-error);
+    --kpzi-autocomplete-field-outline-disabled: var(--kpzi-text-field-outline-disabled);
+    --kpzi-autocomplete-field-text: var(--kpzi-text-field-text);
+    --kpzi-autocomplete-field-label-text: var(--kpzi-text-field-label-text);
+    --kpzi-autocomplete-field-label-focus: var(--kpzi-text-field-label-focus);
+    --kpzi-autocomplete-field-placeholder: var(--kpzi-text-field-placeholder);
+    --kpzi-autocomplete-field-helper-text: var(--kpzi-text-field-helper-text);
+    --kpzi-autocomplete-field-error: var(--kpzi-text-field-error);
+    --kpzi-autocomplete-field-disabled: var(--kpzi-text-field-disabled);
+    --kpzi-autocomplete-popup-background: var(--kpzi-menu-background);
+    --kpzi-autocomplete-popup-border: var(--kpzi-menu-border);
+    --kpzi-autocomplete-popup-border-width: var(--kpzi-menu-border-width);
+    --kpzi-autocomplete-popup-radius: var(--kpzi-menu-radius);
+    --kpzi-autocomplete-popup-elevation: var(--kpzi-menu-elevation);
+    --kpzi-autocomplete-popup-padding-block: var(--kpzi-menu-padding-block);
+    --kpzi-autocomplete-option-min-height: var(--kpzi-menu-item-min-height);
+    --kpzi-autocomplete-option-padding-inline: var(--kpzi-menu-item-padding-inline);
+    --kpzi-autocomplete-option-text: var(--kpzi-menu-item-text);
+    --kpzi-autocomplete-option-disabled: var(--kpzi-menu-item-disabled);
+    --kpzi-autocomplete-option-state-layer: var(--kpzi-menu-state-layer);
+    --kpzi-autocomplete-option-focus-ring-color: var(--kpzi-menu-focus-ring-color);
+    --kpzi-autocomplete-option-focus-ring-width: var(--kpzi-menu-focus-ring-width);
+    --kpzi-autocomplete-option-gap: var(--kpzi-menu-item-gap);
+    --kpzi-autocomplete-popup-min-inline-size: var(--kpzi-menu-min-inline-size);
+    --kpzi-autocomplete-popup-max-inline-size: var(--kpzi-menu-max-inline-size);
+
+    /*
      * Select (a native <select> drawn as the M3 outlined text field, with the label above). The
      * closed field shares its geometry, type and colours with the text field: these tokens alias
      * the text-field tokens, so the two stay identical. Only the chevron and the option list have

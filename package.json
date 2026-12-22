@@ -91,6 +91,14 @@
       "types": "./dist/types/components/select/react.d.ts",
       "default": "./dist/select-react.js"
     },
+    "./autocomplete": {
+      "types": "./dist/types/components/autocomplete/index.d.ts",
+      "default": "./dist/autocomplete.js"
+    },
+    "./autocomplete/react": {
+      "types": "./dist/types/components/autocomplete/react.d.ts",
+      "default": "./dist/autocomplete-react.js"
+    },
     "./textarea": {
       "types": "./dist/types/components/textarea/index.d.ts",
       "default": "./dist/textarea.js"
@@ -362,6 +370,8 @@
     "./dist/segmented-button-react.js",
     "./dist/search.js",
     "./dist/search-react.js",
+    "./dist/autocomplete.js",
+    "./dist/autocomplete-react.js",
     "./dist/date-picker.js",
     "./dist/date-picker-react.js",
     "./dist/time-picker.js",
