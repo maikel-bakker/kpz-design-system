@@ -2,6 +2,31 @@
 
 All notable changes to the Karpouzi (KPZI) design system are recorded here. The project uses semantic versioning; before 1.0, a breaking change bumps the minor version. From 0.1.0 on, [release-please](https://github.com/googleapis/release-please) writes each entry from the Conventional Commits merged to `main` (see "Releases" in `AGENTS.md`). Do not edit entries by hand; put migration steps in the commit's `BREAKING CHANGE:` footer. The 0.1.0 entry below was written by hand.
 
+## [0.13.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.12.0...v0.13.0) (2026-12-23)
+
+
+### Features
+
+* **autocomplete:** add single-value autocomplete ([#225](https://github.com/maikel-bakker/kpz-design-system/issues/225)) ([#263](https://github.com/maikel-bakker/kpz-design-system/issues/263)) ([9bf7f6b](https://github.com/maikel-bakker/kpz-design-system/commit/9bf7f6bd18fec5d209d86a59a1e8b1ce7500d442))
+* **button-group:** add grouped actions and toggles ([#264](https://github.com/maikel-bakker/kpz-design-system/issues/264)) ([0171a32](https://github.com/maikel-bakker/kpz-design-system/commit/0171a32509b19d04d64db08e45b65728a4f33004))
+* **carousel:** add native scroll-snapped carousel ([#259](https://github.com/maikel-bakker/kpz-design-system/issues/259)) ([82fa923](https://github.com/maikel-bakker/kpz-design-system/commit/82fa923b86d6b9715c357b3c755645753b845f35))
+* **checkbox-group:** add grouped selection and validation ([#261](https://github.com/maikel-bakker/kpz-design-system/issues/261)) ([d9ef31a](https://github.com/maikel-bakker/kpz-design-system/commit/d9ef31a9eb32562bca349c90d4cd1aa58badd0b8))
+* **core:** expose overlay trigger state on KPZI buttons ([#258](https://github.com/maikel-bakker/kpz-design-system/issues/258)) ([ee7a236](https://github.com/maikel-bakker/kpz-design-system/commit/ee7a2365c509cd2a5985d6edb26a76a11371b791))
+* **core:** share composite roving focus ([#257](https://github.com/maikel-bakker/kpz-design-system/issues/257)) ([9cfea98](https://github.com/maikel-bakker/kpz-design-system/commit/9cfea98f5ef7250e16636acd2b37b335d6f6a0e7))
+* **fab-menu:** add accessible floating action menu ([#267](https://github.com/maikel-bakker/kpz-design-system/issues/267)) ([2ea7e85](https://github.com/maikel-bakker/kpz-design-system/commit/2ea7e85e5b4ed4fa5e7e3a0d65cafe9cc63776bc))
+* **split-button:** add accessible split button component ([#266](https://github.com/maikel-bakker/kpz-design-system/issues/266)) ([ac3ac08](https://github.com/maikel-bakker/kpz-design-system/commit/ac3ac088abc58999a3db0b6458288f9a855e538e))
+* **toolbar:** add accessible action toolbar ([#265](https://github.com/maikel-bakker/kpz-design-system/issues/265)) ([f786d3b](https://github.com/maikel-bakker/kpz-design-system/commit/f786d3b64d9365dcd80c13ebda3f64c9215e09e2))
+
+
+### Bug fixes
+
+* **time-picker:** synchronize dialog close state ([#269](https://github.com/maikel-bakker/kpz-design-system/issues/269)) ([4c1fe29](https://github.com/maikel-bakker/kpz-design-system/commit/4c1fe29457f9b58051eacdab835386f3d5860685))
+
+
+### Documentation
+
+* **governance:** record iteration 9 autocomplete decision ([#220](https://github.com/maikel-bakker/kpz-design-system/issues/220)) ([#262](https://github.com/maikel-bakker/kpz-design-system/issues/262)) ([9d75283](https://github.com/maikel-bakker/kpz-design-system/commit/9d7528314a900d14b31a262608ee22fcd8023b0d))
+
 ## [0.12.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.11.0...v0.12.0) (2026-12-22)
 
 
