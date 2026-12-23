@@ -166,6 +166,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Set the container user's home for Firefox
+        # Firefox requires HOME to be owned by the user launching the browser.
+        if: matrix.browser == 'firefox'
+        run: echo 'HOME=/root' >> "$GITHUB_ENV"
       - run: npm run test-unit
       - run: npm run test-storybook
       - name: Overlay tests with the positioning fallback
