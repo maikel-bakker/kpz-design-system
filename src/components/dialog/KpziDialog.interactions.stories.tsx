@@ -45,15 +45,6 @@ const meta: Meta<InteractionArgs> = {
 export default meta;
 type Story = StoryObj<InteractionArgs>;
 
-/**
- * Sets the `form` attribute on a `<kpzi-button>`, so a button in the `actions` slot joins the form
- * in the content. React sets `form` as a property, which is read-only on form-associated elements
- * (as on a native button), so it cannot be passed as a prop.
- */
-const joinForm = (id: string) => (element: HTMLElement | null) => {
-  element?.setAttribute('form', id);
-};
-
 /** Attaches the spies to the host's own events (the Web Component, not the React adapter). */
 const listen = (host: KpziDialogElement, args: InteractionArgs) => {
   host.addEventListener('open', () => args.onOpen());
@@ -481,7 +472,7 @@ const formMethodDialog: Story = {
         variant="tertiary"
         type="submit"
         value="cancel"
-        ref={joinForm('interaction-rename')}
+        form="interaction-rename"
       >
         Cancel
       </kpzi-button>
@@ -490,7 +481,7 @@ const formMethodDialog: Story = {
         variant="tertiary"
         type="submit"
         value="rename"
-        ref={joinForm('interaction-rename')}
+        form="interaction-rename"
       >
         Rename
       </kpzi-button>

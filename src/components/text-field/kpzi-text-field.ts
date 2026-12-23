@@ -1,4 +1,4 @@
-import { FormControlController, KpziElement, bool, oneOf, str } from '../../core';
+import { FormControlController, KpziElement, bool, oneOf, setFormAttribute, str } from '../../core';
 import { TEXT_FIELD_TYPES, textFieldHostStyles, textFieldStyles } from './kpzi-text-field.css';
 
 export type KpziTextFieldType = (typeof TEXT_FIELD_TYPES)[number];
@@ -224,6 +224,10 @@ export class KpziTextField extends KpziElement({
   /** The form owner, as for native controls. */
   get form(): HTMLFormElement | null {
     return this.#form.form;
+  }
+
+  set form(id: string | null | undefined) {
+    setFormAttribute(this, id);
   }
 
   /** `<label>` elements associated with the host. They do not name the inner input: use `label`. */

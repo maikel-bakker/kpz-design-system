@@ -1,4 +1,11 @@
-import { KpziElement, RovingFocusController, bool, str, warnHostAriaLabel } from '../../core';
+import {
+  KpziElement,
+  RovingFocusController,
+  bool,
+  setFormAttribute,
+  str,
+  warnHostAriaLabel,
+} from '../../core';
 import { segmentedButtonHostStyles, segmentedButtonStyles } from './kpzi-segmented-button.css';
 import {
   KPZI_SEGMENTED_BUTTON_TAG,
@@ -142,6 +149,9 @@ export class KpziSegmentedButton
 
   get form(): HTMLFormElement | null {
     return this.#internals.form;
+  }
+  set form(id: string | null | undefined) {
+    setFormAttribute(this, id);
   }
   get validity(): ValidityState {
     return this.#internals.validity;

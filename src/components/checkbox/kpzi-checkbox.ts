@@ -1,4 +1,4 @@
-import { FormControlController, KpziElement, bool, str } from '../../core';
+import { FormControlController, KpziElement, bool, setFormAttribute, str } from '../../core';
 import { checkboxHostStyles, checkboxStyles } from './kpzi-checkbox.css';
 import { checkboxChanged, checkboxDisabled, checkboxGroupState } from './checkbox-group-internals';
 import type { CheckboxGroupLink, CheckboxGroupState } from './checkbox-group-internals';
@@ -141,6 +141,10 @@ export class KpziCheckbox extends KpziElement({
   /** The form owner, as for native controls. */
   get form(): HTMLFormElement | null {
     return this.#form.form;
+  }
+
+  set form(id: string | null | undefined) {
+    setFormAttribute(this, id);
   }
 
   /** `<label>` elements associated with the host. */

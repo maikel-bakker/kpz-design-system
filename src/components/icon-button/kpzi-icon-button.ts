@@ -4,6 +4,7 @@ import {
   TRIGGER_POPUP_VALUES,
   bool,
   oneOf,
+  setFormAttribute,
   str,
   syncNativeTriggerState,
   warnHostAriaLabel,
@@ -123,6 +124,10 @@ export class KpziIconButton extends KpziElement({
   /** The form owner, as for native buttons. */
   get form(): HTMLFormElement | null {
     return this.#internals.form;
+  }
+
+  set form(id: string | null | undefined) {
+    setFormAttribute(this, id);
   }
 
   // ---- Lifecycle ----

@@ -1,4 +1,4 @@
-import { FormControlController, KpziElement, bool, num, str } from '../../core';
+import { FormControlController, KpziElement, bool, num, setFormAttribute, str } from '../../core';
 import { sliderHostStyles, sliderStyles } from './kpzi-slider.css';
 
 /** The public attribute/property API of `<kpzi-slider>`. */
@@ -158,6 +158,9 @@ export class KpziSlider extends KpziElement({
 
   get form(): HTMLFormElement | null {
     return this.#form.form;
+  }
+  set form(id: string | null | undefined) {
+    setFormAttribute(this, id);
   }
   get labels(): NodeList {
     return this.#form.labels;

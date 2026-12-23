@@ -4,6 +4,7 @@ import {
   TRIGGER_POPUP_VALUES,
   bool,
   oneOf,
+  setFormAttribute,
   str,
   syncNativeTriggerState,
 } from '../../core';
@@ -157,8 +158,7 @@ export class KpziButton extends KpziElement({
    * Reading `form` still returns the form owner.
    */
   set form(id: string | null | undefined) {
-    if (id) this.setAttribute('form', id);
-    else this.removeAttribute('form');
+    setFormAttribute(this, id);
   }
 
   // ---- Lifecycle ----

@@ -1,4 +1,4 @@
-import { FormControlController, KpziElement, bool, oneOf, str } from '../../core';
+import { FormControlController, KpziElement, bool, oneOf, setFormAttribute, str } from '../../core';
 import { SWITCH_LABEL_POSITIONS, switchHostStyles, switchStyles } from './kpzi-switch.css';
 
 export type KpziSwitchLabelPosition = (typeof SWITCH_LABEL_POSITIONS)[number];
@@ -142,6 +142,10 @@ export class KpziSwitch extends KpziElement({
   /** The form owner, as for native controls. */
   get form(): HTMLFormElement | null {
     return this.#form.form;
+  }
+
+  set form(id: string | null | undefined) {
+    setFormAttribute(this, id);
   }
 
   /** `<label>` elements associated with the host. */

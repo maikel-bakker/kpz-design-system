@@ -392,7 +392,7 @@
   {
     "name": "@kpzi/design-system/date-range-picker",
     "path": "dist/date-range-picker.js",
-    "limit": "13 kB"
+    "limit": "13.05 kB"
   },
   {
     "name": "@kpzi/design-system/date-range-picker/react",

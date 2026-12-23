@@ -69,9 +69,12 @@ import { KpziCheckbox } from '@kpzi/design-system/checkbox/react';
 | `required`, `min`, `max` | Constraints on enabled checked options |
 | `min-message`, `max-message` | Localised minimum and maximum messages |
 | `name` | Fallback name for options without one |
+| `form` | ID of the form that receives the group's validation |
 | `disabled` | Disables the group and its options |
 | `orientation` | `vertical` (default) or `horizontal` |
 | `select-all`, `select-all-label` | Show and label the parent checkbox |
+
+The group and each checkbox associate with a form independently. When the group is outside a form, set `form` on the group for validation and on each checkbox whose value should submit to that form.
 
 The host exposes `checkboxes`, `form`, `labels`, `validity`, `validationMessage`, `willValidate`, `checkValidity()` and `reportValidity()`. User toggles emit bubbling, composed `input` and `change` events; select-all events target the group, while option events target the checkbox. Parts are `group`, `legend`, `select-all`, `helper`, and `error`. Styling uses `--kpzi-checkbox-group-*` tokens.
 

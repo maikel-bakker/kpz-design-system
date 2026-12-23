@@ -1,4 +1,4 @@
-import { FormControlController, KpziElement, bool, num, str } from '../../core';
+import { FormControlController, KpziElement, bool, num, setFormAttribute, str } from '../../core';
 import { moveCalendarDate, renderCalendarGrid } from '../../core/calendar';
 import { positionAnchor } from '../../core/anchor';
 import '../dialog';
@@ -343,6 +343,10 @@ export class KpziDateRangePicker extends KpziElement({
 
   get form(): HTMLFormElement | null {
     return this.#form.form;
+  }
+
+  set form(id: string | null | undefined) {
+    setFormAttribute(this, id);
   }
 
   get validity(): ValidityState {

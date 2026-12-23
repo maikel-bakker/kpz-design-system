@@ -507,6 +507,17 @@ const forms: Story = {
       await expect(autocomplete.formValue).toBe('canada');
       await expect(autocomplete.host.checkValidity()).toBe(true);
     });
+    await step('Replacing app options refreshes the form entry and validity', async () => {
+      autocomplete.supply([]);
+      await expect(autocomplete.value).toBe('canada');
+      await expect(autocomplete.formValue).toBeNull();
+      await expect(autocomplete.host.checkValidity()).toBe(false);
+
+      autocomplete.supply(OPTIONS);
+      await expect(autocomplete.displayedText).toBe('Canada');
+      await expect(autocomplete.formValue).toBe('canada');
+      await expect(autocomplete.host.checkValidity()).toBe(true);
+    });
     await step('Form reset restores the initial selected option', async () => {
       await userEvent.click(canvasElement.querySelector('button[type="reset"]')!);
       await expect(autocomplete.value).toBe('canada');
