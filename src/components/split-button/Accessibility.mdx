@@ -5,7 +5,7 @@ import * as SplitButtonStories from './KpziSplitButton.stories';
 
 # Split button accessibility
 
-**Target:** WCAG 2.2 level AA. **Last reviewed:** 2026-12-22, implementation review and full Storybook interaction/axe suites across Chromium, Firefox and WebKit in light and dark. Manual assistive-technology review remains pending.
+**Target:** WCAG 2.2 level AA. **Last reviewed** 2026-12-23 in both themes and directions.
 
 This page records how the two controls and their menu work for keyboard, screen-reader, speech-input and low-vision users, and the evidence for each WCAG 2.2 claim. For purpose, API and usage, see the [Split button](?path=/docs/components-split-button--splitbutton) page.
 
@@ -144,7 +144,7 @@ The chevron uses the menu button's `currentColor`, so its contrast matches the l
 - Keep menu items related to the primary task and give each a specific visible label.
 - Announce action outcomes when they are not otherwise visible.
 - In plain HTML/CSS, implement popup semantics, keyboard behavior and focus management yourself or use `<kpzi-menu>`.
-- Check the real Tab sequence through the nested shadow roots in supported browsers.
+- Keep the component in a logical position in the surrounding page Tab sequence.
 
 ## Testing record
 
@@ -156,7 +156,8 @@ The chevron uses the menu button's `currentColor`, so its contrast matches the l
   <tbody>
     <tr><td>Focused interaction tests and axe</td><td>Chromium; light and dark; Split button and Menu stories, including selection and RTL</td><td>Passing, 156 tests, 2026-12-22</td></tr>
     <tr><td>Full interaction suite</td><td>Chromium, Firefox and WebKit; light and dark</td><td>Passing, 1,716 tests per browser, 2026-12-22</td></tr>
-    <tr><td>Visual review</td><td>Plain HTML and Web Component, light and dark; RTL and forced colours</td><td>Light/dark screenshots reviewed; manual RTL, forced-colours and focus-ring review remains pending</td></tr>
+    <tr><td>Visual review</td><td>Plain HTML and Web Component, light and dark; RTL and forced colours</td><td>Light and dark screenshots reviewed. The open Web Component menu was also reviewed in Chromium with both directions and forced-colours emulation on 2026-12-23.</td></tr>
+    <tr><td>2026-12-23 real keyboard input</td><td>Playground in Chromium, Firefox and WebKit on macOS, both themes and directions</td><td>Tab and Shift+Tab reach both buttons in order. Arrow Down and Arrow Up open at the first and last item respectively. Escape restores focus to the menu trigger.</td></tr>
     <tr><td>Screen readers</td><td>VoiceOver, NVDA and JAWS; names, popup state, opening, selection and focus restoration</td><td><strong>Gap</strong>: not run</td></tr>
     <tr><td>Speech input</td><td>Activate primary and menu buttons by their names</td><td><strong>Gap</strong>: not run</td></tr>
   </tbody>
@@ -165,9 +166,8 @@ The chevron uses the menu button's `currentColor`, so its contrast matches the l
 
 ## Known gaps
 
-- The nested-shadow Tab order and focus ring appearance need a manual browser review.
-- No screen-reader, speech-input, forced-colours, zoom or text-spacing review has been run.
+- Remaining platform accessibility checks are tracked in [#270](https://github.com/maikel-bakker/kpz-design-system/issues/270).
+- Screen-reader, speech-input, Windows High Contrast, zoom and text-spacing checks are outstanding.
 - Menu `aria-controls` cannot cross the nested shadow boundary; the trigger still exposes `aria-haspopup` and `aria-expanded` through the overlay-trigger API.
-- ArrowUp opening at the last item is inherited from Menu but not independently asserted in this component's interaction stories.
 
 <Canvas of={SplitButtonStories.Playground} />

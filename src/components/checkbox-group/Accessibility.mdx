@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Checkbox group accessibility
 
-Target: WCAG 2.2 AA. Reviewed 2026-12-22 in Chromium, light and dark, including real Tab navigation, forced colours and the accessibility tree. Automated interaction and axe checks are evidence only for the states they cover. **Manual screen-reader review is unverified: it has not been performed.**
+Target: WCAG 2.2 AA. Reviewed 2026-12-22 and 2026-12-23 in both themes and directions. Automated interaction and axe checks are evidence only for the states they cover. **Manual screen-reader review is unverified: it has not been performed.**
 
 ## Summary
 
@@ -77,9 +77,11 @@ Interaction tests and axe run in the light and dark themes. No manual assistive-
 | — | Manual screen-reader pass | **Unverified:** not performed. |
 | 2026-12-22 | [Disabled-group validation](?path=/story/components-checkbox-group-interaction-tests--disabled-group-validation-light), Chromium, Firefox and WebKit, both themes | Pass: real `checkValidity()` and `requestSubmit()` ignore disabled-group child errors; required and custom errors resume after re-enabling, including an independently disabled child. |
 | 2026-12-22 | Chromium on macOS, built Storybook; light, dark and right-to-left; forced-colours emulation; Tab and 200% page zoom | Pass: names, descriptions and mixed/invalid states in the Chromium accessibility tree; real Tab order and focus rings; forced-colour borders; narrow long labels without horizontal overflow. No screen reader was used. |
+| 2026-12-23 | Playground in Chromium, Firefox and WebKit on macOS, both themes and directions | Real Tab goes from Select all through the enabled options and skips the disabled option. The browser tree exposes the mixed state, and Space selects all enabled options. Focus and mixed-state indicators were visible in Chromium forced-colours emulation. |
 
 ## Known gaps
 
+- Remaining platform accessibility checks are tracked in [#270](https://github.com/maikel-bakker/kpz-design-system/issues/270).
 - `aria-controls` cannot refer to option inputs across separate shadow roots and is not set.
 - A group-disabled option cannot receive focus, does not submit and cannot invalidate the form, but its host still matches `:enabled` and `:valid`, not `:disabled`: the native fieldset is in another shadow root. The host exposes `:state(disabled)` for styling and `willValidate` returns false, but the browser's underlying form-associated element is still a validation candidate with its validity cleared. The child's own `disabled` attribute is never changed.
-- Screen-reader checks, text-spacing overrides and manual focus/forced-colour checks outside Chromium are outstanding.
+- Screen-reader checks, text-spacing overrides and Windows High Contrast checks are outstanding.

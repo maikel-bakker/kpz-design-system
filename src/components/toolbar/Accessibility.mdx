@@ -5,7 +5,7 @@ import * as ToolbarStories from './KpziToolbar.stories';
 
 # Toolbar accessibility
 
-**Target:** WCAG 2.2 level AA. **Last reviewed:** 2026-12-22. This review records the selected native-disabled behavior and interaction coverage; no manual assistive-technology review has been performed.
+**Target:** WCAG 2.2 level AA. **Last reviewed** 2026-12-23 in both themes and directions.
 
 The Web Component exposes a named `role="toolbar"` and manages one roving Tab stop among its button controls. It leaves child activation, toggle states and menu behavior to those controls. For purpose, usage and API, see the [Toolbar](?path=/docs/components-toolbar--toolbar) page.
 
@@ -59,7 +59,7 @@ The interaction suite is pinned to light and dark. Direction-dependent horizonta
 - Focus rings are provided by child controls. Verify the child's focus indicator in the actual toolbar surface and in forced colors.
 - An editable input is not a toolbar item; its focus and arrow keys remain with the input.
 - **Native-disabled exception (selected 2026-12-22):** the toolbar deliberately skips `:disabled`/`disabled` controls, including native buttons and disabled KPZI button internals. This preserves the child’s native semantics; no child mutation or pretend focus is used. Focusable `aria-disabled` controls remain eligible when their own behavior suppresses activation. This differs from #226’s original APG-oriented request and is a documented product exception, not a claim of APG conformance for native-disabled children.
-- **Tab order through KPZI shadow controls:** story tests prove roving behavior with native light-DOM buttons. Manual browser review is still required for real Tab movement into KPZI buttons, since user-event does not walk into shadow roots.
+- **Tab order through KPZI shadow controls:** the real keyboard check includes connected KPZI buttons inside a button group. See the testing record for browser and theme coverage.
 
 ## Motion, display modes and text
 
@@ -82,7 +82,7 @@ The interaction suite is pinned to light and dark. Direction-dependent horizonta
     <tr><td>1.4.12 Text Spacing</td><td>AA</td><td>Shared</td><td>No fixed toolbar height or clipped text; controls may wrap. Child controls and page layout must also allow overrides.</td><td><strong>Manual:</strong> text-spacing bookmarklet.</td></tr>
     <tr><td>2.1.1 Keyboard</td><td>A</td><td>Component</td><td>Arrow, Home and End navigate eligible controls. Natively disabled controls are intentionally skipped; focusable <code>aria-disabled</code> controls remain eligible.</td><td><a href="./?path=/story/components-toolbar-interaction-tests--navigation-light" target="_top">Navigation</a>, <a href="./?path=/story/components-toolbar-interaction-tests--vertical-light" target="_top">Vertical</a>, <a href="./?path=/story/components-toolbar-interaction-tests--rtl-navigation-light" target="_top">RTL</a>, <a href="./?path=/story/components-toolbar-interaction-tests--disabled-light" target="_top">disabled exception</a>.</td></tr>
     <tr><td>2.1.2 No Keyboard Trap</td><td>A</td><td>Component</td><td>The toolbar does not trap Tab; focus exits the toolbar after its active item.</td><td><a href="./?path=/story/components-toolbar-interaction-tests--navigation-light" target="_top">Navigation</a>.</td></tr>
-    <tr><td>2.4.3 Focus Order</td><td>A</td><td>Shared</td><td>DOM/slot order determines control order; the consumer supplies a logical order.</td><td><a href="./?path=/story/components-toolbar-interaction-tests--navigation-light" target="_top">Navigation</a>; manual Tab check for shadow controls.</td></tr>
+    <tr><td>2.4.3 Focus Order</td><td>A</td><td>Shared</td><td>DOM/slot order determines control order; the consumer supplies a logical order.</td><td><a href="./?path=/story/components-toolbar-interaction-tests--navigation-light" target="_top">Navigation</a>; real Tab traversal in the testing record.</td></tr>
     <tr><td>2.4.7 Focus Visible</td><td>AA</td><td>Shared</td><td>Toolbar preserves child focus indicators; the child must provide a visible indicator.</td><td>Keyboard interaction; <strong>Manual:</strong> inspect each child over toolbar surfaces.</td></tr>
     <tr><td>2.4.11 Focus Not Obscured (Minimum)</td><td>AA</td><td>Consumer</td><td>Fixed or sticky placement must not cover the focused control. Provide bottom padding and scroll padding for a bottom toolbar.</td><td><strong>Manual:</strong> page scroll-container check.</td></tr>
     <tr><td>2.5.8 Target Size (Minimum)</td><td>AA</td><td>Shared</td><td>Child buttons should meet 24 by 24 CSS px or have sufficient spacing.</td><td><strong>Manual:</strong> check the composed toolbar.</td></tr>
@@ -114,17 +114,18 @@ The toolbar sets a semantic text color on two semantic surfaces. These are token
 
 | Check | Scope | Status |
 | --- | --- | --- |
-| Storybook interaction tests | Keyboard navigation, wrap, Home/End, last-focus return, vertical mode, RTL, native-disabled skip, focusable aria-disabled child, editable input; light/dark | Toolbar stories passed in Chromium, Firefox and WebKit. Full Storybook: Chromium 1695 passed / 1 failed (the existing #260 time-picker seconds-entry mismatch appeared in `Seconds Light` and `Seconds Dark` across runs; reproduced on unchanged main at `404f4f1`); Firefox 1696 passed; WebKit 1696 passed. |
-| Axe | All Toolbar stories in light/dark | Toolbar stories passed axe checks in Chromium, Firefox and WebKit. The only full-suite failure was the unrelated time-picker #260 seconds-entry mismatch in Chromium. |
+| Storybook interaction tests | Keyboard navigation, wrap, Home/End, last-focus return, vertical mode, RTL, native-disabled skip, focusable aria-disabled child, editable input; light/dark | Passed in Chromium, Firefox and WebKit in [v0.13.0 CI](https://github.com/maikel-bakker/kpz-design-system/actions/runs/51231046565). |
+| Axe | All Toolbar stories in light/dark | Passed in Chromium, Firefox and WebKit. |
 | Screen readers | NVDA/Firefox, VoiceOver/Safari, TalkBack/Chrome | **Gap:** no manual pass |
-| Forced colors | Toolbar, children, focus and divider | **Gap:** manual browser review pending |
+| 2026-12-23 | Formatting toolbar, Chromium on macOS in both themes and directions, including forced-colors emulation | Control and divider boundaries and the keyboard focus indicator were visible. |
+| 2026-12-23 | Formatting toolbar with a connected KPZI button group, Chromium, Firefox and WebKit on macOS, both themes and directions | Arrow keys and End reach the nested buttons. Tab leaves the toolbar, and Shift+Tab returns to the last focused button. |
 | 200% zoom / text spacing / narrow reflow | Floating and docked layouts | **Gap:** manual review pending |
 | Fixed/sticky focus visibility | Consumer scroll container | **Gap:** manual review pending |
 
 ## Known gaps and exceptions
 
+- Remaining platform accessibility checks are tracked in [#270](https://github.com/maikel-bakker/kpz-design-system/issues/270).
 - **Intentional exception, 2026-12-22:** native `<button disabled>` and `<kpzi-button disabled>` are skipped to preserve child semantics. `skipDisabled: false` cannot override browser focus behavior; a dedicated skip predicate excludes natively disabled controls while retaining focusable `aria-disabled` controls. See the [Toolbar page](?path=/docs/components-toolbar--toolbar) and [decision on #226](https://github.com/maikel-bakker/kpz-design-system/issues/226#issuecomment-7958053034).
-- The button-group recommendation from #221 is implemented generically for nested light-DOM buttons. #227 is concurrent; no integration with its final component API or behavior has been verified.
-- Manual assistive-technology, forced-colors, real shadow-DOM Tab, zoom/reflow and consumer placement checks remain outstanding.
+- Screen-reader, Windows High Contrast, zoom/reflow and consumer placement checks are outstanding.
 
 <Canvas of={ToolbarStories.DisabledControls} />

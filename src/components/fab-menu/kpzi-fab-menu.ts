@@ -1,6 +1,7 @@
 import {
   KpziElement,
   OverlayTriggerController,
+  RovingFocusController,
   anchorPositioningStyles,
   bool,
   isKpziTrigger,
@@ -56,6 +57,12 @@ export class KpziFabMenu extends KpziElement({
   #openAtPointerDown = false;
   #syncingOpen = false;
   #savedIcon: { trigger: HTMLElement; icon: string } | undefined;
+  readonly #roving = new RovingFocusController({
+    items: () => this.items,
+    orientation: 'vertical',
+    skipDisabled: false,
+    onMove: (item) => this.#focusItem(item),
+  });
 
   constructor() {
     super();
@@ -244,26 +251,8 @@ export class KpziFabMenu extends KpziElement({
   #onItemKeydown = (event: KeyboardEvent): void => {
     const item = this.#itemOf(event);
     if (!item || event.altKey || event.ctrlKey || event.metaKey) return;
-    const items = this.#navigableItems();
-    const index = items.indexOf(item);
+    if (this.#roving.handle(event, item)) return;
     switch (event.key) {
-      case 'ArrowDown':
-      case 'ArrowUp': {
-        event.preventDefault();
-        if (items.length === 0) return;
-        const step = event.key === 'ArrowDown' ? 1 : -1;
-        const from = index < 0 ? (step > 0 ? -1 : 0) : index;
-        this.#focusItem(items[(from + step + items.length) % items.length]);
-        return;
-      }
-      case 'Home':
-        event.preventDefault();
-        this.#focusItem(items[0]);
-        return;
-      case 'End':
-        event.preventDefault();
-        this.#focusItem(items.at(-1));
-        return;
       case 'Escape':
         event.preventDefault();
         event.stopPropagation();

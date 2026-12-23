@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Button group accessibility
 
-**Target:** WCAG 2.2 AA. **Status:** in progress; manual review has not yet been performed.
+**Target:** WCAG 2.2 AA. **Last reviewed** 2026-12-23 in both themes and directions.
 
 The host exposes a named group through `ElementInternals`. Children expose their own native button
 roles, names and pressed states. See the [button group](?path=/docs/components-button-group--buttongroup)
@@ -64,11 +64,12 @@ contrast; consumers remain responsible for the surrounding surface.
 | Pointer press and reduced motion | Both layers, Chromium, Firefox and WebKit, light, dark and RTL | Passed locally (2026-12-22). |
 | Visual review | Light, dark, LTR and RTL | Rendered Storybook specimens reviewed (2026-12-22). |
 | Forced-colours emulation | Chromium, light and dark; standard LTR and connected RTL focus | Rendered specimens reviewed (2026-12-22). |
-| Manual keyboard and focus | Light, dark and RTL | Gap |
+| 2026-12-23 | Connected specimen in Chromium, Firefox and WebKit on macOS, both themes and directions | Real Tab reaches Back, Play and Next in source order. Chromium visual review included the focused outline with and without forced-colours emulation. |
 | Screen reader, native forced colours and speech input | Supported combinations | Gap |
 
 ## Known gaps
 
+- Remaining platform accessibility checks are tracked in [#270](https://github.com/maikel-bakker/kpz-design-system/issues/270).
 - The HTML/CSS-only layer has browser-dependent keyboard animation, as described above; native
   activation works in the three tested engines.
-- Manual keyboard, assistive-technology, native forced-colours and text-resizing reviews are outstanding.
+- Screen-reader, speech-input, Windows High Contrast and text-resizing checks are outstanding.

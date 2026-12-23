@@ -5,8 +5,7 @@ import * as FabMenuStories from './KpziFabMenu.stories';
 
 # FAB menu accessibility
 
-**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-22, component contract and automated interaction
-coverage. Manual assistive-technology and forced-colors review has not yet been performed.
+**Target:** WCAG 2.2 AA. **Last reviewed** 2026-12-23 in both themes and directions.
 
 The FAB menu exposes a named menu button and a menu of focus-managed menuitems. Keyboard users can
 open it, move between actions, select one or return to the FAB with Escape. See the [FAB menu
@@ -154,9 +153,10 @@ content.
 
 | Check | Scope | Status |
 | --- | --- | --- |
-| Interaction tests | Click, Enter, Space, arrow keys, Home/End, Escape, selection, disabled, trigger replacement, RTL and reduced-motion CSS; both themes | Focused Chromium run passed: 6 files, 132 tests |
+| Interaction tests | Click, Enter, Space, arrow keys, Home/End, Escape, selection, disabled, trigger replacement, RTL and reduced-motion CSS; both themes | 2026-12-23, after adopting shared roving focus: 186 focused tests passed across Chromium, Firefox and WebKit. |
 | Axe | All component stories, light and dark | Automated in CI; no exceptions |
-| Visual themes and RTL | Storybook specimens | Stories provided; manual visual review pending |
+| 2026-12-23 | Built Storybook in Chromium, both themes and directions, including forced-colors emulation | Open menu labels, icons, placement and focused state reviewed. |
+| 2026-12-23 | Playground in Chromium, Firefox and WebKit on macOS, both themes and directions | Real Tab reaches Create. Enter opens and focuses the first action. Arrow Down moves focus, Escape restores it, and Tab leaves the FAB. |
 | Screen readers | VoiceOver, NVDA and JAWS; names, roles, state and selection | **Gap:** not run |
 | Forced colors | Windows High Contrast | **Gap:** not run |
 | Speech input | Trigger and action labels | **Gap:** not run |
@@ -164,7 +164,8 @@ content.
 
 ## Known gaps
 
-- No manual screen-reader, speech-input, forced-colors, zoom or text-spacing test has been performed.
+- Remaining platform accessibility checks are tracked in [#270](https://github.com/maikel-bakker/kpz-design-system/issues/270).
+- Screen-reader, speech-input, Windows High Contrast, zoom and text-spacing checks are outstanding.
 - The Storybook browser context cannot emulate the system reduced-motion preference; confirm the
   computed transition duration manually with `prefers-reduced-motion: reduce` enabled.
 - Plain HTML/CSS users must implement the menu interaction contract themselves.
