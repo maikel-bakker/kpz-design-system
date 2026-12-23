@@ -136,6 +136,43 @@ jobs:
           VITE_KPZI_ANCHORING: fallback
         run: npx vitest run --project=storybook src/core src/components/tooltip src/components/menu src/components/popover
 
+  # Temporary benchmark for this draft PR. The required check still uses the host test matrix.
+  test-playwright-image:
+    name: Playwright image (${{ matrix.browser }})
+    needs: changes
+    if: >-
+      ${{ !cancelled() && needs.changes.outputs.code != 'false' &&
+          github.event_name == 'pull_request' && github.head_ref == 'ci/playwright-image-benchmark' &&
+          github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      # Match the Playwright version in package-lock.json and the Ubuntu version of the host jobs.
+      image: mcr.microsoft.com/playwright:v1.66.1-resolute@sha256:07fc423d482c7c7f6d901f2f0ed3b1c8d091210f10d413a4ea03d8d3a24ec8d7
+      options: --init --ipc=host
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      KPZI_TEST_BROWSERS: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run test-unit
+      - run: npm run test-storybook
+      - name: Overlay tests with the positioning fallback
+        env:
+          VITE_KPZI_ANCHORING: fallback
+        run: npx vitest run --project=storybook src/core src/components/tooltip src/components/menu src/components/popover
+
   # The required status check for main. It keeps the name the branch protection rule expects and
   # passes only when the tests passed in every browser, or were skipped because the pull request
   # only changes docs that no test reads.
