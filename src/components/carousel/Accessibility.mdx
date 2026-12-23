@@ -5,10 +5,7 @@ import * as CarouselStories from './KpziCarousel.stories';
 
 # Carousel accessibility
 
-**Target:** WCAG 2.2 level AA. **Status:** implementation and focused Chromium interaction/axe checks,
-including light/dark and right-to-left coverage. Manual Storybook visual review is complete for
-multi-browse, uncontained, light/dark and right-to-left states. Assistive-technology review remains
-pending.
+**Target:** WCAG 2.2 level AA. **Last reviewed** 2026-12-23. Visual review included multi-browse and uncontained layouts in both themes and directions.
 
 The carousel is a named region around a native list. The Web Component adds real previous and next
 buttons; it does not turn the list into a slideshow, hide off-screen items from assistive technology
@@ -78,13 +75,13 @@ on the page).
 | --- | --- | --- | --- | --- |
 | 1.1.1 Non-text Content | A | Consumer | Give meaningful images appropriate alternative text; use empty alternatives only for decorative images. | Manual content review; Gap: consumer content cannot be inferred. |
 | 1.3.1 Info and Relationships | A | Component | The named region contains a native list and list items; controls keep native button semantics. | <a href="./?path=/story/components-carousel-interaction-tests--renders-light" target="_top">Renders</a>; axe. |
-| 1.3.2 Meaningful Sequence | A | Component | Native source order stays the reading and tab order in both directions. | <a href="./?path=/story/components-carousel-interaction-tests--controls-rtl-light" target="_top">RTL controls</a>; Manual shadow-root tab order. |
+| 1.3.2 Meaningful Sequence | A | Component | Native source order stays the reading and tab order in both directions. | <a href="./?path=/story/components-carousel-interaction-tests--controls-rtl-light" target="_top">RTL controls</a>; Real Tab traversal in the testing record. |
 | 1.4.3 Contrast (Minimum) | AA | Component / Consumer | Control icons meet 4.5:1 on their semantic surfaces. Item text and imagery are app-owned. | Contrast record; Manual consumer-content review. |
 | 1.4.10 Reflow | AA | Shared | The horizontal list scrolls within its own region; items have no fixed height. | <a href="./?path=/story/components-carousel-interaction-tests--focus-scroll-light" target="_top">Focus scroll</a>; Manual at 320 CSS px and 400% zoom. |
 | 1.4.11 Non-text Contrast | AA | Component | Control borders and focus rings exceed 3:1 against their surfaces. | Contrast record; axe. |
-| 2.1.1 Keyboard | A | Component / Consumer | The list is keyboard-scrollable, buttons activate by Enter/Space, and app-provided links and controls remain focusable. | <a href="./?path=/story/components-carousel-interaction-tests--keyboard-scroll-light" target="_top">Keyboard scrolling</a>, <a href="./?path=/story/components-carousel-interaction-tests--keyboard-controls-light" target="_top">button activation</a>; Manual shadow-root tab order. |
+| 2.1.1 Keyboard | A | Component / Consumer | The list is keyboard-scrollable, buttons activate by Enter/Space, and app-provided links and controls remain focusable. | <a href="./?path=/story/components-carousel-interaction-tests--keyboard-scroll-light" target="_top">Keyboard scrolling</a>, <a href="./?path=/story/components-carousel-interaction-tests--keyboard-controls-light" target="_top">button activation</a>; Real Tab traversal in the testing record. |
 | 2.2.2 Pause, Stop, Hide | A | Component | There is no autoplay or continuously moving content. | <a href="./?path=/story/components-carousel-interaction-tests--controls-light" target="_top">Controls</a>; no timer or autoplay API. |
-| 2.4.3 Focus Order | A | Component / Consumer | Native controls, list and slotted content follow their source order. | Manual: verify real Tab order through the shadow root. |
+| 2.4.3 Focus Order | A | Component / Consumer | Native controls, list and slotted content follow their source order. | Real Tab traversal in the testing record. |
 | 2.4.7 Focus Visible | AA | Component | The list and buttons use visible focus rings; the interaction checks keyboard-visible item focus. | <a href="./?path=/story/components-carousel-interaction-tests--focus-scroll-light" target="_top">Focus scroll</a>; contrast record. |
 | 2.4.11 Focus Not Obscured (Minimum) | AA | Component | The Web Component reserves space for its overlaid controls; focused items scroll into the visible list area. | <a href="./?path=/story/components-carousel-interaction-tests--focus-scroll-light" target="_top">Focus scroll</a>; Manual visual review. |
 | 2.5.8 Target Size (Minimum) | AA | Component | Previous and next buttons use the shared 44px control target. | `--kpzi-carousel-control-size` aliases `control.height-md`; Manual pointer review. |
@@ -128,14 +125,14 @@ and verify any custom image or surface behind focus indicators.
 | Axe | All carousel stories, both themes. | Automated Storybook a11y checks passed in focused carousel runs across all three engines. No exceptions configured. |
 | Visual review | Multi-browse, uncontained, cards, themes and RTL. | Manually reviewed in Storybook in light/dark and RTL; screenshots captured during the session. |
 | Screen readers | VoiceOver/Safari, NVDA/Firefox and VoiceOver/iOS. | Gap: not manually tested. |
-| Forced colours | Windows High Contrast. | Gap: system-colour rules are present; manual check not performed. |
+| 2026-12-23 | Chromium forced-colours emulation on macOS, both themes and directions | List focus, links and control borders stayed visible. |
 | Speech input | Voice Control / Dragon. | Gap: not manually tested. |
-| Keyboard order | Real Tab traversal into the shadow root and slotted items. | Manual: user-event does not traverse shadow-root Tab order. |
+| 2026-12-23 | Cards story at 450 CSS px in Chromium, Firefox and WebKit on macOS, both themes and directions | Tab enters the scrollable list and reaches each slotted link. Horizontal arrow keys follow direction, and the last link scrolls into view on focus. |
 
 ## Known gaps
 
-- No manual screen-reader, speech-input, Windows High Contrast or real shadow-root Tab-order pass has
-  been completed.
+- Remaining platform accessibility checks are tracked in [#270](https://github.com/maikel-bakker/kpz-design-system/issues/270).
+- Screen-reader, speech-input and Windows High Contrast checks are outstanding.
 - Consumers must supply image alternatives and ensure their own item content meets contrast and
   focus requirements.
 

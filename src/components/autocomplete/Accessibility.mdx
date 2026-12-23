@@ -5,7 +5,7 @@ import * as AutocompleteStories from './KpziAutocomplete.stories';
 
 # Autocomplete accessibility
 
-**Target:** WCAG 2.2 AA. **Last reviewed:** 2026-12-22; code and focused real-input interaction review across Chromium, Firefox and WebKit, including RTL and both KPZI themes. Manual assistive-technology and forced-colours passes have not yet been performed.
+**Target:** WCAG 2.2 AA. **Last reviewed** 2026-12-23. Keyboard navigation and selection were checked in Chromium, Firefox and WebKit in both themes and directions.
 
 Autocomplete keeps focus in a labelled native text input while its listbox is navigated through `aria-activedescendant`. Strict selection is manual: typing does not commit a value. One polite live region announces a settled result count, loading or no results.
 
@@ -50,7 +50,7 @@ The host delegates focus to the native input. The input is the only Tab stop; th
 ## Motion, display modes and text
 
 - **Reduced motion:** the component does not animate its list or field.
-- **Forced colours:** the popup receives a system-colour border, the active option uses `Highlight` / `HighlightText`, and disabled text uses `GrayText`. **Manual:** confirm in Windows High Contrast.
+- **Forced colours:** the popup uses a system-colour border. The active option keeps the `Highlight` and `HighlightText` pair. The disclosure chevron uses `ButtonText` when enabled and `GrayText` when disabled.
 - **Text resize and spacing:** field and option heights are minimums, not fixed; option labels and helper text wrap. **Manual:** check 200% zoom and WCAG text-spacing overrides.
 - **Right-to-left:** logical properties mirror the toggle, text and popup alignment. Vertical arrow navigation stays the same.
 - **Reflow:** the anchored list flips and is constrained by the viewport. **Manual:** test at 320 CSS px and with sticky page chrome.
@@ -66,7 +66,7 @@ The host delegates focus to the native input. The input is the only Tab stop; th
 | 1.4.10 Reflow | AA | Component | Popup flips and scrolls within viewport bounds. | **Manual:** 320 CSS px and narrow viewport |
 | 1.4.12 Text spacing | AA | Component | Text rows grow and wrap instead of using fixed heights. | **Manual:** WCAG text-spacing override |
 | 2.1.1 Keyboard | A | Component | Arrow, Enter and Escape operate the list without moving focus. | Filtering, toggle and restore stories |
-| 2.1.2 No keyboard trap | A | Component | Escape closes the list; Tab leaves it in the document order. | Escape story; **Manual** Tab traversal |
+| 2.1.2 No keyboard trap | A | Component | Escape closes the list; Tab leaves it in the document order. | Escape story and real Tab traversal in the testing record |
 | 2.4.3 Focus order | A | Consumer | The input is one focus stop; place the component in a logical form order. | **Manual:** page integration |
 | 2.4.7 Focus visible | AA | Component | Native input and toggle have token-based focus indicators. | **Manual:** visible ring review |
 | 2.4.11 Focus not obscured (minimum) | AA | Shared | The active option scrolls into view inside its listbox. | Controller behavior; **Manual:** sticky headers |
@@ -108,17 +108,18 @@ The label identifies the field; the outline is decorative at rest. The keyboard 
 
 | Check | Scope | Status |
 | --- | --- | --- |
-| Interaction stories | Chromium, Firefox and WebKit, light/dark | Focused real-input run; full suite pending coordination |
+| Interaction stories | Chromium, Firefox and WebKit, light/dark | Passed in [v0.13.0 CI](https://github.com/maikel-bakker/kpz-design-system/actions/runs/51231046565) |
 | Axe | All Autocomplete interaction stories, all three browsers and both themes | Automated in the focused interaction-file run |
 | RTL | Arrow navigation and popup alignment | Automated interaction story across Chromium, Firefox and WebKit |
 | Screen reader | NVDA / VoiceOver, browser and OS | **Gap:** manual pass not performed |
-| Forced colours | Border, focus, active and disabled option | **Gap:** manual pass not performed |
+| 2026-12-23 | Chromium forced-colours emulation on macOS, both themes and directions | The active label, popup border and disclosure chevron were visible. |
+| 2026-12-23 | Real keyboard input in the Countries story, Chromium, Firefox and WebKit on macOS, both themes and directions | Tab enters the input and exits after selection. Arrow Down keeps focus in the input. Enter commits the active option. |
 | Reflow / text spacing | 320 CSS px, 200% zoom, WCAG spacing override | **Gap:** manual pass not performed |
 | Pointer selection | Click option / keep focus | Automated interaction story across Chromium, Firefox and WebKit |
 
 ## Known gaps
 
-- Manual screen-reader, speech-input, forced-colours and text-resize checks are not complete.
-- User-event cannot verify the real Tab sequence into and out of a shadow-root input; verify it manually in the browser.
+- Remaining platform accessibility checks are tracked in [#270](https://github.com/maikel-bakker/kpz-design-system/issues/270).
+- Screen-reader, speech-input, Windows High Contrast and text-resize checks are outstanding.
 
 <Canvas of={AutocompleteStories.Countries} />

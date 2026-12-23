@@ -253,12 +253,24 @@
     outline-color: Highlight;
   }
 
+  /* Preserve the background that draws the chevron and use the system button colours. */
+  .kpzi-autocomplete__toggle::after {
+    forced-color-adjust: none;
+    background-color: ButtonText;
+  }
+
+  .kpzi-autocomplete__toggle:disabled::after {
+    background-color: GrayText;
+  }
+
   .kpzi-autocomplete__listbox {
     border-color: CanvasText;
     box-shadow: none;
   }
 
+  /* Keep the system highlight pair together, including behind the option text. */
   .kpzi-autocomplete__option[aria-selected='true'] {
+    forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
     outline-color: Highlight;
