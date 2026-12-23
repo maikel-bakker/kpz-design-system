@@ -119,6 +119,17 @@ export function warnHostAriaLabel(host: HTMLElement): void {
   );
 }
 
+/** Reflects a form ID without coercing an object into an invalid attribute. */
+export function setFormAttribute(host: HTMLElement, id: unknown): void {
+  if (id == null || id === '') {
+    host.removeAttribute('form');
+  } else if (typeof id === 'string') {
+    host.setAttribute('form', id);
+  } else if (import.meta.env.DEV) {
+    console.warn(`<${host.localName}>: \`form\` must be a form ID string.`, host);
+  }
+}
+
 let descriptionIds = 0;
 
 export class FormControlController {

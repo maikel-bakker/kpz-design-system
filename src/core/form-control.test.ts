@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FormControlController, warnHostAriaLabel } from './form-control';
+import { FormControlController, setFormAttribute, warnHostAriaLabel } from './form-control';
 import { KpziElement, defineElement } from './kpzi-element';
 import { bool, str } from './props';
 
@@ -106,6 +106,24 @@ afterEach(() => {
 });
 
 describe('FormControlController', () => {
+  it('reflects form IDs and rejects non-string assignments without changing the attribute', () => {
+    const host = document.createElement('div');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    setFormAttribute(host, 'first');
+    expect(host.getAttribute('form')).toBe('first');
+    setFormAttribute(host, document.createElement('form'));
+    expect(host.getAttribute('form')).toBe('first');
+    expect(warn).toHaveBeenCalledOnce();
+    setFormAttribute(host, '');
+    expect(host.hasAttribute('form')).toBe(false);
+    setFormAttribute(host, 'second');
+    setFormAttribute(host, null);
+    expect(host.hasAttribute('form')).toBe(false);
+    setFormAttribute(host, 'third');
+    setFormAttribute(host, undefined);
+    expect(host.hasAttribute('form')).toBe(false);
+  });
+
   it('submits the value only while the control has one', () => {
     const { form, host } = render('<test-checkbox name="terms" value="yes"></test-checkbox>');
     expect(new FormData(form).has('terms')).toBe(false);

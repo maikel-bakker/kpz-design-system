@@ -5,6 +5,7 @@ import {
   bool,
   num,
   oneOf,
+  setFormAttribute,
   str,
 } from '../../core';
 import '../button';
@@ -232,6 +233,9 @@ export class KpziTimePicker extends KpziElement({
   }
   get form(): HTMLFormElement | null {
     return this.#form.form;
+  }
+  set form(id: string | null | undefined) {
+    setFormAttribute(this, id);
   }
   get validity(): ValidityState {
     return this.#form.validity;

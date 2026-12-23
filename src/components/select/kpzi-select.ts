@@ -1,4 +1,4 @@
-import { FormControlController, KpziElement, bool, str } from '../../core';
+import { FormControlController, KpziElement, bool, setFormAttribute, str } from '../../core';
 import { selectHostStyles, selectStyles } from './kpzi-select.css';
 
 /**
@@ -235,6 +235,10 @@ export class KpziSelect extends KpziElement({
   /** The form owner, as for native controls. */
   get form(): HTMLFormElement | null {
     return this.#form.form;
+  }
+
+  set form(id: string | null | undefined) {
+    setFormAttribute(this, id);
   }
 
   /** `<label>` elements associated with the host. They do not name the inner select: use `label`. */

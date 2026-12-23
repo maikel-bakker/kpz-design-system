@@ -3,6 +3,7 @@ import {
   RovingFocusController,
   bool,
   oneOf,
+  setFormAttribute,
   str,
   warnHostAriaLabel,
 } from '../../core';
@@ -205,6 +206,10 @@ export class KpziRadioGroup
   /** The form owner, as for native controls. */
   get form(): HTMLFormElement | null {
     return this.#internals.form;
+  }
+
+  set form(id: string | null | undefined) {
+    setFormAttribute(this, id);
   }
 
   /** `<label>` elements associated with the host. Prefer `label` (the legend) for the name. */

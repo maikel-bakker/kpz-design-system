@@ -1,4 +1,11 @@
-import { FormControlController, KpziComboboxController, KpziElement, bool, str } from '../../core';
+import {
+  FormControlController,
+  KpziComboboxController,
+  KpziElement,
+  bool,
+  setFormAttribute,
+  str,
+} from '../../core';
 import type { KpziComboboxOption } from '../../core';
 import { positionAnchor, type KpziAnchorDisposer } from '../../core/anchor';
 import { autocompleteHostStyles, autocompleteStyles } from './kpzi-autocomplete.css';
@@ -240,6 +247,9 @@ export class KpziAutocomplete extends KpziElement({
   get form(): HTMLFormElement | null {
     return this.#form.form;
   }
+  set form(id: string | null | undefined) {
+    setFormAttribute(this, id);
+  }
 
   get labels(): NodeList {
     return this.#form.labels;
@@ -361,6 +371,7 @@ export class KpziAutocomplete extends KpziElement({
     });
     this.#staticOptions = records;
     this.#renderValue();
+    this.#syncForm();
     this.#refreshResults();
   }
 

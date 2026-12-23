@@ -7,10 +7,7 @@ import type { KpziButton, buttonProps } from './kpzi-button';
  * `form` is not in the schema (its property is the form owner) but is accepted as the id of the
  * form to join, as on a native button.
  */
-export type KpziButtonJsxAttributes = KpziJsxAttributes<KpziButton, typeof buttonProps> & {
-  /** The id of the form this button belongs to, when it is not inside that form. */
-  form?: string;
-};
+export type KpziButtonJsxAttributes = KpziJsxAttributes<KpziButton, typeof buttonProps>;
 
 declare module 'react' {
   namespace JSX {

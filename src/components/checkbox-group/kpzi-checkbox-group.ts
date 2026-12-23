@@ -1,4 +1,12 @@
-import { KpziElement, bool, num, oneOf, str, warnHostAriaLabel } from '../../core';
+import {
+  KpziElement,
+  bool,
+  num,
+  oneOf,
+  setFormAttribute,
+  str,
+  warnHostAriaLabel,
+} from '../../core';
 import {
   checkboxChanged,
   checkboxDisabled,
@@ -124,6 +132,9 @@ export class KpziCheckboxGroup extends KpziElement({
   }
   get form(): HTMLFormElement | null {
     return this.#internals.form;
+  }
+  set form(id: string | null | undefined) {
+    setFormAttribute(this, id);
   }
   get labels(): NodeList {
     return this.#internals.labels;

@@ -65,6 +65,11 @@ import { KpziButton } from '@kpzi/design-system/button/react';
 </KpziButton>;
 ```
 
+Form-associated components accept a `form` ID, including when rendered outside the form:
+`<KpziTextField form="profile" label="Name" name="name" />`. On the custom element,
+reading `form` returns the associated `HTMLFormElement` or `null`; assigning a form ID
+updates the `form` attribute. Clearing the ID restores the default ancestor form association.
+
 **Themes.** The page follows the operating system's light or dark setting. To force one, set `data-kpzi-theme="light"` or `"dark"` on `<html>` or on a section.
 
 ## Browser support

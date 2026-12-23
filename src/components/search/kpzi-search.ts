@@ -8,6 +8,7 @@ import {
   KpziModalSurfaceController,
   bool,
   oneOf,
+  setFormAttribute,
   str,
   type KpziComboboxOption,
 } from '../../core';
@@ -216,6 +217,10 @@ export class KpziSearch extends KpziElement({
 
   get form(): HTMLFormElement | null {
     return this.#internals.form;
+  }
+
+  set form(id: string | null | undefined) {
+    setFormAttribute(this, id);
   }
 
   connectedCallback(): void {

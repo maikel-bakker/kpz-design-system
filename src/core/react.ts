@@ -8,9 +8,15 @@ import type { AttributeName, PropKey, PropSchema, PropValues } from './props';
  * Web Components never depend on React.
  */
 
+/** The form ID attribute is available only on form-associated elements. */
+type FormAttribute<El> = El extends { readonly form: HTMLFormElement | null }
+  ? { form?: string }
+  : object;
+
 /** Adapter props: camelCase schema props plus the standard HTML attributes and events. */
 export type KpziReactProps<El extends HTMLElement, S extends PropSchema> = Partial<PropValues<S>> &
-  Omit<HTMLAttributes<El>, keyof S | 'children'> & {
+  Omit<HTMLAttributes<El>, keyof S | 'children'> &
+  FormAttribute<El> & {
     children?: ReactNode;
   };
 
@@ -20,7 +26,7 @@ export type KpziJsxAttributes<El extends HTMLElement, S extends PropSchema> = Om
   AttributeName<PropKey<S>>
 > & {
   [K in PropKey<S> as AttributeName<K>]?: PropValues<S>[K];
-};
+} & FormAttribute<El>;
 
 /**
  * Creates a thin React adapter for a KPZI element. All behaviour stays in the Web Component:

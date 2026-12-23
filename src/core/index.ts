@@ -4,7 +4,7 @@ export { KpziElement, KpziElementBase, defineElement } from './kpzi-element';
 export type { KpziElementClass, KpziElementOptions } from './kpzi-element';
 export { bool, num, oneOf, str, toAttributeName } from './props';
 export type { AttributeName, PropDef, PropKey, PropKind, PropSchema, PropValues } from './props';
-export { FormControlController, warnHostAriaLabel } from './form-control';
+export { FormControlController, setFormAttribute, warnHostAriaLabel } from './form-control';
 export type {
   FormControlDescriptions,
   FormControlOptions,
