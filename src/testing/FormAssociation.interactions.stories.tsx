@@ -72,7 +72,9 @@ function FormAssociationDemo() {
       </div>
       <output>{receipt}</output>
       <KpziIconButton form={form} label="Icon action" />
-      <KpziTextField form={form} label="Name" name="name" value="Ada" />
+      <form aria-label="Ancestor form">
+        <KpziTextField form={form} label="Name" name="name" value="Ada" />
+      </form>
       <KpziTextarea form={form} label="Notes" name="notes" value="Hello" />
       <KpziSelect form={form} label="Country" name="country" value="nl">
         <option value="nl">Netherlands</option>
@@ -116,10 +118,11 @@ const formAssociation: Story = {
     const options = { user: userEvent };
     const submit = KpziButtonObject.get(canvasElement, 'Submit', options);
     const notifications = KpziCheckboxGroupObject.get(canvasElement, 'Notifications', options);
+    const name = KpziTextFieldObject.get(canvasElement, 'Name', options);
     const components = [
       submit,
       KpziIconButtonObject.get(canvasElement, 'Icon action', options),
-      KpziTextFieldObject.get(canvasElement, 'Name', options),
+      name,
       KpziTextareaObject.get(canvasElement, 'Notes', options),
       KpziSelectObject.get(canvasElement, 'Country', options),
       KpziAutocompleteObject.get(canvasElement, 'City', options),
@@ -137,6 +140,7 @@ const formAssociation: Story = {
     const canvas = within(canvasElement);
     const first = canvas.getByRole<HTMLFormElement>('form', { name: 'First form' });
     const second = canvas.getByRole<HTMLFormElement>('form', { name: 'Second form' });
+    const ancestor = canvas.getByRole<HTMLFormElement>('form', { name: 'Ancestor form' });
 
     await step(
       'External form receives field values and the checkbox group validation',
@@ -158,6 +162,7 @@ const formAssociation: Story = {
       });
       await expect(new FormData(first).has('name')).toBe(false);
       await expect(new FormData(second).get('name')).toBe('Ada');
+      await expect(new FormData(ancestor).has('name')).toBe(false);
       await expect(first.checkValidity()).toBe(true);
       await expect(second.checkValidity()).toBe(false);
     });
@@ -168,15 +173,16 @@ const formAssociation: Story = {
       await expect(canvas.getByRole('status')).toHaveTextContent('Second form received Ada.');
     });
 
-    await step('Removing the form ID detaches the components', async () => {
+    await step('Removing the form ID restores default form ownership', async () => {
       await userEvent.click(canvas.getByRole('button', { name: 'Clear form' }));
       await waitFor(async () => {
         for (const component of components) {
-          await expect(component.host.form).toBeNull();
+          await expect(component.host.form).toBe(component === name ? ancestor : null);
           await expect(component.host).not.toHaveAttribute('form');
         }
       });
       await expect(new FormData(second).has('name')).toBe(false);
+      await expect(new FormData(ancestor).get('name')).toBe('Ada');
       await expect(second.checkValidity()).toBe(true);
     });
   },

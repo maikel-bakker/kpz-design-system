@@ -240,6 +240,7 @@ export class KpziAutocomplete extends KpziElement({
   set options(value: readonly KpziAutocompleteOption[] | null | undefined) {
     this.#providedOptions = value == null ? undefined : [...value];
     this.#renderValue();
+    this.#syncForm();
     this.#refreshResults();
   }
 
