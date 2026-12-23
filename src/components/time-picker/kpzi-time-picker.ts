@@ -192,7 +192,7 @@ export class KpziTimePicker extends KpziElement({
     this.#input.addEventListener('keydown', this.#onInputKeydown);
     this.#toggle.addEventListener('click', this.#onOpen);
     this.#dialog.addEventListener('close', this.#onDialogClose);
-    this.#cancel.addEventListener('click', () => this.#dialog.close());
+    this.#cancel.addEventListener('click', () => this.#closeDialog());
     this.#confirm.addEventListener('click', () => this.#onCommit());
     this.#periods.addEventListener('click', this.#onPeriod);
     this.#periods.addEventListener('keydown', this.#onPeriodKeydown);
@@ -446,10 +446,14 @@ export class KpziTimePicker extends KpziElement({
     this.#input.focus();
     this.dispatchEvent(new Event('toggle', { bubbles: true, composed: true }));
   };
+  #closeDialog(): void {
+    this.#dialog.close();
+    this.#onDialogClose();
+  }
   #onCommit(): void {
     this.value = fromSeconds(this.#draftSeconds(), this.#showsSeconds());
     this.#draft = '';
-    this.#dialog.close();
+    this.#closeDialog();
     this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
   }
   #onPeriod = (event: Event): void => {

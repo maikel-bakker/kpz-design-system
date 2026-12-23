@@ -420,7 +420,12 @@ const seconds: Story = {
     await userEvent.keyboard('{ArrowUp}');
     await expect(component.minute.value).toBe('16');
     await expect(second.value).toBe('00');
+    let openAtChange: boolean | undefined;
+    component.host.addEventListener('change', () => {
+      openAtChange = component.host.open;
+    });
     await component.commit();
+    await expect(openAtChange).toBe(false);
     await expect(component.value).toBe('09:16:00');
     await expect(new FormData(form).get('time')).toBe('09:16:00');
     form.reset();
