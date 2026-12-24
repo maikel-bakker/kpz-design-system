@@ -81,7 +81,70 @@ export class KpziSheetObject extends KpziComponentObject<KpziSheet> {
     return this.inner.getAttribute('aria-label') ?? '';
   }
 
+  /** The handle: a button in a modal bottom sheet, otherwise decorative. */
+  get handle(): HTMLElement {
+    const handle = this.shadow.querySelector<HTMLElement>('.kpzi-sheet__handle');
+    if (!handle) throw new Error('<kpzi-sheet> rendered no handle.');
+    return handle;
+  }
+
+  /** Whether the handle can be operated, rather than being decoration hidden from everyone. */
+  get hasHandleButton(): boolean {
+    return this.handle.localName === 'button' && !this.handle.hasAttribute('aria-hidden');
+  }
+
+  /** The handle button's accessible name. */
+  get handleName(): string {
+    return this.handle.getAttribute('aria-label') ?? '';
+  }
+
+  /** The rendered target size of the handle. */
+  get handleSize(): { width: number; height: number } {
+    const { width, height } = this.handle.getBoundingClientRect();
+    return { width, height };
+  }
+
+  /** Whether the open sheet has finished sliding in: it rests on the bottom of the viewport. */
+  get isSettled(): boolean {
+    return Math.abs(this.placement.bottom - document.documentElement.clientHeight) < 0.1;
+  }
+
   // ---- Actions ----
+
+  /** Focuses the handle and presses a key on it. */
+  async pressHandleKey(key: string): Promise<void> {
+    this.handle.focus();
+    await this.user.keyboard(key);
+  }
+
+  /** Clicks the handle. */
+  async clickHandle(): Promise<void> {
+    await this.user.click(this.handle);
+  }
+
+  /** Presses on the handle, or by touch on the headline, and moves `distance` px down. */
+  async startDrag(distance: number, from: 'handle' | 'headline' = 'handle'): Promise<void> {
+    const target =
+      from === 'handle'
+        ? this.handle
+        : this.shadow.querySelector<HTMLElement>('.kpzi-sheet__headline')!;
+    const pointer = from === 'handle' ? 'MouseLeft' : 'TouchA';
+    const box = target.getBoundingClientRect();
+    const at = (y: number) => ({ clientX: box.left + box.width / 2, clientY: box.top + y });
+    await this.user.pointer([
+      { keys: `[${pointer}>]`, target, coords: at(2) },
+      {
+        ...(from === 'handle' ? {} : { pointerName: pointer }),
+        target,
+        coords: at(2 + distance),
+      },
+    ]);
+  }
+
+  /** Lets go of a drag where it is. */
+  async endDrag(from: 'handle' | 'headline' = 'handle'): Promise<void> {
+    await this.user.pointer({ keys: from === 'handle' ? '[/MouseLeft]' : '[/TouchA]' });
+  }
 
   /** Presses Escape where focus is. */
   async pressEscape(): Promise<void> {

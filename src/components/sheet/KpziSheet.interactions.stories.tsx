@@ -127,6 +127,115 @@ const closeRequest: Story = {
 export const CloseRequestLight = inTheme('light', closeRequest);
 export const CloseRequestDark = inTheme('dark', closeRequest);
 
+// ---- The handle: press or drag to dismiss (modal bottom sheet) ----
+
+/** Longer than the time after which a pointer held still no longer counts as a flick. */
+const holdStill = () => new Promise((resolve) => setTimeout(resolve, 120));
+
+const handle: Story = {
+  render: () => <Page id="sheet-handle" />,
+  play: async ({ canvasElement, userEvent, step }) => {
+    const sheet = KpziSheetObject.get(canvasElement, /Copy link/, { user: userEvent });
+    const opener = canvasElement.querySelector<HTMLButtonElement>('button')!;
+    await step('It is a named button with a large enough target', async () => {
+      await userEvent.click(opener);
+      await expect(sheet.hasHandleButton).toBe(true);
+      await expect(sheet.handleName).toBe('Close');
+      await expect(sheet.handleSize.width).toBeGreaterThanOrEqual(24);
+      await expect(sheet.handleSize.height).toBeGreaterThanOrEqual(24);
+      await expect(sheet.focusedElement?.textContent).toBe('Copy link');
+    });
+    await step('Enter on it closes the sheet and focus returns to the opener', async () => {
+      await sheet.pressHandleKey('{Enter}');
+      await waitFor(() => expect(sheet.isOpen).toBe(false));
+      await expect(sheet.focusedElement).toBe(opener);
+    });
+    await step('So does a click', async () => {
+      await userEvent.click(opener);
+      await sheet.clickHandle();
+      await waitFor(() => expect(sheet.isOpen).toBe(false));
+      await expect(sheet.focusedElement).toBe(opener);
+    });
+  },
+};
+
+export const HandleLight = inTheme('light', handle);
+export const HandleDark = inTheme('dark', handle);
+
+const drag: Story = {
+  render: () => <Page id="sheet-drag" />,
+  play: async ({ canvasElement, userEvent, step }) => {
+    const sheet = KpziSheetObject.get(canvasElement, /Copy link/, { user: userEvent });
+    const opener = canvasElement.querySelector<HTMLButtonElement>('button')!;
+    const open = async () => {
+      await userEvent.click(opener);
+      await waitFor(() => expect(sheet.isSettled).toBe(true));
+    };
+    await step('A short drag moves the sheet, then it springs back', async () => {
+      await open();
+      const top = sheet.placement.top;
+      await sheet.startDrag(40);
+      await expect(sheet.placement.top - top).toBeCloseTo(40, 0);
+      await holdStill();
+      await sheet.endDrag();
+      await expect(sheet.isOpen).toBe(true);
+      await waitFor(() => expect(sheet.isSettled).toBe(true));
+    });
+    await step('It cannot be dragged up', async () => {
+      await sheet.startDrag(-40);
+      await expect(sheet.isSettled).toBe(true);
+      await holdStill();
+      await sheet.endDrag();
+      await expect(sheet.isOpen).toBe(true);
+    });
+    await step('Past half its height it closes, and focus returns to the opener', async () => {
+      await sheet.startDrag(sheet.placement.height * 0.6);
+      await holdStill();
+      await expect(sheet.isOpen).toBe(true);
+      await sheet.endDrag();
+      await waitFor(() => expect(sheet.isOpen).toBe(false));
+      await expect(sheet.focusedElement).toBe(opener);
+      await waitFor(() => expect(sheet.isShowing).toBe(false));
+    });
+    await step('A quick flick closes it sooner', async () => {
+      await open();
+      await sheet.startDrag(40);
+      await sheet.endDrag();
+      await waitFor(() => expect(sheet.isOpen).toBe(false));
+      await waitFor(() => expect(sheet.isShowing).toBe(false));
+    });
+    await step('By touch, the headline drags it too', async () => {
+      await open();
+      await sheet.startDrag(sheet.placement.height * 0.6, 'headline');
+      await holdStill();
+      await sheet.endDrag('headline');
+      await waitFor(() => expect(sheet.isOpen).toBe(false));
+    });
+  },
+};
+
+export const DragLight = inTheme('light', drag);
+export const DragDark = inTheme('dark', drag);
+
+const dragCancelled: Story = {
+  render: () => <Page id="sheet-drag-cancelled" onCloseRequest={(e) => e.preventDefault()} />,
+  play: async ({ canvasElement, userEvent }) => {
+    const sheet = KpziSheetObject.get(canvasElement, /Copy link/, { user: userEvent });
+    await userEvent.click(canvasElement.querySelector('button')!);
+    await waitFor(() => expect(sheet.isSettled).toBe(true));
+    await sheet.startDrag(sheet.placement.height * 0.6);
+    await sheet.endDrag();
+    await expect(sheet.isOpen).toBe(true);
+    // It springs back to where it was.
+    await waitFor(() => expect(sheet.isSettled).toBe(true));
+    await sheet.clickHandle();
+    await expect(sheet.isOpen).toBe(true);
+  },
+};
+
+export const DragCancelledLight = inTheme('light', dragCancelled);
+export const DragCancelledDark = inTheme('dark', dragCancelled);
+
 // ---- Standard: in the page flow, no focus change ----
 
 const standard: Story = {
@@ -140,6 +249,7 @@ const standard: Story = {
     await expect(sheet.isModal).toBe(false);
     await expect(sheet.focusedElement).toBe(opener);
     await expect(sheet.accessibleName).toBe('Share');
+    await expect(sheet.hasHandleButton).toBe(false);
   },
 };
 

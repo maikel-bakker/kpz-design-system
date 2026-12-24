@@ -122,6 +122,54 @@ dialog.kpzi-sheet:not([open]) {
   background: var(--kpzi-sheet-handle);
 }
 
+/*
+ * The handle as a button (a modal bottom sheet that a script closes): the same bar, drawn inside a
+ * larger target that reaches up into the sheet's padding, so nothing moves.
+ */
+.kpzi-sheet__handle--button {
+  appearance: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: end;
+  inline-size: var(--kpzi-space-12);
+  block-size: calc(var(--kpzi-sheet-padding) + 4px);
+  margin: 0;
+  margin-block-start: calc(var(--kpzi-sheet-padding) * -1);
+  padding: 0;
+  padding-inline: calc((var(--kpzi-space-12) - 32px) / 2);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.kpzi-sheet__handle--button::before {
+  content: '';
+  inline-size: 100%;
+  block-size: 4px;
+  border-radius: 999px;
+  background: var(--kpzi-sheet-handle);
+}
+
+.kpzi-sheet__handle--button:active {
+  cursor: grabbing;
+}
+
+.kpzi-sheet__handle--button:focus-visible {
+  outline: 0;
+}
+
+.kpzi-sheet__handle--button:focus-visible::before {
+  outline: var(--kpzi-sheet-focus-ring-width) solid var(--kpzi-sheet-focus-ring-color);
+  outline-offset: var(--kpzi-focus-ring-offset);
+}
+
+/* Touch and pen drag the sheet by its headline too. */
+.kpzi-sheet__handle--button + .kpzi-sheet__headline {
+  touch-action: none;
+}
+
 .kpzi-sheet--inline-end .kpzi-sheet__handle {
   display: none;
 }
@@ -155,7 +203,17 @@ dialog.kpzi-sheet:not([open]) {
     border-color: CanvasText;
   }
 
-  .kpzi-sheet:focus-visible {
+  .kpzi-sheet:focus-visible,
+  .kpzi-sheet__handle--button:focus-visible::before {
     outline-color: Highlight;
+  }
+
+  .kpzi-sheet__handle,
+  .kpzi-sheet__handle--button::before {
+    background: ButtonText;
+  }
+
+  .kpzi-sheet__handle--button {
+    background: none;
   }
 }
