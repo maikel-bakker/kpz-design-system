@@ -130,6 +130,36 @@ export function setFormAttribute(host: HTMLElement, id: unknown): void {
   }
 }
 
+/** Activates the first submit button associated with a single-line field's form. */
+export function submitImplicitly(form: HTMLFormElement): void {
+  const root = form.getRootNode();
+  if (!(root instanceof Document || root instanceof ShadowRoot)) return;
+
+  // Image inputs are submit buttons but are absent from form.elements.
+  const buttons = root.querySelectorAll<HTMLElement>(
+    'button, input[type="submit"], input[type="image"], kpzi-button[type="submit"], kpzi-icon-button[type="submit"]',
+  );
+  const submitter = [...buttons].find((button) => {
+    if (button instanceof HTMLButtonElement)
+      return button.type === 'submit' && button.form === form;
+    if (!('form' in button) || button.form !== form) return false;
+    return !button.getAttribute('href');
+  });
+  if (submitter) {
+    submitter.click();
+    return;
+  }
+
+  const fields = [...form.elements].filter((element) => {
+    if (element.localName === 'kpzi-text-field') return true;
+    return (
+      element instanceof HTMLInputElement &&
+      ['text', 'search', 'tel', 'url', 'email', 'password', 'number'].includes(element.type)
+    );
+  });
+  if (fields.length === 1) form.requestSubmit();
+}
+
 let descriptionIds = 0;
 
 export class FormControlController {

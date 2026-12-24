@@ -215,7 +215,7 @@ function ImplicitSubmissionDemo({ onSubmit }: { onSubmit: (record: SubmitRecord)
         </button>
       </form>
       <form aria-label="KPZI button" className="sb-column" onSubmit={handleSubmit}>
-        <kpzi-text-field label="Coupon" name="coupon" />
+        <KpziTextFieldReact label="Coupon" name="coupon" />
         <kpzi-button variant="primary" type="submit">
           Apply
         </kpzi-button>
@@ -248,7 +248,8 @@ const implicitSubmission: Story = {
       const search = KpziTextFieldObject.get(canvasElement, 'Search the docs', options);
       await search.type('tokens');
       await search.pressEnter();
-      await expect(args.onSubmit).toHaveBeenCalledTimes(1);
+      await waitFor(() => expect(args.onSubmit).toHaveBeenCalledTimes(1));
+      await expect(search.isFocused).toBe(true);
       await expect(last()).toEqual({
         form: 'Native button',
         submitter: 'Search',
@@ -260,8 +261,10 @@ const implicitSubmission: Story = {
       const coupon = KpziTextFieldObject.get(canvasElement, 'Coupon', options);
       await coupon.type('SPRING');
       await coupon.pressEnter();
-      await expect(args.onSubmit).toHaveBeenCalledTimes(2);
+      await waitFor(() => expect(args.onSubmit).toHaveBeenCalledTimes(2));
+      await expect(coupon.isFocused).toBe(true);
       await expect(last().form).toBe('KPZI button');
+      await expect(last().submitter).toBe('Apply');
       await expect(last().data).toEqual(['coupon=SPRING']);
     });
 
@@ -269,7 +272,8 @@ const implicitSubmission: Story = {
       const note = KpziTextFieldObject.get(canvasElement, 'Quick note', options);
       await note.type('Call back');
       await note.pressEnter();
-      await expect(args.onSubmit).toHaveBeenCalledTimes(3);
+      await waitFor(() => expect(args.onSubmit).toHaveBeenCalledTimes(3));
+      await expect(note.isFocused).toBe(true);
       await expect(last()).toEqual({ form: 'No button', submitter: '', data: ['note=Call back'] });
     });
 
@@ -277,9 +281,11 @@ const implicitSubmission: Story = {
       const note = KpziTextFieldObject.get(canvasElement, 'Quick note', options);
       await note.focus();
       await userEvent.keyboard('{Shift>}{Enter}{/Shift}');
+      await expect(note.isFocused).toBe(true);
       const nickname = KpziTextFieldObject.get(canvasElement, 'Nickname', options);
       await nickname.type('Ada');
       await nickname.pressEnter();
+      await expect(nickname.isFocused).toBe(true);
       await expect(args.onSubmit).toHaveBeenCalledTimes(3);
     });
   },

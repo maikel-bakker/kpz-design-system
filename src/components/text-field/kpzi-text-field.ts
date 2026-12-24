@@ -1,4 +1,12 @@
-import { FormControlController, KpziElement, bool, oneOf, setFormAttribute, str } from '../../core';
+import {
+  FormControlController,
+  submitImplicitly,
+  KpziElement,
+  bool,
+  oneOf,
+  setFormAttribute,
+  str,
+} from '../../core';
 import { TEXT_FIELD_TYPES, textFieldHostStyles, textFieldStyles } from './kpzi-text-field.css';
 
 export type KpziTextFieldType = (typeof TEXT_FIELD_TYPES)[number];
@@ -317,28 +325,16 @@ export class KpziTextField extends KpziElement({
     this.#form.sync({ helper: this.helper, error: this.error });
   }
 
-  /**
-   * Implicit submission. The inner input's form owner is not the host's form (it sits in a shadow
-   * root), so the browser does not submit on Enter. Do what it would: submit the host's form with
-   * its default button (the first submit button) as the submitter. A disabled default button
-   * blocks submission, as native. `requestSubmit(submitter)` only accepts native submit buttons,
-   * so a `<kpzi-button type="submit">` default is not passed: the form is submitted without a
-   * submitter. Whether the shared form-control helper should do this for every control is #87.
-   */
   #onKeydown = (event: KeyboardEvent): void => {
     if (event.key !== 'Enter' || event.isComposing || event.defaultPrevented) return;
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const form = this.form;
-    if (!form) return;
-    const submitter = [...form.elements].find(
-      (element) => (element as Element & { type?: unknown }).type === 'submit',
-    );
-    if (submitter?.matches(':disabled')) return;
-    if (submitter instanceof HTMLButtonElement || submitter instanceof HTMLInputElement) {
-      form.requestSubmit(submitter);
-    } else {
-      form.requestSubmit();
-    }
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
+    // Let the whole key event finish so an app can cancel the default action.
+    setTimeout(() => {
+      const form = this.form;
+      if (form && this.isConnected && !this.#form.isDisabled && !event.defaultPrevented) {
+        submitImplicitly(form);
+      }
+    });
   };
 
   #warnMissingLabel(): void {

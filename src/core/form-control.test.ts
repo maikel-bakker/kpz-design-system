@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FormControlController, setFormAttribute, warnHostAriaLabel } from './form-control';
+import {
+  FormControlController,
+  setFormAttribute,
+  submitImplicitly,
+  warnHostAriaLabel,
+} from './form-control';
 import { KpziElement, defineElement } from './kpzi-element';
 import { bool, str } from './props';
 
@@ -106,6 +111,30 @@ afterEach(() => {
 });
 
 describe('FormControlController', () => {
+  it('activates the default submit button even when it is outside the form', () => {
+    const { form } = render('<test-checkbox></test-checkbox>');
+    form.id = 'implicit-submit-form';
+    const button = document.createElement('button');
+    button.setAttribute('form', form.id);
+    document.body.prepend(button);
+    const onSubmit = vi.fn((event: SubmitEvent) => event.preventDefault());
+    form.addEventListener('submit', onSubmit);
+
+    submitImplicitly(form);
+    expect(onSubmit.mock.calls[0]?.[0].submitter).toBe(button);
+
+    button.disabled = true;
+    submitImplicitly(form);
+    expect(onSubmit).toHaveBeenCalledOnce();
+  });
+
+  it('leaves a form with multiple text inputs alone when it has no submit button', () => {
+    const { form } = render('<test-checkbox></test-checkbox><input><input>');
+    const submit = vi.spyOn(form, 'requestSubmit');
+    submitImplicitly(form);
+    expect(submit).not.toHaveBeenCalled();
+  });
+
   it('reflects form IDs and rejects non-string assignments without changing the attribute', () => {
     const host = document.createElement('div');
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});

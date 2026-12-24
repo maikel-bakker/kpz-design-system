@@ -105,7 +105,7 @@ Icons are decorative: put a `<kpzi-icon size="sm">` in the `leading` or `trailin
 <Canvas of={TextFieldStories.SignUpForm} />
 
 - **Value.** The form data has `name=value`, also when the value is empty. Without a `name`, nothing is submitted.
-- **Enter submits.** Pressing <kbd>Enter</kbd> (no modifier, not while composing text with an input method) submits the form, as in a native field. The inner input sits in a shadow root, so the browser does not do this on its own; the component does it. The form's first submit button is the default button: a native submit button is passed as the `submitter`; a `<kpzi-button type="submit">` cannot be (`requestSubmit()` accepts native buttons only), so the form is then submitted without a submitter. A disabled default button blocks submission, as native. Whether every KPZI control should do this is open ([#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)).
+- **Enter submits.** Press <kbd>Enter</kbd> without modifiers to activate the first associated submit button, including a KPZI Button or Icon button. The default button's disabled state, click handlers and submitter value apply. A single-field form can submit without a button. This behavior pauses during IME composition. [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
 - **Reset.** `form.reset()` restores the value the element had when it was first connected (its `value` attribute in the original markup, or the value React set before inserting it). The `defaultValue` property reads and changes that default.
 - **Disabled.** `disabled`, or an ancestor `<fieldset disabled>`, disables the field, removes it from the tab order and the form data, and bars it from validation.
 - **Read-only.** `readonly` keeps the field focusable, selectable and submitted, but not editable, and bars it from validation (as native).
@@ -458,7 +458,6 @@ Style the text field by overriding component tokens, not by targeting the intern
 - Browser autofill and password managers can be less reliable for inputs inside a shadow root than for plain inputs. Use the HTML/CSS layer where autofill is critical (sign-in forms), and always set `autocomplete`.
 - Chrome's autofill background is the browser's own and is not themed.
 - No clickable trailing icon (show password, clear) and no character counter yet.
-- Enter submits even when the form has several fields and no submit button, where a native form would not.
 - Right-to-left, an email address, URL or negative number follows the page direction while it is typed: **ada@** shows as **@ada**, **-12.5** as **12.5-**. Setting `dir="ltr"` on the element would turn the label left-to-right too. Whether the field should set the input direction for these types is not decided yet.
 - Tests: `change`, `tooShort` and `tooLong` follow trusted user edits only, which the interaction tests cannot produce; they are checked by hand. Hover is reviewed by eye.
 
@@ -471,8 +470,6 @@ Style the text field by overriding component tokens, not by targeting the intern
 ## Open decisions
 
 - **Filled variant.** Whether KPZI adds the M3 filled text field next to the outlined one. [#81](https://github.com/maikel-bakker/kpz-design-system/issues/81)
-- **External labels.** Whether a page `<label for>` pointing at a KPZI control should name its inner control. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
-- **Implicit submission.** Whether the shared form-control helper should submit the form on Enter for every control, as this text field does. [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
 - **Character counter and action icons.** A counter for `maxlength`, and show-password and clear buttons in the trailing slot. [#90](https://github.com/maikel-bakker/kpz-design-system/issues/90)
 - **Right-to-left emails, URLs and numbers.** Whether the inner input is set left-to-right for these types. [#94](https://github.com/maikel-bakker/kpz-design-system/issues/94)
 - **Focus on an invalid field.** Whether focus on an invalid field is more distinct than M3's thicker red outline. [#96](https://github.com/maikel-bakker/kpz-design-system/issues/96)

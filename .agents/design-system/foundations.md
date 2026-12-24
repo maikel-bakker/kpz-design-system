@@ -171,6 +171,14 @@ Elevation is a shadow and a surface tone together ([#30](https://github.com/maik
 - Recommended pattern: validate on submit, move focus to the first invalid field, then update errors live as the user fixes each field. The pattern, with code, is in the Text field docs ("Validation pattern" in `src/components/text-field/TextField.mdx`), and every form control page links to it. How focus looks on an invalid field is open ([#96](https://github.com/maikel-bakker/kpz-design-system/issues/96)).
 - New form controls follow the same rule.
 
+Use the component's visible label or label slot to name its inner native control. Use a native
+HTML control with `<label for>` where the application requires an external label. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
+
+Enter in a KPZI text field activates the form's default submit button, including a button
+associated through `form`. A single-field form can submit without a button. Textareas retain
+Enter for line breaks, and selection widgets retain their own keyboard behavior.
+[HTML implicit submission](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#implicit-submission) · [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
+
 ## Motion
 
 - Durations: `fast` 100ms (control state changes, small exits), `normal` 200ms (small reveals, exits of menus and snackbars), `moderate` 300ms (enters of menus, popovers, snackbars and expanding sections; exits of dialogs), `slow` 400ms (enters of dialogs, sheets and drawers). An exit is shorter than its enter.
@@ -379,6 +387,7 @@ Each item is tracked in a GitHub issue labelled `decision`, where it is discusse
 
 ## Resolved decisions
 
+- **2026-12-23: Form naming and Enter.** Use visible component labels, or native controls for external labels. Text fields share implicit submission through the core form helper. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86), [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
 - **2026-12-21: Carousel semantics, controls and scope.** A carousel is a named region around a native scroll-snapped list, not an ARIA slideshow. It never autoplays and has no pagination; the Web Component provides named native previous/next buttons disabled at the scroll limits. Focusable slotted items scroll into view, and the initial layouts are multi-browse (items resize as they move through the row) and uncontained (equal-width items); hero and full-screen layouts are out of scope. [#222](https://github.com/maikel-bakker/kpz-design-system/issues/222)
 - **2026-12-21: Shared roving focus.** Composite widgets use the shared roving-focus controller for arrow keys, with orientation, wrapping, Home/End and disabled-item handling configured per widget. Hidden items are skipped; horizontal arrows follow the focused item's direction. Selection stays with the widget, and menu items remain focusable when disabled. Existing radio-style widgets keep their current arrow-key contract. [#219](https://github.com/maikel-bakker/kpz-design-system/issues/219)
 - **2026-12-21: Range form submission contract.** Every KPZI range submits two explicit entries, start first: a base `name` derives `<name>-start` and `<name>-end`, while `start-name` and `end-name` override the derived names. JavaScript ranges expose `start` and `end` values; incomplete or reversed ranges are invalid and reset restores both ends. The plain HTML/CSS slider and date range patterns use the same explicit names. [#201](https://github.com/maikel-bakker/kpz-design-system/issues/201)
