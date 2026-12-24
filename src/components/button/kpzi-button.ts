@@ -8,6 +8,7 @@ import {
   str,
   syncNativeTriggerState,
 } from '../../core';
+import { syncActionControl } from '../../core/action-control';
 import { BUTTON_SIZES, BUTTON_VARIANTS, buttonHostStyles, buttonStyles } from './kpzi-button.css';
 
 export type KpziButtonVariant = (typeof BUTTON_VARIANTS)[number];
@@ -46,6 +47,8 @@ export const buttonProps = {
   variant: oneOf(BUTTON_VARIANTS, KPZI_BUTTON_DEFAULT_VARIANT),
   /** Default `md`. Invalid values fall back to `md`. */
   size: oneOf(BUTTON_SIZES, KPZI_BUTTON_DEFAULT_SIZE),
+  /** Navigate to a destination using a native link when this is set. */
+  href: str(),
   /** Form behaviour. Default `button`. */
   type: oneOf(BUTTON_TYPES, KPZI_BUTTON_DEFAULT_TYPE),
   /** Disables the button. Prefer an enabled action that explains what is missing. */
@@ -82,9 +85,11 @@ let warnedHostAriaLabel = false;
  * so its later text changes are announced. Not a part: it is not meant to be styled.
  *
  * @slot - Button label (text). Provides the accessible name unless `label` is set.
+ * @slot leading - Optional decorative icon before the label.
+ * @slot trailing - Optional decorative icon after the label.
  * @attr label - Accessible-name override, applied as the inner button's `aria-label`.
  * @attr loading-label - Text announced politely when `loading` becomes true. Default "Loading".
- * @csspart button - The inner native `<button>`.
+ * @csspart button - The native `<button>` or `<a>`.
  * @csspart label - Wrapper around the default slot.
  * @csspart spinner - Loading indicator (decorative, `aria-hidden`).
  * @fires click - Native click, bubbles from the host. Suppressed while disabled or loading.
@@ -97,7 +102,7 @@ export class KpziButton extends KpziElement({
   static formAssociated = true;
 
   readonly #internals: ElementInternals;
-  readonly #button: HTMLButtonElement;
+  #button: HTMLButtonElement | HTMLAnchorElement;
   readonly #status: HTMLSpanElement;
   #formDisabled = false;
 
@@ -113,7 +118,11 @@ export class KpziButton extends KpziElement({
     const label = document.createElement('span');
     label.className = 'kpzi-button__label';
     label.setAttribute('part', 'label');
-    label.append(document.createElement('slot'));
+    label.append(
+      this.#iconSlot('leading'),
+      document.createElement('slot'),
+      this.#iconSlot('trailing'),
+    );
 
     const spinner = document.createElement('span');
     spinner.className = 'kpzi-button__spinner';
@@ -140,6 +149,20 @@ export class KpziButton extends KpziElement({
     this.addEventListener('click', this.#onClick);
 
     this.updateAll();
+  }
+
+  #iconSlot(name: 'leading' | 'trailing'): HTMLElement {
+    const wrapper = document.createElement('span');
+    wrapper.className = 'kpzi-button__icon';
+    wrapper.setAttribute('aria-hidden', 'true');
+    wrapper.hidden = true;
+    const slot = document.createElement('slot');
+    slot.name = name;
+    slot.addEventListener('slotchange', () => {
+      wrapper.hidden = slot.assignedElements().length === 0;
+    });
+    wrapper.append(slot);
+    return wrapper;
   }
 
   // ---- Properties ----
@@ -197,18 +220,19 @@ export class KpziButton extends KpziElement({
 
   /** Writes the current state into the inner button. Cheap and idempotent, so it ignores `changed`. */
   protected override update(): void {
-    const button = this.#button;
-    syncNativeTriggerState(button, this);
-    // The same classes plain-HTML users put on a native <button> (HTML/CSS layer, button.css).
+    const button = syncActionControl(this.#button, this.href, this.#isDisabled, this.loading);
+    this.#button = button;
+    syncNativeTriggerState(button, this.href ? { expanded: '', haspopup: '' } : this);
+    // The same classes plain-HTML users put on a native control (HTML/CSS layer, button.css).
     button.className = `kpzi-button kpzi-button--${this.variant} kpzi-button--${this.size}`;
-    button.disabled = this.#isDisabled;
 
     if (this.loading) {
       button.setAttribute('aria-busy', 'true');
       button.setAttribute('aria-disabled', 'true');
     } else {
       button.removeAttribute('aria-busy');
-      button.removeAttribute('aria-disabled');
+      if (this.href && this.#isDisabled) button.setAttribute('aria-disabled', 'true');
+      else button.removeAttribute('aria-disabled');
     }
 
     const label = this.label;
@@ -230,12 +254,12 @@ export class KpziButton extends KpziElement({
 
   #onClick = (event: MouseEvent): void => {
     const type = this.type;
-    if (type === 'button' || this.#isBlocked) return;
+    if (this.href || type === 'button' || this.#isBlocked) return;
     // Mirror native activation behaviour: run after every listener has had the chance to
     // call preventDefault(). A macrotask is used because microtasks run between listeners
     // for user-initiated events.
     setTimeout(() => {
-      if (event.defaultPrevented || this.#isBlocked) return;
+      if (event.defaultPrevented || this.href || this.#isBlocked) return;
       const form = this.#internals.form;
       if (!form) return;
       if (type === 'reset') {

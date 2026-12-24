@@ -11,7 +11,7 @@ export const TRIGGER_POPUP_VALUES = [
 ] as const;
 
 export function syncNativeTriggerState(
-  button: HTMLButtonElement,
+  button: HTMLElement,
   state: { expanded: string; haspopup: string },
 ): void {
   for (const name of ['expanded', 'haspopup'] as const) {

@@ -15,7 +15,7 @@ import * as IconButtonStories from './KpziIconButton.stories';
 
 In the Playground, **slot (icon)** picks the `<kpzi-icon>` in the default slot, and **label** is the button's accessible name. An icon button has no visible text, so `label` is required.
 
-**On this page:** Icon button or button · When to use · When not to use · Anatomy · Variants · Toggles · States · Behaviour · Content · Responsive · Accessibility · HTML/CSS usage · Web Component usage · React usage · API · Styling hooks · Known limitations · Related · Open decisions · Resolved decisions
+**On this page:** Icon button or button · When to use · When not to use · Anatomy · Variants · Toggles · States · Behaviour · Content · Responsive · Accessibility · HTML/CSS usage · Web Component usage · React usage · Navigation · API · Styling hooks · Known limitations · Related · Open decisions · Resolved decisions
 
 ## Icon button or button
 
@@ -25,7 +25,7 @@ In the Playground, **slot (icon)** picks the `<kpzi-icon>` in the default slot, 
     <tr><th></th><th>Icon button</th><th>Button</th></tr>
   </thead>
   <tbody>
-    <tr><td>Shows</td><td>One icon, no text</td><td>A text label (icon slots are <a href="https://github.com/maikel-bakker/kpz-design-system/issues/10">#10</a>)</td></tr>
+    <tr><td>Shows</td><td>One icon, no text</td><td>A text label and optional icons</td></tr>
     <tr><td>Use for</td><td>Actions whose icon is widely understood (search, close, back, more, add, edit, delete), repeated per row, or in tight toolbars and app bars</td><td>Everything else, and every action whose meaning is not obvious from an icon</td></tr>
     <tr><td>Accessible name</td><td><code>label</code>, required</td><td>The visible text</td></tr>
     <tr><td>Toggle state</td><td>Yes (<code>toggle</code>, <code>selected</code>)</td><td>No</td></tr>
@@ -45,7 +45,7 @@ When in doubt, use a [Button](?path=/docs/components-button--button) with text. 
 ## When not to use
 
 - **The meaning is not obvious from the icon.** Use a [Button](?path=/docs/components-button--button) with text. If you need a tooltip to explain the icon to most users, the icon is the wrong choice.
-- **Navigation.** If the result is a new URL, use a link (`<a href>`); icon buttons have no `href`.
+- **Navigation in running text.** Use an underlined <code>.kpzi-link</code> with visible text.
 - **A setting that is saved or applied elsewhere.** Use a [Switch](?path=/docs/components-switch--switch) or [Checkbox](?path=/docs/components-checkbox--checkbox); they have visible labels.
 - **Choosing one of several options.** Use a [Radio group](?path=/docs/components-radio--radio). A row of toggles is not a single-choice control.
 - **The page's main action.** A text `primary` Button names the outcome; an icon cannot.
@@ -346,6 +346,17 @@ function ShowPassword() {
 
 The element flips `selected` itself, so keep React state in step from `onChange` as above; a `selected` prop that never changes does not lock the button.
 
+## Navigation
+
+Set `href` to render a native anchor. Give it a `label` that names the destination. Link
+mode follows the destination and takes precedence over toggle and form behavior.
+
+```html
+<kpzi-icon-button href="/orders" label="Orders">
+  <kpzi-icon name="arrow-forward"></kpzi-icon>
+</kpzi-icon-button>
+```
+
 ## API
 
 ### Attributes and properties
@@ -359,11 +370,12 @@ The `expanded` and `haspopup` properties use the same string values as
     <tr><th>Attribute</th><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>label</code></td><td><code>label</code></td><td><code>string</code></td><td><code>''</code></td><td><strong>Required.</strong> Accessible name, applied as the inner button's <code>aria-label</code>. Missing: one console warning per element.</td></tr>
+    <tr><td><code>label</code></td><td><code>label</code></td><td><code>string</code></td><td><code>''</code></td><td><strong>Required.</strong> Accessible name, applied as the native control's <code>aria-label</code>. Missing: one console warning per element.</td></tr>
     <tr><td><code>variant</code></td><td><code>variant</code></td><td><code>{"'tertiary' | 'secondary' | 'tonal' | 'primary'"}</code></td><td><code>'tertiary'</code></td><td>Emphasis. Invalid values fall back to <code>tertiary</code>.</td></tr>
     <tr><td><code>toggle</code></td><td><code>toggle</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Toggle button: <code>aria-pressed</code>, flips <code>selected</code> on activation, fires <code>change</code>.</td></tr>
     <tr><td><code>selected</code></td><td><code>selected</code></td><td><code>boolean</code></td><td><code>false</code></td><td>A toggle's on state. Reflects. Ignored without <code>toggle</code>.</td></tr>
     <tr><td><code>disabled</code></td><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Disables the button. An ancestor <code>{'<fieldset disabled>'}</code> has the same effect.</td></tr>
+    <tr><td><code>href</code></td><td><code>href</code></td><td><code>string</code></td><td><code>''</code></td><td>A nonempty destination switches the control to a native link.</td></tr>
     <tr><td><code>type</code></td><td><code>type</code></td><td><code>{"'button' | 'submit' | 'reset'"}</code></td><td><code>'button'</code></td><td>Form behaviour.</td></tr>
     <tr><td><code>name</code>, <code>value</code></td><td><code>name</code>, <code>value</code></td><td><code>string</code></td><td><code>''</code></td><td>Submitted only when this button submits its form.</td></tr>
     <tr><td><code>aria-label</code> (host)</td><td>none</td><td><code>string</code></td><td>none</td><td>Not supported. Ignored, with a one-time console warning. Use <code>label</code>.</td></tr>
@@ -381,7 +393,7 @@ The `expanded` and `haspopup` properties use the same string values as
   </thead>
   <tbody>
     <tr><td>Slot</td><td>default</td><td>The icon: one <code>{'<kpzi-icon>'}</code> (no <code>label</code>) or an inline <code>{'<svg class="kpzi-icon" aria-hidden="true">'}</code>.</td></tr>
-    <tr><td>CSS part</td><td><code>button</code></td><td>The inner native <code>{'<button>'}</code> (the 44px target; the circle is its <code>::before</code>).</td></tr>
+    <tr><td>CSS part</td><td><code>button</code></td><td>The native <code>{'<button>'}</code> or <code>{'<a>'}</code>, with a 44px target.</td></tr>
     <tr><td>Event</td><td><code>click</code></td><td>Native, bubbles from the host. Suppressed while disabled.</td></tr>
     <tr><td>Event</td><td><code>change</code></td><td>A toggle's <code>selected</code> changed by user activation. Bubbles; not cancelable. Not fired for changes made from code.</td></tr>
   </tbody>
@@ -431,7 +443,7 @@ Style the icon button by overriding component tokens, not by targeting the inter
 
 ## Related
 
-- [Button](?path=/docs/components-button--button): actions with a text label. Icon slots in Button are [#10](https://github.com/maikel-bakker/kpz-design-system/issues/10).
+- [Button](?path=/docs/components-button--button): actions with a text label.
 - [Icon](?path=/docs/components-icon--icon) and [Foundations/Icons](?path=/docs/foundations-icons--docs): the icon set, sizes, names and mirroring.
 - [Switch](?path=/docs/components-switch--switch) and [Checkbox](?path=/docs/components-checkbox--checkbox): labelled on/off settings.
 
@@ -442,6 +454,8 @@ Style the icon button by overriding component tokens, not by targeting the inter
 - **Selected icon for toggles.** Filled icons now exist for selected states (`<name>-filled`, [Foundations/Icons](?path=/docs/foundations-icons--docs#filled-icons)); whether Icon button takes a selected icon of its own (a `selected-icon` slot) and swaps to it is open. [#108](https://github.com/maikel-bakker/kpz-design-system/issues/108)
 
 ## Resolved decisions
+
+- **2026-12-23** Use `href` for native link semantics. Icon-only destinations keep the accessible name from `label`. [#10](https://github.com/maikel-bakker/kpz-design-system/issues/10)
 
 - **2026-12-21: Overlay trigger state.** `expanded` and `haspopup` forward to the inner button; Menu and Popover manage them for their triggers. [#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)
 
