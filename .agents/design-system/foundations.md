@@ -189,6 +189,8 @@ Elevation is a shadow and a surface tone together ([#30](https://github.com/maik
   the motion tokens for state transitions. Under reduced motion the state still changes, with every
   motion duration resolving to `0ms`.
 
+The [app layout contract](./app-layout.md) defines landmarks, responsive navigation and shared scroll ownership.
+
 ## Icons
 
 Full rules: Storybook Foundations/Icons (`src/foundations/Icons.mdx`); component: `src/components/icon/Icon.mdx`.
@@ -420,3 +422,5 @@ Each item is tracked in a GitHub issue labelled `decision`, where it is discusse
 - **2026-12-18: Right-to-left.** All source CSS uses logical properties and values, enforced by Stylelint (left/right properties and values and 4-value shorthands are rejected; width, height, top and bottom stay allowed). Storybook has a Direction toolbar, and every story is reviewed right-to-left. Interaction tests run right-to-left only for components whose behaviour depends on direction; icon mirroring is part of the icon system ([#3](https://github.com/maikel-bakker/kpz-design-system/issues/3)). Rules: "Right-to-left" in AGENTS.md. [#36](https://github.com/maikel-bakker/kpz-design-system/issues/36)
 - **2026-12-18: Token build pipeline.** `src/tokens/tokens.json` (moved from `.agents/design-system/`, converted to the DTCG `$`-keys) is the only source; `scripts/build-tokens.mjs` generates `src/styles/tokens.css`, and `npm run lint` fails on drift. A small script rather than Style Dictionary, because CSS is the only output and its `light-dark()` and typography rules need custom code either way; revisit if more outputs are needed. [#15](https://github.com/maikel-bakker/kpz-design-system/issues/15)
 - **2026-12-18: Motion scale.** Durations `fast` 100ms, `normal` 200ms, `moderate` 300ms and `slow` 400ms (t-shirt names kept, so existing tokens stay); Material 3's `standard`, `standard-enter`, `standard-exit`, `emphasized-enter` and `emphasized-exit` curves; reduced motion keeps every duration at 0ms rather than an opacity-only fade; `@starting-style` and `transition-behavior: allow-discrete` are allowed for enter and exit, degrading to an instant change. [#32](https://github.com/maikel-bakker/kpz-design-system/issues/32)
+
+- **2026-12-23: App layout scope.** Keep one adaptive navigation component. Use container-based layout and a shared main scroll region. Keep chrome visible in the initial release. [#251](https://github.com/maikel-bakker/kpz-design-system/issues/251), [#196](https://github.com/maikel-bakker/kpz-design-system/issues/196), [#198](https://github.com/maikel-bakker/kpz-design-system/issues/198)
