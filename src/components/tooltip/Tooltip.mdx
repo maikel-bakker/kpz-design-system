@@ -85,7 +85,7 @@ surface, and preserves focus on the trigger. See the full WCAG record in
 
 ## Known limitations
 
-- In Firefox, a centred tooltip whose direction differs from the page's (for example `dir="rtl"` on a section of an LTR page) is misplaced ([#156](https://github.com/maikel-bakker/kpz-design-system/issues/156)). Setting the direction on `<html>` works in every engine.
+- In Firefox, a tooltip you centre yourself with CSS anchor positioning, without `<kpzi-tooltip>`, is misplaced when its parent's direction differs from the page's (for example `dir="rtl"` on a section of an LTR page). `<kpzi-tooltip>` places it correctly ([#156](https://github.com/maikel-bakker/kpz-design-system/issues/156)).
 
 ## Open decisions
 

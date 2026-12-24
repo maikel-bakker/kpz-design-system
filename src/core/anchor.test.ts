@@ -145,7 +145,6 @@ type Placement = (typeof placements)[number];
 
 const OFFSET = 4;
 const nativeAnchorPositioning = CSS.supports('anchor-name: --kpzi-test');
-const isFirefox = navigator.userAgent.includes('Firefox');
 
 /**
  * Real layout in each engine: the overlay's rect against the anchor's, so a rule the browser
@@ -192,10 +191,6 @@ describe.for([
         async (placement, ctx) => {
           const [axis, side, align] = placement.split('-') as [string, string, string];
           if (native && !nativeAnchorPositioning) ctx.skip();
-          // Firefox misplaces centred overlays whose direction differs from the page's (#156).
-          if (native && isFirefox && scope === 'section' && dir === 'rtl' && align === 'center') {
-            ctx.skip();
-          }
           const { a, o } = await layout(dir, scope, placement);
           const start = dir === 'ltr' ? 'left' : 'right';
           const end = dir === 'ltr' ? 'right' : 'left';
@@ -217,6 +212,70 @@ describe.for([
       );
     }
   }
+});
+
+/**
+ * A centred overlay whose parent runs in another direction than the page: Firefox misplaces it
+ * natively (#156), so the positioner places it. Covers the parents a component can give it.
+ */
+describe('positionAnchor() centres across directions', () => {
+  afterEach(() => {
+    document.documentElement.removeAttribute('dir');
+    document.body.removeAttribute('dir');
+  });
+
+  const parents = {
+    'an LTR section in an RTL page': () => {
+      document.documentElement.dir = 'rtl';
+      const section = document.createElement('section');
+      section.dir = 'ltr';
+      document.body.append(section);
+      return section;
+    },
+    'an LTR section in an RTL body': () => {
+      document.body.dir = 'rtl';
+      const section = document.createElement('section');
+      section.dir = 'ltr';
+      document.body.append(section);
+      return section;
+    },
+    'a page with its direction on body': () => {
+      document.body.dir = 'rtl';
+      return document.body;
+    },
+    'the shadow root of an RTL host': () => {
+      const host = document.createElement('div');
+      host.dir = 'rtl';
+      document.body.append(host);
+      return host.attachShadow({ mode: 'open' });
+    },
+    'an RTL slot': () => {
+      const host = document.createElement('div');
+      document.body.append(host);
+      host.attachShadow({ mode: 'open' }).innerHTML = '<div dir="rtl"><slot></slot></div>';
+      return host;
+    },
+  };
+
+  it.for(Object.entries(parents))('in %s', async ([, createParent]) => {
+    const parent = createParent();
+    const style = document.createElement('style');
+    style.textContent = anchorPositioningStyles;
+    const anchor = document.createElement('button');
+    anchor.style.cssText =
+      'position: fixed; top: 120px; left: 150px; width: 100px; height: 30px; margin: 0; padding: 0; border: 0;';
+    const overlay = document.createElement('div');
+    overlay.popover = 'manual';
+    overlay.style.cssText = 'width: 60px; height: 20px; padding: 0; border: 0;';
+    parent.append(style, anchor, overlay);
+    positionAnchor(anchor, overlay, { placement: 'block-end-center', offset: '4px' });
+    overlay.showPopover();
+    await nextFrames();
+    const a = anchor.getBoundingClientRect();
+    const o = overlay.getBoundingClientRect();
+    expect(o.left + o.width / 2).toBeCloseTo(a.left + a.width / 2, 0);
+    expect(o.top).toBeCloseTo(a.bottom + 4, 0);
+  });
 });
 
 describe('anchorPositioningHostStyles', () => {

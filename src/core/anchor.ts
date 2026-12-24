@@ -141,13 +141,29 @@ const OVERRIDES = [
 ] as const;
 
 /**
+ * Whether the overlay's parent (in the flat tree) runs in another direction than the page. Firefox
+ * then puts an overlay centred above or below its anchor far off it, often off-screen (#156). The
+ * page's direction can come from `<html>` or `<body>`, so a difference from either counts.
+ */
+const parentDirectionDiffers = (overlay: Element): boolean => {
+  const { documentElement, body } = overlay.ownerDocument;
+  const parent =
+    overlay.assignedSlot ?? overlay.parentElement ?? (overlay.getRootNode() as ShadowRoot).host;
+  const [direction, ...page] = [parent, documentElement, body].map(
+    (element) => getComputedStyle(element).direction,
+  );
+  return page.some((value) => value !== direction);
+};
+
+/**
  * Binds an anchor element to an overlay in the same tree scope.
  *
  * Where CSS anchor positioning is supported, the shared placement rules place and flip the
  * overlay. Where it is not, or the support check is forced off, a JavaScript fallback computes
  * the same placement and flips. Either way, when no flip fits the viewport, the overlay is shifted
  * and clamped into it (WCAG 1.4.10 Reflow), and its size is capped to the viewport so long content
- * scrolls. The position updates on scroll, on resize and when the anchor or the overlay changes
+ * scrolls. It also places overlays centred above or below the anchor whose parent's direction differs
+ * from the page's, which Firefox misplaces (#156). The position updates on scroll, on resize and when the anchor or the overlay changes
  * size.
  *
  * The returned disposer stops the updates and restores every inline property and class this
@@ -210,7 +226,10 @@ export const positionAnchor = (
       offset,
       { width: view.clientWidth, height: view.clientHeight },
     );
-    if (native && result.fits) {
+    const nativelyPlaced = !(
+      /^block-.*-center$/.test(placement) && parentDirectionDiffers(overlay)
+    );
+    if (native && result.fits && nativelyPlaced) {
       clearOverrides();
       return;
     }
