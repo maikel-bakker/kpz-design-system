@@ -36,7 +36,8 @@ type Story = StoryObj<FabMenuArgs>;
 const stageStyle = {
   display: 'flex',
   minBlockSize: '400px',
-  minInlineSize: '360px',
+  boxSizing: 'border-box' as const,
+  minInlineSize: 'min(360px, 100vi - 2rem)',
   alignItems: 'flex-end',
   justifyContent: 'flex-end',
   padding: 'var(--kpzi-space-8)',
@@ -188,10 +189,10 @@ export const Themes: Story = {
           className="sb-column"
           style={{
             minBlockSize: 400,
-            minInlineSize: 320,
             alignItems: 'flex-end',
             justifyContent: 'flex-end',
-            padding: 'var(--kpzi-space-8)',
+            // The stage inside brings its own inline padding.
+            paddingBlock: 'var(--kpzi-space-8)',
             borderRadius: 'var(--kpzi-radius-lg)',
             background: 'var(--kpzi-color-canvas)',
             color: 'var(--kpzi-color-text)',
