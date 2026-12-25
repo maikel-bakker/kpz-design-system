@@ -24,8 +24,8 @@ class FakeIntersectionObserver {
     this.disconnected = true;
   }
 
-  emit(isIntersecting: boolean): void {
-    this.callback([{ isIntersecting }]);
+  emit(...states: boolean[]): void {
+    this.callback(states.map((isIntersecting) => ({ isIntersecting })));
   }
 }
 
@@ -61,6 +61,20 @@ describe('observeScroll()', () => {
     FakeIntersectionObserver.instances[1].emit(true);
     expect(changes.at(-1)).toEqual({ scrolled: false, collapsed: false });
 
+    dispose();
+  });
+
+  it('follows the latest change when several arrive together', () => {
+    vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
+    const target = document.createElement('div');
+    document.body.append(target);
+    const onChange = vi.fn();
+    const dispose = observeScroll(target, { onChange });
+
+    FakeIntersectionObserver.instances[0].emit(true, false);
+    expect(onChange).toHaveBeenLastCalledWith({ scrolled: true, collapsed: false });
+    FakeIntersectionObserver.instances[0].emit(false, true);
+    expect(onChange).toHaveBeenLastCalledWith({ scrolled: false, collapsed: false });
     dispose();
   });
 

@@ -114,6 +114,92 @@ export const HtmlCss: Story = {
   ),
 };
 
+/**
+ * The script the Slider page documents for a plain-HTML range: it paints the active track, keeps the
+ * thumbs from crossing and moves the nearest thumb to a press on the track (WCAG 2.5.7).
+ */
+function enhanceRange(track: HTMLElement): void {
+  const [start, end] = track.querySelectorAll<HTMLInputElement>('input');
+  const min = Number(start.min);
+  const scale = Number(start.max) - min;
+  const paint = () => {
+    track.style.setProperty(
+      '--kpzi-slider-start',
+      `${((start.valueAsNumber - min) / scale) * 100}%`,
+    );
+    track.style.setProperty('--kpzi-slider-end', `${((end.valueAsNumber - min) / scale) * 100}%`);
+  };
+  track.addEventListener('input', (event) => {
+    if (start.valueAsNumber > end.valueAsNumber) {
+      if (event.target === start) start.value = end.value;
+      else end.value = start.value;
+    }
+    paint();
+  });
+  track.addEventListener('pointerdown', (event) => {
+    if (event.target !== track || start.disabled) return;
+    const box = track.getBoundingClientRect();
+    const rtl = getComputedStyle(track).direction === 'rtl';
+    const offset = rtl ? box.right - event.clientX : event.clientX - box.left;
+    const value = min + (offset / box.width) * scale;
+    const toStart = Math.abs(value - start.valueAsNumber);
+    const toEnd = Math.abs(value - end.valueAsNumber);
+    const nearest = toStart < toEnd || (toStart === toEnd && value < start.valueAsNumber);
+    const input = nearest ? start : end;
+    event.preventDefault();
+    input.focus();
+    input.value = String(value);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+}
+
+/** Range in the HTML/CSS layer: two native range inputs over one track, each with its own name. */
+export const HtmlCssRange: Story = {
+  name: 'HTML/CSS range',
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div
+      className="kpzi-slider kpzi-slider--range"
+      role="group"
+      aria-labelledby="price-label"
+      style={{ maxInlineSize: '420px' }}
+    >
+      <span className="kpzi-slider__label" id="price-label">
+        Price
+      </span>
+      <span
+        className="kpzi-slider__track"
+        style={{ '--kpzi-slider-start': '20%', '--kpzi-slider-end': '80%' } as CSSProperties}
+        ref={(track) => {
+          if (track) enhanceRange(track);
+        }}
+      >
+        <input
+          className="kpzi-slider__input"
+          type="range"
+          name="price-start"
+          aria-label="Minimum price"
+          min="0"
+          max="100"
+          step="5"
+          defaultValue="20"
+        />
+        <input
+          className="kpzi-slider__input"
+          type="range"
+          name="price-end"
+          aria-label="Maximum price"
+          min="0"
+          max="100"
+          step="5"
+          defaultValue="80"
+        />
+      </span>
+    </div>
+  ),
+};
+
 /** Both themes side by side. */
 export const Themes: Story = {
   name: 'Light and dark',

@@ -213,6 +213,7 @@ export const Themes: Story = {
           className="sb-column"
           style={{
             ...frame,
+            boxSizing: 'border-box',
             padding: 'var(--kpzi-space-4)',
             borderRadius: 'var(--kpzi-radius-lg)',
             border: 'var(--kpzi-border-width-thin) solid var(--kpzi-color-border)',

@@ -65,7 +65,7 @@ The interaction suite is pinned to light and dark. Direction-dependent horizonta
 
 - **Reduced motion.** The toolbar adds no motion. Child buttons own their motion rules.
 - **Forced colors.** Toolbar borders and dividers use system text color and shadows are removed. **Manual:** inspect toolbar, child focus rings and divider in forced-colors mode.
-- **Text resize and spacing.** Height is a minimum; controls can wrap. **Manual:** verify at 200% zoom and with text-spacing overrides.
+- **Text resize and spacing.** Height is a minimum; controls can wrap. Checked at 200% zoom and with the WCAG text-spacing values.
 - **Right-to-left.** Horizontal arrow direction uses the focused control's computed direction; layout uses flexbox. RTL interaction is tested in both themes.
 
 ## WCAG 2.2 mapping
@@ -78,8 +78,8 @@ The interaction suite is pinned to light and dark. Direction-dependent horizonta
   <tbody>
     <tr><td>1.3.1 Info and Relationships</td><td>A</td><td>Component</td><td>The inner element exposes the toolbar role and the named action group.</td><td>Axe on toolbar stories; <a href="./?path=/story/components-toolbar-interaction-tests--renders-light" target="_top">render and name</a>.</td></tr>
     <tr><td>1.4.3 Contrast (Minimum)</td><td>AA</td><td>Component</td><td>Toolbar text token meets 4.5:1 on both configured surfaces in both themes. Child controls own their own contrast.</td><td>Contrast record. Disabled text is exempt.</td></tr>
-    <tr><td>1.4.10 Reflow</td><td>AA</td><td>Shared</td><td>Controls may wrap and the floating variant is constrained to its container; the app must reflow its content.</td><td><strong>Manual:</strong> 320 CSS px.</td></tr>
-    <tr><td>1.4.12 Text Spacing</td><td>AA</td><td>Shared</td><td>No fixed toolbar height or clipped text; controls may wrap. Child controls and page layout must also allow overrides.</td><td><strong>Manual:</strong> text-spacing bookmarklet.</td></tr>
+    <tr><td>1.4.10 Reflow</td><td>AA</td><td>Shared</td><td>Controls may wrap and the floating variant is constrained to its container; the app must reflow its content.</td><td>Testing record, 2026-12-24</td></tr>
+    <tr><td>1.4.12 Text Spacing</td><td>AA</td><td>Shared</td><td>No fixed toolbar height or clipped text; controls may wrap. Child controls and page layout must also allow overrides.</td><td>Testing record, 2026-12-24</td></tr>
     <tr><td>2.1.1 Keyboard</td><td>A</td><td>Component</td><td>Arrow, Home and End navigate eligible controls. Natively disabled controls are intentionally skipped; focusable <code>aria-disabled</code> controls remain eligible.</td><td><a href="./?path=/story/components-toolbar-interaction-tests--navigation-light" target="_top">Navigation</a>, <a href="./?path=/story/components-toolbar-interaction-tests--vertical-light" target="_top">Vertical</a>, <a href="./?path=/story/components-toolbar-interaction-tests--rtl-navigation-light" target="_top">RTL</a>, <a href="./?path=/story/components-toolbar-interaction-tests--disabled-light" target="_top">disabled exception</a>.</td></tr>
     <tr><td>2.1.2 No Keyboard Trap</td><td>A</td><td>Component</td><td>The toolbar does not trap Tab; focus exits the toolbar after its active item.</td><td><a href="./?path=/story/components-toolbar-interaction-tests--navigation-light" target="_top">Navigation</a>.</td></tr>
     <tr><td>2.4.3 Focus Order</td><td>A</td><td>Shared</td><td>DOM/slot order determines control order; the consumer supplies a logical order.</td><td><a href="./?path=/story/components-toolbar-interaction-tests--navigation-light" target="_top">Navigation</a>; real Tab traversal in the testing record.</td></tr>
@@ -119,13 +119,13 @@ The toolbar sets a semantic text color on two semantic surfaces. These are token
 | Screen readers | NVDA/Firefox, VoiceOver/Safari, TalkBack/Chrome | **Gap:** no manual pass |
 | 2026-12-23 | Formatting toolbar, Chromium on macOS in both themes and directions, including forced-colors emulation | Control and divider boundaries and the keyboard focus indicator were visible. |
 | 2026-12-23 | Formatting toolbar with a connected KPZI button group, Chromium, Firefox and WebKit on macOS, both themes and directions | Arrow keys and End reach the nested buttons. Tab leaves the toolbar, and Shift+Tab returns to the last focused button. |
-| 200% zoom / text spacing / narrow reflow | Floating and docked layouts | **Gap:** manual review pending |
+| 2026-12-24 | Reflow, zoom and text spacing, every story in Chromium, Firefox and WebKit on macOS, light theme, floating and docked | No clipped text and no page-level horizontal scrolling at 320 CSS px, at 200% zoom (1280px window) or with the WCAG 1.4.12 text-spacing values. Measured by script. |
 | Fixed/sticky focus visibility | Consumer scroll container | **Gap:** manual review pending |
 
 ## Known gaps and exceptions
 
 - Remaining platform accessibility checks are tracked in [#270](https://github.com/maikel-bakker/kpz-design-system/issues/270).
 - **Intentional exception, 2026-12-22:** native `<button disabled>` and `<kpzi-button disabled>` are skipped to preserve child semantics. `skipDisabled: false` cannot override browser focus behavior; a dedicated skip predicate excludes natively disabled controls while retaining focusable `aria-disabled` controls. See the [Toolbar page](?path=/docs/components-toolbar--toolbar) and [decision on #226](https://github.com/maikel-bakker/kpz-design-system/issues/226#issuecomment-7958053034).
-- Screen-reader, Windows High Contrast, zoom/reflow and consumer placement checks are outstanding.
+- Screen-reader, Windows High Contrast and consumer placement checks are outstanding.
 
 <Canvas of={ToolbarStories.DisabledControls} />

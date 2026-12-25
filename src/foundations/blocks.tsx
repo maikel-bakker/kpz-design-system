@@ -12,7 +12,6 @@ import {
   meetsRequirement,
   type ContrastPair,
   parseBackground,
-  STATE_LAYER_COLOR,
 } from './contrast';
 import { colorIn, referenceOf, resolveValue, token, tokensIn, type TokenEntry } from './tokens';
 
@@ -206,11 +205,11 @@ function ContrastCell({ pair, theme }: { pair: ContrastPair; theme: Theme }) {
         ? 'Pass'
         : `Below ${minimum}:1`;
   const fg = token(`color.semantic.${pair.fg}`).cssVar;
-  const { surface, state } = parseBackground(pair.bg);
+  const { surface, layer } = parseBackground(pair.bg);
   const under = `var(${token(`color.semantic.${surface}`).cssVar})`;
   // A state layer over a surface, mixed the same way the button's HTML/CSS layer does it.
-  const background = state
-    ? `color-mix(in sRGB, var(${token(`color.semantic.${STATE_LAYER_COLOR}`).cssVar}) calc(var(${token(`state-layer.${state}`).cssVar}) * 100%), ${under})`
+  const background = layer
+    ? `color-mix(in sRGB, var(${token(`color.semantic.${layer.color}`).cssVar}) calc(var(${token(`state-layer.${layer.state}`).cssVar}) * 100%), ${under})`
     : under;
   return (
     <td>
