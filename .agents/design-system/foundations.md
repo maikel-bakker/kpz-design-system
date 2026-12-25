@@ -189,6 +189,8 @@ Elevation is a shadow and a surface tone together ([#30](https://github.com/maik
   the motion tokens for state transitions. Under reduced motion the state still changes, with every
   motion duration resolving to `0ms`.
 
+The [app layout contract](./app-layout.md) defines landmarks, responsive navigation and shared scroll ownership.
+
 ## Icons
 
 Full rules: Storybook Foundations/Icons (`src/foundations/Icons.mdx`); component: `src/components/icon/Icon.mdx`.
@@ -389,6 +391,7 @@ Each item is tracked in a GitHub issue labelled `decision`, where it is discusse
 
 ## Resolved decisions
 
+- **2026-12-23: App layout scope.** Keep one adaptive navigation component. Use container-based layout and a shared main scroll region. Keep chrome visible in the initial release. [#251](https://github.com/maikel-bakker/kpz-design-system/issues/251), [#196](https://github.com/maikel-bakker/kpz-design-system/issues/196), [#198](https://github.com/maikel-bakker/kpz-design-system/issues/198)
 - **2026-12-23: Server rendering.** Support Node imports and React 19 rendering of host markup. The browser builds the shadow DOM. Use native HTML/CSS for styled or operable initial HTML. [#37](https://github.com/maikel-bakker/kpz-design-system/issues/37)
 - **2026-12-21: Carousel semantics, controls and scope.** A carousel is a named region around a native scroll-snapped list, not an ARIA slideshow. It never autoplays and has no pagination; the Web Component provides named native previous/next buttons disabled at the scroll limits. Focusable slotted items scroll into view, and the initial layouts are multi-browse (items resize as they move through the row) and uncontained (equal-width items); hero and full-screen layouts are out of scope. [#222](https://github.com/maikel-bakker/kpz-design-system/issues/222)
 - **2026-12-21: Shared roving focus.** Composite widgets use the shared roving-focus controller for arrow keys, with orientation, wrapping, Home/End and disabled-item handling configured per widget. Hidden items are skipped; horizontal arrows follow the focused item's direction. Selection stays with the widget, and menu items remain focusable when disabled. Existing radio-style widgets keep their current arrow-key contract. [#219](https://github.com/maikel-bakker/kpz-design-system/issues/219)
