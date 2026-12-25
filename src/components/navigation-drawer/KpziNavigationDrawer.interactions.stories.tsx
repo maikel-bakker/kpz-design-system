@@ -201,6 +201,12 @@ const ModalDrawer = () => {
 const toggles = (canvas: HTMLElement) =>
   canvas.querySelector('[data-testid="toggles"]')?.textContent ?? '';
 
+/**
+ * For waits on a transition or a ResizeObserver, which need rendered frames: WebKit can take longer
+ * than waitFor's 1 s default when several test pages render at once.
+ */
+const RENDERED = { timeout: 5000 };
+
 const modal: Story = {
   render: () => <ModalDrawer />,
   play: async ({ canvasElement, userEvent, step }) => {
@@ -225,10 +231,12 @@ const modal: Story = {
     });
     await step('Slides in to the inline-start edge', async () => {
       const width = document.documentElement.clientWidth;
-      await waitFor(() =>
-        rtl
-          ? expect(Math.round(drawer.bounds.right)).toBe(width)
-          : expect(Math.round(drawer.bounds.left)).toBe(0),
+      await waitFor(
+        () =>
+          rtl
+            ? expect(Math.round(drawer.bounds.right)).toBe(width)
+            : expect(Math.round(drawer.bounds.left)).toBe(0),
+        RENDERED,
       );
     });
     await step('Escape closes and returns focus to the menu trigger', async () => {
@@ -275,19 +283,19 @@ const auto: Story = {
     });
     const layout = canvasElement.firstElementChild as HTMLElement;
     await step('Below 600px the drawer is modal and closed', async () => {
-      await waitFor(() => expect(drawer.element).toBe('dialog'));
+      await waitFor(() => expect(drawer.element).toBe('dialog'), RENDERED);
       await expect(drawer.isVisible).toBe(false);
     });
     await step('At 600px and wider it is a standard drawer beside the content', async () => {
       layout.style.inlineSize = '720px';
-      await waitFor(() => expect(drawer.element).toBe('nav'));
+      await waitFor(() => expect(drawer.element).toBe('nav'), RENDERED);
       await expect(drawer.isModal).toBe(false);
       await expect(drawer.isVisible).toBe(true);
       await expect(drawer.navigationLandmark).toBe('Responsive navigation');
     });
     await step('Narrowing again makes it modal and closed, never open over the page', async () => {
       layout.style.inlineSize = '520px';
-      await waitFor(() => expect(drawer.element).toBe('dialog'));
+      await waitFor(() => expect(drawer.element).toBe('dialog'), RENDERED);
       await expect(drawer.isOpen).toBe(false);
       await expect(drawer.isVisible).toBe(false);
     });
