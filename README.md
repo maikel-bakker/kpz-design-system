@@ -72,6 +72,23 @@ updates the `form` attribute. Clearing the ID restores the default ancestor form
 
 **Themes.** The page follows the operating system's light or dark setting. To force one, set `data-kpzi-theme="light"` or `"dark"` on `<html>` or on a section.
 
+## Server rendering
+
+Use the plain HTML/CSS layer when users need visible, styled controls in the initial HTML.
+Load `tokens.css`, `fonts.css` and `components.css` through your application and render the
+native markup shown above. A native submit button can submit its form before JavaScript loads.
+
+The component modules and React adapters can be imported in Node.js. With React 19, an adapter
+renders a custom-element tag with its light-DOM children and serialisable attributes. Supply
+event handlers and object-valued props in client code. The browser registers the element and
+builds its shadow DOM when the component module loads. KPZI generates no declarative shadow DOM.
+[React 19 custom-element support](https://react.dev/blog/2024/12/05/react-19#support-for-custom-elements)
+
+Use the same initial props and light-DOM content on the server and client for hydration. In a
+framework that separates React Server Components from Client Components, import KPZI React adapters
+from a Client Component. The package check exercises `react-dom/server` in Node.js, and the
+browser unit suite verifies hydration for the Button adapter.
+
 ## Browser support
 
 KPZI supports browsers that Baseline calls [widely available](https://web.dev/baseline): the browserslist query `baseline widely available`, which in December 2026 means Chrome and Edge 125, Firefox 127 and Safari 17.5 (macOS and iOS) or later. The package is built for those browsers.

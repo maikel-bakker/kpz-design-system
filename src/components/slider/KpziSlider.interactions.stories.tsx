@@ -4,6 +4,7 @@ import { inDirection, inTheme, tokenColor, type KpziDirection } from '../../test
 import './index';
 import type {} from './jsx';
 import { KpziSliderObject } from './kpzi-slider.object';
+import { HtmlCssRange } from './KpziSlider.stories';
 
 interface Args {
   onInput: (value: number) => void;
@@ -219,3 +220,61 @@ const rangeForm: Story = {
 };
 export const RangeFormLight = inTheme('light', rangeForm);
 export const RangeFormDark = inTheme('dark', rangeForm);
+
+/** The plain-HTML range has no Web Component, so this test uses its native inputs directly. */
+const htmlRange = (direction: KpziDirection): Story => ({
+  render: () => <form>{HtmlCssRange.render?.({}, {} as never)}</form>,
+  play: async ({ canvas, canvasElement, userEvent, step }) => {
+    const start = canvas.getByRole<HTMLInputElement>('slider', { name: 'Minimum price' });
+    const end = canvas.getByRole<HTMLInputElement>('slider', { name: 'Maximum price' });
+    const track = start.parentElement!;
+    const entries = () => [...new FormData(canvasElement.querySelector('form')!)];
+    const press = async (fraction: number) => {
+      const box = track.getBoundingClientRect();
+      const offset = fraction * box.width;
+      await userEvent.pointer({
+        keys: '[MouseLeft]',
+        target: track,
+        coords: {
+          clientX: direction === 'rtl' ? box.right - offset : box.left + offset,
+          clientY: box.top + box.height / 2,
+        },
+      });
+    };
+    await step('Named as a group, with two submitted entries, start first', async () => {
+      await expect(canvas.getByRole('group', { name: 'Price' })).toBeVisible();
+      await expect(entries()).toEqual([
+        ['price-start', '20'],
+        ['price-end', '80'],
+      ]);
+    });
+    await step('Pressing the track moves and focuses the nearest thumb', async () => {
+      await press(0.1);
+      await expect(start).toHaveFocus();
+      await press(0.6);
+      await expect(end).toHaveFocus();
+      await expect(entries()).toEqual([
+        ['price-start', '10'],
+        ['price-end', '60'],
+      ]);
+    });
+    await step(`The active track spans the two thumbs (${direction})`, async () => {
+      const width = track.getBoundingClientRect().width;
+      const active = getComputedStyle(track, '::after');
+      await expect(parseFloat(active.insetInlineStart) / width).toBeCloseTo(0.1, 1);
+      await expect(parseFloat(active.inlineSize) / width).toBeCloseTo(0.5, 1);
+    });
+    await step('The thumbs cannot cross', async () => {
+      start.value = '90';
+      // user-event cannot drag a native thumb or step it by keyboard, so send the `input` event the
+      // browser sends after either one.
+      // eslint-disable-next-line no-restricted-syntax
+      start.dispatchEvent(new Event('input', { bubbles: true }));
+      await expect([start.value, end.value]).toEqual(['60', '60']);
+    });
+  },
+});
+export const HtmlRangeLight = inTheme('light', inDirection('ltr', htmlRange('ltr')));
+export const HtmlRangeDark = inTheme('dark', inDirection('ltr', htmlRange('ltr')));
+export const HtmlRangeRtlLight = inTheme('light', inDirection('rtl', htmlRange('rtl')));
+export const HtmlRangeRtlDark = inTheme('dark', inDirection('rtl', htmlRange('rtl')));
