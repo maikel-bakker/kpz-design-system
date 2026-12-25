@@ -13,7 +13,7 @@
     "name": "@kpzi/design-system/time-picker/react",
     "path": "dist/time-picker-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "13 kB"
+    "limit": "13.01 kB"
   },
   {
     "name": "@kpzi/design-system/navigation-drawer",

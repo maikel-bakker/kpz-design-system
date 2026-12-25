@@ -75,7 +75,9 @@ const adoptStyles = (root: ShadowRoot, config: KpziElementConfig): void => {
   }
 };
 
-export abstract class KpziElementBase<S extends PropSchema> extends HTMLElement {
+// Server imports can evaluate component classes. Registration and construction use the browser.
+export abstract class KpziElementBase<S extends PropSchema> extends (globalThis.HTMLElement ??
+  (class {} as typeof HTMLElement)) {
   /** The element's shadow root. */
   protected readonly renderRoot: ShadowRoot;
 
