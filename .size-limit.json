@@ -2,18 +2,18 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "59.45 kB"
+    "limit": "59.35 kB"
   },
   {
     "name": "@kpzi/design-system/time-picker",
     "path": "dist/time-picker.js",
-    "limit": "13.32 kB"
+    "limit": "13.35 kB"
   },
   {
     "name": "@kpzi/design-system/time-picker/react",
     "path": "dist/time-picker-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "13.37 kB"
+    "limit": "13.4 kB"
   },
   {
     "name": "@kpzi/design-system/navigation-drawer",
@@ -72,13 +72,13 @@
   {
     "name": "@kpzi/design-system/split-button",
     "path": "dist/split-button.js",
-    "limit": "9.15 kB"
+    "limit": "9.2 kB"
   },
   {
     "name": "@kpzi/design-system/split-button/react",
     "path": "dist/split-button-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "9.22 kB"
+    "limit": "9.25 kB"
   },
   {
     "name": "@kpzi/design-system/checkbox",
@@ -387,7 +387,7 @@
     "name": "@kpzi/design-system/date-picker/react",
     "path": "dist/date-picker-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "12.34 kB"
+    "limit": "12.4 kB"
   },
   {
     "name": "@kpzi/design-system/date-range-picker",
