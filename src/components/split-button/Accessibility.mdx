@@ -73,7 +73,7 @@ The icon is decorative and `aria-hidden`; the menu button has a text accessible 
 
 - **Reduced motion.** Button color transitions and Menu state-layer transitions follow the existing Button and Menu reduced-motion rules. Split button adds no animation.
 - **Forced colours.** Button and Menu provide their established forced-colours styles. **Manual:** not yet checked in Windows High Contrast.
-- **Text resize and spacing.** Buttons have minimum, not fixed, heights; primary and menu labels wrap. **Manual:** 200% zoom and text-spacing override.
+- **Text resize and spacing.** Buttons have minimum, not fixed, heights; primary and menu labels wrap. Checked at 200% zoom and with the WCAG text-spacing values.
 - **Right-to-left.** The menu button moves to inline end with logical layout, and the corner join flips. The vertical chevron does not mirror. <a href="./?path=/story/components-split-button-interaction-tests--layout-rtl-light" target="_top">RTL layout</a>.
 
 ## WCAG 2.2 mapping
@@ -89,10 +89,10 @@ The icon is decorative and `aria-hidden`; the menu button has a text accessible 
     <tr><td>1.3.1 Info and relationships</td><td>A</td><td>Component</td><td>Two native buttons stay distinct; the popup and items use Menu roles.</td><td>Interaction story; axe on each story</td></tr>
     <tr><td>1.3.2 Meaningful sequence</td><td>A</td><td>Component</td><td>Primary action precedes menu button, and menu items follow source order.</td><td>DOM and interaction story; actual Tab sequence: <strong>Manual</strong></td></tr>
     <tr><td>1.4.3 Contrast (minimum)</td><td>AA</td><td>Component</td><td>Each variant uses Button's validated text and surface colors; menu items use Menu's validated contrast.</td><td>Contrast record, Button and Menu accessibility records</td></tr>
-    <tr><td>1.4.4 Resize text</td><td>AA</td><td>Component</td><td>Button labels wrap, and control heights are minimums.</td><td><strong>Manual</strong>: 200% zoom; long-label story</td></tr>
-    <tr><td>1.4.10 Reflow</td><td>AA</td><td>Shared</td><td>The group is bounded by its container and labels wrap. Choose another pattern if both controls cannot fit legibly.</td><td><strong>Manual</strong>: 320 CSS px viewport</td></tr>
+    <tr><td>1.4.4 Resize text</td><td>AA</td><td>Component</td><td>Button labels wrap, and control heights are minimums.</td><td>Testing record, 2026-12-24</td></tr>
+    <tr><td>1.4.10 Reflow</td><td>AA</td><td>Shared</td><td>The group is bounded by its container and labels wrap. Choose another pattern if both controls cannot fit legibly.</td><td>Testing record, 2026-12-24</td></tr>
     <tr><td>1.4.11 Non-text contrast</td><td>AA</td><td>Component</td><td>Button boundaries and focus rings use Button's validated tokens. The menu's surface, border and focus ring follow Menu.</td><td>Contrast record and linked component records</td></tr>
-    <tr><td>1.4.12 Text spacing</td><td>AA</td><td>Component</td><td>No fixed control heights or clipped text.</td><td><strong>Manual</strong>: text-spacing override</td></tr>
+    <tr><td>1.4.12 Text spacing</td><td>AA</td><td>Component</td><td>No fixed control heights or clipped text.</td><td>Testing record, 2026-12-24</td></tr>
     <tr><td>2.1.1 Keyboard</td><td>A</td><td>Component</td><td>Both native controls work from the keyboard; Menu handles keyboard navigation.</td><td>Keyboard table and linked interaction stories</td></tr>
     <tr><td>2.1.2 No keyboard trap</td><td>A</td><td>Component</td><td>Escape closes the menu and Tab continues from its trigger.</td><td>Close/restore interaction and Menu closing story</td></tr>
     <tr><td>2.4.3 Focus order</td><td>A</td><td>Component</td><td>The primary action and menu button are separate tab stops; the menu returns focus to its trigger when appropriate.</td><td>Interaction focus getters; actual nested-shadow Tab sequence: <strong>Manual</strong></td></tr>
@@ -158,6 +158,7 @@ The chevron uses the menu button's `currentColor`, so its contrast matches the l
     <tr><td>Full interaction suite</td><td>Chromium, Firefox and WebKit; light and dark</td><td>Passing, 1,716 tests per browser, 2026-12-22</td></tr>
     <tr><td>Visual review</td><td>Plain HTML and Web Component, light and dark; RTL and forced colours</td><td>Light and dark screenshots reviewed. The open Web Component menu was also reviewed in Chromium with both directions and forced-colours emulation on 2026-12-23.</td></tr>
     <tr><td>2026-12-23 real keyboard input</td><td>Playground in Chromium, Firefox and WebKit on macOS, both themes and directions</td><td>Tab and Shift+Tab reach both buttons in order. Arrow Down and Arrow Up open at the first and last item respectively. Escape restores focus to the menu trigger.</td></tr>
+    <tr><td>2026-12-24 reflow, zoom and text spacing</td><td>Every story in Chromium, Firefox and WebKit on macOS, light theme</td><td>No clipped text and no page-level horizontal scrolling at 320 CSS px, at 200% zoom (1280px window) or with the WCAG 1.4.12 text-spacing values. Measured by script; long-label captures reviewed in Chromium.</td></tr>
     <tr><td>Screen readers</td><td>VoiceOver, NVDA and JAWS; names, popup state, opening, selection and focus restoration</td><td><strong>Gap</strong>: not run</td></tr>
     <tr><td>Speech input</td><td>Activate primary and menu buttons by their names</td><td><strong>Gap</strong>: not run</td></tr>
   </tbody>
@@ -167,7 +168,7 @@ The chevron uses the menu button's `currentColor`, so its contrast matches the l
 ## Known gaps
 
 - Remaining platform accessibility checks are tracked in [#270](https://github.com/maikel-bakker/kpz-design-system/issues/270).
-- Screen-reader, speech-input, Windows High Contrast, zoom and text-spacing checks are outstanding.
+- Screen-reader, speech-input and Windows High Contrast checks are outstanding.
 - Menu `aria-controls` cannot cross the nested shadow boundary; the trigger still exposes `aria-haspopup` and `aria-expanded` through the overlay-trigger API.
 
 <Canvas of={SplitButtonStories.Playground} />

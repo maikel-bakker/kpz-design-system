@@ -35,7 +35,7 @@ Each enabled option delegates focus to its native checkbox and uses the checkbox
 
 ## Motion, display modes and text
 
-The checkbox respects reduced motion and forced colours. Chromium emulation showed system-colour borders in both themes. At 320px and 200% page zoom, long labels wrapped without horizontal overflow. Right-to-left layout was reviewed in both themes. Other browsers and text-spacing overrides need manual review.
+The checkbox respects reduced motion and forced colours. Chromium emulation showed system-colour borders in both themes. At 320px and 200% page zoom, long labels wrapped without horizontal overflow. Right-to-left layout was reviewed in both themes. Reflow, 200% zoom and text spacing were checked in Chromium, Firefox and WebKit.
 
 ## WCAG 2.2 mapping
 
@@ -78,10 +78,11 @@ Interaction tests and axe run in the light and dark themes. No manual assistive-
 | 2026-12-22 | [Disabled-group validation](?path=/story/components-checkbox-group-interaction-tests--disabled-group-validation-light), Chromium, Firefox and WebKit, both themes | Pass: real `checkValidity()` and `requestSubmit()` ignore disabled-group child errors; required and custom errors resume after re-enabling, including an independently disabled child. |
 | 2026-12-22 | Chromium on macOS, built Storybook; light, dark and right-to-left; forced-colours emulation; Tab and 200% page zoom | Pass: names, descriptions and mixed/invalid states in the Chromium accessibility tree; real Tab order and focus rings; forced-colour borders; narrow long labels without horizontal overflow. No screen reader was used. |
 | 2026-12-23 | Playground in Chromium, Firefox and WebKit on macOS, both themes and directions | Real Tab goes from Select all through the enabled options and skips the disabled option. The browser tree exposes the mixed state, and Space selects all enabled options. Focus and mixed-state indicators were visible in Chromium forced-colours emulation. |
+| 2026-12-24 | Reflow, zoom and text spacing, every story in Chromium, Firefox and WebKit on macOS, light theme | No clipped text and no page-level horizontal scrolling at 320 CSS px, at 200% zoom (1280px window) or with the WCAG 1.4.12 text-spacing values. Measured by script. |
 
 ## Known gaps
 
 - Remaining platform accessibility checks are tracked in [#270](https://github.com/maikel-bakker/kpz-design-system/issues/270).
 - `aria-controls` cannot refer to option inputs across separate shadow roots and is not set.
 - A group-disabled option cannot receive focus, does not submit and cannot invalidate the form, but its host still matches `:enabled` and `:valid`, not `:disabled`: the native fieldset is in another shadow root. The host exposes `:state(disabled)` for styling and `willValidate` returns false, but the browser's underlying form-associated element is still a validation candidate with its validity cleared. The child's own `disabled` attribute is never changed.
-- Screen-reader checks, text-spacing overrides and Windows High Contrast checks are outstanding.
+- Screen-reader and Windows High Contrast checks are outstanding.
