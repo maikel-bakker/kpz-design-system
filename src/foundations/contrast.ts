@@ -19,7 +19,8 @@ export interface ContrastPair {
    * Semantic colour names, without `color.semantic.`. A background written `<surface>+hover` or
    * `<surface>+pressed` is that surface under a state layer at the `state-layer.hover` or
    * `state-layer.pressed` opacity: an `action` layer over a surface (what a secondary or tertiary
-   * button shows in that state).
+   * button shows in that state). `<surface>+<colour>+hover` names another layer colour, such as
+   * `canvas+danger+hover` for a checkbox with an error.
    */
   fg: string;
   bg: string;
@@ -41,16 +42,28 @@ const pairs = (
 
 const SURFACES = ['canvas', 'surface', 'surface-raised', 'surface-overlay'];
 
-/** Every surface under a state layer: `canvas+hover`, `surface+hover`, ... */
-const layered = (state: 'hover' | 'pressed') => SURFACES.map((s) => `${s}+${state}`);
+/** The colour a state layer is mixed from when the background does not name one. */
+const STATE_LAYER_COLOR = 'action';
 
-/** The colour a state layer is mixed from, over a surface. */
-export const STATE_LAYER_COLOR = 'action';
+/** Every surface under a state layer: `canvas+hover`, or `canvas+danger+hover` for another colour. */
+const layered = (state: 'hover' | 'pressed', color = STATE_LAYER_COLOR) =>
+  SURFACES.map((s) => (color === STATE_LAYER_COLOR ? `${s}+${state}` : `${s}+${color}+${state}`));
 
-/** Splits `surface+hover` into its surface and state; a plain name has no state. */
-export function parseBackground(bg: string): { surface: string; state?: 'hover' | 'pressed' } {
-  const [surface, state] = bg.split('+');
-  return { surface, state: state as 'hover' | 'pressed' | undefined };
+export interface ParsedBackground {
+  surface: string;
+  /** The state layer over the surface, if any: its semantic colour and the state it shows. */
+  layer?: { color: string; state: 'hover' | 'pressed' };
+}
+
+/** Splits `surface+hover` or `surface+danger+hover` into its surface and state layer. */
+export function parseBackground(bg: string): ParsedBackground {
+  const [surface, ...layer] = bg.split('+');
+  const state = layer.pop();
+  if (state === undefined) return { surface };
+  if ((state !== 'hover' && state !== 'pressed') || layer.length > 1) {
+    throw new Error(`"${bg}" is not <surface>, <surface>+<state> or <surface>+<colour>+<state>`);
+  }
+  return { surface, layer: { color: layer[0] ?? STATE_LAYER_COLOR, state } };
 }
 
 /** `color` laid over `under` at `opacity`, in sRGB, as `color-mix(in sRGB, …)` renders it. */
@@ -65,11 +78,11 @@ function composite(color: string, under: string, opacity: number): string {
 
 /** A background's hex value in one theme, with its state layer composited if it has one. */
 export function backgroundIn(bg: string, theme: Theme): string {
-  const { surface, state } = parseBackground(bg);
+  const { surface, layer } = parseBackground(bg);
   const base = colorIn(`color.semantic.${surface}`, theme);
-  if (!state) return base;
-  const opacity = Number(token(`state-layer.${state}`).value);
-  return composite(colorIn(`color.semantic.${STATE_LAYER_COLOR}`, theme), base, opacity);
+  if (!layer) return base;
+  const opacity = Number(token(`state-layer.${layer.state}`).value);
+  return composite(colorIn(`color.semantic.${layer.color}`, theme), base, opacity);
 }
 
 export const CONTRAST_PAIRS: ContrastPair[] = [
@@ -117,6 +130,12 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
     note: 'Danger button text on its hover and pressed fills',
   }),
   ...pairs('danger', SURFACES, 'non-text', { note: 'Danger button fill boundary' }),
+  ...pairs('danger', layered('hover', 'danger'), 'non-text', {
+    note: 'Checkbox, radio and switch with an error, on their hover state layer',
+  }),
+  ...pairs('danger', layered('pressed', 'danger'), 'non-text', {
+    note: 'Checkbox, radio and switch with an error, on their pressed state layer',
+  }),
   ...pairs('danger-hover', SURFACES, 'non-text', { note: 'Danger button hover fill boundary' }),
   ...pairs('danger-active', SURFACES, 'non-text', { note: 'Danger button pressed fill boundary' }),
   ...pairs('on-danger-subtle', ['danger-subtle'], 'text', { note: 'Danger message text' }),
