@@ -12,11 +12,23 @@ Sheet presents supplementary content from the bottom or inline end of the viewpo
 
 ## Use
 
-Use a bottom sheet for related actions or details and a side sheet for filters or contextual details. Use Dialog for confirmations, Navigation Drawer for navigation, and Snackbar for transient feedback. Nested sheets, detents and drag-to-dismiss are not supported.
+Use a bottom sheet for related actions or details and a side sheet for filters or contextual details. Use Dialog for confirmations, Navigation Drawer for navigation, and Snackbar for transient feedback. Nested sheets are not supported.
 
 ## Anatomy and behavior
 
-The handle is decorative, the headline names the surface, and content scrolls independently. Modal sheets (the default) use the shared modal controller in `src/core/modal-surface.ts`, the same one as Dialog: top layer, inert page, page scroll lock, focus moved in and returned to the opener, Escape and scrim click. Both fire a cancelable `close-request` first. A modal sheet slides in from its edge: the bottom sheet up from the bottom, the side sheet from the inline end (the left edge right-to-left). With reduced motion it appears at once. A search field with text keeps Escape, and so does an open popover inside the sheet.
+The headline names the surface, and content scrolls independently. Modal sheets (the default) use the shared modal controller in `src/core/modal-surface.ts`, the same one as Dialog: top layer, inert page, page scroll lock, focus moved in and returned to the opener, Escape and scrim click. Both fire a cancelable `close-request` first. A modal sheet slides in from its edge: the bottom sheet up from the bottom, the side sheet from the inline end (the left edge right-to-left). With reduced motion it appears at once. A search field with text keeps Escape, and so does an open popover inside the sheet.
+
+In a modal bottom sheet the handle is a button that closes it, named by `handle-label`. Dragging the handle down closes the sheet too, past half its height or with a quick flick; otherwise it springs back. Touch and pen can also drag it by the headline. Letting go fires the same cancelable `close-request`, and nothing fires while dragging. In side sheets and standard sheets the handle is hidden or decorative.
+
+### Half and full height
+
+With `detents` a modal bottom sheet rests at half the viewport (50%) or at full height (90%), whatever its content. Use it for long content that people first want to glance at, next to the page: a playlist, search results, comments. A short sheet, such as a few actions, fits its content without it.
+
+It opens at half. Dragging the handle, or the headline by touch or pen, moves it: a slow drag goes to the nearest height, a flick to the next one, and dragging down past half of what shows at half height closes it. The handle is then a toggle button, **Full height** (`full-height-label`), that switches between the two, so put a visible close button in the content; Escape and the scrim close it too.
+
+`detent` is the current height, and `detent-change` fires after the user changed it, not while dragging and not when the app sets it. The user's change lasts until the sheet closes, so it opens at half again. Set `detent="full"` to open at full height.
+
+<Canvas of={SheetStories.Detents} />
 
 `standard` makes a standard sheet instead: an `<aside>` (a `complementary` region) in the page flow beside the content, with no scrim and no focus change.
 
@@ -31,12 +43,15 @@ Modal sheets are named native modal dialogs; standard sheets are named `compleme
 <Canvas of={SheetStories.HtmlCss} />
 
 ```html
-<!-- Modal: open it with dialog.showModal() -->
+<!-- Modal: open it with dialog.showModal(). The handle is decorative without a script. -->
 <dialog class="kpzi-sheet kpzi-sheet--block-end" aria-labelledby="sheet-title">
   <div class="kpzi-sheet__handle" aria-hidden="true"></div>
   <h2 class="kpzi-sheet__headline" id="sheet-title">Share</h2>
   <div class="kpzi-sheet__content">…</div>
 </dialog>
+
+<!-- Half height; replace the class by kpzi-sheet--full for full height -->
+<dialog class="kpzi-sheet kpzi-sheet--block-end kpzi-sheet--half" aria-labelledby="queue-title">…</dialog>
 
 <!-- Standard: no script -->
 <aside class="kpzi-sheet kpzi-sheet--inline-end kpzi-sheet--standard" aria-labelledby="filters">
@@ -67,8 +82,12 @@ import { KpziSheet } from '@kpzi/design-system/sheet/react';
 | `open` | boolean | `false` | Reflects. `show()` and `hide()` set it. |
 | `headline` | string | — | The visible headline; it names the sheet. |
 | `label` | string | — | Accessible name when there is no headline. |
+| `detents` | boolean | `false` | Lets a modal bottom sheet rest at half and at full height. |
+| `detent` | `half` \| `full` | `half` | The height it rests at. Reflects. |
+| `handle-label` | string | `Close` | Accessible name of the handle button in a modal bottom sheet. Set it in the page's language. |
+| `full-height-label` | string | `Full height` | The handle's name with `detents`: a toggle button, pressed at full height. Set it in the page's language. |
 
-Events: `toggle` when it opens or closes; cancelable `close-request` before Escape or a scrim click closes a modal sheet. Slot: the default content. Parts: `sheet`, `headline`, `content`.
+Events: `toggle` when it opens or closes; `detent-change` after the user changed the height; cancelable `close-request` before Escape, a scrim click, the handle or a drag closes a modal sheet. Slot: the default content. Parts: `sheet`, `handle`, `headline`, `content`.
 
 ## Themes and direction
 
@@ -79,7 +98,8 @@ Semantic tokens provide light and dark themes; logical properties flip inline-en
 ## Known limitations
 
 - Side sheets have no built-in close button or `actions` slot yet: put a close button in the content.
-- Drag-to-dismiss and detents are out of scope ([#237](https://github.com/maikel-bakker/kpz-design-system/issues/237)), and so are nested sheets.
+- Nested sheets are not supported.
+- The two heights are the same for every sheet; there are no custom heights.
 
 ## Open decisions
 
@@ -87,4 +107,6 @@ Semantic tokens provide light and dark themes; logical properties flip inline-en
 
 ## Resolved decisions
 
+- **2026-12-25: Half and full height.** With `detents` a bottom sheet rests at half height, the default, or at full height. It is opt-in, so sheets that fit their content stay as they are. Moving between them animates `translate` only, never the height. [#237](https://github.com/maikel-bakker/kpz-design-system/issues/237)
+- **2026-12-24: Drag to dismiss.** A modal bottom sheet closes when it is dragged down by its handle, and the handle is a button that does the same, so dragging is never the only way (WCAG 2.5.7). This was left out in [#189](https://github.com/maikel-bakker/kpz-design-system/issues/189).
 - **2026-12-21: One modal surface.** Modal sheets run on the shared modal surface controller with the dialog: page scroll lock, Escape and scrim click with a cancelable `close-request`, and a slide in from the edge. [#189](https://github.com/maikel-bakker/kpz-design-system/issues/189)

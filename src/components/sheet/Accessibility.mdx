@@ -16,6 +16,10 @@ Modal sheets use native dialog semantics, a visible or explicit accessible name,
 | Escape | Closes the topmost modal sheet, after a cancelable `close-request`; focus returns to the opener | Modal and close-request tests; `modal-surface.test.ts` |
 | Escape in a search field with text, or with a popover open | Left to the field or the popover | `modal-surface.test.ts`, in Chromium, Firefox and WebKit |
 | Click on the scrim | Closes a modal sheet (cancelable) | [Scrim test](?path=/story/components-sheet-interaction-tests--scrim-click-closes-light) |
+| Enter, Space or a click on the handle | Closes a modal bottom sheet (cancelable); focus returns to the opener | [Handle test](?path=/story/components-sheet-interaction-tests--handle-light) |
+| Enter, Space or a click on the handle, with `detents` | Switches between half and full height; focus stays on the handle | [Detents test](?path=/story/components-sheet-interaction-tests--detents-light) |
+| Dragging, with `detents` | Moves between half and full height, or closes it from half | Detents test |
+| Dragging the handle down | Closes a modal bottom sheet past half its height or with a flick, otherwise it springs back | [Drag test](?path=/story/components-sheet-interaction-tests--drag-light) |
 | Tab | Stays in the modal sheet: the page behind is inert (native modal `<dialog>`) | Native `showModal()`; manual Tab check |
 | Opening a standard sheet | No focus change | [Standard test](?path=/story/components-sheet-interaction-tests--standard-light) |
 
@@ -25,7 +29,9 @@ Modal sheets use native dialog semantics, a visible or explicit accessible name,
 | --- | --- | --- |
 | Modal sheet | A modal dialog named by its headline (or `label`) | Native `<dialog>` opened with `showModal()`; axe; name checked in the tests |
 | Standard sheet | A `complementary` region named by its headline | `<aside>`; axe (`landmark-unique` checked in the themes story) |
-| Handle | Hidden (`aria-hidden`) | DOM |
+| Handle, modal bottom sheet | A button named by `handle-label` ("Close") | Handle test; axe |
+| Handle, with `detents` | A toggle button named by `full-height-label` ("Full height"), pressed at full height | Detents test; axe |
+| Handle, other sheets | Hidden (`aria-hidden`) | DOM |
 
 ## WCAG 2.2 mapping
 
@@ -37,6 +43,8 @@ Modal sheets use native dialog semantics, a visible or explicit accessible name,
 | 2.1.2 No Keyboard Trap | A | Component | Escape always offers a way out unless the app cancels `close-request`, and then a Close button in the content does | Close-request test |
 | 2.4.3 Focus Order | A | Component | Focus moves into a modal sheet and back to the opener | Modal test |
 | 2.4.11 Focus Not Obscured | AA | Component | The page behind a modal sheet is inert, so focus can't be hidden under it | Native modal dialog |
+| 2.5.7 Dragging Movements | AA | Component | Pressing the handle does what dragging it does; with `detents` it switches the height, and Escape, the scrim or a close button in the content closes the sheet | Handle and detents tests |
+| 2.5.8 Target Size (Minimum) | AA | Component | The handle's target is 48 by 28px | Handle test |
 | 4.1.2 Name, Role, Value | A | Shared | Role from the native element; name from `headline` or `label` | Tests; axe |
 
 ## Contrast record
@@ -47,7 +55,7 @@ Measured from the rendered bottom sheet in Chromium on 2026-12-21:
 | --- | --- | --- | --- |
 | Headline `text` on `surface-overlay` | 13.94:1 | 11.08:1 | 4.5:1 |
 | Content `text-muted` on `surface-overlay` | 7.63:1 | 8.42:1 | 4.5:1 |
-| Handle (`text-muted`) on `surface-overlay` | 7.63:1 | 8.42:1 | none (decorative) |
+| Handle (`text-muted`) on `surface-overlay` | 7.63:1 | 8.42:1 | 3:1 (a button in a modal bottom sheet) |
 
 The scrim is not a boundary that needs contrast. In forced colours the sheet gets a `CanvasText` border and the focus ring uses `Highlight`.
 
@@ -55,10 +63,12 @@ The scrim is not a boundary that needs contrast. In forced colours the sheet get
 
 - Give every sheet a `headline`, or a `label` when there is no visible headline.
 - Put a close button in the content when the app cancels `close-request`, and in side sheets.
+- Put a visible close button in a sheet with `detents`: its handle changes the height and does not close it.
+- Set `handle-label`, or `full-height-label` with `detents`, in the page's language.
 - Use a standard sheet only where there is room for it beside the content.
 
 ## Known gaps
 
 - Forced colours, a screen reader and speech input were not checked by hand for this release.
 - Motion is instant under `prefers-reduced-motion`; otherwise the sheet slides in from its edge.
-- Drag to dismiss is not built ([#237](https://github.com/maikel-bakker/kpz-design-system/issues/237)); the sheet closes with Escape, the scrim or a button in its content.
+- Dragging was tested with simulated mouse and touch input, not on a phone.
