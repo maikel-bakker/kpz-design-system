@@ -68,6 +68,39 @@ dialog.kpzi-sheet:not([open]) {
   translate: 0 0;
 }
 
+/*
+ * Detents: a bottom sheet that rests at half or full height. It is always the full height, and at
+ * half its lower part is below the viewport, so moving between the two is a translate and never
+ * animates the layout. ::after keeps the content clear of the part that is out of view.
+ */
+.kpzi-sheet--half,
+.kpzi-sheet--full {
+  --kpzi-sheet-below: calc(var(--kpzi-sheet-detent-full) - var(--kpzi-sheet-detent-half));
+
+  block-size: var(--kpzi-sheet-detent-full);
+  min-block-size: var(--kpzi-sheet-detent-half);
+  max-block-size: none;
+}
+
+.kpzi-sheet--half::after,
+.kpzi-sheet--full::after {
+  content: '';
+  flex: none;
+  block-size: 0;
+  margin-block-start: calc(var(--kpzi-sheet-gap) * -1);
+}
+
+.kpzi-sheet--half::after {
+  block-size: var(--kpzi-sheet-below);
+
+  /* On the way down the content is cut off when the sheet has arrived, not before. */
+  transition: block-size 0s var(--kpzi-sheet-enter-duration);
+}
+
+.kpzi-sheet--half[open] {
+  translate: 0 var(--kpzi-sheet-below);
+}
+
 @starting-style {
   .kpzi-sheet--block-end[open] {
     translate: 0 100%;
@@ -112,6 +145,12 @@ dialog.kpzi-sheet:not([open]) {
 
 .kpzi-sheet--standard::backdrop {
   display: none;
+}
+
+/* Only the content gives way when it is longer than the sheet. */
+.kpzi-sheet__handle,
+.kpzi-sheet__headline {
+  flex: none;
 }
 
 .kpzi-sheet__handle {

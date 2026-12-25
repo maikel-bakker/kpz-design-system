@@ -109,6 +109,23 @@ export class KpziSheetObject extends KpziComponentObject<KpziSheet> {
     return Math.abs(this.placement.bottom - document.documentElement.clientHeight) < 0.1;
   }
 
+  /** How much of the viewport's height the sheet covers, from 0 to 1. */
+  get coverage(): number {
+    const { clientHeight } = document.documentElement;
+    return (clientHeight - this.placement.top) / clientHeight;
+  }
+
+  /** Whether the handle, as a toggle button, is pressed (full height); null when it is not one. */
+  get isHandlePressed(): boolean | null {
+    const pressed = this.handle.getAttribute('aria-pressed');
+    return pressed === null ? null : pressed === 'true';
+  }
+
+  /** The bottom edge of the scrolling content area, in the viewport. */
+  get contentBottom(): number {
+    return this.shadow.querySelector('.kpzi-sheet__content')!.getBoundingClientRect().bottom;
+  }
+
   // ---- Actions ----
 
   /** Focuses the handle and presses a key on it. */
@@ -138,6 +155,18 @@ export class KpziSheetObject extends KpziComponentObject<KpziSheet> {
         target,
         coords: at(2 + distance),
       },
+    ]);
+  }
+
+  /** Flicks the sheet by its handle: presses, moves `distance` px and lets go at once. */
+  async flick(distance: number): Promise<void> {
+    const target = this.handle;
+    const box = target.getBoundingClientRect();
+    const at = (y: number) => ({ clientX: box.left + box.width / 2, clientY: box.top + y });
+    await this.user.pointer([
+      { keys: '[MouseLeft>]', target, coords: at(2) },
+      { target, coords: at(2 + distance) },
+      { keys: '[/MouseLeft]', target, coords: at(2 + distance) },
     ]);
   }
 

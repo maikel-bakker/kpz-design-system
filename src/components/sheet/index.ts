@@ -2,7 +2,7 @@ import { defineElement } from '../../core';
 import { KpziSheet } from './kpzi-sheet';
 
 export { KpziSheet } from './kpzi-sheet';
-export type { KpziSheetSide } from './kpzi-sheet';
+export type { KpziSheetDetent, KpziSheetSide } from './kpzi-sheet';
 // Re-exported so the declaration output keeps the import that loads the `<kpzi-sheet>` JSX typings.
 export type { KpziSheetJsxAttributes } from './jsx';
 

@@ -82,6 +82,35 @@ export const BottomSheetOpen: Story = {
   ),
 };
 
+const Playlist = ({ id }: { id: string }) => (
+  <div className="sb-column" style={{ alignItems: 'stretch' }}>
+    <button type="button" className="kpzi-button kpzi-button--tertiary" onClick={() => hide(id)}>
+      Close
+    </button>
+    {Array.from({ length: 24 }, (_, index) => (
+      <p key={index} style={{ margin: 0 }}>
+        {index + 1}. Track title
+      </p>
+    ))}
+  </div>
+);
+
+/** With `detents` the sheet rests at half or at full height; drag it, or press the handle. */
+export const Detents: Story = {
+  name: 'Half and full height',
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div style={{ minBlockSize: 420, padding: 'var(--kpzi-space-6)' }}>
+      <button type="button" className="kpzi-button" onClick={() => show('sb-sheet-detents')}>
+        Show playlist
+      </button>
+      <kpzi-sheet id="sb-sheet-detents" detents headline="Up next">
+        <Playlist id="sb-sheet-detents" />
+      </kpzi-sheet>
+    </div>
+  ),
+};
+
 /** An open modal side sheet at the inline end, for review and screenshots. */
 export const SideSheetOpen: Story = {
   name: 'Side sheet (open)',

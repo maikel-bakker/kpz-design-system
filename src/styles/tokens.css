@@ -1052,6 +1052,8 @@
     --kpzi-dialog-focus-ring-offset: var(--kpzi-focus-ring-offset);
 
     /* Modal and standard sheets. Component tokens alias semantic tokens only. */
+    --kpzi-sheet-detent-half: 50dvb;
+    --kpzi-sheet-detent-full: 90dvb;
     --kpzi-sheet-max-inline-size: var(--kpzi-overlay-width-xl);
     --kpzi-sheet-side-inline-size: var(--kpzi-overlay-width-xl);
     --kpzi-sheet-viewport-margin: var(--kpzi-space-4);
