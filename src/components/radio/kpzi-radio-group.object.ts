@@ -88,10 +88,7 @@ export class KpziRadioGroupObject extends KpziComponentObject<KpziRadioGroup> {
 
   /** Accessible name: the legend the radiogroup is labelled by. */
   get accessibleName(): string {
-    const ids = this.fieldset.getAttribute('aria-labelledby')?.split(/\s+/) ?? [];
-    return normaliseText(
-      ids.map((id) => this.shadow.getElementById(id)?.textContent ?? '').join(' '),
-    );
+    return this.accessibleNameOf(this.fieldset, '');
   }
 
   /** The role exposed to assistive technology. */

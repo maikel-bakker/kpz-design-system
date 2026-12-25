@@ -441,7 +441,7 @@ The same component tokens style the HTML/CSS layer, so a token override changes 
 
 ## Known limitations
 
-- **Implicit submission.** Pressing <kbd>Enter</kbd> in a text field uses the browser's implicit submission, which does not go through `<kpzi-button>`. Its `name` and `value` are not submitted, it is not the `submitter`, and `loading` does not block it. A form whose only submit control is a `<kpzi-button>` may not submit on <kbd>Enter</kbd> at all when it has more than one text field.
+- **Native text fields and custom submitters.** Use a native submit button when a form uses native inputs. A KPZI text field can activate either a native or a KPZI default submit button when the user presses <kbd>Enter</kbd>.
 - **`new FormData(form, submitter)`** throws if you pass a `<kpzi-button>` as `submitter`, because it is not a native submit button. Read the form data in the `submit` handler with `new FormData(form)` instead; the button's `name` and `value` are present during that submission.
 - **Native submit overrides** (`formaction`, `formmethod`, `formenctype`, `formtarget`, `formnovalidate`) are not supported.
 - **Server-side rendering.** The shadow root is built in the constructor. There is no declarative shadow DOM output, so before upgrade the element renders as unstyled slotted text.

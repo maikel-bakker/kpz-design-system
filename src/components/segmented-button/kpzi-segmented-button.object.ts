@@ -1,6 +1,5 @@
 import {
   KpziComponentObject,
-  normaliseText,
   pickOne,
   waitForObject,
   type KpziFindOptions,
@@ -92,8 +91,7 @@ export class KpziSegmentedButtonObject extends KpziComponentObject<KpziSegmented
 
   /** The group's name: its legend, which `aria-labelledby` points at. */
   get accessibleName(): string {
-    const id = this.#fieldset.getAttribute('aria-labelledby');
-    return normaliseText(id ? this.shadow.getElementById(id)?.textContent : '');
+    return this.accessibleNameOf(this.#fieldset, '');
   }
   /** `radiogroup` for single-select, `group` (a fieldset) for multiple. */
   get role(): string {

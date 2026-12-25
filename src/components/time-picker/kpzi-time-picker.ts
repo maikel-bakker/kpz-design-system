@@ -188,8 +188,11 @@ export class KpziTimePicker extends KpziElement({
       control: this.#input,
       helper: this.#helper,
       error: this.#error,
+      label: this.#label,
+      onExternalLabel: () => this.update(),
       onControlEvent: this.#onControlEvent,
     });
+    this.#form.submitOnEnter(this.#input, () => this.open);
     this.#input.addEventListener('keydown', this.#onInputKeydown);
     this.#toggle.addEventListener('click', this.#onOpen);
     this.#dialog.addEventListener('close', this.#onDialogClose);
@@ -261,7 +264,9 @@ export class KpziTimePicker extends KpziElement({
     }
     if (!this.open) this.#activeMode = this.mode;
     this.#field.className = `kpzi-text-field kpzi-time-picker kpzi-time-picker--${this.variant}`;
-    this.#label.textContent = this.label;
+    // The default label gives way to a label the page supplies.
+    this.#label.textContent =
+      this.getAttribute('label') || (this.#form.externalLabel ? '' : this.label);
     this.#input.name = this.name;
     this.#input.disabled = disabled;
     this.#input.required = this.required;

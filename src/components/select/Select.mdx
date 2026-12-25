@@ -140,7 +140,7 @@ To ask for a choice with nothing chosen yet, start with an empty-value option: `
 - **Validation.** `required` works as on a native select: the empty placeholder option, or no option at all, is `valueMissing`. The element's `validity`, `validationMessage`, `checkValidity()` and `reportValidity()` mirror the select.
 - **Errors come from the app.** An empty required select blocks submission and sets `validity`, but does not turn red or announce on its own: the select shows an error only when you set `error` ([#80](https://github.com/maikel-bakker/kpz-design-system/issues/80), decided). See the [validation pattern](?path=/docs/components-text-field--textfield) on the Text field page.
 - **Error.** A non-empty `error` shows the message, applies the error style, sets `aria-invalid="true"` on the select and makes the element invalid with that message (`customError`).
-- **Enter.** Enter in a focused select does not submit the form, in KPZI or natively (on some platforms it opens the picker). Implicit submission for every control is [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87).
+- **Enter.** Enter in a focused select does not submit the form, in KPZI or natively (on some platforms it opens the picker). See the [form keyboard contract](https://github.com/maikel-bakker/kpz-design-system/issues/87).
 - **Browser restore.** Back/forward navigation restores the value through `formStateRestoreCallback`.
 
 ## Content
@@ -169,7 +169,7 @@ To ask for a choice with nothing chosen yet, start with an empty-value option: `
 
 - **Native semantics.** The inner element is a real `<select>`: role combobox (collapsed) with its listbox, the platform's keyboard and announcements. Do not add `role` or `tabindex` to the host.
 - **Accessible name.** The `label` attribute is rendered as a visible `<label for>` the select, which is its name. It is required: without it the select has no name, and the element warns once in the console. Do not set `aria-label` on the host: it is not forwarded, and the element warns once.
-- **External labels are not supported.** A `<label for="…">` in the page pointing at the host does not name the inner select. Use `label` ([#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)).
+- **External labels.** A `<label for="…">` in the page that points at the host, or one that wraps it, names the inner select too, and clicking it moves focus there. Together with `label` the name is both, external label first. Prefer `label`: it brings the KPZI label styling and the required asterisk. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
 - **Keyboard.** Tab focuses the select. Space, Enter or Alt+Down open the picker (depending on the platform); arrow keys, Home, End and typing the start of an option move through the options; Enter picks; Escape closes. On Windows and Linux the arrow keys also change the selection without opening the picker. All of this is the browser's.
 - **Required.** `required` sets `required` on the select, which screen readers announce. The visible asterisk is CSS generated content with empty alternative text (`content: ' *' / ''`), so it is not read as "star".
 - **Descriptions.** Helper or error text is linked with `aria-describedby`, so it is read after the name and value when the select gets focus. Only the visible one is linked.
@@ -389,7 +389,7 @@ export function ShipTo() {
     <tr><td><code>selectedIndex</code> (property)</td><td><code>number</code></td><td>the default option</td><td>Position of the selected option, or <code>-1</code>. Setting it selects by position.</td></tr>
     <tr><td><code>options</code>, <code>selectedOptions</code> (read-only)</td><td><code>HTMLOptionElement[]</code></td><td>none</td><td>The host's light-DOM options (direct and in groups), and the selected one, as arrays (not live collections).</td></tr>
     <tr><td><code>defaultValue</code> (property)</td><td><code>string</code></td><td>the first value</td><td>What a form reset restores. Setting it does not change the current value.</td></tr>
-    <tr><td><code>form</code>, <code>labels</code> (read-only)</td><td><code>{'HTMLFormElement | null'}</code>, <code>NodeList</code></td><td>none</td><td>The form owner and the <code>{'<label>'}</code> elements associated with the host (which do not name the select).</td></tr>
+    <tr><td><code>form</code>, <code>labels</code> (read-only)</td><td><code>{'HTMLFormElement | null'}</code>, <code>NodeList</code></td><td>none</td><td>The form owner and the <code>{'<label>'}</code> elements associated with the host.</td></tr>
     <tr><td><code>validity</code>, <code>validationMessage</code>, <code>willValidate</code> (read-only)</td><td><code>ValidityState</code>, <code>string</code>, <code>boolean</code></td><td>none</td><td>Constraint validation state, as for native controls.</td></tr>
     <tr><td><code>checkValidity()</code>, <code>reportValidity()</code></td><td><code>{'() => boolean'}</code></td><td>none</td><td>Check validity; <code>reportValidity()</code> also shows the browser's message on the select.</td></tr>
     <tr><td><code>focus()</code></td><td>method</td><td>none</td><td>Focuses the select (<code>delegatesFocus</code>).</td></tr>
@@ -456,7 +456,6 @@ Style the select by overriding component tokens, not by targeting the internals.
 - **Mirroring rebuilds the list.** Every change to the options replaces the inner options, batched per microtask. A change while the picker is open may close it. Very large lists (thousands of options) are slow to mirror; use a combobox.
 - **A value without an option keeps the default option selected** instead of showing an empty field as a native select does, so a value set before the options load is not lost.
 - An error message that appears is read when the select gets focus, not announced at once.
-- A `<label for>` outside the element does not name the select; use `label`. See [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86).
 - Browser autofill can be less reliable for a select inside a shadow root than for a plain one. Use the HTML/CSS layer where autofill is critical, and always set `autocomplete`.
 - No multiple selection, no list box (`size`) and no read-only state.
 - Tests: keyboard selection needs trusted key events. Type-ahead is tested in `kpzi-select.keyboard.test.ts` with Vitest's real keyboard; arrow keys (which open the picker on macOS and change the value elsewhere), the open picker and hover are checked by hand.
@@ -469,12 +468,11 @@ Style the select by overriding component tokens, not by targeting the internals.
 
 ## Open decisions
 
-- **External labels.** Whether a page `<label for>` pointing at a KPZI control should name its inner control. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
-- **Implicit submission.** Whether every KPZI control should submit the form on Enter. [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
 - **Customisable select (future).** Styling the open list with `appearance: base-select` (KPZI options, check marks, surface and elevation) once the browser support policy allows it, with fallback to today's native picker. Depends on the browser support policy ([#35](https://github.com/maikel-bakker/kpz-design-system/issues/35)). Its open list would follow the popover positioning rule: CSS anchor positioning with the native Popover API ([#98](https://github.com/maikel-bakker/kpz-design-system/issues/98), decided).
 
 ## Resolved decisions
 
+- **2026-12-24, external labels.** A `<label for>` in the page names the control and activates it, as for a native control. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
 - The label-above layout and the non-reflecting `value` follow the text field's resolved decisions.
 - **2026-12-19, errors come from the app.** A KPZI form control shows an error only when the app sets `error`. Native constraints (`required`, `minlength`, the input type) still block submission and set `validity`, but never turn the field red or announce on their own, and the field is not marked invalid until `error` is set. Recommended: validate on submit, move focus to the first invalid field, then update errors live as each field is fixed (see the [validation pattern](?path=/docs/components-text-field--textfield)). [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)
 - **2026-12-19, popover positioning.** KPZI menus, tooltips and popovers use CSS anchor positioning with the native Popover API, so a customisable select's open list would too. Today's native picker is positioned by the browser and is not affected. [#98](https://github.com/maikel-bakker/kpz-design-system/issues/98)

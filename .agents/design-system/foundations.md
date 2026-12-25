@@ -171,6 +171,27 @@ Elevation is a shadow and a surface tone together ([#30](https://github.com/maik
 - Recommended pattern: validate on submit, move focus to the first invalid field, then update errors live as the user fixes each field. The pattern, with code, is in the Text field docs ("Validation pattern" in `src/components/text-field/TextField.mdx`), and every form control page links to it. How focus looks on an invalid field is open ([#96](https://github.com/maikel-bakker/kpz-design-system/issues/96)).
 - New form controls follow the same rule.
 
+### External labels
+
+A `<label for>` in the page that points at a KPZI form control, or wraps it, works as for a native control. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
+
+- It names the inner control, before the component's own visible label when there is one. The `label` prop of a checkbox, radio or switch is an `aria-label` and wins.
+- Clicking it toggles a checkbox or switch, selects a radio, and moves focus into every other control.
+- Changes to its text, and labels added or removed later, are followed.
+- Prefer the component's own label: it brings the KPZI styling and the required asterisk. Chips, segments and buttons take their name from their own content only.
+
+New form controls get this from `ExternalLabel` in `src/core/external-label.ts`, through the `label` and `labelTarget` options of the form control controller where they use it.
+
+### Enter
+
+Enter submits the form as natively, through its first submit button, native or `kpzi-button`. A disabled or loading button blocks it, and without a submit button the form submits only when it has at most one single-line field. [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
+
+- It submits from single-line fields (text field, search, autocomplete, the date, date range and time pickers), checkbox, radio and switch.
+- An open list or a calendar uses Enter itself; the next Enter submits.
+- Textarea, select, slider and segmented button never submit.
+
+New form controls call `submitOnEnter` from `src/core/form-control.ts`. [HTML implicit submission](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#implicit-submission)
+
 ## Motion
 
 - Durations: `fast` 100ms (control state changes, small exits), `normal` 200ms (small reveals, exits of menus and snackbars), `moderate` 300ms (enters of menus, popovers, snackbars and expanding sections; exits of dialogs), `slow` 400ms (enters of dialogs, sheets and drawers). An exit is shorter than its enter.
@@ -400,6 +421,7 @@ Each item is tracked in a GitHub issue labelled `decision`, where it is discusse
 - **2026-12-23: Server rendering.** Support Node imports and React 19 rendering of host markup. The browser builds the shadow DOM. Use native HTML/CSS for styled or operable initial HTML. [#37](https://github.com/maikel-bakker/kpz-design-system/issues/37)
 - **2026-12-21: Carousel semantics, controls and scope.** A carousel is a named region around a native scroll-snapped list, not an ARIA slideshow. It never autoplays and has no pagination; the Web Component provides named native previous/next buttons disabled at the scroll limits. Focusable slotted items scroll into view, and the initial layouts are multi-browse (items resize as they move through the row) and uncontained (equal-width items); hero and full-screen layouts are out of scope. [#222](https://github.com/maikel-bakker/kpz-design-system/issues/222)
 - **2026-12-21: Shared roving focus.** Composite widgets use the shared roving-focus controller for arrow keys, with orientation, wrapping, Home/End and disabled-item handling configured per widget. Hidden items are skipped; horizontal arrows follow the focused item's direction. Selection stays with the widget, and menu items remain focusable when disabled. Existing radio-style widgets keep their current arrow-key contract. [#219](https://github.com/maikel-bakker/kpz-design-system/issues/219)
+- **2026-12-24: External labels and Enter.** KPZI form controls support external `<label for>` and submit their form on Enter as native controls do; the rules are under "Form validation". [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86), [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
 - **2026-12-21: Range form submission contract.** Every KPZI range submits two explicit entries, start first: a base `name` derives `<name>-start` and `<name>-end`, while `start-name` and `end-name` override the derived names. JavaScript ranges expose `start` and `end` values; incomplete or reversed ranges are invalid and reset restores both ends. The plain HTML/CSS slider and date range patterns use the same explicit names. [#201](https://github.com/maikel-bakker/kpz-design-system/issues/201)
 - **2026-12-21: Scroll-driven app chrome.** Medium and large top app bars collapse and extended FABs shrink when `observeScroll()` reports a scrolled threshold. Top app bar and navigation bar hide-on-scroll are out of scope until a page-layout component exists; focus-bearing chrome is never hidden. Components expose app-settable state attributes and share a sentinel-based helper with no CSS scroll-driven animations. Reduced-motion changes remain instantaneous. [#208](https://github.com/maikel-bakker/kpz-design-system/issues/208), [#198](https://github.com/maikel-bakker/kpz-design-system/issues/198)
 - **2026-12-21: Full-screen search and input behavior.** The full-screen view is a mode of `kpzi-search`, not a separate component. It uses the shared modal surface on compact windows, with an app-owned results slot and browser-history handling, and `input` remains immediate while apps debounce their own fetching. [#209](https://github.com/maikel-bakker/kpz-design-system/issues/209)

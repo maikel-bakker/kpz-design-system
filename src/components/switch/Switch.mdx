@@ -159,6 +159,8 @@ In a list of settings, put the label first and the switch at the end of each row
 
 - **Native semantics.** The switch is a real `<input type="checkbox">` with `role="switch"`: screen readers announce "switch, on" or "switch, off", the browser maps the checked state to `aria-checked`, <kbd>Space</kbd> toggles, and disabled behaves as on any native control. Do not add `role`, `aria-checked` or `tabindex` to the host.
 - **Accessible name.** The slotted label text is the name, through the wrapping `<label>`. Prefer that.
+- **External labels.** A `<label for="…">` in the page that points at the host, or one that wraps it, names the switch and toggles it when clicked. Together with slotted text the name is both, external label first; `label` overrides both. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
+- **Enter submits the form** through its first submit button, native or KPZI, as in a text field; it never toggles the switch. [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
 - **`label` override.** When the visible text is not enough on its own, for example several **Enable** switches in a list of rules, set `label`. It becomes the input's `aria-label`. **Start it with the visible text** (WCAG 2.5.3): a visible **Enable** can become `label="Enable rule Archive newsletters"`.
 - **Do not set `aria-label` on the host.** It is not forwarded, and the element logs a console warning once per page pointing you to `label`.
 - **Descriptions.** Helper or error text is linked with `aria-describedby` on the input, so screen readers read it after the name and state. Only the visible one is linked.
@@ -444,8 +446,6 @@ The track width (track height + travel, 52px) and the pressed handle (selected h
 ## Known limitations
 
 - An error message that appears is read when the switch gets focus, not announced at once.
-- <kbd>Enter</kbd> does not toggle the switch (native checkbox behaviour), and it does not submit the form either, unlike a native checkbox in Chromium (implicit submission). [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
-- An external `<label for="…">` that points at the host neither names nor toggles the switch: clicking it only moves focus to the switch, and the switch gets no accessible name from it. Put the label text in the default slot, or use `label`. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
 - No icons in the handle, and no busy state for a setting that takes time to apply.
 - Hover and pressed states are reviewed by eye; synthetic events in tests cannot trigger them.
 - The `defaultChecked` snapshot is taken on first connection. A `checked` attribute changed later is the current state, not a new default; set `defaultChecked` to change the default.
@@ -458,11 +458,12 @@ The track width (track height + travel, 52px) and the pressed handle (selected h
 
 ## Open decisions
 
-- **External labels.** [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
-- **Enter submits the form.** [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
+None.
 
 ## Resolved decisions
 
+- **2026-12-24, external labels.** A `<label for>` in the page names the control and activates it, as for a native control. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
+- **2026-12-24, Enter submits the form.** Enter on a switch submits its form, as on a native checkbox, and never toggles it. [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
 - **2026-12-19, errors come from the app.** A KPZI form control shows an error only when the app sets `error`. Native constraints (`required`, `minlength`, the input type) still block submission and set `validity`, but never turn the field red or announce on their own, and the field is not marked invalid until `error` is set. Recommended: validate on submit, move focus to the first invalid field, then update errors live as each field is fixed (see the [validation pattern](?path=/docs/components-text-field--textfield)). [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)
 - **2026-12-20, 2px outline tokens.** The 2px outline uses the new `border-width-thick` token instead of `calc()` on `border-width-thin`. [#82](https://github.com/maikel-bakker/kpz-design-system/issues/82)
 - **2026-12-20, focus state layer.** Focus shows the state layer at the new `state-layer-focus` opacity (0.10, as in M3) instead of the hover opacity (0.08), with the focus ring unchanged. Hovered and focused at once shows the hover layer. [#83](https://github.com/maikel-bakker/kpz-design-system/issues/83)

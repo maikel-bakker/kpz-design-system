@@ -87,7 +87,7 @@ export class KpziTextareaObject extends KpziComponentObject<KpziTextarea> {
    * generated content with empty alternative text, so it is not part of the name).
    */
   get accessibleName(): string {
-    return normaliseText(this.textarea.labels?.[0]?.textContent);
+    return this.accessibleNameOf(this.textarea, this.textarea.labels?.[0]?.textContent);
   }
 
   /** The text the textarea is described by (`aria-describedby`): helper or error text. */

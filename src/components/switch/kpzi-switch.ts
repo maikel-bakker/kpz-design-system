@@ -114,11 +114,14 @@ export class KpziSwitch extends KpziElement({
       control: input,
       helper,
       error,
+      label: text,
       // Runs before host listeners see `input` or `change`, so they read the new state.
       onControlEvent: () => {
         this.checked = input.checked;
       },
     });
+
+    this.#form.submitOnEnter(input);
 
     this.updateAll();
   }

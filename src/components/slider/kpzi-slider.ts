@@ -120,7 +120,7 @@ export class KpziSlider extends KpziElement({
       control: this.#makeInput(0),
       helper,
       error,
-      onControlEvent: undefined,
+      onExternalLabel: () => this.update(),
     });
     this.updateAll();
   }
@@ -205,7 +205,7 @@ export class KpziSlider extends KpziElement({
     this.#defaultStart ??= this.valueStart;
     this.#defaultEnd ??= this.valueEnd;
     this.#form.connected();
-    if (!this.label && !warnedMissingLabel.has(this.localName)) {
+    if (!this.label && !this.#form.externalLabel && !warnedMissingLabel.has(this.localName)) {
       warnedMissingLabel.add(this.localName);
       console.warn('<kpzi-slider> needs a `label` for an accessible name.', this);
     }
@@ -254,6 +254,7 @@ export class KpziSlider extends KpziElement({
     this.#label.textContent = this.label;
     this.#label.hidden = !this.label;
     const shown = range ? [start, end] : [current];
+    const name = [this.#form.externalLabel, this.label].filter(Boolean).join(' ');
     this.#inputs.forEach((input, index) => {
       const value = shown[index] ?? current;
       input.min = String(min);
@@ -267,9 +268,9 @@ export class KpziSlider extends KpziElement({
         'aria-label',
         range
           ? index === 0
-            ? this.labelStart || `Minimum ${this.label}`
-            : this.labelEnd || `Maximum ${this.label}`
-          : this.label,
+            ? this.labelStart || `Minimum ${name}`
+            : this.labelEnd || `Maximum ${name}`
+          : name,
       );
       const valueText = range
         ? index === 0
