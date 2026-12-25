@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import '../components/button/index';
 import {
   FormControlController,
   setFormAttribute,
@@ -126,6 +127,22 @@ describe('FormControlController', () => {
     button.disabled = true;
     submitImplicitly(form);
     expect(onSubmit).toHaveBeenCalledOnce();
+  });
+
+  it('does not take a KPZI button that is a link for the submit button', () => {
+    const form = document.createElement('form');
+    form.innerHTML = `<input />
+      <kpzi-button type="submit" href="#orders">Orders</kpzi-button>
+      <button>Save</button>`;
+    document.body.append(form);
+    const link = vi.fn((event: Event) => event.preventDefault());
+    const submit = vi.fn((event: SubmitEvent) => event.preventDefault());
+    form.querySelector('kpzi-button')!.addEventListener('click', link);
+    form.addEventListener('submit', submit);
+    submitImplicitly(form);
+    expect(link).not.toHaveBeenCalled();
+    expect(submit.mock.lastCall?.[0].submitter).toBe(form.querySelector('button'));
+    form.remove();
   });
 
   it('leaves a form with multiple text inputs alone when it has no submit button', () => {
