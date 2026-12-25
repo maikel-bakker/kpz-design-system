@@ -4,8 +4,9 @@
  * The helper owns the anchor-name and position-anchor declarations because those values are
  * generated at runtime. Where anchor positioning is unsupported the `anchor()` declarations are
  * dropped and the helper's fallback sets the position inline; it does the same, in every browser,
- * when no `position-try` option fits the viewport (#172). The placement rules stay here so Tooltip, Menu and Popover can adopt the
- * same stylesheet without duplicating the positioning contract.
+ * when no `position-try` option fits the viewport (#172) and for a centred overlay whose parent's
+ * direction differs from the page's (#156). The placement rules stay here so Tooltip, Menu and
+ * Popover can adopt the same stylesheet without duplicating the positioning contract.
  */
 export const anchorPositioningStyles = `
 .kpzi-anchor-positioned {

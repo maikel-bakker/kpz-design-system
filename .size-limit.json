@@ -2,7 +2,7 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "60.5 kB"
+    "limit": "60.65 kB"
   },
   {
     "name": "@kpzi/design-system/time-picker",
@@ -72,13 +72,13 @@
   {
     "name": "@kpzi/design-system/split-button",
     "path": "dist/split-button.js",
-    "limit": "9.2 kB"
+    "limit": "9.3 kB"
   },
   {
     "name": "@kpzi/design-system/split-button/react",
     "path": "dist/split-button-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "9.25 kB"
+    "limit": "9.4 kB"
   },
   {
     "name": "@kpzi/design-system/checkbox",
@@ -276,7 +276,7 @@
   {
     "name": "@kpzi/design-system/search",
     "path": "dist/search.js",
-    "limit": "8.65 kB"
+    "limit": "8.75 kB"
   },
   {
     "name": "@kpzi/design-system/carousel",
@@ -293,18 +293,18 @@
     "name": "@kpzi/design-system/search/react",
     "path": "dist/search-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "8.8 kB"
+    "limit": "8.85 kB"
   },
   {
     "name": "@kpzi/design-system/autocomplete",
     "path": "dist/autocomplete.js",
-    "limit": "8.6 kB"
+    "limit": "8.65 kB"
   },
   {
     "name": "@kpzi/design-system/autocomplete/react",
     "path": "dist/autocomplete-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "8.7 kB"
+    "limit": "8.75 kB"
   },
   {
     "name": "@kpzi/design-system/tooltip/react",
@@ -348,13 +348,13 @@
   {
     "name": "@kpzi/design-system/menu",
     "path": "dist/menu.js",
-    "limit": "6.55 kB"
+    "limit": "6.65 kB"
   },
   {
     "name": "@kpzi/design-system/menu/react",
     "path": "dist/menu-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "6.65 kB"
+    "limit": "6.75 kB"
   },
   {
     "name": "@kpzi/design-system/navigation",
@@ -381,24 +381,24 @@
   {
     "name": "@kpzi/design-system/date-picker",
     "path": "dist/date-picker.js",
-    "limit": "13.45 kB"
+    "limit": "13.55 kB"
   },
   {
     "name": "@kpzi/design-system/date-picker/react",
     "path": "dist/date-picker-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "13.5 kB"
+    "limit": "13.6 kB"
   },
   {
     "name": "@kpzi/design-system/date-range-picker",
     "path": "dist/date-range-picker.js",
-    "limit": "14.3 kB"
+    "limit": "14.4 kB"
   },
   {
     "name": "@kpzi/design-system/date-range-picker/react",
     "path": "dist/date-range-picker-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "14.4 kB"
+    "limit": "14.45 kB"
   },
   {
     "name": "@kpzi/design-system/top-app-bar",
