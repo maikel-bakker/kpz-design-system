@@ -47,8 +47,7 @@ right-to-left on its own. Optional parts: a value label right after the input
 (`<span class="kpzi-slider__value" aria-hidden="true"><span class="kpzi-slider__value-text">40</span></span>`,
 with `--kpzi-slider-value` on it) and tick marks
 (`<span class="kpzi-slider__ticks"><span class="kpzi-slider__tick" style="--kpzi-slider-tick: 50%"></span></span>`,
-`kpzi-slider__tick--active` on the active track). Range mode is Web Component only
-([#202](https://github.com/maikel-bakker/kpz-design-system/issues/202)).
+`kpzi-slider__tick--active` on the active track).
 
 <Canvas of={SliderStories.HtmlCss} />
 
@@ -59,6 +58,71 @@ with `--kpzi-slider-value` on it) and tick marks
     <input class="kpzi-slider__input" type="range" min="0" max="100" value="40">
   </span>
 </label>
+```
+
+### Range
+
+A plain HTML range is two native range inputs over one track, in a named group. Give each input its
+own accessible name and its own form name: the start first, then the end, the same two entries
+`<kpzi-slider range>` submits. Set `--kpzi-slider-start` and `--kpzi-slider-end` on the track for the
+active track.
+
+<Canvas of={SliderStories.HtmlCssRange} />
+
+```html
+<div class="kpzi-slider kpzi-slider--range" role="group" aria-labelledby="price-label">
+  <span class="kpzi-slider__label" id="price-label">Price</span>
+  <span class="kpzi-slider__track" style="--kpzi-slider-start: 20%; --kpzi-slider-end: 80%">
+    <input class="kpzi-slider__input" type="range" name="price-start" aria-label="Minimum price"
+      min="0" max="100" step="5" value="20">
+    <input class="kpzi-slider__input" type="range" name="price-end" aria-label="Maximum price"
+      min="0" max="100" step="5" value="80">
+  </span>
+</div>
+```
+
+Without a script both thumbs work and submit, but the active track does not follow them, the thumbs
+can cross, and only the thumbs take the pointer. Dragging is then the only way to use it with a
+pointer, which does not meet WCAG 2.5.7 (Dragging Movements). Add this script, use the Web Component,
+or put a number field next to each thumb. Check the order of the two values on the server too.
+
+```js
+const track = document.querySelector('.kpzi-slider--range .kpzi-slider__track');
+const [start, end] = track.querySelectorAll('input');
+const min = Number(start.min);
+const scale = Number(start.max) - min;
+
+const paint = () => {
+  track.style.setProperty('--kpzi-slider-start', `${((start.valueAsNumber - min) / scale) * 100}%`);
+  track.style.setProperty('--kpzi-slider-end', `${((end.valueAsNumber - min) / scale) * 100}%`);
+};
+
+// Keep the thumbs from crossing, and the active track between them.
+track.addEventListener('input', (event) => {
+  if (start.valueAsNumber > end.valueAsNumber) {
+    if (event.target === start) start.value = end.value;
+    else end.value = start.value;
+  }
+  paint();
+});
+
+// A press on the track moves the nearest thumb there.
+track.addEventListener('pointerdown', (event) => {
+  if (event.target !== track || start.disabled) return;
+  const box = track.getBoundingClientRect();
+  const rtl = getComputedStyle(track).direction === 'rtl';
+  const offset = rtl ? box.right - event.clientX : event.clientX - box.left;
+  const value = min + (offset / box.width) * scale;
+  const toStart = Math.abs(value - start.valueAsNumber);
+  const toEnd = Math.abs(value - end.valueAsNumber);
+  const nearest = toStart < toEnd || (toStart === toEnd && value < start.valueAsNumber);
+  const input = nearest ? start : end;
+  event.preventDefault();
+  input.focus();
+  input.value = String(value);
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+});
 ```
 
 ## Web Component usage
@@ -109,6 +173,8 @@ Focus is visible, forced-colours rules use system colours, and keyboard behavior
 and RTL in both themes. See the full [Slider accessibility](?path=/docs/components-slider-accessibility--docs)
 record.
 
+A `<label for>` in the page also names every thumb, and clicking it focuses the first ([#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)).
+
 ## Light, dark and right-to-left
 
 <Canvas of={SliderStories.Themes} />
@@ -117,10 +183,15 @@ record.
 
 ## Open decisions
 
-- Range has no standalone HTML/CSS equivalent pending [#202](https://github.com/maikel-bakker/kpz-design-system/issues/202).
+None.
 
 ## Resolved decisions
 
+- **2026-12-24: Range in plain HTML.** The HTML/CSS equivalent of `range` is two native range inputs
+  over one track in a named group, with explicit start and end names, so it submits the same two
+  entries as the Web Component. A short documented script adds what native inputs do not do: the
+  active track, thumbs that cannot cross and a press on the track.
+  [#202](https://github.com/maikel-bakker/kpz-design-system/issues/202)
 - Range form submission uses two explicit entries: a base `name` derives
   `<name>-start` and `<name>-end`, or `start-name` and `end-name` override those names.
   [#201](https://github.com/maikel-bakker/kpz-design-system/issues/201)

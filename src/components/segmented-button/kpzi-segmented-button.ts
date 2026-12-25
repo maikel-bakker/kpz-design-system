@@ -1,4 +1,5 @@
 import {
+  ExternalLabel,
   KpziElement,
   RovingFocusController,
   bool,
@@ -87,6 +88,7 @@ export class KpziSegmentedButton
   static formAssociated = true;
 
   readonly #internals: ElementInternals;
+  readonly #externalLabel: ExternalLabel;
   readonly #fieldset: HTMLFieldSetElement;
   readonly #legend: HTMLLegendElement;
   #formDisabled = false;
@@ -123,6 +125,12 @@ export class KpziSegmentedButton
     this.#internals = this.attachInternals();
     this.#fieldset = fieldset;
     this.#legend = legend;
+    this.#externalLabel = new ExternalLabel(this, {
+      internals: this.#internals,
+      target: fieldset,
+      own: legend,
+      activate: () => this.focus(),
+    });
     this.addEventListener('keydown', this.#onKeydown);
     this.updateAll();
   }
@@ -176,6 +184,7 @@ export class KpziSegmentedButton
 
   connectedCallback(): void {
     warnHostAriaLabel(this);
+    this.#externalLabel.connected();
     if (!this.hasAttribute('value')) {
       // As native markup: read the `selected` attributes, so it works before the segments upgrade.
       const selected = this.segments.filter((segment) => segment.hasAttribute('selected'));
@@ -306,6 +315,7 @@ export class KpziSegmentedButton
     if (this.required && !multiple) fieldset.setAttribute('aria-required', 'true');
     else fieldset.removeAttribute('aria-required');
     this.#legend.textContent = this.label;
+    this.#externalLabel.sync();
     this.#legend.classList.toggle('kpzi-segmented-button__legend--hidden', this.labelHidden);
 
     // Form value, as native controls: nothing from a disabled group or a disabled segment.

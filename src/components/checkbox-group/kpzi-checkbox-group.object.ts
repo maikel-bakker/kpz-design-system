@@ -36,7 +36,7 @@ export class KpziCheckboxGroupObject extends KpziComponentObject<KpziCheckboxGro
     return this.shadow.querySelector('fieldset')!;
   }
   get accessibleName(): string {
-    return normaliseText(this.fieldset.querySelector('legend')?.textContent);
+    return this.accessibleNameOf(this.fieldset, this.fieldset.querySelector('legend')?.textContent);
   }
   get parent(): HTMLInputElement {
     return this.shadow.querySelector('input[type=checkbox]')!;

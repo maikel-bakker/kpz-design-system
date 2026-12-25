@@ -191,7 +191,10 @@ export class KpziAutocomplete extends KpziElement({
       control: input,
       helper,
       error,
+      label,
     });
+    // While the list is open, Enter belongs to it.
+    this.#form.submitOnEnter(input, () => this.#combobox.open);
     this.#combobox = new KpziComboboxController({
       input,
       listbox,
@@ -287,7 +290,7 @@ export class KpziAutocomplete extends KpziElement({
       characterData: true,
     });
     this.#readStaticOptions();
-    if (!this.label && !warnedMissingLabel.has(this.localName)) {
+    if (!this.label && !this.#form.externalLabel && !warnedMissingLabel.has(this.localName)) {
       warnedMissingLabel.add(this.localName);
       console.warn(`<${this.localName}>: set \`label\`; a placeholder is not a label.`, this);
     }

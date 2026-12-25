@@ -39,6 +39,8 @@ Clicking a suggestion commits it and keeps focus in the input. The clear button 
 
 The host is a named `search` landmark and the input is a list-autocomplete combobox with `aria-expanded`, `aria-controls` and `aria-activedescendant`. Once results settle (300ms with no new results) one polite live region announces the count, never the same message twice in a row, and clears when the list closes. Set `count-text` and `no-results-text` in the page's language. Semantic tokens cover both themes and forced-colors uses a CanvasText border and Highlight selection. See the [Search accessibility record](?path=/docs/components-search-accessibility--docs).
 
+Without a `label`, a `<label for>` in the page names the input ([#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)). Inside a form, <kbd>Enter</kbd> with no active suggestion also submits it, after the `search` event ([#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)).
+
 ## HTML/CSS usage
 
 The plain layer is a progressive-enhancement search form: a `<label class="kpzi-search">` around a native search input, inside a `role="search"` form. It submits normally; there are no suggestions, and the browser's own clear button (where it has one) stands in for the component's.

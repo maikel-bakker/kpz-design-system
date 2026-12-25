@@ -156,6 +156,7 @@ export class KpziSelect extends KpziElement({
       control: select,
       helper,
       error,
+      label,
       // The value lives in the select, so host listeners already read the new value; record it
       // as the requested value (so a re-mirror keeps it) and update the form before they run.
       onControlEvent: () => {
@@ -377,7 +378,8 @@ export class KpziSelect extends KpziElement({
 
   #warnMissingLabel(): void {
     const tag = this.localName;
-    if (!this.isConnected || this.label || warnedMissingLabel.has(tag)) return;
+    if (!this.isConnected || this.label || this.#form.externalLabel || warnedMissingLabel.has(tag))
+      return;
     warnedMissingLabel.add(tag);
     console.warn(
       `<${tag}>: set the \`label\` attribute. It is the visible label and the select's accessible name.`,

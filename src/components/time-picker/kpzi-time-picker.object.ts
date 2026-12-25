@@ -38,7 +38,7 @@ export class KpziTimePickerObject extends KpziComponentObject<KpziTimePicker> {
     return new KpziTimePickerObject(host, user);
   }
   get label(): string {
-    return this.host.label;
+    return this.accessibleNameOf(this.input, this.host.label);
   }
   get input(): HTMLInputElement {
     const input = this.shadow.querySelector<HTMLInputElement>('.kpzi-time-picker__input');

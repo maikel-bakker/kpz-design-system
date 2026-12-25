@@ -169,6 +169,8 @@ The arrow keys work the same in vertical and horizontal groups, as native radios
 ## Accessibility
 
 - **Group semantics.** The inner `<fieldset>` has `role="radiogroup"` and is labelled by its legend, so screen readers announce the question when focus enters the group. The helper or error is linked with `aria-describedby` on the group. `required` sets `aria-required="true"`, and `error` sets `aria-invalid="true"`, on the group.
+- **External labels.** A `<label for="…">` in the page can point at the group, which it then names (clicking it focuses the group), or at one `<kpzi-radio>`, which it names and selects. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
+- **Enter submits the form** through its first submit button, native or KPZI, as in a text field; it never selects a radio. [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
 - **Radio semantics.** Each radio is a native `<input type="radio">` in its own shadow root: role radio, checked state, name from the slotted label text. Native radios in separate shadow roots do not group, so the group sets the roving tabindex and `aria-posinset` / `aria-setsize` on each ("2 of 3"), and `aria-invalid` on each while the group has an error (the error style cannot cross the shadow boundary otherwise).
 - **Why native inputs and not ARIA on the host.** A native input keeps the HTML/CSS layer identical (`:checked`, `:disabled`, `:focus-visible`), gives the label association and <kbd>Space</kbd> for free, and is what axe and screen readers understand best. `role="radio"` through `ElementInternals` on the host would need its own focus, state and styling hooks and would diverge from the plain-HTML layer.
 - **Do not set `aria-label` on the group host.** It is not forwarded, and the element logs a console warning once per page pointing you to `label`.
@@ -199,7 +201,7 @@ Light theme:
     <tr><td>Selected on the hover and focus layer: <code>action</code> vs <code>canvas+hover</code> / <code>surface+hover</code> / <code>surface-raised+hover</code></td><td>5.60 / 5.75 / 5.02:1</td><td>3:1 pass</td></tr>
     <tr><td>Selected on the pressed layer: <code>action</code> vs <code>canvas+pressed</code> / <code>surface+pressed</code> / <code>surface-raised+pressed</code></td><td>5.28 / 5.42 / 4.75:1</td><td>3:1 pass</td></tr>
     <tr><td>Error outline, dot and message: <code>danger</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.38 / 6.54 / 5.69:1</td><td>4.5:1 pass</td></tr>
-    <tr><td>Error radio on its own <code>danger</code> layer, hover / pressed, over <code>canvas</code> (computed, not in the automated record)</td><td>5.61 / 5.23:1</td><td>3:1 pass</td></tr>
+    <tr><td>Error radio on its own <code>danger</code> layer, hover / pressed, over <code>canvas</code></td><td>5.61 / 5.23:1</td><td>3:1 pass</td></tr>
     <tr><td>Focus ring: <code>focus</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.28 / 6.44 / 5.60:1</td><td>3:1 pass</td></tr>
     <tr><td>Legend and labels: <code>text</code> on <code>canvas</code> / <code>surface-raised</code></td><td>16.65 / 14.85:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Helper: <code>text-muted</code> on <code>canvas</code> / <code>surface-raised</code></td><td>9.11 / 8.13:1</td><td>4.5:1 pass</td></tr>
@@ -223,7 +225,7 @@ Dark theme:
     <tr><td>Selected on the hover and focus layer: <code>action</code> vs <code>canvas+hover</code> / <code>surface+hover</code> / <code>surface-raised+hover</code></td><td>9.39 / 9.94 / 8.02:1</td><td>3:1 pass</td></tr>
     <tr><td>Selected on the pressed layer: <code>action</code> vs <code>canvas+pressed</code> / <code>surface+pressed</code> / <code>surface-raised+pressed</code></td><td>8.62 / 9.11 / 7.30:1</td><td>3:1 pass</td></tr>
     <tr><td>Error outline, dot and message: <code>danger</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.89 / 11.31 / 9.54:1</td><td>4.5:1 pass</td></tr>
-    <tr><td>Error radio on its own <code>danger</code> layer, hover / pressed, over <code>canvas</code> (computed, not in the automated record)</td><td>9.42 / 8.58:1</td><td>3:1 pass</td></tr>
+    <tr><td>Error radio on its own <code>danger</code> layer, hover / pressed, over <code>canvas</code></td><td>9.42 / 8.58:1</td><td>3:1 pass</td></tr>
     <tr><td>Focus ring: <code>focus</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.91 / 11.33 / 9.56:1</td><td>3:1 pass</td></tr>
     <tr><td>Legend and labels: <code>text</code> on <code>canvas</code> / <code>surface-raised</code></td><td>14.35 / 12.57:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Helper: <code>text-muted</code> on <code>canvas</code> / <code>surface-raised</code></td><td>10.91 / 9.56:1</td><td>4.5:1 pass</td></tr>
@@ -232,7 +234,7 @@ Dark theme:
 </table>
 </div>
 
-`surface-overlay` ratios are in the foundations record; all pass. The error state layer is tinted with `danger`, which the automated record cannot express yet, so those rows are computed by hand (the same values as the checkbox).
+`surface-overlay` ratios are in the foundations record; all pass. The error state layer is tinted with `danger`; the record lists it as `canvas+danger+hover` and so on.
 
 ## HTML/CSS usage
 
@@ -456,7 +458,6 @@ The 2px outline is `border-width-thick`. The 10px dot is half the radio size, be
 - The default selection is taken on first connection. A `checked` radio added later selects itself only if the group has no value; it does not change `defaultValue`.
 - If a selected radio's `value` changes, the group keeps its `value`, so that radio becomes unselected.
 - Hide an option with the `hidden` attribute on its `<kpzi-radio>`, or remove it. A radio hidden another way (CSS, a hidden wrapper) is skipped by the arrow keys but still counted in "2 of 3", and can be the group's Tab stop, which takes the group out of the Tab order.
-- <kbd>Enter</kbd> on a radio does not submit its form, unlike a native radio in Chromium (implicit submission). [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
 - Hover and pressed states are reviewed by eye; synthetic events in tests cannot trigger them.
 
 ## Related
@@ -467,10 +468,12 @@ The 2px outline is `border-width-thick`. The 10px dot is half the radio size, be
 
 ## Open decisions
 
-- **Enter submits the form.** Whether KPZI form controls implement implicit submission. [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
+None.
 
 ## Resolved decisions
 
+- **2026-12-24, external labels.** A `<label for>` in the page names the control and activates it, as for a native control. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
+- **2026-12-24, Enter submits the form.** Enter on a radio submits its form, as natively, and never selects it. [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
 - **2026-12-21, group descriptions follow the options.** Helper and error text remain after the radios and will also follow the options in checkbox groups. [#91](https://github.com/maikel-bakker/kpz-design-system/issues/91)
 - **2026-12-19, errors come from the app.** A KPZI form control shows an error only when the app sets `error`. Native constraints (`required`, `minlength`, the input type) still block submission and set `validity`, but never turn the field red or announce on their own, and the field is not marked invalid until `error` is set. Recommended: validate on submit, move focus to the first invalid field, then update errors live as each field is fixed (see the [validation pattern](?path=/docs/components-text-field--textfield)). [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)
 - **2026-12-20, 2px outline tokens.** The 2px outline uses the new `border-width-thick` token instead of `calc()` on `border-width-thin`. [#82](https://github.com/maikel-bakker/kpz-design-system/issues/82)

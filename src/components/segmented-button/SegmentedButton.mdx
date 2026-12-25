@@ -114,6 +114,8 @@ The group fires bubbling, composed `input` then `change` once per user change. C
 
 The legend names the group (no `aria-label` of its own). Single-select is a `radiogroup` of native radios with `aria-posinset` / `aria-setsize` (separate shadow roots don't group natively) and roving focus; multiple is a plain group of native checkboxes. The check icon and the forced-colours Highlight keep selection from being colour alone. See the [full accessibility record](?path=/docs/components-segmented-button-accessibility--docs).
 
+A `<label for>` in the page also names the group, and clicking it focuses the Tab stop ([#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)).
+
 <Canvas of={Stories.Themes} />
 <Canvas of={Stories.RightToLeft} />
 

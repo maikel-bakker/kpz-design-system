@@ -6,10 +6,12 @@ import {
   KpziComboboxController,
   KpziElement,
   KpziModalSurfaceController,
+  ExternalLabel,
   bool,
   oneOf,
   setFormAttribute,
   str,
+  submitOnEnter,
   type KpziComboboxOption,
 } from '../../core';
 import { positionAnchor, type KpziAnchorDisposer } from '../../core/anchor';
@@ -88,6 +90,7 @@ export class KpziSearch extends KpziElement({
   readonly #back: HTMLButtonElement;
   readonly #combobox: KpziComboboxController;
   readonly #surface: KpziModalSurfaceController;
+  readonly #externalLabel: ExternalLabel;
   #anchor: KpziAnchorDisposer | undefined;
   #suggestions: readonly KpziSearchSuggestion[] = [];
   #defaultValue: string | undefined;
@@ -183,6 +186,12 @@ export class KpziSearch extends KpziElement({
       countMessage: (count) =>
         count === 0 ? this.noResultsText : this.countText.replace('{count}', String(count)),
     });
+    this.#externalLabel = new ExternalLabel(this, {
+      internals: this.#internals,
+      activate: () => input.focus(),
+      onChange: () => this.update(),
+    });
+    submitOnEnter(input, () => this.form);
     input.addEventListener('input', this.#onInput);
     input.addEventListener('keydown', this.#onKeydown, { capture: true });
     input.addEventListener('blur', this.#onBlur);
@@ -226,7 +235,8 @@ export class KpziSearch extends KpziElement({
   connectedCallback(): void {
     this.#defaultValue ??= this.value;
     this.#internals.role = 'search';
-    if (!this.label && !warnedMissingLabel) {
+    this.#externalLabel.connected();
+    if (!this.label && !this.#externalLabel.text && !warnedMissingLabel) {
       warnedMissingLabel = true;
       console.warn('<kpzi-search>: set `label`; a placeholder is not a label.', this);
     }
@@ -262,16 +272,17 @@ export class KpziSearch extends KpziElement({
     this.#input.disabled = disabled;
     this.#input.placeholder = this.placeholder;
     this.#input.name = this.name;
-    if (this.label) this.#input.setAttribute('aria-label', this.label);
+    const name = this.label || this.#externalLabel.text;
+    if (name) this.#input.setAttribute('aria-label', name);
     else this.#input.removeAttribute('aria-label');
-    this.#internals.ariaLabel = this.label || null;
+    this.#internals.ariaLabel = name || null;
     this.#listbox.setAttribute(
       'aria-label',
-      this.suggestionsLabel || (this.label ? `${this.label} suggestions` : 'Suggestions'),
+      this.suggestionsLabel || (name ? `${name} suggestions` : 'Suggestions'),
     );
     this.#clear.setAttribute('aria-label', this.clearLabel);
     this.#back.setAttribute('aria-label', this.backLabel);
-    this.#dialog.setAttribute('aria-label', this.label || 'Search');
+    this.#dialog.setAttribute('aria-label', name || 'Search');
     this.#clear.hidden = !this.value || disabled;
     this.#internals.setFormValue(disabled ? null : this.value);
     if (disabled) this.#combobox.setOpen(false);

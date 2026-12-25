@@ -207,8 +207,10 @@ export class KpziDatePicker extends KpziElement({
       control: this.#input,
       helper,
       error,
+      label: this.#label,
       onControlEvent: this.#onControlEvent,
     });
+    this.#form.submitOnEnter(this.#input, () => this.#open);
 
     this.#input.addEventListener('blur', this.#onBlur);
     this.#input.addEventListener('keydown', this.#onInputKeydown);
@@ -247,7 +249,7 @@ export class KpziDatePicker extends KpziElement({
     // The locale can come from an ancestor's `lang`, known only once connected.
     this.update(new Set());
     queueMicrotask(() => {
-      if (!warnedMissingLabel && !this.label) {
+      if (!warnedMissingLabel && !this.label && !this.#form.externalLabel) {
         warnedMissingLabel = true;
         console.warn('<kpzi-date-picker>: set `label`; it names the field.', this);
       }

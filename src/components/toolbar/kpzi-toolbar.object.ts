@@ -81,7 +81,7 @@ export class KpziToolbarObject extends KpziComponentObject<KpziToolbar> {
       if (!(element instanceof HTMLElement)) return;
       if (element.matches(CONTROL_SELECTOR)) {
         const target = SHADOW_BUTTON_HOSTS.has(element.localName)
-          ? element.shadowRoot?.querySelector<HTMLElement>('button')
+          ? element.shadowRoot?.querySelector<HTMLElement>('[part="button"]')
           : null;
         result.push(target ?? element);
         return;

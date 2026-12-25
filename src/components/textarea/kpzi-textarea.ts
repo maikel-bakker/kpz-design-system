@@ -184,6 +184,7 @@ export class KpziTextarea extends KpziElement({
       control: textarea,
       helper,
       error,
+      label,
       // The value lives in the textarea, so host listeners already read the new value; only the
       // form value and validity need updating before they run.
       onControlEvent: () => this.#syncForm(),
@@ -342,7 +343,8 @@ export class KpziTextarea extends KpziElement({
 
   #warnMissingLabel(): void {
     const tag = this.localName;
-    if (!this.isConnected || this.label || warnedMissingLabel.has(tag)) return;
+    if (!this.isConnected || this.label || this.#form.externalLabel || warnedMissingLabel.has(tag))
+      return;
     warnedMissingLabel.add(tag);
     console.warn(
       `<${tag}>: set the \`label\` attribute. It is the visible label and the textarea's accessible name.`,
