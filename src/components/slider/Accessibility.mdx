@@ -75,6 +75,7 @@ and long labels through wrapping. Review high zoom and unusual writing systems m
 - Use `value-text` for units or formatted values that a number alone cannot explain.
 - Use a paired number field when users need exact entry.
 - Plain HTML authors must set the active-fill custom property if they want a filled track.
+- In a plain HTML range, name the group and each thumb, and add the documented script so a press on the track moves a thumb.
 
 ## Testing record
 
@@ -88,6 +89,6 @@ and long labels through wrapping. Review high zoom and unusual writing systems m
 ## Known gaps
 
 - Range form submission uses two explicit entries, now settled in [decision #201](https://github.com/maikel-bakker/kpz-design-system/issues/201).
-- A standalone HTML/CSS range representation is tracked in [decision #202](https://github.com/maikel-bakker/kpz-design-system/issues/202).
+- A plain HTML range without the documented script can only be dragged with a pointer, which does not meet WCAG 2.5.7. Add the script or a number field per thumb (see [Range](?path=/docs/components-slider--slider)).
 
 <Canvas of={SliderStories.Playground} />
