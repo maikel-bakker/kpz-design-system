@@ -189,6 +189,8 @@ Elevation is a shadow and a surface tone together ([#30](https://github.com/maik
   the motion tokens for state transitions. Under reduced motion the state still changes, with every
   motion duration resolving to `0ms`.
 
+The [app layout contract](./app-layout.md) defines landmarks, responsive navigation and shared scroll ownership.
+
 ## Icons
 
 Full rules: Storybook Foundations/Icons (`src/foundations/Icons.mdx`); component: `src/components/icon/Icon.mdx`.
@@ -220,7 +222,7 @@ Full rules: Storybook Foundations/Icons (`src/foundations/Icons.mdx`); component
 
 ### Contrast record (WCAG 2.x relative luminance)
 
-The pairs and their requirements are data in `src/foundations/contrast.ts`, which the Colour page in Storybook renders. `npm run test-unit` (`src/foundations/contrast.test.ts`) checks every pair against its requirement in both themes, and checks that the tables below list the same pairs with the computed ratios. After a token change, update the ratios the test reports; to rely on a new pair, add it to `contrast.ts` and to both tables. A background written `surface+hover` or `surface+pressed` (or `action-subtle+hover`, for any semantic colour) is that colour under an `action` state layer at the `state-layer.hover` (8%) or `state-layer.pressed` (12%) opacity. A requirement written "known failure" is recorded so the gap stays visible and is not checked; the text says how the system avoids relying on it.
+The pairs and their requirements are data in `src/foundations/contrast.ts`, which the Colour page in Storybook renders. `npm run test-unit` (`src/foundations/contrast.test.ts`) checks every pair against its requirement in both themes, and checks that the tables below list the same pairs with the computed ratios. After a token change, update the ratios the test reports; to rely on a new pair, add it to `contrast.ts` and to both tables. A background written `surface+hover` or `surface+pressed` (or `action-subtle+hover`, for any semantic colour) is that colour under an `action` state layer at the `state-layer.hover` (8%) or `state-layer.pressed` (12%) opacity. `surface+danger+hover` names another layer colour. A requirement written "known failure" is recorded so the gap stays visible and is not checked; the text says how the system avoids relying on it.
 
 Light theme:
 
@@ -257,6 +259,8 @@ Light theme:
 | `on-danger` on `danger`                                                                                                                                          | 6.54:1                                    | 4.5:1 pass                                                    |
 | `on-danger` (danger button) on `danger-hover` / `danger-active`                                                                                                  | 9.11 / 13.08:1                            | 4.5:1 pass                                                    |
 | `danger` (danger button fill boundary) vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                                            | 6.38 / 6.54 / 5.69 / 5.34:1               | 3:1 pass                                                      |
+| `danger` (error control) vs `canvas+danger+hover` / `surface+danger+hover` / `surface-raised+danger+hover` / `surface-overlay+danger+hover`                      | 5.61 / 5.75 / 5.02 / 4.73:1               | 3:1 pass                                                      |
+| `danger` (error control) vs `canvas+danger+pressed` / `surface+danger+pressed` / `surface-raised+danger+pressed` / `surface-overlay+danger+pressed`              | 5.23 / 5.37 / 4.70 / 4.43:1               | 3:1 pass                                                      |
 | `danger-hover` (danger button hover fill boundary) vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                                | 8.89 / 9.11 / 7.93 / 7.44:1               | 3:1 pass                                                      |
 | `danger-active` (danger button pressed fill boundary) vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                             | 12.76 / 13.08 / 11.38 / 10.68:1           | 3:1 pass                                                      |
 | `on-danger-subtle` on `danger-subtle`                                                                                                                            | 12.77:1                                   | 4.5:1 pass                                                    |
@@ -309,6 +313,8 @@ Dark theme:
 | `on-danger` on `danger`                                                                                                                                          | 7.66:1                                    | 4.5:1 pass                                                    |
 | `on-danger` (danger button) on `danger-hover` / `danger-active`                                                                                                  | 10.29 / 11.59:1                           | 4.5:1 pass                                                    |
 | `danger` (danger button fill boundary) vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                                            | 10.89 / 11.31 / 9.54 / 8.41:1             | 3:1 pass                                                      |
+| `danger` (error control) vs `canvas+danger+hover` / `surface+danger+hover` / `surface-raised+danger+hover` / `surface-overlay+danger+hover`                      | 9.42 / 9.90 / 8.06 / 7.07:1               | 3:1 pass                                                      |
+| `danger` (error control) vs `canvas+danger+pressed` / `surface+danger+pressed` / `surface-raised+danger+pressed` / `surface-overlay+danger+pressed`              | 8.58 / 9.08 / 7.35 / 6.41:1               | 3:1 pass                                                      |
 | `danger-hover` (danger button hover fill boundary) vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                                | 14.62 / 15.18 / 12.81 / 11.29:1           | 3:1 pass                                                      |
 | `danger-active` (danger button pressed fill boundary) vs `canvas` / `surface` / `surface-raised` / `surface-overlay`                                             | 16.47 / 17.11 / 14.44 / 12.72:1           | 3:1 pass                                                      |
 | `on-danger-subtle` on `danger-subtle`                                                                                                                            | 7.17:1                                    | 4.5:1 pass                                                    |
@@ -338,6 +344,17 @@ KPZI supports the browsers that Baseline calls **widely available**: a feature c
 - **What the tests do not cover.** They run the current engine versions, not the oldest supported ones, so a feature that only works in recent releases is caught by the lint rule and by review, not by tests. WebKit is Safari's engine, not Safari: iOS behaviour (touch, the on-screen keyboard, VoiceOver) is reviewed by hand.
 - **Build targets follow the policy.** `scripts/browser-targets.mjs` turns the browserslist into esbuild-style targets (`chrome125`, `safari17.5`, ...) for the library build (`vite.lib.config.ts`, JavaScript and the CSS inlined into it), the stylesheet bundle (`scripts/build-assets.mjs`) and the Storybook build's CSS (`.storybook/main.ts`). Syntax that every target supports ships as written, and the build adds the prefixes the targets need. TypeScript's `target` (`ES2022`, in `tsconfig.json`) only checks types and does not follow the list: the build does the transpiling.
 - **Checking a feature.** Look it up on [Web Platform Status](https://webstatus.dev) or the Baseline badge on MDN. Widely available: use it. Otherwise feature-detect it, give it a fallback, add it to `BASELINE_EXCEPTIONS` (CSS) with what happens without it, and write the fallback in the component's known limitations. Stylelint (`plugin/use-baseline`, from `stylelint-plugin-use-baseline`) fails on CSS that is not widely available outside `@supports`. JavaScript and DOM APIs are not linted, because the ESLint plugin available today (`eslint-plugin-baseline-js`, pre-1.0) misreports widely available APIs such as `customElements.get()`, so check them in review.
+
+## Server rendering
+
+Use the native HTML/CSS layer for styled or operable controls in server-delivered markup. Component
+and React adapter modules can be imported in Node.js. React 19 renders the host tag, serialisable
+attributes and light-DOM children. The custom element registers and constructs its shadow DOM in
+the browser. Declarative Shadow DOM is outside this contract.
+[React 19 custom-element support](https://react.dev/blog/2024/12/05/react-19#support-for-custom-elements)
+
+Check the shipped package in Node with `npm run check-package`. Keep browser construction,
+registration and React hydration covered by the browser unit tests.
 
 ## Component acceptance criteria
 
@@ -375,10 +392,11 @@ Each item is tracked in a GitHub issue labelled `decision`, where it is discusse
 - **Fonts for other scripts.** Noto Sans does not cover Arabic, Hebrew or CJK, which fall back to the system face. [#61](https://github.com/maikel-bakker/kpz-design-system/issues/61)
 - **Tertiary affordance.** Tertiary (M3 text) relies on colour and position to read as interactive at rest. Decide whether context is sufficient or whether a non-colour cue (underline) is needed in some placements. [#9](https://github.com/maikel-bakker/kpz-design-system/issues/9)
 - **Visual regression testing.** Nothing catches a rendering regression in either theme; only behaviour is tested. [#34](https://github.com/maikel-bakker/kpz-design-system/issues/34)
-- **Server rendering.** The Web Components render in the browser only; server-rendered use is undocumented. [#37](https://github.com/maikel-bakker/kpz-design-system/issues/37)
 
 ## Resolved decisions
 
+- **2026-12-23: App layout scope.** Keep one adaptive navigation component. Use container-based layout and a shared main scroll region. Keep chrome visible in the initial release. [#251](https://github.com/maikel-bakker/kpz-design-system/issues/251), [#196](https://github.com/maikel-bakker/kpz-design-system/issues/196), [#198](https://github.com/maikel-bakker/kpz-design-system/issues/198)
+- **2026-12-23: Server rendering.** Support Node imports and React 19 rendering of host markup. The browser builds the shadow DOM. Use native HTML/CSS for styled or operable initial HTML. [#37](https://github.com/maikel-bakker/kpz-design-system/issues/37)
 - **2026-12-21: Carousel semantics, controls and scope.** A carousel is a named region around a native scroll-snapped list, not an ARIA slideshow. It never autoplays and has no pagination; the Web Component provides named native previous/next buttons disabled at the scroll limits. Focusable slotted items scroll into view, and the initial layouts are multi-browse (items resize as they move through the row) and uncontained (equal-width items); hero and full-screen layouts are out of scope. [#222](https://github.com/maikel-bakker/kpz-design-system/issues/222)
 - **2026-12-21: Shared roving focus.** Composite widgets use the shared roving-focus controller for arrow keys, with orientation, wrapping, Home/End and disabled-item handling configured per widget. Hidden items are skipped; horizontal arrows follow the focused item's direction. Selection stays with the widget, and menu items remain focusable when disabled. Existing radio-style widgets keep their current arrow-key contract. [#219](https://github.com/maikel-bakker/kpz-design-system/issues/219)
 - **2026-12-21: Range form submission contract.** Every KPZI range submits two explicit entries, start first: a base `name` derives `<name>-start` and `<name>-end`, while `start-name` and `end-name` override the derived names. JavaScript ranges expose `start` and `end` values; incomplete or reversed ranges are invalid and reset restores both ends. The plain HTML/CSS slider and date range patterns use the same explicit names. [#201](https://github.com/maikel-bakker/kpz-design-system/issues/201)

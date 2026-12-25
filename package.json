@@ -468,7 +468,7 @@
     "postinstall": "node scripts/install-browsers.mjs",
     "prepare": "husky",
     "build": "vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json && node scripts/build-assets.mjs && node scripts/build-manifest.mjs",
-    "check-package": "npm run build && publint --strict",
+    "check-package": "npm run build && publint --strict && node --test scripts/server-rendering.test.mjs",
     "size": "size-limit",
     "tokens": "node scripts/build-tokens.mjs",
     "icons": "node scripts/build-icons.mjs",

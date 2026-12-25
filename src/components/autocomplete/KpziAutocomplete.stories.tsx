@@ -186,7 +186,14 @@ export const Toggle: Story = {
 /** Helper and error states, including long content. */
 export const HelperAndError: Story = {
   render: () => (
-    <div style={{ display: 'grid', gap: 'var(--kpzi-space-6)', inlineSize: '360px' }}>
+    <div
+      style={{
+        display: 'grid',
+        gap: 'var(--kpzi-space-6)',
+        inlineSize: '360px',
+        maxInlineSize: '100%',
+      }}
+    >
       <kpzi-autocomplete
         label="Country"
         helper="Choose the country where the account holder is resident."
@@ -217,7 +224,12 @@ export const Disabled: Story = {
 export const RequiredForm: Story = {
   render: () => (
     <form
-      style={{ display: 'grid', gap: 'var(--kpzi-space-4)', inlineSize: '360px' }}
+      style={{
+        display: 'grid',
+        gap: 'var(--kpzi-space-4)',
+        inlineSize: '360px',
+        maxInlineSize: '100%',
+      }}
       onSubmit={(event) => event.preventDefault()}
     >
       <kpzi-autocomplete label="Country" name="country" required>
@@ -258,7 +270,11 @@ export const LongLabels: Story = {
 export const RightToLeft: Story = {
   globals: { kpziDirection: 'rtl' },
   render: () => (
-    <div lang="ar" dir="rtl" style={{ inlineSize: '360px', minBlockSize: '240px' }}>
+    <div
+      lang="ar"
+      dir="rtl"
+      style={{ inlineSize: '360px', maxInlineSize: '100%', minBlockSize: '240px' }}
+    >
       <kpzi-autocomplete
         label="البلد"
         placeholder="ابحث عن بلد"
@@ -280,7 +296,7 @@ export const RightToLeft: Story = {
 export const HtmlCss: Story = {
   name: 'HTML/CSS',
   render: () => (
-    <div className="kpzi-autocomplete" style={{ inlineSize: '360px' }}>
+    <div className="kpzi-autocomplete" style={{ inlineSize: '360px', maxInlineSize: '100%' }}>
       <label className="kpzi-autocomplete__label" htmlFor="plain-country">
         Country
       </label>
@@ -316,7 +332,9 @@ export const Themes: Story = {
           data-kpzi-theme={theme}
           className="sb-column"
           style={{
+            boxSizing: 'border-box',
             inlineSize: '360px',
+            maxInlineSize: '100%',
             padding: 'var(--kpzi-space-6)',
             borderRadius: 'var(--kpzi-radius-lg)',
             border: 'var(--kpzi-border-width-thin) solid var(--kpzi-color-border)',
