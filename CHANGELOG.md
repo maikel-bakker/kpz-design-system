@@ -2,6 +2,32 @@
 
 All notable changes to the Karpouzi (KPZI) design system are recorded here. The project uses semantic versioning; before 1.0, a breaking change bumps the minor version. From 0.1.0 on, [release-please](https://github.com/googleapis/release-please) writes each entry from the Conventional Commits merged to `main` (see "Releases" in `AGENTS.md`). Do not edit entries by hand; put migration steps in the commit's `BREAKING CHANGE:` footer. The 0.1.0 entry below was written by hand.
 
+## [0.14.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.13.0...v0.14.0) (2026-12-25)
+
+
+### Features
+
+* **button:** support native navigation and decorative icons ([#279](https://github.com/maikel-bakker/kpz-design-system/issues/279)) ([982f474](https://github.com/maikel-bakker/kpz-design-system/commit/982f4746382591eaef441a6e17e9e1333b394cd3))
+* **forms:** support external labels and submit on Enter ([#278](https://github.com/maikel-bakker/kpz-design-system/issues/278)) ([e85f51e](https://github.com/maikel-bakker/kpz-design-system/commit/e85f51e3e7bfafa56e3b380ee071cb7de371e9bf))
+* **sheet:** drag to dismiss, and half and full height ([#284](https://github.com/maikel-bakker/kpz-design-system/issues/284)) ([650d883](https://github.com/maikel-bakker/kpz-design-system/commit/650d883bf8f455821be936fd31943dbeca4ce7fb))
+
+
+### Bug fixes
+
+* **autocomplete:** preserve forced-colour labels and finish iteration 9 review ([#271](https://github.com/maikel-bakker/kpz-design-system/issues/271)) ([472e7dc](https://github.com/maikel-bakker/kpz-design-system/commit/472e7dcf83bb63ad220eab9c2481cb44f6014627))
+* **core:** centre overlays in Firefox when their direction differs ([#282](https://github.com/maikel-bakker/kpz-design-system/issues/282)) ([1581be0](https://github.com/maikel-bakker/kpz-design-system/commit/1581be07ab36802f5ed925891f2fd5547e034573))
+* **core:** follow the latest scroll position on a busy page ([#285](https://github.com/maikel-bakker/kpz-design-system/issues/285)) ([062af3d](https://github.com/maikel-bakker/kpz-design-system/commit/062af3df35fec481ee3acbc5e26270aac9245815))
+* **core:** support server imports and React host markup ([#276](https://github.com/maikel-bakker/kpz-design-system/issues/276)) ([31dcc2b](https://github.com/maikel-bakker/kpz-design-system/commit/31dcc2b50573d70c7c9f86f5f2edaf1ad553bd6f))
+* **forms:** support external form association in React ([#273](https://github.com/maikel-bakker/kpz-design-system/issues/273)) ([1f107d7](https://github.com/maikel-bakker/kpz-design-system/commit/1f107d7da5c1694a93e5449b3089f88ff278fa21))
+
+
+### Documentation
+
+* **app-layout:** define shell and navigation ownership ([#277](https://github.com/maikel-bakker/kpz-design-system/issues/277)) ([1eedcdf](https://github.com/maikel-bakker/kpz-design-system/commit/1eedcdf937351f664557ad5b944679105a227025))
+* **data-table:** define semantics and interaction scope ([#275](https://github.com/maikel-bakker/kpz-design-system/issues/275)) ([7573dd9](https://github.com/maikel-bakker/kpz-design-system/commit/7573dd9db77c170361bc280c0b869f213065ce93))
+* **docs:** record reflow, zoom and text-spacing checks ([#283](https://github.com/maikel-bakker/kpz-design-system/issues/283)) ([aea81be](https://github.com/maikel-bakker/kpz-design-system/commit/aea81bee126d317bc21a4300824894d0aa13c3c0))
+* **slider:** add a plain HTML range with its script ([#280](https://github.com/maikel-bakker/kpz-design-system/issues/280)) ([3636743](https://github.com/maikel-bakker/kpz-design-system/commit/36367438fbe8768f04f804632f5b83698a4a68e5))
+
 ## [0.13.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.12.0...v0.13.0) (2026-12-23)
 
 
