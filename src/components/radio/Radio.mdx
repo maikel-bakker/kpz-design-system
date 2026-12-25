@@ -201,7 +201,7 @@ Light theme:
     <tr><td>Selected on the hover and focus layer: <code>action</code> vs <code>canvas+hover</code> / <code>surface+hover</code> / <code>surface-raised+hover</code></td><td>5.60 / 5.75 / 5.02:1</td><td>3:1 pass</td></tr>
     <tr><td>Selected on the pressed layer: <code>action</code> vs <code>canvas+pressed</code> / <code>surface+pressed</code> / <code>surface-raised+pressed</code></td><td>5.28 / 5.42 / 4.75:1</td><td>3:1 pass</td></tr>
     <tr><td>Error outline, dot and message: <code>danger</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.38 / 6.54 / 5.69:1</td><td>4.5:1 pass</td></tr>
-    <tr><td>Error radio on its own <code>danger</code> layer, hover / pressed, over <code>canvas</code> (computed, not in the automated record)</td><td>5.61 / 5.23:1</td><td>3:1 pass</td></tr>
+    <tr><td>Error radio on its own <code>danger</code> layer, hover / pressed, over <code>canvas</code></td><td>5.61 / 5.23:1</td><td>3:1 pass</td></tr>
     <tr><td>Focus ring: <code>focus</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.28 / 6.44 / 5.60:1</td><td>3:1 pass</td></tr>
     <tr><td>Legend and labels: <code>text</code> on <code>canvas</code> / <code>surface-raised</code></td><td>16.65 / 14.85:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Helper: <code>text-muted</code> on <code>canvas</code> / <code>surface-raised</code></td><td>9.11 / 8.13:1</td><td>4.5:1 pass</td></tr>
@@ -225,7 +225,7 @@ Dark theme:
     <tr><td>Selected on the hover and focus layer: <code>action</code> vs <code>canvas+hover</code> / <code>surface+hover</code> / <code>surface-raised+hover</code></td><td>9.39 / 9.94 / 8.02:1</td><td>3:1 pass</td></tr>
     <tr><td>Selected on the pressed layer: <code>action</code> vs <code>canvas+pressed</code> / <code>surface+pressed</code> / <code>surface-raised+pressed</code></td><td>8.62 / 9.11 / 7.30:1</td><td>3:1 pass</td></tr>
     <tr><td>Error outline, dot and message: <code>danger</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.89 / 11.31 / 9.54:1</td><td>4.5:1 pass</td></tr>
-    <tr><td>Error radio on its own <code>danger</code> layer, hover / pressed, over <code>canvas</code> (computed, not in the automated record)</td><td>9.42 / 8.58:1</td><td>3:1 pass</td></tr>
+    <tr><td>Error radio on its own <code>danger</code> layer, hover / pressed, over <code>canvas</code></td><td>9.42 / 8.58:1</td><td>3:1 pass</td></tr>
     <tr><td>Focus ring: <code>focus</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.91 / 11.33 / 9.56:1</td><td>3:1 pass</td></tr>
     <tr><td>Legend and labels: <code>text</code> on <code>canvas</code> / <code>surface-raised</code></td><td>14.35 / 12.57:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Helper: <code>text-muted</code> on <code>canvas</code> / <code>surface-raised</code></td><td>10.91 / 9.56:1</td><td>4.5:1 pass</td></tr>
@@ -234,7 +234,7 @@ Dark theme:
 </table>
 </div>
 
-`surface-overlay` ratios are in the foundations record; all pass. The error state layer is tinted with `danger`, which the automated record cannot express yet, so those rows are computed by hand (the same values as the checkbox).
+`surface-overlay` ratios are in the foundations record; all pass. The error state layer is tinted with `danger`; the record lists it as `canvas+danger+hover` and so on.
 
 ## HTML/CSS usage
 

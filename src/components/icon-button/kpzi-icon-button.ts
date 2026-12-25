@@ -9,6 +9,7 @@ import {
   syncNativeTriggerState,
   warnHostAriaLabel,
 } from '../../core';
+import { syncActionControl } from '../../core/action-control';
 import {
   ICON_BUTTON_VARIANTS,
   iconButtonHostStyles,
@@ -57,6 +58,8 @@ export const iconButtonProps = {
   selected: bool(),
   /** Disables the button. A disabled ancestor `<fieldset>` disables it too. */
   disabled: bool(),
+  /** Navigate to a destination using a native link when this is set. */
+  href: str(),
   /** Form behaviour. Default `button`. A toggle should stay `button`. */
   type: oneOf(ICON_BUTTON_TYPES, KPZI_ICON_BUTTON_DEFAULT_TYPE),
   /** Submitted with `value` only when this button submits the form. */
@@ -80,7 +83,7 @@ export const iconButtonProps = {
  *
  * @slot - The icon: one `<kpzi-icon>` (24px, the default size) or an inline `<svg class="kpzi-icon">`.
  * @attr label - Required accessible name, applied as the inner button's `aria-label`.
- * @csspart button - The inner native `<button>`.
+ * @csspart button - The native `<button>` or `<a>`.
  * @fires click - Native click, bubbles from the host. Suppressed while disabled.
  * @fires change - A toggle's `selected` changed by user activation. Bubbles; not cancelable.
  */
@@ -92,7 +95,7 @@ export class KpziIconButton extends KpziElement({
   static formAssociated = true;
 
   readonly #internals: ElementInternals;
-  readonly #button: HTMLButtonElement;
+  #button: HTMLButtonElement | HTMLAnchorElement;
   #formDisabled = false;
   #warnedMissingLabel = false;
 
@@ -133,9 +136,9 @@ export class KpziIconButton extends KpziElement({
   // ---- Lifecycle ----
 
   connectedCallback(): void {
-    // A group promises a Tab stop per child, even with macOS WebKit's default keyboard setting.
-    if (this.parentElement?.localName === 'kpzi-button-group') this.#button.tabIndex = 0;
-    else this.#button.removeAttribute('tabindex');
+    // The Tab stop depends on the parent; see `tabStop` in update().
+    this.#button.removeAttribute('tabindex');
+    this.update();
     warnHostAriaLabel(this);
     // Once per element, so every unnamed button on a page is reported. Checked in a microtask,
     // so frameworks that set attributes right after inserting the element do not trigger a false
@@ -168,13 +171,20 @@ export class KpziIconButton extends KpziElement({
 
   /** Writes the current state into the inner button. Cheap and idempotent, so it ignores `changed`. */
   protected override update(): void {
-    const button = this.#button;
-    syncNativeTriggerState(button, this);
-    // The same classes plain-HTML users put on a native <button> (HTML/CSS layer).
+    const button = syncActionControl(this.#button, {
+      href: this.href,
+      disabled: this.#isDisabled,
+      // A group promises a Tab stop per child, even with macOS WebKit's default keyboard setting.
+      tabStop: this.parentElement?.localName === 'kpzi-button-group',
+    });
+    this.#button = button;
+    syncNativeTriggerState(button, this.href ? { expanded: '', haspopup: '' } : this);
+    // The same classes plain-HTML users put on a native control (HTML/CSS layer).
     button.className = `kpzi-icon-button kpzi-icon-button--${this.variant}`;
-    button.disabled = this.#isDisabled;
+    if (this.href && this.#isDisabled) button.setAttribute('aria-disabled', 'true');
+    else button.removeAttribute('aria-disabled');
 
-    if (this.toggle) button.setAttribute('aria-pressed', String(this.selected));
+    if (!this.href && this.toggle) button.setAttribute('aria-pressed', String(this.selected));
     else button.removeAttribute('aria-pressed');
 
     const label = this.label.trim();
@@ -189,7 +199,7 @@ export class KpziIconButton extends KpziElement({
   };
 
   #onClick = (event: MouseEvent): void => {
-    if (this.#isDisabled) return;
+    if (this.href || this.#isDisabled) return;
 
     if (this.toggle && !event.defaultPrevented) {
       this.selected = !this.selected;
@@ -202,7 +212,7 @@ export class KpziIconButton extends KpziElement({
     // call preventDefault(). A macrotask is used because microtasks run between listeners
     // for user-initiated events.
     setTimeout(() => {
-      if (event.defaultPrevented || this.#isDisabled) return;
+      if (event.defaultPrevented || this.href || this.#isDisabled) return;
       const form = this.#internals.form;
       if (!form) return;
       if (type === 'reset') {

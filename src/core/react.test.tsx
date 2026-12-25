@@ -1,7 +1,9 @@
 import { createRef } from 'react';
 import { act } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createRoot, hydrateRoot, type Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { KpziButton } from '../components/button/react';
 import { bool, oneOf, str } from './props';
 import { createReactAdapter } from './react';
 
@@ -79,6 +81,39 @@ describe('createReactAdapter()', () => {
     const ref = createRef<HTMLElement>();
     act(() => root.render(<Adapter ref={ref} />));
     expect(ref.current).toBe(host());
+  });
+
+  it('hydrates a server-rendered button without replacing the host', () => {
+    act(() => root.unmount());
+    const onClick = vi.fn();
+    const onRecoverableError = vi.fn();
+    const element = (
+      <>
+        <form id="profile" onSubmit={(event) => event.preventDefault()} />
+        <KpziButton variant="primary" fullWidth type="submit" form="profile" onClick={onClick}>
+          Save changes
+        </KpziButton>
+      </>
+    );
+    container.innerHTML = renderToString(element);
+    const originalHost = container.querySelector('kpzi-button');
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    try {
+      act(() => {
+        root = hydrateRoot(container, element, { onRecoverableError });
+      });
+      expect(container.querySelector('kpzi-button')).toBe(originalHost);
+      expect(originalHost?.form).toBe(container.querySelector('form'));
+      const button = originalHost?.shadowRoot?.querySelector('button');
+      expect(button?.classList.contains('kpzi-button--primary')).toBe(true);
+      act(() => button?.click());
+      expect(onClick).toHaveBeenCalledOnce();
+      expect(onRecoverableError).not.toHaveBeenCalled();
+      expect(consoleError).not.toHaveBeenCalled();
+    } finally {
+      consoleError.mockRestore();
+    }
   });
 
   it('attaches event handlers', () => {

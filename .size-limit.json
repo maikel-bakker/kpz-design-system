@@ -2,18 +2,18 @@
   {
     "name": "@kpzi/design-system (every component)",
     "path": "dist/index.js",
-    "limit": "60.3 kB"
+    "limit": "60.5 kB"
   },
   {
     "name": "@kpzi/design-system/time-picker",
     "path": "dist/time-picker.js",
-    "limit": "14.2 kB"
+    "limit": "14.5 kB"
   },
   {
     "name": "@kpzi/design-system/time-picker/react",
     "path": "dist/time-picker-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "14.3 kB"
+    "limit": "14.55 kB"
   },
   {
     "name": "@kpzi/design-system/navigation-drawer",
@@ -62,23 +62,23 @@
   {
     "name": "@kpzi/design-system/checkbox-group",
     "path": "dist/checkbox-group.js",
-    "limit": "5.9 kB"
+    "limit": "5.8 kB"
   },
   {
     "name": "@kpzi/design-system/checkbox-group/react",
     "path": "dist/checkbox-group-react.js",
-    "limit": "6 kB"
+    "limit": "5.9 kB"
   },
   {
     "name": "@kpzi/design-system/split-button",
     "path": "dist/split-button.js",
-    "limit": "8.9 kB"
+    "limit": "9.2 kB"
   },
   {
     "name": "@kpzi/design-system/split-button/react",
     "path": "dist/split-button-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "8.9 kB"
+    "limit": "9.25 kB"
   },
   {
     "name": "@kpzi/design-system/checkbox",
@@ -167,18 +167,18 @@
     "name": "components.css",
     "path": "dist/css/components.css",
     "rolldown": false,
-    "limit": "16 kB"
+    "limit": "16.15 kB"
   },
   {
     "name": "@kpzi/design-system/radio",
     "path": "dist/radio.js",
-    "limit": "5.5 kB"
+    "limit": "5.45 kB"
   },
   {
     "name": "@kpzi/design-system/radio/react",
     "path": "dist/radio-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "5.6 kB"
+    "limit": "5.55 kB"
   },
   {
     "name": "@kpzi/design-system/select",
@@ -216,7 +216,7 @@
   {
     "name": "@kpzi/design-system/slider",
     "path": "dist/slider.js",
-    "limit": "5.8 kB"
+    "limit": "5.7 kB"
   },
   {
     "name": "@kpzi/design-system/slider/react",
@@ -276,7 +276,7 @@
   {
     "name": "@kpzi/design-system/search",
     "path": "dist/search.js",
-    "limit": "8.7 kB"
+    "limit": "8.65 kB"
   },
   {
     "name": "@kpzi/design-system/carousel",
@@ -348,13 +348,13 @@
   {
     "name": "@kpzi/design-system/menu",
     "path": "dist/menu.js",
-    "limit": "6.6 kB"
+    "limit": "6.55 kB"
   },
   {
     "name": "@kpzi/design-system/menu/react",
     "path": "dist/menu-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "6.6 kB"
+    "limit": "6.65 kB"
   },
   {
     "name": "@kpzi/design-system/navigation",
@@ -370,18 +370,18 @@
   {
     "name": "@kpzi/design-system/segmented-button",
     "path": "dist/segmented-button.js",
-    "limit": "5.8 kB"
+    "limit": "5.75 kB"
   },
   {
     "name": "@kpzi/design-system/segmented-button/react",
     "path": "dist/segmented-button-react.js",
     "ignore": ["react", "react-dom"],
-    "limit": "5.9 kB"
+    "limit": "5.85 kB"
   },
   {
     "name": "@kpzi/design-system/date-picker",
     "path": "dist/date-picker.js",
-    "limit": "13.5 kB"
+    "limit": "13.45 kB"
   },
   {
     "name": "@kpzi/design-system/date-picker/react",

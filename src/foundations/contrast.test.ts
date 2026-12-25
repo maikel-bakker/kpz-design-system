@@ -4,8 +4,10 @@ import {
   CONTRAST_PAIRS,
   MINIMUM,
   THEMES,
+  backgroundIn,
   contrastOf,
   meetsRequirement,
+  parseBackground,
   type Requirement,
   type Theme,
 } from './contrast';
@@ -26,6 +28,36 @@ describe('contrast record', () => {
   it('records each pair once', () => {
     const keys = CONTRAST_PAIRS.map(key);
     expect(keys.filter((k, i) => keys.indexOf(k) !== i)).toEqual([]);
+  });
+});
+
+describe('state layers', () => {
+  it('default to the action colour', () => {
+    expect(parseBackground('canvas')).toEqual({ surface: 'canvas' });
+    expect(parseBackground('canvas+hover')).toEqual({
+      surface: 'canvas',
+      layer: { color: 'action', state: 'hover' },
+    });
+    expect(backgroundIn('canvas+action+hover', 'light')).toBe(
+      backgroundIn('canvas+hover', 'light'),
+    );
+  });
+
+  it('can name another colour', () => {
+    expect(parseBackground('canvas+danger+pressed')).toEqual({
+      surface: 'canvas',
+      layer: { color: 'danger', state: 'pressed' },
+    });
+    for (const theme of THEMES) {
+      expect(backgroundIn('canvas+danger+hover', theme)).not.toBe(
+        backgroundIn('canvas+hover', theme),
+      );
+    }
+  });
+
+  it('reject anything else', () => {
+    expect(() => parseBackground('canvas+danger')).toThrow(/canvas\+danger/);
+    expect(() => parseBackground('canvas+danger+text+hover')).toThrow();
   });
 });
 

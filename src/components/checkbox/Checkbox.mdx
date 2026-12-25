@@ -190,7 +190,7 @@ Light theme:
     <tr><td>Check mark and dash: <code>on-action</code> on <code>action</code></td><td>6.44:1</td><td>3:1 pass</td></tr>
     <tr><td>Error outline and message: <code>danger</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.38 / 6.54 / 5.69:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Error check mark: <code>on-danger</code> on <code>danger</code></td><td>6.54:1</td><td>3:1 pass</td></tr>
-    <tr><td>Error box on its own <code>danger</code> layer, hover / pressed, over <code>canvas</code> (computed, not in the automated record)</td><td>5.61 / 5.23:1</td><td>3:1 pass</td></tr>
+    <tr><td>Error box on its own <code>danger</code> layer, hover / pressed, over <code>canvas</code></td><td>5.61 / 5.23:1</td><td>3:1 pass</td></tr>
     <tr><td>Focus ring: <code>focus</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>6.28 / 6.44 / 5.60:1</td><td>3:1 pass</td></tr>
     <tr><td>Label: <code>text</code> on <code>canvas</code> / <code>surface-raised</code></td><td>16.65 / 14.85:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Helper: <code>text-muted</code> on <code>canvas</code> / <code>surface-raised</code></td><td>9.11 / 8.13:1</td><td>4.5:1 pass</td></tr>
@@ -216,7 +216,7 @@ Dark theme:
     <tr><td>Check mark and dash: <code>on-action</code> on <code>action</code></td><td>7.71:1</td><td>3:1 pass</td></tr>
     <tr><td>Error outline and message: <code>danger</code> on <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.89 / 11.31 / 9.54:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Error check mark: <code>on-danger</code> on <code>danger</code></td><td>7.66:1</td><td>3:1 pass</td></tr>
-    <tr><td>Error box on its own <code>danger</code> layer, hover / pressed, over <code>canvas</code> (computed, not in the automated record)</td><td>9.42 / 8.58:1</td><td>3:1 pass</td></tr>
+    <tr><td>Error box on its own <code>danger</code> layer, hover / pressed, over <code>canvas</code></td><td>9.42 / 8.58:1</td><td>3:1 pass</td></tr>
     <tr><td>Focus ring: <code>focus</code> vs <code>canvas</code> / <code>surface</code> / <code>surface-raised</code></td><td>10.91 / 11.33 / 9.56:1</td><td>3:1 pass</td></tr>
     <tr><td>Label: <code>text</code> on <code>canvas</code> / <code>surface-raised</code></td><td>14.35 / 12.57:1</td><td>4.5:1 pass</td></tr>
     <tr><td>Helper: <code>text-muted</code> on <code>canvas</code> / <code>surface-raised</code></td><td>10.91 / 9.56:1</td><td>4.5:1 pass</td></tr>
@@ -225,7 +225,7 @@ Dark theme:
 </table>
 </div>
 
-`surface-overlay` ratios are in the foundations record; all pass. The error state layer is tinted with `danger`, which the automated record cannot express yet (it composites `action` layers only), so those two rows are computed by hand.
+`surface-overlay` ratios are in the foundations record; all pass. The error state layer is tinted with `danger`; the record lists it as `canvas+danger+hover` and so on.
 
 ## HTML/CSS usage
 

@@ -25,6 +25,13 @@ Rows marked **Manual** are the checklist for the accessibility review. Rows mark
 - **States.** `disabled` uses the native disabled state. `loading` sets `aria-busy="true"` and `aria-disabled="true"`, and the button stays focusable. `expanded` and `haspopup` forward popup state to the inner button; Menu and Popover manage these when it is their trigger.
 - **Announcements.** When loading starts, the button announces its `loading-label` once, politely. It never announces the result of the action.
 
+## Navigation and decorative icons
+
+With an `href`, the control exposes a native link. Enter navigates and Space retains the
+browser's page-scrolling behavior. The visible text or `label` names the link. The leading and
+trailing icons are hidden from assistive technology. Inline text links are underlined, with resting text-to-canvas contrast of 6.28:1 in light and 10.91:1 in dark. The [Navigation interaction](?path=/story/components-button-navigation--navigation-light)
+checks the link roles, destinations and keyboard behavior.
+
 ## Keyboard
 
 <div style={{ overflowX: 'auto' }}>
