@@ -4,10 +4,13 @@ export { KpziElement, KpziElementBase, defineElement } from './kpzi-element';
 export type { KpziElementClass, KpziElementOptions } from './kpzi-element';
 export { bool, num, oneOf, str, toAttributeName } from './props';
 export type { AttributeName, PropDef, PropKey, PropKind, PropSchema, PropValues } from './props';
+export { ExternalLabel } from './external-label';
+export type { ExternalLabelOptions } from './external-label';
 export {
   FormControlController,
   setFormAttribute,
   submitImplicitly,
+  submitOnEnter,
   warnHostAriaLabel,
 } from './form-control';
 export type {

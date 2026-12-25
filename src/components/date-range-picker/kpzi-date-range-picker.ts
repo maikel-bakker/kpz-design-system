@@ -253,8 +253,12 @@ export class KpziDateRangePicker extends KpziElement({
       control: this.#startInput,
       helper,
       error,
+      label: this.#legend,
+      labelTarget: field,
       onControlEvent: this.#onControlEvent,
     });
+    for (const input of [this.#startInput, this.#endInput])
+      this.#form.submitOnEnter(input, () => this.#open);
 
     this.#endInput.addEventListener('input', this.#onControlEvent);
     this.#startInput.addEventListener('blur', this.#onBlur);

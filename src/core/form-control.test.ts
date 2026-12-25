@@ -135,6 +135,21 @@ describe('FormControlController', () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
+  it('submits a form without a submit button when at most one field could', () => {
+    const { form } = render('<test-checkbox></test-checkbox><input type="checkbox"><textarea>');
+    const submit = vi.spyOn(form, 'requestSubmit').mockImplementation(() => {});
+    submitImplicitly(form);
+    expect(submit).toHaveBeenCalledOnce();
+    form.append(document.createElement('kpzi-search'));
+    form.append(Object.assign(document.createElement('input'), { type: 'date' }));
+    submitImplicitly(form);
+    // The unregistered <kpzi-search> is not in form.elements; one date field is.
+    expect(submit).toHaveBeenCalledTimes(2);
+    form.append(document.createElement('input'));
+    submitImplicitly(form);
+    expect(submit).toHaveBeenCalledTimes(2);
+  });
+
   it('reflects form IDs and rejects non-string assignments without changing the attribute', () => {
     const host = document.createElement('div');
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});

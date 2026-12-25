@@ -89,7 +89,7 @@ export class KpziSelectObject extends KpziComponentObject<KpziSelect> {
    * generated content with empty alternative text, so it is not part of the name).
    */
   get accessibleName(): string {
-    return normaliseText(this.select.labels?.[0]?.textContent);
+    return this.accessibleNameOf(this.select, this.select.labels?.[0]?.textContent);
   }
 
   /** The text the select is described by (`aria-describedby`): helper or error text. */

@@ -169,6 +169,8 @@ The arrow keys work the same in vertical and horizontal groups, as native radios
 ## Accessibility
 
 - **Group semantics.** The inner `<fieldset>` has `role="radiogroup"` and is labelled by its legend, so screen readers announce the question when focus enters the group. The helper or error is linked with `aria-describedby` on the group. `required` sets `aria-required="true"`, and `error` sets `aria-invalid="true"`, on the group.
+- **External labels.** A `<label for="…">` in the page can point at the group, which it then names (clicking it focuses the group), or at one `<kpzi-radio>`, which it names and selects. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
+- **Enter submits the form** through its first submit button, native or KPZI, as in a text field; it never selects a radio. [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
 - **Radio semantics.** Each radio is a native `<input type="radio">` in its own shadow root: role radio, checked state, name from the slotted label text. Native radios in separate shadow roots do not group, so the group sets the roving tabindex and `aria-posinset` / `aria-setsize` on each ("2 of 3"), and `aria-invalid` on each while the group has an error (the error style cannot cross the shadow boundary otherwise).
 - **Why native inputs and not ARIA on the host.** A native input keeps the HTML/CSS layer identical (`:checked`, `:disabled`, `:focus-visible`), gives the label association and <kbd>Space</kbd> for free, and is what axe and screen readers understand best. `role="radio"` through `ElementInternals` on the host would need its own focus, state and styling hooks and would diverge from the plain-HTML layer.
 - **Do not set `aria-label` on the group host.** It is not forwarded, and the element logs a console warning once per page pointing you to `label`.
@@ -456,7 +458,6 @@ The 2px outline is `border-width-thick`. The 10px dot is half the radio size, be
 - The default selection is taken on first connection. A `checked` radio added later selects itself only if the group has no value; it does not change `defaultValue`.
 - If a selected radio's `value` changes, the group keeps its `value`, so that radio becomes unselected.
 - Hide an option with the `hidden` attribute on its `<kpzi-radio>`, or remove it. A radio hidden another way (CSS, a hidden wrapper) is skipped by the arrow keys but still counted in "2 of 3", and can be the group's Tab stop, which takes the group out of the Tab order.
-- <kbd>Enter</kbd> on a radio does not submit its form, unlike a native radio in Chromium (implicit submission). [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
 - Hover and pressed states are reviewed by eye; synthetic events in tests cannot trigger them.
 
 ## Related
@@ -471,6 +472,8 @@ None.
 
 ## Resolved decisions
 
+- **2026-12-24, external labels.** A `<label for>` in the page names the control and activates it, as for a native control. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
+- **2026-12-24, Enter submits the form.** Enter on a radio submits its form, as natively, and never selects it. [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
 - **2026-12-21, group descriptions follow the options.** Helper and error text remain after the radios and will also follow the options in checkbox groups. [#91](https://github.com/maikel-bakker/kpz-design-system/issues/91)
 - **2026-12-19, errors come from the app.** A KPZI form control shows an error only when the app sets `error`. Native constraints (`required`, `minlength`, the input type) still block submission and set `validity`, but never turn the field red or announce on their own, and the field is not marked invalid until `error` is set. Recommended: validate on submit, move focus to the first invalid field, then update errors live as each field is fixed (see the [validation pattern](?path=/docs/components-text-field--textfield)). [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)
 - **2026-12-20, 2px outline tokens.** The 2px outline uses the new `border-width-thick` token instead of `calc()` on `border-width-thin`. [#82](https://github.com/maikel-bakker/kpz-design-system/issues/82)

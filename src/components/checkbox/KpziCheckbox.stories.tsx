@@ -313,6 +313,18 @@ export const AccessibleNameOverride: Story = {
   ),
 };
 
+/** A `<label for>` in the page names the box and toggles it, as for a native checkbox. */
+export const ExternalLabel: Story = {
+  name: 'External label',
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div className="sb-row">
+      <label htmlFor="external-label-terms">I accept the terms and conditions</label>
+      <kpzi-checkbox id="external-label-terms"></kpzi-checkbox>
+    </div>
+  ),
+};
+
 /** Both themes side by side. `data-kpzi-theme` scopes a theme to a section. */
 export const Themes: Story = {
   name: 'Light and dark',

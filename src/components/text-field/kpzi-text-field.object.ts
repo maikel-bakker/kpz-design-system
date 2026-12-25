@@ -87,7 +87,7 @@ export class KpziTextFieldObject extends KpziComponentObject<KpziTextField> {
    * generated content with empty alternative text, so it is not part of the name).
    */
   get accessibleName(): string {
-    return normaliseText(this.input.labels?.[0]?.textContent);
+    return this.accessibleNameOf(this.input, this.input.labels?.[0]?.textContent);
   }
 
   /** The text the input is described by (`aria-describedby`): helper or error text. */

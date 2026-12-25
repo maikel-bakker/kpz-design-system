@@ -33,6 +33,7 @@ The calendar opens below the field (docked). With `modal` it opens in a [dialog]
 - **Text that is not a date** stays in the field. The value is empty, and the field fails validity (`badInput`).
 - **Choosing a day** in the docked calendar sets the value, closes it and returns focus to the calendar button. In the modal, a day is marked and OK commits it; Cancel, Escape or the scrim keep the old value.
 - **Keyboard in the calendar:** arrow keys move by a day and a week (Left and Right swap right-to-left), Home and End go to the start and end of the week, Page Up and Page Down by month, with Shift by year. Enter or Space chooses, Escape closes. Alt+Down Arrow in the field opens it.
+- **Forms:** Enter in the field submits the form ([#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)). A `<label for>` in the page also names the field ([#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)).
 - **Limits:** `min` and `max` (ISO), `disable-weekends` and the `isDateDisabled` callback make days unavailable. Say why in the helper text. Unavailable days can still be focused, so keyboard users move through them, but they cannot be chosen. A typed date outside the limits fails validity (`rangeUnderflow`, `rangeOverflow`; an unavailable day is a custom error).
 - **Validity** works like the native date input's: it blocks form submission and `reportValidity()` shows the message. The field only shows an error your app sets in `error`, as every KPZI field does.
 

@@ -88,7 +88,7 @@ export class KpziCheckboxObject extends KpziComponentObject<KpziCheckbox> {
 
   /** Accessible name: the `label` override when set, otherwise the visible text. */
   get accessibleName(): string {
-    return normaliseText(this.input.getAttribute('aria-label')) || this.text;
+    return this.accessibleNameOf(this.input, this.text);
   }
 
   /** The text the inner checkbox is described by (`aria-describedby`): helper or error text. */

@@ -1,4 +1,4 @@
-import { KpziElement, bool, str } from '../../core';
+import { ExternalLabel, KpziElement, bool, str, submitOnEnter } from '../../core';
 import { radioHostStyles, radioStyles } from './kpzi-radio.css';
 import {
   KPZI_RADIO_DEFAULT_VALUE,
@@ -8,6 +8,7 @@ import {
   radioControl,
   selectByUser,
 } from './radio-internals';
+import type { KpziRadioGroup } from './kpzi-radio-group';
 import type { RadioGroupLink, RadioGroupState, RadioLink } from './radio-internals';
 
 /**
@@ -64,6 +65,14 @@ export class KpziRadio
   })
   implements RadioLink
 {
+  /**
+   * Form-associated as a native radio is, so a `<label for>` in the page can point at one radio.
+   * The group submits the value; a radio submits nothing itself.
+   */
+  static formAssociated = true;
+
+  readonly #internals: ElementInternals;
+  readonly #externalLabel: ExternalLabel;
   readonly #input: HTMLInputElement;
   #group: (HTMLElement & RadioGroupLink) | null = null;
   #state: RadioGroupState = STANDALONE;
@@ -100,12 +109,56 @@ export class KpziRadio
     });
     input.addEventListener('change', (event) => event.stopPropagation());
 
+    this.#internals = this.attachInternals();
+    this.#externalLabel = new ExternalLabel(this, {
+      internals: this.#internals,
+      target: input,
+      own: text,
+      takesClick: true,
+      activate: () => input.click(),
+    });
+    // The group can name another form with its `form` attribute.
+    submitOnEnter(input, () => (this.#group as KpziRadioGroup | null)?.form ?? this.form);
+
     this.updateAll();
+  }
+
+  // ---- Form-associated, as a native radio: the group holds the value and the validity ----
+
+  /** The form owner, as for native controls. */
+  get form(): HTMLFormElement | null {
+    return this.#internals.form;
+  }
+
+  /** `<label>` elements associated with this radio. They name it too. */
+  get labels(): NodeList {
+    return this.#internals.labels;
+  }
+
+  get validity(): ValidityState {
+    return this.#internals.validity;
+  }
+
+  get validationMessage(): string {
+    return this.#internals.validationMessage;
+  }
+
+  get willValidate(): boolean {
+    return this.#internals.willValidate;
+  }
+
+  checkValidity(): boolean {
+    return this.#internals.checkValidity();
+  }
+
+  reportValidity(): boolean {
+    return this.#internals.reportValidity();
   }
 
   // ---- Lifecycle ----
 
   connectedCallback(): void {
+    this.#externalLabel.connected();
     this.#group = this.closest<HTMLElement>(KPZI_RADIO_GROUP_TAG) as
       (HTMLElement & RadioGroupLink) | null;
     // The group may not be upgraded yet; it reads its radios when it connects.

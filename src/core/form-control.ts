@@ -12,6 +12,7 @@
  *   message as `customError`;
  * - the helper and error descriptions: which one shows, `aria-describedby` and `aria-invalid`
  *   on the inner control;
+ * - external labels: a `<label for>` in the page names and activates the control (`ExternalLabel`);
  * - re-dispatching the native events that do not cross the shadow boundary (`change`), so
  *   listeners on the host see every `input` and `change` exactly once;
  * - the `form`, `labels`, `validity`, `validationMessage`, `willValidate`, `checkValidity()` and
@@ -52,6 +53,8 @@
  * affect validity, because the inner control's validity is only read then.
  */
 
+import { ExternalLabel } from './external-label';
+
 /** A native control a KPZI form control can wrap. */
 export type KpziNativeControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
@@ -70,6 +73,15 @@ export interface FormControlOptions {
   helper?: HTMLElement;
   /** Shadow element for the error text, as `helper`. Shown instead of the helper text. */
   error?: HTMLElement;
+  /**
+   * The component's own visible label. With it, an external `<label for>` names `labelTarget` (by
+   * default the control) together with it. Without it, use `externalLabel` in `onExternalLabel`.
+   */
+  label?: HTMLElement;
+  /** What an external label names, when that is not the control: the fieldset of a range. */
+  labelTarget?: HTMLElement;
+  /** Called after the text of the external labels changed. */
+  onExternalLabel?: () => void;
   /**
    * Called for every native `input` and `change` event on the control, before the host or any
    * listener outside the shadow root sees it. Copy the control's state into the host's props
@@ -130,7 +142,25 @@ export function setFormAttribute(host: HTMLElement, id: unknown): void {
   }
 }
 
-/** Activates the first submit button associated with a single-line field's form. */
+/** How many single-line fields a KPZI element is, for the "one field submits by itself" rule. */
+const KPZI_FIELDS: Readonly<Record<string, number>> = {
+  'kpzi-text-field': 1,
+  'kpzi-search': 1,
+  'kpzi-autocomplete': 1,
+  'kpzi-date-picker': 1,
+  'kpzi-date-range-picker': 2,
+  'kpzi-time-picker': 1,
+};
+
+/** The native input types that count for that rule (HTML: "blocks implicit submission"). */
+const NATIVE_FIELDS =
+  'text search tel url email password date month week time datetime-local number'.split(' ');
+
+/**
+ * Implicit submission, as the browser does it for a native control: activates the form's first
+ * submit button, native or KPZI, so a disabled or loading one blocks it. Without a submit button,
+ * submits only a form with at most one single-line field.
+ */
 export function submitImplicitly(form: HTMLFormElement): void {
   const root = form.getRootNode();
   if (!(root instanceof Document || root instanceof ShadowRoot)) return;
@@ -150,14 +180,40 @@ export function submitImplicitly(form: HTMLFormElement): void {
     return;
   }
 
-  const fields = [...form.elements].filter((element) => {
-    if (element.localName === 'kpzi-text-field') return true;
-    return (
-      element instanceof HTMLInputElement &&
-      ['text', 'search', 'tel', 'url', 'email', 'password', 'number'].includes(element.type)
-    );
-  });
-  if (fields.length === 1) form.requestSubmit();
+  let fields = 0;
+  for (const element of form.elements) {
+    if (element instanceof HTMLInputElement) fields += Number(NATIVE_FIELDS.includes(element.type));
+    else fields += KPZI_FIELDS[element.localName] ?? 0;
+  }
+  if (fields <= 1) form.requestSubmit();
+}
+
+/**
+ * Makes Enter in an inner control submit the host's form implicitly. The inner control has no form
+ * owner of its own (it sits in a shadow root), so the browser does not.
+ *
+ * `isBlocked` is asked before any other listener on the control runs: return true while Enter
+ * belongs to something else, such as an open popup.
+ */
+export function submitOnEnter(
+  control: HTMLInputElement,
+  form: () => HTMLFormElement | null,
+  isBlocked: () => boolean = () => false,
+): void {
+  control.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key !== 'Enter' || event.isComposing || event.repeat || isBlocked()) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      // Let the whole key event finish, so the component or the app can cancel the default action.
+      setTimeout(() => {
+        if (event.defaultPrevented || !control.isConnected || control.disabled) return;
+        const owner = form();
+        if (owner) submitImplicitly(owner);
+      });
+    },
+    { capture: true },
+  );
 }
 
 let descriptionIds = 0;
@@ -169,6 +225,7 @@ export class FormControlController {
   readonly #helper: HTMLElement | undefined;
   readonly #error: HTMLElement | undefined;
   readonly #onControlEvent: ((event: Event) => void) | undefined;
+  readonly #label: ExternalLabel;
   #formDisabled = false;
 
   constructor(host: HTMLElement, options: FormControlOptions) {
@@ -178,6 +235,18 @@ export class FormControlController {
     this.#helper = options.helper;
     this.#error = options.error;
     this.#onControlEvent = options.onControlEvent;
+
+    const { control } = options;
+    // As native: a label click toggles a checkbox and focuses any other control.
+    const toggles = control instanceof HTMLInputElement && control.type === 'checkbox';
+    this.#label = new ExternalLabel(host, {
+      internals: options.internals,
+      target: options.label && (options.labelTarget ?? control),
+      own: options.label,
+      takesClick: toggles,
+      activate: () => (toggles ? control.click() : control.focus()),
+      onChange: options.onExternalLabel,
+    });
 
     const id = ++descriptionIds;
     for (const [element, role] of [
@@ -256,6 +325,7 @@ export class FormControlController {
     this.control.setAttribute('aria-invalid', error ? 'true' : 'false');
 
     this.#syncValidity(error);
+    this.#label.sync();
   }
 
   #syncValidity(error: string): void {
@@ -287,6 +357,11 @@ export class FormControlController {
     return this.internals.labels;
   }
 
+  /** The text of the external labels, empty when there is none. */
+  get externalLabel(): string {
+    return this.#label.text;
+  }
+
   get validity(): ValidityState {
     return this.internals.validity;
   }
@@ -313,9 +388,15 @@ export class FormControlController {
   /** Call from the host's `connectedCallback`. */
   connected(): void {
     warnHostAriaLabel(this.host);
+    this.#label.connected();
   }
 
   // ---- Events ----
+
+  /** Makes Enter in `control` submit the form, as in a native one. See `submitOnEnter`. */
+  submitOnEnter(control: HTMLInputElement, isBlocked?: () => boolean): void {
+    submitOnEnter(control, () => this.form, isBlocked);
+  }
 
   #onEvent = (event: Event): void => {
     this.#onControlEvent?.(event);

@@ -96,6 +96,33 @@ export abstract class KpziComponentObject<Host extends HTMLElement> {
     return this.focusTarget.matches(':focus-visible');
   }
 
+  // ---- Naming and external labels ----
+
+  /**
+   * The accessible name of an inner control: `aria-labelledby` (an external label), then
+   * `aria-label`, then its own label text.
+   */
+  protected accessibleNameOf(control: Element, own: string | null | undefined): string {
+    const ids = control.getAttribute('aria-labelledby')?.split(/\s+/) ?? [];
+    const referenced = ids.map((id) => {
+      const element = this.shadow.getElementById(id);
+      const slot = element?.querySelector('slot');
+      return slot
+        ? slot
+            .assignedNodes({ flatten: true })
+            .map((node) => node.textContent)
+            .join('')
+        : (element?.getAttribute('aria-label') ?? element?.textContent);
+    });
+    return normaliseText(referenced.join(' ') || control.getAttribute('aria-label') || own);
+  }
+
+  /** Focuses the control and presses Enter on it. */
+  async pressEnterOnControl(): Promise<void> {
+    (this.focusTarget as HTMLElement).focus();
+    await this.user.keyboard('{Enter}');
+  }
+
   /** The theme this instance renders in (see `resolvedTheme`). */
   get theme(): KpziTheme {
     return resolvedTheme(this.host);

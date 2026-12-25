@@ -46,6 +46,8 @@ import { KpziDateRangePicker } from '@kpzi/design-system/date-range-picker/react
 
 The group has a visible label and each endpoint has its own label. Calendar days use grid semantics, announce start/end/in-range state in their accessible names, and support arrows, Home/End, Page Up/Down, Enter/Space, and Escape. See the [accessibility record](?path=/docs/components-date-range-picker-accessibility--docs).
 
+A `<label for>` in the page also names the group, and clicking it focuses the start date ([#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)). <kbd>Enter</kbd> in either field submits the form ([#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)).
+
 Both themes, RTL, forced colours, docked/modal modes, and the HTML/CSS layer are covered in Storybook. The in-range band uses `action-subtle`; start and end retain the selected-day contrast.
 
 ## Resolved decisions

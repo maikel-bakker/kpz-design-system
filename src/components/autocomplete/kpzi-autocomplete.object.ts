@@ -63,7 +63,10 @@ export class KpziAutocompleteObject extends KpziComponentObject<KpziAutocomplete
   }
 
   get label(): string {
-    return normaliseText(this.shadow.querySelector('[part="label"]')?.textContent);
+    return this.accessibleNameOf(
+      this.input,
+      this.shadow.querySelector('[part="label"]')?.textContent,
+    );
   }
 
   get value(): string {

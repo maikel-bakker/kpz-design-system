@@ -1,12 +1,4 @@
-import {
-  FormControlController,
-  submitImplicitly,
-  KpziElement,
-  bool,
-  oneOf,
-  setFormAttribute,
-  str,
-} from '../../core';
+import { FormControlController, KpziElement, bool, oneOf, setFormAttribute, str } from '../../core';
 import { TEXT_FIELD_TYPES, textFieldHostStyles, textFieldStyles } from './kpzi-text-field.css';
 
 export type KpziTextFieldType = (typeof TEXT_FIELD_TYPES)[number];
@@ -180,11 +172,12 @@ export class KpziTextField extends KpziElement({
       control: input,
       helper,
       error,
+      label,
       // The value lives in the input, so host listeners already read the new value; only the
       // form value and validity need updating before they run.
       onControlEvent: () => this.#syncForm(),
     });
-    input.addEventListener('keydown', this.#onKeydown);
+    this.#form.submitOnEnter(input);
 
     // A `value` property set before the element was upgraded is an own property that hides the
     // accessor: take it over.
@@ -238,7 +231,7 @@ export class KpziTextField extends KpziElement({
     setFormAttribute(this, id);
   }
 
-  /** `<label>` elements associated with the host. They do not name the inner input: use `label`. */
+  /** `<label>` elements associated with the host. They name the inner input too. */
   get labels(): NodeList {
     return this.#form.labels;
   }
@@ -325,21 +318,10 @@ export class KpziTextField extends KpziElement({
     this.#form.sync({ helper: this.helper, error: this.error });
   }
 
-  #onKeydown = (event: KeyboardEvent): void => {
-    if (event.key !== 'Enter' || event.isComposing || event.defaultPrevented) return;
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
-    // Let the whole key event finish so an app can cancel the default action.
-    setTimeout(() => {
-      const form = this.form;
-      if (form && this.isConnected && !this.#form.isDisabled && !event.defaultPrevented) {
-        submitImplicitly(form);
-      }
-    });
-  };
-
   #warnMissingLabel(): void {
     const tag = this.localName;
-    if (!this.isConnected || this.label || warnedMissingLabel.has(tag)) return;
+    if (!this.isConnected || this.label || this.#form.externalLabel || warnedMissingLabel.has(tag))
+      return;
     warnedMissingLabel.add(tag);
     console.warn(
       `<${tag}>: set the \`label\` attribute. It is the visible label and the input's accessible name.`,
