@@ -67,9 +67,11 @@ export class KpziIconButtonObject extends KpziComponentObject<KpziIconButton> {
   // ---- Queries ----
 
   /** The inner native `<button>`: what a pointer or keyboard user actually operates. */
-  get button(): HTMLButtonElement {
-    const button = this.shadow.querySelector<HTMLButtonElement>('button');
-    if (!button) throw new Error('<kpzi-icon-button> rendered no inner <button>.');
+  get button(): HTMLButtonElement | HTMLAnchorElement {
+    const button = this.shadow.querySelector<HTMLButtonElement | HTMLAnchorElement>(
+      '[part="button"]',
+    );
+    if (!button) throw new Error('<kpzi-icon-button> rendered no native control.');
     return button;
   }
 
@@ -101,13 +103,21 @@ export class KpziIconButtonObject extends KpziComponentObject<KpziIconButton> {
     return this.button.getAttribute('aria-pressed') === 'true';
   }
 
+  /** The destination of a link; null for a button and for a disabled or loading link. */
+  get href(): string | null {
+    return this.button.getAttribute('href');
+  }
+
   /** Disabled by its own `disabled` attribute or by a disabled ancestor `<fieldset>`. */
   get isDisabled(): boolean {
-    return this.button.disabled;
+    return this.button instanceof HTMLButtonElement
+      ? this.button.disabled
+      : this.button.getAttribute('aria-disabled') === 'true' &&
+          !this.button.hasAttribute('aria-busy');
   }
 
   get isFocusable(): boolean {
-    return !this.button.disabled && this.button.tabIndex >= 0;
+    return !this.isDisabled && this.button.tabIndex >= 0;
   }
 
   /** Focus is delegated to the inner button: `isFocused` and `isFocusVisible` check it. */
