@@ -1,4 +1,5 @@
 import {
+  ExternalLabel,
   KpziElement,
   RovingFocusController,
   bool,
@@ -115,6 +116,7 @@ export class KpziRadioGroup
   static formAssociated = true;
 
   readonly #internals: ElementInternals;
+  readonly #externalLabel: ExternalLabel;
   readonly #fieldset: HTMLFieldSetElement;
   readonly #legend: HTMLLegendElement;
   readonly #helper: HTMLDivElement;
@@ -174,6 +176,13 @@ export class KpziRadioGroup
     this.#legend = legend;
     this.#helper = helper;
     this.#error = error;
+
+    this.#externalLabel = new ExternalLabel(this, {
+      internals: this.#internals,
+      target: fieldset,
+      own: legend,
+      activate: () => this.focus(),
+    });
 
     this.addEventListener('keydown', this.#onKeydown);
 
@@ -247,6 +256,7 @@ export class KpziRadioGroup
 
   connectedCallback(): void {
     warnHostAriaLabel(this);
+    this.#externalLabel.connected();
     if (!this.hasAttribute('value')) {
       // As native markup: the last radio with a `checked` attribute wins. Attributes, not
       // properties, so it works before the radios are upgraded.
@@ -370,7 +380,7 @@ export class KpziRadioGroup
     else fieldset.removeAttribute('aria-required');
 
     this.#legend.textContent = label;
-    this.#legend.hidden = !label;
+    this.#externalLabel.sync();
 
     // Descriptions: the error replaces the helper; only the visible one is linked.
     this.#error.textContent = error;

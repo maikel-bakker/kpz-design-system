@@ -51,9 +51,9 @@ The host delegates focus to the native input. The input is the only Tab stop; th
 
 - **Reduced motion:** the component does not animate its list or field.
 - **Forced colours:** the popup uses a system-colour border. The active option keeps the `Highlight` and `HighlightText` pair. The disclosure chevron uses `ButtonText` when enabled and `GrayText` when disabled.
-- **Text resize and spacing:** field and option heights are minimums, not fixed; option labels and helper text wrap. **Manual:** check 200% zoom and WCAG text-spacing overrides.
+- **Text resize and spacing:** field and option heights are minimums, not fixed; option labels and helper text wrap. Checked at 200% zoom and with the WCAG text-spacing values.
 - **Right-to-left:** logical properties mirror the toggle, text and popup alignment. Vertical arrow navigation stays the same.
-- **Reflow:** the anchored list flips and is constrained by the viewport. **Manual:** test at 320 CSS px and with sticky page chrome.
+- **Reflow:** the anchored list flips and is constrained by the viewport. Checked at 320 CSS px. **Manual:** test with sticky page chrome.
 
 ## WCAG 2.2 mapping
 
@@ -63,8 +63,8 @@ The host delegates focus to the native input. The input is the only Tab stop; th
 | 1.3.2 Meaningful sequence | A | Shared | Options keep the source order; provide a meaningful order. | Filtering story |
 | 1.4.3 Contrast (minimum) | AA | Component | Field and popup text meet 4.5:1 in both themes; see the contrast record. | Contrast record; axe |
 | 1.4.11 Non-text contrast | AA | Component | Focus ring and active state are distinguishable; see the contrast record. | Contrast record |
-| 1.4.10 Reflow | AA | Component | Popup flips and scrolls within viewport bounds. | **Manual:** 320 CSS px and narrow viewport |
-| 1.4.12 Text spacing | AA | Component | Text rows grow and wrap instead of using fixed heights. | **Manual:** WCAG text-spacing override |
+| 1.4.10 Reflow | AA | Component | Popup flips and scrolls within viewport bounds. | Testing record, 2026-12-24 |
+| 1.4.12 Text spacing | AA | Component | Text rows grow and wrap instead of using fixed heights. | Testing record, 2026-12-24 |
 | 2.1.1 Keyboard | A | Component | Arrow, Enter and Escape operate the list without moving focus. | Filtering, toggle and restore stories |
 | 2.1.2 No keyboard trap | A | Component | Escape closes the list; Tab leaves it in the document order. | Escape story and real Tab traversal in the testing record |
 | 2.4.3 Focus order | A | Consumer | The input is one focus stop; place the component in a logical form order. | **Manual:** page integration |
@@ -114,12 +114,12 @@ The label identifies the field; the outline is decorative at rest. The keyboard 
 | Screen reader | NVDA / VoiceOver, browser and OS | **Gap:** manual pass not performed |
 | 2026-12-23 | Chromium forced-colours emulation on macOS, both themes and directions | The active label, popup border and disclosure chevron were visible. |
 | 2026-12-23 | Real keyboard input in the Countries story, Chromium, Firefox and WebKit on macOS, both themes and directions | Tab enters the input and exits after selection. Arrow Down keeps focus in the input. Enter commits the active option. |
-| Reflow / text spacing | 320 CSS px, 200% zoom, WCAG spacing override | **Gap:** manual pass not performed |
+| 2026-12-24 | Reflow, zoom and text spacing, every story in Chromium, Firefox and WebKit on macOS, light theme, list open | No clipped text and no page-level horizontal scrolling at 320 CSS px, at 200% zoom (1280px window) or with the WCAG 1.4.12 text-spacing values. Measured by script; long-label captures reviewed in Chromium. |
 | Pointer selection | Click option / keep focus | Automated interaction story across Chromium, Firefox and WebKit |
 
 ## Known gaps
 
 - Remaining platform accessibility checks are tracked in [#270](https://github.com/maikel-bakker/kpz-design-system/issues/270).
-- Screen-reader, speech-input, Windows High Contrast and text-resize checks are outstanding.
+- Screen-reader, speech-input and Windows High Contrast checks are outstanding.
 
 <Canvas of={AutocompleteStories.Countries} />

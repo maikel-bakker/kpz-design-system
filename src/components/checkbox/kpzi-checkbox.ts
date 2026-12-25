@@ -111,6 +111,7 @@ export class KpziCheckbox extends KpziElement({
       control: input,
       helper,
       error,
+      label: text,
       // Runs before host listeners see `input` or `change`, so they read the new state.
       // `checked` first: each assignment re-renders the input from the props.
       onControlEvent: () => {
@@ -118,6 +119,8 @@ export class KpziCheckbox extends KpziElement({
         this.indeterminate = false;
       },
     });
+
+    this.#form.submitOnEnter(input);
 
     this.updateAll();
   }

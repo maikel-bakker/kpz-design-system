@@ -40,7 +40,7 @@ export class KpziDateRangePickerObject extends KpziComponentObject<KpziDateRange
     return this.shadow.querySelector<HTMLButtonElement>('.kpzi-date-range-picker__toggle')!;
   }
   get label(): string {
-    return this.shadow.querySelector('.kpzi-date-range-picker__legend')?.textContent ?? '';
+    return this.accessibleNameOf(this.group, '');
   }
   get group(): HTMLFieldSetElement {
     return this.shadow.querySelector('fieldset.kpzi-date-range-picker')!;

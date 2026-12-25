@@ -172,11 +172,12 @@ export class KpziTextField extends KpziElement({
       control: input,
       helper,
       error,
+      label,
       // The value lives in the input, so host listeners already read the new value; only the
       // form value and validity need updating before they run.
       onControlEvent: () => this.#syncForm(),
     });
-    input.addEventListener('keydown', this.#onKeydown);
+    this.#form.submitOnEnter(input);
 
     // A `value` property set before the element was upgraded is an own property that hides the
     // accessor: take it over.
@@ -230,7 +231,7 @@ export class KpziTextField extends KpziElement({
     setFormAttribute(this, id);
   }
 
-  /** `<label>` elements associated with the host. They do not name the inner input: use `label`. */
+  /** `<label>` elements associated with the host. They name the inner input too. */
   get labels(): NodeList {
     return this.#form.labels;
   }
@@ -317,33 +318,10 @@ export class KpziTextField extends KpziElement({
     this.#form.sync({ helper: this.helper, error: this.error });
   }
 
-  /**
-   * Implicit submission. The inner input's form owner is not the host's form (it sits in a shadow
-   * root), so the browser does not submit on Enter. Do what it would: submit the host's form with
-   * its default button (the first submit button) as the submitter. A disabled default button
-   * blocks submission, as native. `requestSubmit(submitter)` only accepts native submit buttons,
-   * so a `<kpzi-button type="submit">` default is not passed: the form is submitted without a
-   * submitter. Whether the shared form-control helper should do this for every control is #87.
-   */
-  #onKeydown = (event: KeyboardEvent): void => {
-    if (event.key !== 'Enter' || event.isComposing || event.defaultPrevented) return;
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const form = this.form;
-    if (!form) return;
-    const submitter = [...form.elements].find(
-      (element) => (element as Element & { type?: unknown }).type === 'submit',
-    );
-    if (submitter?.matches(':disabled')) return;
-    if (submitter instanceof HTMLButtonElement || submitter instanceof HTMLInputElement) {
-      form.requestSubmit(submitter);
-    } else {
-      form.requestSubmit();
-    }
-  };
-
   #warnMissingLabel(): void {
     const tag = this.localName;
-    if (!this.isConnected || this.label || warnedMissingLabel.has(tag)) return;
+    if (!this.isConnected || this.label || this.#form.externalLabel || warnedMissingLabel.has(tag))
+      return;
     warnedMissingLabel.add(tag);
     console.warn(
       `<${tag}>: set the \`label\` attribute. It is the visible label and the input's accessible name.`,

@@ -30,6 +30,8 @@ Typing is always available. The dialog opens from the clock button or `Alt+Arrow
 
 The field has a visible label and native form semantics. The modal is a named native dialog; hour, minute and optional second are spinbuttons, and AM/PM is a radio group. Both themes, RTL keyboard behavior and forced-colors styles are covered by stories and interaction tests. See the [full accessibility record](?path=/docs/components-time-picker-accessibility--docs).
 
+A `<label for>` in the page also names the field and replaces the default label **Time** ([#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)). <kbd>Enter</kbd> in the field submits the form ([#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)).
+
 ## HTML/CSS usage
 
 <Canvas of={TimePickerStories.HtmlCss} />

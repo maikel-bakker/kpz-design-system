@@ -65,6 +65,7 @@ contrast; consumers remain responsible for the surrounding surface.
 | Visual review | Light, dark, LTR and RTL | Rendered Storybook specimens reviewed (2026-12-22). |
 | Forced-colours emulation | Chromium, light and dark; standard LTR and connected RTL focus | Rendered specimens reviewed (2026-12-22). |
 | 2026-12-23 | Connected specimen in Chromium, Firefox and WebKit on macOS, both themes and directions | Real Tab reaches Back, Play and Next in source order. Chromium visual review included the focused outline with and without forced-colours emulation. |
+| 2026-12-24 | Reflow, zoom and text spacing, every story in Chromium, Firefox and WebKit on macOS, light theme | No clipped text and no page-level horizontal scrolling at 320 CSS px, at 200% zoom (1280px window) or with the WCAG 1.4.12 text-spacing values. Measured by script. |
 | Screen reader, native forced colours and speech input | Supported combinations | Gap |
 
 ## Known gaps
@@ -72,4 +73,4 @@ contrast; consumers remain responsible for the surrounding surface.
 - Remaining platform accessibility checks are tracked in [#270](https://github.com/maikel-bakker/kpz-design-system/issues/270).
 - The HTML/CSS-only layer has browser-dependent keyboard animation, as described above; native
   activation works in the three tested engines.
-- Screen-reader, speech-input, Windows High Contrast and text-resizing checks are outstanding.
+- Screen-reader, speech-input and Windows High Contrast checks are outstanding.

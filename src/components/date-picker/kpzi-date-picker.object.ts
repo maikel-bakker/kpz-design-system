@@ -50,7 +50,10 @@ export class KpziDatePickerObject extends KpziComponentObject<KpziDatePicker> {
   }
 
   get label(): string {
-    return this.shadow.querySelector('.kpzi-text-field__label')?.textContent ?? '';
+    return this.accessibleNameOf(
+      this.input,
+      this.shadow.querySelector('.kpzi-text-field__label')?.textContent,
+    );
   }
 
   get value(): string {

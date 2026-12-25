@@ -1,5 +1,6 @@
 import { Meta, Canvas, Controls, ArgTypes } from '@storybook/addon-docs/blocks';
 import * as ButtonStories from './KpziButton.stories';
+import * as LinkStories from './KpziButtonLinks.stories';
 
 <Meta of={ButtonStories} />
 
@@ -15,7 +16,7 @@ import * as ButtonStories from './KpziButton.stories';
 
 In the Playground, the **slot (text)** control sets the visible label text in the default slot. The **label** control is the accessible-name override (see [Button accessibility](?path=/docs/components-button-accessibility--docs)), not the visible text.
 
-**On this page:** When to use · When not to use · Anatomy · Variants · Destructive actions · Sizes · States · Behaviour · Content · Responsive · Accessibility · Light and dark · Right-to-left · HTML/CSS usage · Web Component usage · React usage · API · Styling hooks · Known limitations · Related · Open decisions · Resolved decisions
+**On this page:** When to use · When not to use · Navigation and icons · Anatomy · Variants · Destructive actions · Sizes · States · Behaviour · Content · Responsive · Accessibility · Light and dark · Right-to-left · HTML/CSS usage · Web Component usage · React usage · API · Styling hooks · Known limitations · Related · Open decisions · Resolved decisions
 
 ## When to use
 
@@ -26,9 +27,8 @@ In the Playground, the **slot (text)** control sets the visible label text in th
 
 ## When not to use
 
-- **Navigation.** If the result is a new URL or a jump to another place, use a link (`<a href>`). Buttons do not support `href` yet. Do not put `location.assign()` in a click handler to make a button act like a link: users lose open-in-new-tab, the link context menu and the link role.
 - **Toggling a setting.** Use a switch, checkbox or radio. `<kpzi-button>` has no pressed or selected state.
-- **Icon-only actions.** There is no icon system or icon-only rule yet. See Open decisions.
+- **Icon-only actions.** Use an [Icon button](?path=/docs/components-icon-button--iconbutton) with a destination or action name.
 
 ### Anti-patterns
 
@@ -41,6 +41,34 @@ In the Playground, the **slot (text)** control sets the visible label text in th
 - **Two `danger` buttons, or `danger` next to `primary`.** A destructive choice has one confirming action. It takes the place of the primary; the other actions are `secondary` or `tertiary`.
 - **Secondary or tertiary on unvalidated surfaces.** These variants have no fill and are only contrast-checked on `canvas`, `surface` and `surface-raised`.
 
+## Navigation and icons
+
+Set `href` on Button or Icon button when the result is navigation. The component renders a
+native anchor, so Enter follows the destination and the browser provides its link context menu.
+Use `<a class="kpzi-link" href="…">` for inline text links and `.kpzi-button` on a native
+anchor when styled navigation must be available in server markup.
+
+With an `href`, the other states work as follows:
+
+- **`disabled`:** the link has no destination and cannot be focused, and is announced as unavailable.
+  A native link has no disabled state, so prefer removing the link or explaining what is missing.
+- **`loading`:** the link has no destination until loading ends, but keeps focus and its width.
+- **`type`, `name` and `value`:** ignored. A link never submits or resets a form, also not when
+  someone presses Enter in a field.
+- **`expanded` and `haspopup`:** ignored. Use a button to open a menu or popover.
+
+Use the `leading` and `trailing` slots for decorative icons around the Button's visible label.
+Icons inside controls use the small icon size and inherit the text colour.
+
+<Canvas of={LinkStories.Navigation} />
+
+```html
+<kpzi-button href="/orders">
+  <kpzi-icon name="home" slot="leading"></kpzi-icon>
+  Orders
+</kpzi-button>
+```
+
 ## Anatomy
 
 <div style={{ overflowX: 'auto' }}>
@@ -50,7 +78,7 @@ In the Playground, the **slot (text)** control sets the visible label text in th
   </thead>
   <tbody>
     <tr><td>Host</td><td><code>{'<kpzi-button>'}</code></td><td>Yes</td><td>Form-associated custom element. Inline-block by default; block when <code>full-width</code> is set. Focus is delegated to the inner button.</td></tr>
-    <tr><td>Container</td><td>Inner native <code>{'<button class="kpzi-button">'}</code> with variant and size modifier classes, CSS part <code>button</code></td><td>Yes</td><td>Carries the role, focus, the focus ring, the variant fill and border, and the min height and padding. Always <code>type="button"</code> internally; form behaviour is handled by the host.</td></tr>
+    <tr><td>Container</td><td>Native <code>{'<button>'}</code> or <code>{'<a>'}</code> with button styles, CSS part <code>button</code></td><td>Yes</td><td>Carries the role, focus, the focus ring, the variant fill and border, and the min height and padding. In action mode, the host handles form behaviour.</td></tr>
     <tr><td>Label</td><td>Default slot inside <code>{'<span class="kpzi-button__label">'}</code>, CSS part <code>label</code></td><td>Yes</td><td>Text only. Provides the accessible name unless <code>label</code> is set. Wraps on long content.</td></tr>
     <tr><td>Spinner</td><td><code>{'<span class="kpzi-button__spinner">'}</code>, CSS part <code>spinner</code>, <code>aria-hidden="true"</code></td><td>Only while loading</td><td>The progress indicator's compact circular indeterminate drawing (24px, 4px ring), overlaid in the centre and drawn in the variant's text colour. Decorative; it is never announced.</td></tr>
     <tr><td>Live region</td><td>Visually hidden <code>span</code> with <code>role="status"</code>, <code>aria-live="polite"</code> and <code>aria-atomic="true"</code>. Not a CSS part.</td><td>Always present, empty unless loading</td><td>A sibling of the inner button, not inside it, so it never becomes part of the button's name. It holds the <code>loading-label</code> text while loading and is cleared when loading ends.</td></tr>
@@ -313,6 +341,7 @@ export function SaveBar({ saving }: { saving: boolean }) {
   <tbody>
     <tr><td><code>variant</code></td><td><code>'primary' | 'secondary' | 'tertiary' | 'danger'</code></td><td><code>'secondary'</code></td><td><code>variant</code></td></tr>
     <tr><td><code>size</code></td><td><code>'md' | 'sm'</code></td><td><code>'md'</code></td><td><code>size</code></td></tr>
+    <tr><td><code>href</code></td><td><code>string</code></td><td>none</td><td>Navigation destination</td></tr>
     <tr><td><code>type</code></td><td><code>'button' | 'submit' | 'reset'</code></td><td><code>'button'</code></td><td><code>type</code></td></tr>
     <tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td><code>disabled</code> (omitted when false)</td></tr>
     <tr><td><code>loading</code></td><td><code>boolean</code></td><td><code>false</code></td><td><code>loading</code> (omitted when false)</td></tr>
@@ -347,6 +376,7 @@ export function SaveBar({ saving }: { saving: boolean }) {
     <tr><td><code>haspopup</code></td><td><code>haspopup</code></td><td><code>'true' | 'false' | 'menu' | 'listbox' | 'tree' | 'grid' | 'dialog' | ''</code></td><td><code>''</code></td><td>Forwards to the inner button's <code>aria-haspopup</code>; empty or invalid removes it.</td></tr>
     <tr><td><code>variant</code></td><td><code>variant</code></td><td><code>'primary' | 'secondary' | 'tertiary' | 'danger'</code></td><td><code>'secondary'</code></td><td>Action weight. Unknown values fall back to the default.</td></tr>
     <tr><td><code>size</code></td><td><code>size</code></td><td><code>'md' | 'sm'</code></td><td><code>'md'</code></td><td>Control size. Unknown values fall back to the default.</td></tr>
+    <tr><td><code>href</code></td><td><code>href</code></td><td><code>string</code></td><td><code>''</code></td><td>A nonempty destination switches the control to a native link.</td></tr>
     <tr><td><code>type</code></td><td><code>type</code></td><td><code>'button' | 'submit' | 'reset'</code></td><td><code>'button'</code></td><td>Form behaviour. Unknown values fall back to the default.</td></tr>
     <tr><td><code>disabled</code></td><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Disables the button. An ancestor <code>{'<fieldset disabled>'}</code> has the same effect without setting the attribute.</td></tr>
     <tr><td><code>loading</code></td><td><code>loading</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Busy state: spinner shown, activation suppressed, focus and width kept.</td></tr>
@@ -372,7 +402,8 @@ All writable properties reflect to their attributes. Setting a string property t
   </thead>
   <tbody>
     <tr><td>Slot</td><td>default</td><td>Visible label text. Provides the accessible name unless <code>label</code> is set.</td></tr>
-    <tr><td>CSS part</td><td><code>button</code></td><td>The inner native <code>{'<button>'}</code>.</td></tr>
+    <tr><td>Slot</td><td><code>leading</code>, <code>trailing</code></td><td>Decorative icons laid out before and after the label in reading order.</td></tr>
+    <tr><td>CSS part</td><td><code>button</code></td><td>The native <code>{'<button>'}</code> or <code>{'<a>'}</code>.</td></tr>
     <tr><td>CSS part</td><td><code>label</code></td><td>Wrapper around the default slot.</td></tr>
     <tr><td>CSS part</td><td><code>spinner</code></td><td>Loading indicator (decorative, <code>aria-hidden</code>).</td></tr>
     <tr><td>Event</td><td><code>click</code></td><td>Native click, bubbles from the host. Suppressed while disabled or loading. No custom events are dispatched.</td></tr>
@@ -410,7 +441,7 @@ The same component tokens style the HTML/CSS layer, so a token override changes 
 
 ## Known limitations
 
-- **Implicit submission.** Pressing <kbd>Enter</kbd> in a text field uses the browser's implicit submission, which does not go through `<kpzi-button>`. Its `name` and `value` are not submitted, it is not the `submitter`, and `loading` does not block it. A form whose only submit control is a `<kpzi-button>` may not submit on <kbd>Enter</kbd> at all when it has more than one text field.
+- **Native text fields and custom submitters.** Use a native submit button when a form uses native inputs. A KPZI text field can activate either a native or a KPZI default submit button when the user presses <kbd>Enter</kbd>.
 - **`new FormData(form, submitter)`** throws if you pass a `<kpzi-button>` as `submitter`, because it is not a native submit button. Read the form data in the `submit` handler with `new FormData(form)` instead; the button's `name` and `value` are present during that submission.
 - **Native submit overrides** (`formaction`, `formmethod`, `formenctype`, `formtarget`, `formnovalidate`) are not supported.
 - **Server-side rendering.** The shadow root is built in the constructor. There is no declarative shadow DOM output, so before upgrade the element renders as unstyled slotted text.
@@ -419,7 +450,7 @@ The same component tokens style the HTML/CSS layer, so a token override changes 
 
 ## Related
 
-- **Link:** for navigation. Not yet a KPZI component.
+- **Inline links.** Apply <code>.kpzi-link</code> to an anchor within text.
 - **Form pattern:** single-column forms, visible labels and validation timing (planned).
 - **Notice and status messages:** to announce the result of a loading action (planned).
 - Foundations: Action hierarchy and Button tokens, Contrast record, Motion.
@@ -429,15 +460,16 @@ The same component tokens style the HTML/CSS layer, so a token override changes 
 These are recorded, not settled. Do not build on them as conventions until they are resolved. Each one is discussed and tracked in a GitHub issue; when it is decided, the closing PR updates this page and adds an entry under Resolved decisions.
 
 1. **Action-group order and alignment.** No rule yet for primary position, alignment or mobile stacking; the Action group example is provisional. [#2](https://github.com/maikel-bakker/kpz-design-system/issues/2)
-2. **`href` and icons.** Link-styled buttons and icon slots. The icon system is settled ([Foundations/Icons](?path=/docs/foundations-icons--docs): 18px `sm` icons inside controls, name on the control); the Button API is not. [#10](https://github.com/maikel-bakker/kpz-design-system/issues/10)
-3. **High-contrast theme.** Light and dark exist; forced colours is only checked in emulation. [#5](https://github.com/maikel-bakker/kpz-design-system/issues/5)
-4. **Hyphenation for long words.** Long words break at any character; `hyphens: auto` needs a correct `lang`. [#7](https://github.com/maikel-bakker/kpz-design-system/issues/7)
-5. **Tertiary inline padding.** 24px like the other variants, where M3 text buttons use 12px. [#8](https://github.com/maikel-bakker/kpz-design-system/issues/8)
-6. **Tertiary affordance at rest.** Tertiary relies on colour and position to read as interactive. [#9](https://github.com/maikel-bakker/kpz-design-system/issues/9)
+2. **High-contrast theme.** Light and dark exist; forced colours is only checked in emulation. [#5](https://github.com/maikel-bakker/kpz-design-system/issues/5)
+3. **Hyphenation for long words.** Long words break at any character; `hyphens: auto` needs a correct `lang`. [#7](https://github.com/maikel-bakker/kpz-design-system/issues/7)
+4. **Tertiary inline padding.** 24px like the other variants, where M3 text buttons use 12px. [#8](https://github.com/maikel-bakker/kpz-design-system/issues/8)
+5. **Tertiary affordance at rest.** Tertiary relies on colour and position to read as interactive. [#9](https://github.com/maikel-bakker/kpz-design-system/issues/9)
 
 All open KPZI decisions: [GitHub issues labelled `decision`](https://github.com/maikel-bakker/kpz-design-system/issues?q=is%3Aissue+is%3Aopen+label%3Adecision).
 
 ## Resolved decisions
+
+- **2026-12-23** Use native anchors for navigation and optional leading and trailing icon slots for Button. Inline links use the `.kpzi-link` class. [#10](https://github.com/maikel-bakker/kpz-design-system/issues/10)
 
 - **2026-12-21: Overlay trigger state.** `expanded` and `haspopup` forward to the inner button; Menu and Popover manage them for their triggers. [#166](https://github.com/maikel-bakker/kpz-design-system/issues/166)
 

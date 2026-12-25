@@ -100,8 +100,10 @@ export function observeScroll(
     next.prepend(sentinel);
     const createObserver = (key: keyof KpziScrollState, margin: string) => {
       const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (observers.includes(observer)) emit(key, !entry.isIntersecting);
+        (entries) => {
+          // On a busy page several changes arrive together, oldest first. Only the last is current.
+          const latest = entries.at(-1);
+          if (latest && observers.includes(observer)) emit(key, !latest.isIntersecting);
         },
         { root: target == null ? viewportRoot : next, threshold: 0, rootMargin: margin },
       );

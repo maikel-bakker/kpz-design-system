@@ -82,6 +82,8 @@ The host exposes `checkboxes`, `form`, `labels`, `validity`, `validationMessage`
 
 The fieldset is named by its legend and described by the visible helper or error. Checkboxes use native inputs. The parent cannot reference option inputs with `aria-controls`: they are in separate shadow roots, so no such relationship is claimed. Group-disabled option hosts do not match native `:disabled`, although their native inputs are disabled and they do not submit or invalidate the form. To style a host for all effective disabled states, use `kpzi-checkbox:state(disabled)`. Screen-reader checks remain outstanding; see the [accessibility record](?path=/docs/components-checkbox-group-accessibility--docs).
 
+A `<label for>` in the page also names the group ([#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)). <kbd>Enter</kbd> on any checkbox, select-all included, submits the form ([#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)).
+
 ## Open decisions
 
 None.

@@ -68,7 +68,7 @@
   outline-offset: var(--kpzi-button-focus-ring-offset);
 }
 
-.kpzi-button:disabled {
+.kpzi-button:is(:disabled, [aria-disabled='true']:not([aria-busy='true'])) {
   cursor: default;
 }
 
@@ -107,8 +107,8 @@
   border-color: var(--kpzi-button-secondary-border);
 }
 
-.kpzi-button:not(:disabled):not([aria-busy='true']):hover,
-.kpzi-button--secondary:not(:disabled):not([aria-busy='true']):hover {
+.kpzi-button:not(:disabled):not([aria-disabled='true']):not([aria-busy='true']):hover,
+.kpzi-button--secondary:not(:disabled):not([aria-disabled='true']):not([aria-busy='true']):hover {
   background-color: color-mix(
     in sRGB,
     var(--kpzi-button-secondary-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
@@ -118,8 +118,8 @@
   border-color: var(--kpzi-button-secondary-border-hover);
 }
 
-.kpzi-button:not(:disabled):not([aria-busy='true']):active,
-.kpzi-button--secondary:not(:disabled):not([aria-busy='true']):active {
+.kpzi-button:not(:disabled):not([aria-disabled='true']):not([aria-busy='true']):active,
+.kpzi-button--secondary:not(:disabled):not([aria-disabled='true']):not([aria-busy='true']):active {
   background-color: color-mix(
     in sRGB,
     var(--kpzi-button-secondary-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
@@ -129,8 +129,8 @@
   border-color: var(--kpzi-button-secondary-border-active);
 }
 
-.kpzi-button:disabled,
-.kpzi-button--secondary:disabled {
+.kpzi-button:is(:disabled, [aria-disabled='true']:not([aria-busy='true'])),
+.kpzi-button--secondary:is(:disabled, [aria-disabled='true']:not([aria-busy='true'])) {
   background-color: var(--kpzi-button-secondary-background-disabled);
   color: var(--kpzi-button-secondary-text-disabled);
   border-color: var(--kpzi-button-secondary-border-disabled);
@@ -142,19 +142,19 @@
   border-color: var(--kpzi-button-primary-border);
 }
 
-.kpzi-button--primary:not(:disabled):not([aria-busy='true']):hover {
+.kpzi-button--primary:not(:disabled):not([aria-disabled='true']):not([aria-busy='true']):hover {
   background-color: var(--kpzi-button-primary-background-hover);
   color: var(--kpzi-button-primary-text-hover);
   border-color: var(--kpzi-button-primary-border-hover);
 }
 
-.kpzi-button--primary:not(:disabled):not([aria-busy='true']):active {
+.kpzi-button--primary:not(:disabled):not([aria-disabled='true']):not([aria-busy='true']):active {
   background-color: var(--kpzi-button-primary-background-active);
   color: var(--kpzi-button-primary-text-active);
   border-color: var(--kpzi-button-primary-border-active);
 }
 
-.kpzi-button--primary:disabled {
+.kpzi-button--primary:is(:disabled, [aria-disabled='true']:not([aria-busy='true'])) {
   background-color: var(--kpzi-button-primary-background-disabled);
   color: var(--kpzi-button-primary-text-disabled);
   border-color: var(--kpzi-button-primary-border-disabled);
@@ -172,19 +172,19 @@
   border-color: var(--kpzi-button-danger-border);
 }
 
-.kpzi-button--danger:not(:disabled):not([aria-busy='true']):hover {
+.kpzi-button--danger:not(:disabled):not([aria-disabled='true']):not([aria-busy='true']):hover {
   background-color: var(--kpzi-button-danger-background-hover);
   color: var(--kpzi-button-danger-text-hover);
   border-color: var(--kpzi-button-danger-border-hover);
 }
 
-.kpzi-button--danger:not(:disabled):not([aria-busy='true']):active {
+.kpzi-button--danger:not(:disabled):not([aria-disabled='true']):not([aria-busy='true']):active {
   background-color: var(--kpzi-button-danger-background-active);
   color: var(--kpzi-button-danger-text-active);
   border-color: var(--kpzi-button-danger-border-active);
 }
 
-.kpzi-button--danger:disabled {
+.kpzi-button--danger:is(:disabled, [aria-disabled='true']:not([aria-busy='true'])) {
   background-color: var(--kpzi-button-danger-background-disabled);
   color: var(--kpzi-button-danger-text-disabled);
   border-color: var(--kpzi-button-danger-border-disabled);
@@ -196,7 +196,7 @@
   border-color: var(--kpzi-button-tertiary-border);
 }
 
-.kpzi-button--tertiary:not(:disabled):not([aria-busy='true']):hover {
+.kpzi-button--tertiary:not(:disabled):not([aria-disabled='true']):not([aria-busy='true']):hover {
   background-color: color-mix(
     in sRGB,
     var(--kpzi-button-tertiary-state-layer) calc(var(--kpzi-state-layer-hover) * 100%),
@@ -206,7 +206,7 @@
   border-color: var(--kpzi-button-tertiary-border-hover);
 }
 
-.kpzi-button--tertiary:not(:disabled):not([aria-busy='true']):active {
+.kpzi-button--tertiary:not(:disabled):not([aria-disabled='true']):not([aria-busy='true']):active {
   background-color: color-mix(
     in sRGB,
     var(--kpzi-button-tertiary-state-layer) calc(var(--kpzi-state-layer-pressed) * 100%),
@@ -216,7 +216,7 @@
   border-color: var(--kpzi-button-tertiary-border-active);
 }
 
-.kpzi-button--tertiary:disabled {
+.kpzi-button--tertiary:is(:disabled, [aria-disabled='true']:not([aria-busy='true'])) {
   background-color: var(--kpzi-button-tertiary-background-disabled);
   color: var(--kpzi-button-tertiary-text-disabled);
   border-color: var(--kpzi-button-tertiary-border-disabled);
@@ -226,6 +226,17 @@
 
 .kpzi-button__label {
   min-width: 0;
+}
+
+.kpzi-button__icon {
+  --kpzi-icon-size-md: var(--kpzi-icon-size-sm);
+
+  display: inline-flex;
+  flex: none;
+}
+
+.kpzi-button__icon[hidden] {
+  display: none;
 }
 
 /*
@@ -245,7 +256,7 @@
  *   fill, and the track is that colour at `--kpzi-button-spinner-track-opacity` (#170): progress's
  *   track colour would not read on the filled variants.
  */
-.kpzi-button[aria-busy='true'] .kpzi-button__label {
+.kpzi-button[aria-busy='true'] :is(.kpzi-button__label, .kpzi-button__icon) {
   opacity: 0;
 }
 
@@ -313,14 +324,14 @@
     border-color: ButtonText;
   }
 
-  .kpzi-button:not(:disabled):not([aria-busy='true']):hover,
-  .kpzi-button:not(:disabled):not([aria-busy='true']):active {
+  .kpzi-button:not(:disabled):not([aria-disabled='true']):not([aria-busy='true']):hover,
+  .kpzi-button:not(:disabled):not([aria-disabled='true']):not([aria-busy='true']):active {
     background-color: ButtonFace;
     color: ButtonText;
     border-color: Highlight;
   }
 
-  .kpzi-button:disabled {
+  .kpzi-button:is(:disabled, [aria-disabled='true']:not([aria-busy='true'])) {
     background-color: ButtonFace;
     color: GrayText;
     border-color: GrayText;

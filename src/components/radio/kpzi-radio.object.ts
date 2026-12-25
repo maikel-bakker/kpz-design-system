@@ -89,7 +89,7 @@ export class KpziRadioObject extends KpziComponentObject<KpziRadio> {
 
   /** Accessible name: the visible text, through the wrapping `<label>`. */
   get accessibleName(): string {
-    return this.text;
+    return this.accessibleNameOf(this.input, this.text);
   }
 
   /** The selected state the user sees and assistive technology reads. */

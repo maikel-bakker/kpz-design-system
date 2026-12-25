@@ -105,7 +105,7 @@ Icons are decorative: put a `<kpzi-icon size="sm">` in the `leading` or `trailin
 <Canvas of={TextFieldStories.SignUpForm} />
 
 - **Value.** The form data has `name=value`, also when the value is empty. Without a `name`, nothing is submitted.
-- **Enter submits.** Pressing <kbd>Enter</kbd> (no modifier, not while composing text with an input method) submits the form, as in a native field. The inner input sits in a shadow root, so the browser does not do this on its own; the component does it. The form's first submit button is the default button: a native submit button is passed as the `submitter`; a `<kpzi-button type="submit">` cannot be (`requestSubmit()` accepts native buttons only), so the form is then submitted without a submitter. A disabled default button blocks submission, as native. Whether every KPZI control should do this is open ([#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)).
+- **Enter submits.** <kbd>Enter</kbd> without modifiers activates the form's first submit button, native or KPZI, also one associated through `form`. Its click handlers, `name` and `value` apply, and a disabled or loading button blocks the submission. Without a submit button the form submits only when it has at most one single-line field. Nothing is submitted while composing text with an input method. [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
 - **Reset.** `form.reset()` restores the value the element had when it was first connected (its `value` attribute in the original markup, or the value React set before inserting it). The `defaultValue` property reads and changes that default.
 - **Disabled.** `disabled`, or an ancestor `<fieldset disabled>`, disables the field, removes it from the tab order and the form data, and bars it from validation.
 - **Read-only.** `readonly` keeps the field focusable, selectable and submitted, but not editable, and bars it from validation (as native).
@@ -176,7 +176,7 @@ for (const type of ['input', 'change']) {
 
 - **Native semantics.** The input is a real `<input>` with its type: role textbox (or searchbox, or spinbutton for `number`), the platform's keyboard, selection and validity. Do not add `role` or `tabindex` to the host.
 - **Accessible name.** The `label` attribute is rendered as a visible `<label for>` the input, which is its name. It is required: without it the field has no name, and the element warns once in the console. Do not set `aria-label` on the host: it is not forwarded, and the element warns once.
-- **External labels are not supported.** A `<label for="…">` in the page pointing at the host does not name the inner input. Use `label` ([#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)).
+- **External labels.** A `<label for="…">` in the page that points at the host, or one that wraps it, names the inner input too, and clicking it moves focus there. Together with `label` the name is both, external label first. Prefer `label`: it brings the KPZI label styling and the required asterisk. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
 - **Label above, not floating.** The label stays visible above the field while the user types, never overlaps the value or the placeholder, needs no JavaScript and fits any language. See Resolved decisions.
 - **Required.** `required` sets `required` on the input, which screen readers announce. The visible asterisk is CSS generated content with empty alternative text (`content: ' *' / ''`), so it is not read as "star" and not part of the name.
 - **Descriptions.** Helper or error text is linked with `aria-describedby`, so it is read after the name when the field gets focus. Only the visible one is linked.
@@ -390,7 +390,7 @@ The adapter props are the attributes below with the same (lowercase) names: `rea
     <tr><td><code>error</code></td><td><code>string</code></td><td><code>''</code></td><td>Error message: error style, <code>aria-invalid="true"</code>, linked with <code>aria-describedby</code>, <code>customError</code> validity.</td></tr>
     <tr><td><code>aria-label</code> (host)</td><td><code>string</code></td><td>none</td><td>Not supported. Ignored, with a one-time console warning. Use <code>label</code>.</td></tr>
     <tr><td><code>defaultValue</code> (property)</td><td><code>string</code></td><td>the first value</td><td>What a form reset restores. Setting it does not change the current value.</td></tr>
-    <tr><td><code>form</code>, <code>labels</code> (read-only)</td><td><code>{'HTMLFormElement | null'}</code>, <code>NodeList</code></td><td>none</td><td>The form owner and the <code>{'<label>'}</code> elements associated with the host (which do not name the input).</td></tr>
+    <tr><td><code>form</code>, <code>labels</code> (read-only)</td><td><code>{'HTMLFormElement | null'}</code>, <code>NodeList</code></td><td>none</td><td>The form owner and the <code>{'<label>'}</code> elements associated with the host.</td></tr>
     <tr><td><code>validity</code>, <code>validationMessage</code>, <code>willValidate</code> (read-only)</td><td><code>ValidityState</code>, <code>string</code>, <code>boolean</code></td><td>none</td><td>Constraint validation state, as for native controls.</td></tr>
     <tr><td><code>checkValidity()</code>, <code>reportValidity()</code></td><td><code>{'() => boolean'}</code></td><td>none</td><td>Check validity; <code>reportValidity()</code> also shows the browser's message on the input.</td></tr>
     <tr><td><code>select()</code>, <code>setSelectionRange(start, end, direction?)</code></td><td>methods</td><td>none</td><td>Select all or part of the text, as native. <code>setSelectionRange</code> throws for <code>email</code> and <code>number</code>, as native.</td></tr>
@@ -454,11 +454,9 @@ Style the text field by overriding component tokens, not by targeting the intern
 ## Known limitations
 
 - An error message that appears is read when the field gets focus, not announced at once.
-- A `<label for>` outside the element does not name the input; use `label`. See [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86).
 - Browser autofill and password managers can be less reliable for inputs inside a shadow root than for plain inputs. Use the HTML/CSS layer where autofill is critical (sign-in forms), and always set `autocomplete`.
 - Chrome's autofill background is the browser's own and is not themed.
 - No clickable trailing icon (show password, clear) and no character counter yet.
-- Enter submits even when the form has several fields and no submit button, where a native form would not.
 - Right-to-left, an email address, URL or negative number follows the page direction while it is typed: **ada@** shows as **@ada**, **-12.5** as **12.5-**. Setting `dir="ltr"` on the element would turn the label left-to-right too. Whether the field should set the input direction for these types is not decided yet.
 - Tests: `change`, `tooShort` and `tooLong` follow trusted user edits only, which the interaction tests cannot produce; they are checked by hand. Hover is reviewed by eye.
 
@@ -471,14 +469,14 @@ Style the text field by overriding component tokens, not by targeting the intern
 ## Open decisions
 
 - **Filled variant.** Whether KPZI adds the M3 filled text field next to the outlined one. [#81](https://github.com/maikel-bakker/kpz-design-system/issues/81)
-- **External labels.** Whether a page `<label for>` pointing at a KPZI control should name its inner control. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
-- **Implicit submission.** Whether the shared form-control helper should submit the form on Enter for every control, as this text field does. [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
 - **Character counter and action icons.** A counter for `maxlength`, and show-password and clear buttons in the trailing slot. [#90](https://github.com/maikel-bakker/kpz-design-system/issues/90)
 - **Right-to-left emails, URLs and numbers.** Whether the inner input is set left-to-right for these types. [#94](https://github.com/maikel-bakker/kpz-design-system/issues/94)
 - **Focus on an invalid field.** Whether focus on an invalid field is more distinct than M3's thicker red outline. [#96](https://github.com/maikel-bakker/kpz-design-system/issues/96)
 
 ## Resolved decisions
 
+- **2026-12-24, external labels.** A `<label for>` in the page names the control and activates it, as for a native control. [#86](https://github.com/maikel-bakker/kpz-design-system/issues/86)
+- **2026-12-24, Enter submits the form.** The shared form helper does it for every single-line field, and for checkbox, radio and switch. [#87](https://github.com/maikel-bakker/kpz-design-system/issues/87)
 - **2026-12-18, label above the field.** The label sits above the outline instead of floating inside it (M3). It is always visible, never overlaps the value or the placeholder, works without JavaScript and fits long labels in any language. If a floating label is wanted later, it gets a decision issue.
 - **2026-12-18, `value` does not reflect.** Typing updates the `value` property, not the attribute, so a password never appears in the DOM. Checkbox's `checked` reflects; a text value is different because it can be secret.
 - **2026-12-19, errors come from the app.** A KPZI form control shows an error only when the app sets `error`. Native constraints (`required`, `minlength`, the input type) still block submission and set `validity`, but never turn the field red or announce on their own, and the field is not marked invalid until `error` is set. Recommended: validate on submit, move focus to the first invalid field, then update errors live as each field is fixed (see the validation pattern). [#80](https://github.com/maikel-bakker/kpz-design-system/issues/80)

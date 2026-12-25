@@ -1,10 +1,12 @@
 import {
+  ExternalLabel,
   KpziElement,
   bool,
   num,
   oneOf,
   setFormAttribute,
   str,
+  submitOnEnter,
   warnHostAriaLabel,
 } from '../../core';
 import {
@@ -65,6 +67,7 @@ export class KpziCheckboxGroup extends KpziElement({
   static formAssociated = true;
 
   readonly #internals: ElementInternals;
+  readonly #externalLabel: ExternalLabel;
   readonly #fieldset: HTMLFieldSetElement;
   readonly #legend: HTMLLegendElement;
   readonly #parent: HTMLInputElement;
@@ -111,6 +114,13 @@ export class KpziCheckboxGroup extends KpziElement({
     );
     this.renderRoot.append(this.#fieldset);
     this.#internals = this.attachInternals();
+    this.#externalLabel = new ExternalLabel(this, {
+      internals: this.#internals,
+      target: this.#fieldset,
+      own: this.#legend,
+      activate: () => this.focus(),
+    });
+    submitOnEnter(this.#parent, () => this.form);
     this.#parent.addEventListener('input', () => {
       const checked = this.#parent.checked;
       for (const checkbox of this.checkboxes) {
@@ -160,6 +170,7 @@ export class KpziCheckboxGroup extends KpziElement({
 
   connectedCallback(): void {
     warnHostAriaLabel(this);
+    this.#externalLabel.connected();
     this.#observer.observe(this, { childList: true, subtree: true });
     this.update();
   }
@@ -191,6 +202,7 @@ export class KpziCheckboxGroup extends KpziElement({
     this.#fieldset.className = `kpzi-checkbox-group kpzi-checkbox-group--${this.orientation}`;
     this.#fieldset.disabled = disabled;
     this.#legend.textContent = this.label;
+    this.#externalLabel.sync();
     this.#parentRow.hidden = !this.selectAll;
     this.#parentLabel.textContent = this.selectAllLabel;
     this.#parent.disabled = disabled || enabled.length === 0;

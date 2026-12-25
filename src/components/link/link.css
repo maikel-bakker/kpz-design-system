@@ -1,0 +1,18 @@
+.kpzi-link {
+  color: var(--kpzi-color-action);
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.kpzi-link:hover {
+  color: var(--kpzi-color-action-hover);
+}
+
+.kpzi-link:active {
+  color: var(--kpzi-color-action-active);
+}
+
+.kpzi-link:focus-visible {
+  outline: var(--kpzi-focus-ring-width) solid var(--kpzi-focus-ring-color);
+  outline-offset: var(--kpzi-focus-ring-offset);
+}
