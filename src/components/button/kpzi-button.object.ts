@@ -116,11 +116,12 @@ export class KpziButtonObject extends KpziComponentObject<KpziButton> {
     return this.host.form;
   }
 
-  /** Disabled by its own `disabled` attribute or by a disabled ancestor `<fieldset>`. */
+  /** The destination of a link; null for a button and for a disabled or loading link. */
   get href(): string | null {
     return this.button.getAttribute('href');
   }
 
+  /** Disabled by its own `disabled` attribute or by a disabled ancestor `<fieldset>`. */
   get isDisabled(): boolean {
     return this.button instanceof HTMLButtonElement
       ? this.button.disabled
@@ -146,6 +147,11 @@ export class KpziButtonObject extends KpziComponentObject<KpziButton> {
   /** Computed fill of the inner button (`background-color`): the variant's key visual. */
   get containerColor(): string {
     return getComputedStyle(this.button).backgroundColor;
+  }
+
+  /** The computed `display` of the label: text flows in it, so it must not lay out its children. */
+  get labelDisplay(): string {
+    return getComputedStyle(this.shadow.querySelector('[part="label"]')!).display;
   }
 
   /** The loading indicator inside the inner button (decorative, `aria-hidden`). */

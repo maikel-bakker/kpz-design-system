@@ -136,9 +136,9 @@ export class KpziIconButton extends KpziElement({
   // ---- Lifecycle ----
 
   connectedCallback(): void {
-    // A group promises a Tab stop per child, even with macOS WebKit's default keyboard setting.
-    if (this.parentElement?.localName === 'kpzi-button-group') this.#button.tabIndex = 0;
-    else this.#button.removeAttribute('tabindex');
+    // The Tab stop depends on the parent; see `tabStop` in update().
+    this.#button.removeAttribute('tabindex');
+    this.update();
     warnHostAriaLabel(this);
     // Once per element, so every unnamed button on a page is reported. Checked in a microtask,
     // so frameworks that set attributes right after inserting the element do not trigger a false
@@ -171,7 +171,12 @@ export class KpziIconButton extends KpziElement({
 
   /** Writes the current state into the inner button. Cheap and idempotent, so it ignores `changed`. */
   protected override update(): void {
-    const button = syncActionControl(this.#button, this.href, this.#isDisabled);
+    const button = syncActionControl(this.#button, {
+      href: this.href,
+      disabled: this.#isDisabled,
+      // A group promises a Tab stop per child, even with macOS WebKit's default keyboard setting.
+      tabStop: this.parentElement?.localName === 'kpzi-button-group',
+    });
     this.#button = button;
     syncNativeTriggerState(button, this.href ? { expanded: '', haspopup: '' } : this);
     // The same classes plain-HTML users put on a native control (HTML/CSS layer).

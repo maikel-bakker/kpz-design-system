@@ -1,9 +1,21 @@
-/** Updates the native control behind Button and Icon button. */
+export interface ActionControlState {
+  /** The destination. Empty renders a `<button>`. */
+  href: string;
+  disabled: boolean;
+  loading?: boolean;
+  /** Always give the control an explicit Tab stop, as a button group does. */
+  tabStop?: boolean;
+}
+
+/**
+ * Updates the native control behind Button and Icon button, and replaces it when `href` is added or
+ * removed. A disabled or loading link has no `href`, so it cannot navigate; `role="link"` keeps it
+ * a link. A loading one stays focusable, as a loading button does. A `tabindex` set from outside,
+ * such as the toolbar's, is left alone.
+ */
 export function syncActionControl(
   control: HTMLButtonElement | HTMLAnchorElement,
-  href: string,
-  disabled: boolean,
-  loading = false,
+  { href, disabled, loading = false, tabStop = false }: ActionControlState,
 ): HTMLButtonElement | HTMLAnchorElement {
   const focused = control.matches(':focus');
   const original = control;
@@ -20,15 +32,17 @@ export function syncActionControl(
     control.type = 'button';
     control.disabled = disabled;
   } else if (disabled || loading) {
-    if (loading && !disabled) control.tabIndex = 0;
-    else control.removeAttribute('tabindex');
+    if (disabled) control.removeAttribute('tabindex');
+    else tabStop = true;
     control.removeAttribute('href');
     control.setAttribute('role', 'link');
   } else {
-    if (control.hasAttribute('role')) control.removeAttribute('tabindex');
     control.removeAttribute('role');
     control.setAttribute('href', href);
   }
+
+  const isDisabledLink = Boolean(href) && disabled;
+  if (tabStop && !isDisabledLink && !control.hasAttribute('tabindex')) control.tabIndex = 0;
 
   if (focused && control !== original) control.focus();
   return control;

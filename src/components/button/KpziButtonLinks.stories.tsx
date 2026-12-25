@@ -88,6 +88,51 @@ const navigation: Story = {
   },
 };
 
+const states: Story = {
+  render: (args) => (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        args.onNavigate();
+      }}
+    >
+      <kpzi-button href="#report" type="submit" loading>
+        Report
+      </kpzi-button>
+      <kpzi-button>
+        Delete <b>3</b> orders
+      </kpzi-button>
+    </form>
+  ),
+  play: async ({ args, canvasElement, userEvent, step }) => {
+    const opts = { user: userEvent };
+    const report = KpziButtonObject.get(canvasElement, 'Report', opts);
+    await step('A loading link has no destination and keeps focus', async () => {
+      await expect(report.href).toBeNull();
+      await expect(report.isFocusable).toBe(true);
+      await report.focus();
+      await expect(report.isFocused).toBe(true);
+    });
+    await step('It gets its destination back when loading ends', async () => {
+      report.host.loading = false;
+      await expect(report.href).toBe('#report');
+      await expect(report.isFocused).toBe(true);
+    });
+    await step('A link never submits the form, whatever its type', async () => {
+      report.host.addEventListener('click', (event) => event.preventDefault(), { once: true });
+      await report.pressEnter();
+      await expect(report.isFocused).toBe(true);
+      await expect(args.onNavigate).not.toHaveBeenCalled();
+    });
+    await step('Mixed content in a label stays one line of text', async () => {
+      const label = KpziButtonObject.get(canvasElement, 'Delete 3 orders', opts);
+      await expect(label.labelDisplay).not.toContain('flex');
+    });
+  },
+};
+
+export const StatesLight = inTheme('light', states);
+export const StatesDark = inTheme('dark', states);
 export const NavigationLight = inTheme('light', navigation);
 export const NavigationDark = inTheme('dark', navigation);
 export const NavigationRtlLight = inTheme('light', inDirection('rtl', navigation));

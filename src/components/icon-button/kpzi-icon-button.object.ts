@@ -103,11 +103,12 @@ export class KpziIconButtonObject extends KpziComponentObject<KpziIconButton> {
     return this.button.getAttribute('aria-pressed') === 'true';
   }
 
-  /** Disabled by its own `disabled` attribute or by a disabled ancestor `<fieldset>`. */
+  /** The destination of a link; null for a button and for a disabled or loading link. */
   get href(): string | null {
     return this.button.getAttribute('href');
   }
 
+  /** Disabled by its own `disabled` attribute or by a disabled ancestor `<fieldset>`. */
   get isDisabled(): boolean {
     return this.button instanceof HTMLButtonElement
       ? this.button.disabled

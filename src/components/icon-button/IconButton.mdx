@@ -349,7 +349,8 @@ The element flips `selected` itself, so keep React state in step from `onChange`
 ## Navigation
 
 Set `href` to render a native anchor. Give it a `label` that names the destination. Link
-mode follows the destination and takes precedence over toggle and form behavior.
+mode follows the destination and ignores `toggle`, `type`, `name` and `value`. A disabled link has
+no destination and cannot be focused.
 
 ```html
 <kpzi-icon-button href="/orders" label="Orders">

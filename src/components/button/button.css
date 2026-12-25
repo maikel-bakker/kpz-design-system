@@ -225,9 +225,6 @@
 /* ---- Label and loading ---- */
 
 .kpzi-button__label {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--kpzi-button-gap);
   min-width: 0;
 }
 
@@ -259,7 +256,7 @@
  *   fill, and the track is that colour at `--kpzi-button-spinner-track-opacity` (#170): progress's
  *   track colour would not read on the filled variants.
  */
-.kpzi-button[aria-busy='true'] .kpzi-button__label {
+.kpzi-button[aria-busy='true'] :is(.kpzi-button__label, .kpzi-button__icon) {
   opacity: 0;
 }
 

@@ -118,18 +118,14 @@ export class KpziButton extends KpziElement({
     const label = document.createElement('span');
     label.className = 'kpzi-button__label';
     label.setAttribute('part', 'label');
-    label.append(
-      this.#iconSlot('leading'),
-      document.createElement('slot'),
-      this.#iconSlot('trailing'),
-    );
+    label.append(document.createElement('slot'));
 
     const spinner = document.createElement('span');
     spinner.className = 'kpzi-button__spinner';
     spinner.setAttribute('part', 'spinner');
     spinner.setAttribute('aria-hidden', 'true');
 
-    button.append(label, spinner);
+    button.append(this.#iconSlot('leading'), label, this.#iconSlot('trailing'), spinner);
 
     // Polite live region for the loading announcement. A sibling of the inner button (not a
     // descendant) so its text is never part of the button's accessible name.
@@ -187,9 +183,9 @@ export class KpziButton extends KpziElement({
   // ---- Lifecycle ----
 
   connectedCallback(): void {
-    // A group promises a Tab stop per child, even with macOS WebKit's default keyboard setting.
-    if (this.parentElement?.localName === 'kpzi-button-group') this.#button.tabIndex = 0;
-    else this.#button.removeAttribute('tabindex');
+    // The Tab stop depends on the parent; see `tabStop` in update().
+    this.#button.removeAttribute('tabindex');
+    this.update();
     if (!warnedHostAriaLabel && this.hasAttribute('aria-label')) {
       warnedHostAriaLabel = true;
       console.warn(
@@ -220,7 +216,13 @@ export class KpziButton extends KpziElement({
 
   /** Writes the current state into the inner button. Cheap and idempotent, so it ignores `changed`. */
   protected override update(): void {
-    const button = syncActionControl(this.#button, this.href, this.#isDisabled, this.loading);
+    const button = syncActionControl(this.#button, {
+      href: this.href,
+      disabled: this.#isDisabled,
+      loading: this.loading,
+      // A group promises a Tab stop per child, even with macOS WebKit's default keyboard setting.
+      tabStop: this.parentElement?.localName === 'kpzi-button-group',
+    });
     this.#button = button;
     syncNativeTriggerState(button, this.href ? { expanded: '', haspopup: '' } : this);
     // The same classes plain-HTML users put on a native control (HTML/CSS layer, button.css).

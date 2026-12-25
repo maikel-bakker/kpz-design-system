@@ -46,8 +46,16 @@ In the Playground, the **slot (text)** control sets the visible label text in th
 Set `href` on Button or Icon button when the result is navigation. The component renders a
 native anchor, so Enter follows the destination and the browser provides its link context menu.
 Use `<a class="kpzi-link" href="…">` for inline text links and `.kpzi-button` on a native
-anchor when styled navigation must be available in server markup. In link mode, the destination
-takes precedence over the form action.
+anchor when styled navigation must be available in server markup.
+
+With an `href`, the other states work as follows:
+
+- **`disabled`:** the link has no destination and cannot be focused, and is announced as unavailable.
+  A native link has no disabled state, so prefer removing the link or explaining what is missing.
+- **`loading`:** the link has no destination until loading ends, but keeps focus and its width.
+- **`type`, `name` and `value`:** ignored. A link never submits or resets a form, also not when
+  someone presses Enter in a field.
+- **`expanded` and `haspopup`:** ignored. Use a button to open a menu or popover.
 
 Use the `leading` and `trailing` slots for decorative icons around the Button's visible label.
 Icons inside controls use the small icon size and inherit the text colour.
