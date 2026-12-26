@@ -2,6 +2,16 @@
 
 All notable changes to the Karpouzi (KPZI) design system are recorded here. The project uses semantic versioning; before 1.0, a breaking change bumps the minor version. From 0.1.0 on, [release-please](https://github.com/googleapis/release-please) writes each entry from the Conventional Commits merged to `main` (see "Releases" in `AGENTS.md`). Do not edit entries by hand; put migration steps in the commit's `BREAKING CHANGE:` footer. The 0.1.0 entry below was written by hand.
 
+## [0.14.1](https://github.com/maikel-bakker/kpz-design-system/compare/v0.14.0...v0.14.1) (2026-12-26)
+
+
+### Bug fixes
+
+* **list-item:** show the headline on static rows ([#292](https://github.com/maikel-bakker/kpz-design-system/issues/292)) ([69d29ac](https://github.com/maikel-bakker/kpz-design-system/commit/69d29ac8a6ad88e3796aeef0ea776080e46a9076)), refs [#288](https://github.com/maikel-bakker/kpz-design-system/issues/288)
+* **progress:** warn about a missing label only when there is none ([#294](https://github.com/maikel-bakker/kpz-design-system/issues/294)) ([308b183](https://github.com/maikel-bakker/kpz-design-system/commit/308b18341b4b9c64c3c17fa993bb1ffbd577373d)), refs [#290](https://github.com/maikel-bakker/kpz-design-system/issues/290)
+* **snackbar:** hide the closed snackbar and buttons it was not given ([#289](https://github.com/maikel-bakker/kpz-design-system/issues/289)) ([37ff340](https://github.com/maikel-bakker/kpz-design-system/commit/37ff34082cf38dbeaea016dec83a57616289e3c1))
+* stop npm install from failing in apps ([#286](https://github.com/maikel-bakker/kpz-design-system/issues/286)) ([96f3a25](https://github.com/maikel-bakker/kpz-design-system/commit/96f3a25386340496af0ba72a8a86ae63f1c3f21c))
+
 ## [0.14.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.13.0...v0.14.0) (2026-12-25)
 
 
