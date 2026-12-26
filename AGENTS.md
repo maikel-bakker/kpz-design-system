@@ -115,7 +115,7 @@ Read `.agents/skills/contributing-and-release/SKILL.md` before committing, openi
 - `npm run check-storybook` (serve `storybook-static/` statically and check that every `kpzi-*` element in the component stories is registered, in both themes; run after `npm run build-storybook`)
 - `npm run storybook`
 - `npm run build` (the npm package, into `dist/`)
-- `npm run check-package` (build and lint the package with publint)
+- `npm run check-package` (build the package, lint it with publint, and install it in an empty app)
 - `npm run size` (bundle sizes against the budgets in `.size-limit.json`; run after `npm run build`)
 - `npm run new-component -- <name>` (scaffold a new component)
 

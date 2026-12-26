@@ -1,5 +1,6 @@
-// `npm install` hook (postinstall): download the Playwright browsers the tests run in, Chromium,
-// Firefox and WebKit (vitest.config.ts, README "Browser support").
+// `npm install` hook for contributors (`prepare`): download the Playwright browsers the tests run
+// in, Chromium, Firefox and WebKit (vitest.config.ts, README "Browser support"). Not `postinstall`:
+// that also runs in every app that installs the package, which doesn't ship this file.
 //
 // In CI (`CI` is set) only Chromium, which `npm run check-storybook` needs in the build job; each
 // test job installs its own browser with its system libraries (`.github/workflows/ci.yml`), so the

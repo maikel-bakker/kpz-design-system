@@ -37,6 +37,7 @@ const kinds: Story = {
       </kpzi-list-item>
       <kpzi-list-item type="button" headline="Save file" onClick={onSave} />
       <kpzi-list-item headline="Read only" supporting-text="No action" />
+      <kpzi-list-item supporting-text="Headline in the slot">Slotted</kpzi-list-item>
     </kpzi-list>
   ),
   play: async ({ canvasElement, userEvent, step }) => {
@@ -50,6 +51,13 @@ const kinds: Story = {
       await expect(link.hasHref).toBe(true);
       await expect(button.actionTag).toBe('button');
       await expect(plain.actionTag).toBe('span');
+    });
+    await step('Each kind draws its headline, from the property or the slot', async () => {
+      const slotted = KpziListItemObject.get(canvasElement, 'Slotted', { user: userEvent });
+      for (const row of [link, button, plain, slotted]) {
+        await expect(row.renderedHeadline).toBe(row.accessibleName);
+        await expect(row.isHeadlineVisible).toBe(true);
+      }
     });
     await step('The trailing action is not inside the primary target', async () => {
       await expect(link.isInsideAction(link.trailing!)).toBe(false);
