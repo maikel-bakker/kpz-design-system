@@ -22,6 +22,12 @@ export const snackbarHostStyles = `
   display: none;
 }
 
+/* The layer gives the bar and its buttons their own display, which beats the UA [hidden] rule; the
+   component hides them (a closed bar, no action, not closable) with the hidden attribute. */
+[hidden] {
+  display: none;
+}
+
 :host([open]) {
   position: fixed;
   inset-block-end: var(--kpzi-space-4);
