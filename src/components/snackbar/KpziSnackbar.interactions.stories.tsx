@@ -47,6 +47,42 @@ const renders: Story = {
 export const RendersLight = inTheme('light', renders);
 export const RendersDark = inTheme('dark', renders);
 
+const closedIsInvisible: Story = {
+  render: () => (
+    <kpzi-snackbar duration={0} closable>
+      Photo saved
+    </kpzi-snackbar>
+  ),
+  play: async ({ canvasElement, userEvent, step }) => {
+    const component = await KpziSnackbarObject.find(canvasElement, 'Photo saved', {
+      user: userEvent,
+    });
+    await step('Draws nothing before it opens', async () => {
+      await expect(component.isVisible).toBe(false);
+      await expect(component.host.getBoundingClientRect().height).toBe(0);
+    });
+    await step('Draws the bar and only the buttons it was given', async () => {
+      component.host.show();
+      await expect(component.isVisible).toBe(true);
+      await expect(component.isCloseVisible).toBe(true);
+      await expect(component.isActionVisible).toBe(false);
+    });
+    await step('Draws nothing after it closes', async () => {
+      await component.clickClose();
+      await expect(component.isVisible).toBe(false);
+    });
+    await step('Has no close button unless closable', async () => {
+      component.host.closable = false;
+      component.host.show();
+      await expect(component.isVisible).toBe(true);
+      await expect(component.isCloseVisible).toBe(false);
+    });
+  },
+};
+
+export const ClosedIsInvisibleLight = inTheme('light', closedIsInvisible);
+export const ClosedIsInvisibleDark = inTheme('dark', closedIsInvisible);
+
 const actionAndClose: Story = {
   render: () => (
     <kpzi-snackbar open duration={50} action-label="Undo" closable>

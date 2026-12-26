@@ -84,6 +84,8 @@ export class KpziListItem extends KpziElement({
     overline.className = 'kpzi-list-item__overline';
     const supporting = document.createElement('span');
     supporting.className = 'kpzi-list-item__supporting';
+    // update() moves these only when the row's tag changes, and a static row keeps this first <span>.
+    this.#action.append(this.#headlineText, this.#headlineSlot);
     content.append(overline, this.#action, supporting);
 
     const trailing = document.createElement('span');

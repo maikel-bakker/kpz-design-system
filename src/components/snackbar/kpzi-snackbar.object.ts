@@ -78,12 +78,19 @@ export class KpziSnackbarObject extends KpziComponentObject<KpziSnackbar> {
     return this.host.open;
   }
 
-  get isActionVisible(): boolean {
-    return !this.action.hidden;
+  /** Whether the bar is drawn, whatever its attributes say. */
+  get isVisible(): boolean {
+    return this.inner.checkVisibility();
   }
 
+  /** Whether the action button is drawn. */
+  get isActionVisible(): boolean {
+    return this.action.checkVisibility();
+  }
+
+  /** Whether the close button is drawn. */
   get isCloseVisible(): boolean {
-    return !this.close.hidden;
+    return this.close.checkVisibility();
   }
 
   get action(): HTMLButtonElement {
