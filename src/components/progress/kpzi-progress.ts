@@ -28,8 +28,6 @@ export const progressProps = {
   valueText: str(),
 };
 
-const warnedMissingLabel = new Set<string>();
-
 /**
  * `<kpzi-progress>` shows determinate or indeterminate work in a linear or circular shape.
  * It wraps a native `<progress>` so its progressbar semantics are retained.
@@ -41,6 +39,7 @@ export class KpziProgress extends KpziElement({
   shadow: { mode: 'open' },
 }) {
   readonly #inner: HTMLProgressElement;
+  #warnedMissingLabel = false;
 
   constructor() {
     super();
@@ -69,15 +68,23 @@ export class KpziProgress extends KpziElement({
     }
 
     if (this.label) this.#inner.setAttribute('aria-label', this.label);
-    else {
-      this.#inner.removeAttribute('aria-label');
-      if (!warnedMissingLabel.has(this.localName)) {
-        warnedMissingLabel.add(this.localName);
-        console.warn('<kpzi-progress> needs a `label` for an accessible name.', this);
-      }
-    }
+    else this.#inner.removeAttribute('aria-label');
+    this.#warnMissingLabel();
     if (this.valueText) this.#inner.setAttribute('aria-valuetext', this.valueText);
     else this.#inner.removeAttribute('aria-valuetext');
+  }
+
+  connectedCallback(): void {
+    this.#warnMissingLabel();
+  }
+
+  /** Checks once the element is in the page and its creator had the chance to set the label. */
+  #warnMissingLabel(): void {
+    queueMicrotask(() => {
+      if (this.#warnedMissingLabel || !this.isConnected || this.label) return;
+      this.#warnedMissingLabel = true;
+      console.warn('<kpzi-progress> needs a `label` for an accessible name.', this);
+    });
   }
 }
 

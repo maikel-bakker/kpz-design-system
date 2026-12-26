@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect } from 'storybook/test';
+import { expect, spyOn, waitFor } from 'storybook/test';
 import { inTheme } from '../../testing';
 import './index';
 import type {} from './jsx';
@@ -62,3 +62,41 @@ const states: Story = {
 
 export const StatesLight = inTheme('light', states);
 export const StatesDark = inTheme('dark', states);
+
+// ---- Label warning ----
+
+const labelRequired: Story = {
+  render: () => <div data-testid="slot" />,
+  play: async ({ canvasElement, step }) => {
+    const container = canvasElement.querySelector<HTMLElement>('[data-testid="slot"]')!;
+    const warn = spyOn(console, 'warn').mockImplementation(() => {});
+    const named = document.createElement('kpzi-progress');
+    const unnamed = document.createElement('kpzi-progress');
+    try {
+      await step('A labelled progress indicator does not warn', async () => {
+        named.shape = 'circular';
+        named.label = 'Loading';
+        container.append(named);
+        // The check runs in a microtask, so it is done after a task.
+        await new Promise((resolve) => window.setTimeout(resolve));
+        await expect(warn).not.toHaveBeenCalled();
+      });
+      await step('An unlabelled one warns once, also after reconnecting', async () => {
+        container.append(unnamed);
+        await waitFor(() => expect(warn).toHaveBeenCalledTimes(1));
+        await expect(warn).toHaveBeenCalledWith(expect.stringContaining('`label`'), unnamed);
+        unnamed.remove();
+        container.append(unnamed);
+        await new Promise((resolve) => window.setTimeout(resolve));
+        await expect(warn).toHaveBeenCalledTimes(1);
+      });
+    } finally {
+      named.remove();
+      unnamed.remove();
+      warn.mockRestore();
+    }
+  },
+};
+
+export const LabelRequiredLight = inTheme('light', labelRequired);
+export const LabelRequiredDark = inTheme('dark', labelRequired);
