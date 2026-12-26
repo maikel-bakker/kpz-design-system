@@ -56,6 +56,19 @@ export class KpziListItemObject extends KpziComponentObject<KpziListItem> {
     return this.host.headline || normaliseText(this.host.textContent);
   }
 
+  /** The headline as drawn in the row (the property or the slot), not read from the host. */
+  get renderedHeadline(): string {
+    const slot = this.action.querySelector('slot');
+    const slotted = slot && !slot.hidden ? slot.assignedNodes({ flatten: true }) : [];
+    return normaliseText([this.action, ...slotted].map((node) => node.textContent ?? '').join(''));
+  }
+
+  /** Whether the headline takes up space in the row. */
+  get isHeadlineVisible(): boolean {
+    const { width, height } = this.action.getBoundingClientRect();
+    return this.action.checkVisibility() && width > 0 && height > 0;
+  }
+
   get text(): string {
     return normaliseText(this.host.textContent);
   }
