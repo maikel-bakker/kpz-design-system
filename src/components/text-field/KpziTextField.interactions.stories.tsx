@@ -194,10 +194,10 @@ interface SubmitRecord {
 function ImplicitSubmissionDemo({ onSubmit }: { onSubmit: (record: SubmitRecord) => void }) {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
     onSubmit({
       form: event.currentTarget.getAttribute('aria-label') ?? '',
-      submitter: submitter?.textContent?.trim() ?? '',
+      submitter: submitter?.value ?? '',
       data: entries(event.currentTarget),
     });
   };
@@ -216,7 +216,7 @@ function ImplicitSubmissionDemo({ onSubmit }: { onSubmit: (record: SubmitRecord)
       </form>
       <form aria-label="KPZI button" className="sb-column" onSubmit={handleSubmit}>
         <KpziTextFieldReact label="Coupon" name="coupon" />
-        <kpzi-button variant="primary" type="submit">
+        <kpzi-button variant="primary" type="submit" value="apply">
           Apply
         </kpzi-button>
       </form>
@@ -252,7 +252,7 @@ const implicitSubmission: Story = {
       await expect(search.isFocused).toBe(true);
       await expect(last()).toEqual({
         form: 'Native button',
-        submitter: 'Search',
+        submitter: 'search',
         data: ['q=tokens'],
       });
     });
@@ -264,7 +264,7 @@ const implicitSubmission: Story = {
       await waitFor(() => expect(args.onSubmit).toHaveBeenCalledTimes(2));
       await expect(coupon.isFocused).toBe(true);
       await expect(last().form).toBe('KPZI button');
-      await expect(last().submitter).toBe('Apply');
+      await expect(last().submitter).toBe('apply');
       await expect(last().data).toEqual(['coupon=SPRING']);
     });
 

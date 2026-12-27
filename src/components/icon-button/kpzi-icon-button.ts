@@ -6,6 +6,7 @@ import {
   oneOf,
   setFormAttribute,
   str,
+  submitForm,
   syncNativeTriggerState,
   warnHostAriaLabel,
 } from '../../core';
@@ -219,30 +220,9 @@ export class KpziIconButton extends KpziElement({
         form.reset();
         return;
       }
-      this.#submit(form);
+      submitForm(form, this.#internals, this);
     });
   };
-
-  #submit(form: HTMLFormElement): void {
-    // A custom element cannot be a native submitter, so contribute name/value only for the
-    // duration of this submission, and expose the host as SubmitEvent.submitter.
-    const name = this.getAttribute('name');
-    if (name) this.#internals.setFormValue(this.value);
-    const exposeSubmitter = (submitEvent: Event) => {
-      Object.defineProperty(submitEvent, 'submitter', {
-        configurable: true,
-        enumerable: true,
-        value: this,
-      });
-    };
-    form.addEventListener('submit', exposeSubmitter, { capture: true, once: true });
-    try {
-      form.requestSubmit();
-    } finally {
-      form.removeEventListener('submit', exposeSubmitter, { capture: true });
-      this.#internals.setFormValue(null);
-    }
-  }
 }
 
 declare global {

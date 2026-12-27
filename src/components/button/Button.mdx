@@ -176,7 +176,7 @@ Danger steps its fill, and the border with it, to `danger-hover` and then `dange
 <Canvas of={ButtonStories.InForm} />
 
 - **`type` defaults to `button`, not `submit`.** This is unlike the native `<button>`, and it prevents accidental submissions. Set `type="submit"` or `type="reset"` explicitly.
-- **`type="submit"`** calls `form.requestSubmit()`, so native constraint validation and the `submit` event run as usual. `SubmitEvent.submitter` is the `<kpzi-button>` host.
+- **`type="submit"`** calls `form.requestSubmit()`, so native constraint validation and the `submit` event run as usual. `SubmitEvent.submitter` is a temporary native button with this button's `name` and `value`, not the `<kpzi-button>` itself, so give each submit button a `value` and tell them apart by `submitter.value`. `new FormData(form, submitter)` and React form actions (`<form action={save}>`) work as with a native button.
 - **`name` and `value`** are added to the form data only when this button submits the form, and removed straight after. Other submit buttons and plain `new FormData(form)` calls do not include them.
 - **`type="reset"`** calls `form.reset()`.
 - **Cancelling.** Calling `event.preventDefault()` in any `click` listener cancels the submit or reset. The form action runs in a later task, after every listener has run, so a submit or reset happens asynchronously from the click.
@@ -442,7 +442,6 @@ The same component tokens style the HTML/CSS layer, so a token override changes 
 ## Known limitations
 
 - **Native text fields and custom submitters.** Use a native submit button when a form uses native inputs. A KPZI text field can activate either a native or a KPZI default submit button when the user presses <kbd>Enter</kbd>.
-- **`new FormData(form, submitter)`** throws if you pass a `<kpzi-button>` as `submitter`, because it is not a native submit button. Read the form data in the `submit` handler with `new FormData(form)` instead; the button's `name` and `value` are present during that submission.
 - **Native submit overrides** (`formaction`, `formmethod`, `formenctype`, `formtarget`, `formnovalidate`) are not supported.
 - **Server-side rendering.** The shadow root is built in the constructor. There is no declarative shadow DOM output, so before upgrade the element renders as unstyled slotted text.
 - **Forced colours** has only been checked in browser emulation, not in Windows High Contrast.
@@ -468,6 +467,8 @@ These are recorded, not settled. Do not build on them as conventions until they 
 All open KPZI decisions: [GitHub issues labelled `decision`](https://github.com/maikel-bakker/kpz-design-system/issues?q=is%3Aissue+is%3Aopen+label%3Adecision).
 
 ## Resolved decisions
+
+- **2026-12-27: Submitter.** `SubmitEvent.submitter` is a temporary native button with the `name` and `value` of the KPZI button, instead of the host, because browsers only accept a native submit button in `new FormData(form, submitter)` and React form actions depend on that. [#295](https://github.com/maikel-bakker/kpz-design-system/issues/295)
 
 - **2026-12-23** Use native anchors for navigation and optional leading and trailing icon slots for Button. Inline links use the `.kpzi-link` class. [#10](https://github.com/maikel-bakker/kpz-design-system/issues/10)
 

@@ -3,6 +3,7 @@ import '../components/button/index';
 import {
   FormControlController,
   setFormAttribute,
+  submitForm,
   submitImplicitly,
   warnHostAriaLabel,
 } from './form-control';
@@ -96,6 +97,8 @@ type TestCheckbox = HTMLElement & {
   errorElement: HTMLDivElement;
 };
 
+let submitCount = 0;
+
 /** Renders `html` into a form and returns the form and its first test checkbox. */
 function render(html: string) {
   const { tag } = defineTestCheckbox();
@@ -109,6 +112,78 @@ function render(html: string) {
 afterEach(() => {
   document.body.replaceChildren();
   vi.restoreAllMocks();
+});
+
+describe('submitForm', () => {
+  /** A form with one field and a form-associated host that submits it. */
+  function setup(name = 'intent') {
+    const { form, host } = render('<input name="q" value="a"><test-checkbox></test-checkbox>');
+    const tag = `test-submit-${++submitCount}`;
+    let internals!: ElementInternals;
+    customElements.define(
+      tag,
+      class extends HTMLElement {
+        static formAssociated = true;
+        constructor() {
+          super();
+          internals = this.attachInternals();
+        }
+      },
+    );
+    host.remove();
+    const button = document.createElement(tag);
+    button.setAttribute('name', name);
+    form.append(button);
+    return { form, submit: () => submitForm(form, internals, { name, value: 'save' }) };
+  }
+
+  it('submits with a native submitter that carries the name and value', () => {
+    const { form, submit } = setup();
+    const entries: [string, FormDataEntryValue][][] = [];
+    const onSubmit = vi.fn((event: SubmitEvent) => {
+      event.preventDefault();
+      entries.push([...new FormData(form)], [...new FormData(form, event.submitter)]);
+    });
+    form.addEventListener('submit', onSubmit);
+    submit();
+    const submitter = onSubmit.mock.calls[0][0].submitter as HTMLButtonElement;
+    expect(submitter).toBeInstanceOf(HTMLButtonElement);
+    expect([submitter.name, submitter.value]).toEqual(['intent', 'save']);
+    // Once in both: the host contributes it, the submitter does not add it again.
+    const expected = [
+      ['q', 'a'],
+      ['intent', 'save'],
+    ];
+    expect(entries).toEqual([expected, expected]);
+  });
+
+  it('leaves nothing behind, also when the form is invalid', () => {
+    const { form, submit } = setup();
+    const onSubmit = vi.fn((event: SubmitEvent) => event.preventDefault());
+    form.addEventListener('submit', onSubmit);
+    const before = form.innerHTML;
+    submit();
+    expect(form.innerHTML).toBe(before);
+    expect([...new FormData(form).keys()]).toEqual(['q']);
+
+    form.querySelector('input')!.required = true;
+    form.querySelector('input')!.value = '';
+    submit();
+    expect(onSubmit).toHaveBeenCalledOnce();
+    expect(form.querySelector('button')).toBeNull();
+    expect([...new FormData(form).keys()]).toEqual(['q']);
+  });
+
+  it('adds nothing to the form data without a name', () => {
+    const { form, submit } = setup('');
+    let keys: string[] = [];
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      keys = [...new FormData(form, event.submitter).keys()];
+    });
+    submit();
+    expect(keys).toEqual(['q']);
+  });
 });
 
 describe('FormControlController', () => {

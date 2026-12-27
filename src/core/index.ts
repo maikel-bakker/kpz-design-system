@@ -9,6 +9,7 @@ export type { ExternalLabelOptions } from './external-label';
 export {
   FormControlController,
   setFormAttribute,
+  submitForm,
   submitImplicitly,
   submitOnEnter,
   warnHostAriaLabel,
