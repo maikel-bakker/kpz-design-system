@@ -2,6 +2,18 @@
 
 All notable changes to the Karpouzi (KPZI) design system are recorded here. The project uses semantic versioning; before 1.0, a breaking change bumps the minor version. From 0.1.0 on, [release-please](https://github.com/googleapis/release-please) writes each entry from the Conventional Commits merged to `main` (see "Releases" in `AGENTS.md`). Do not edit entries by hand; put migration steps in the commit's `BREAKING CHANGE:` footer. The 0.1.0 entry below was written by hand.
 
+## [0.15.0](https://github.com/maikel-bakker/kpz-design-system/compare/v0.14.1...v0.15.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* **button:** SubmitEvent.submitter is a temporary native button instead of the <kpzi-button> or <kpzi-icon-button>. Give each submit button a value and check event.submitter.value instead of comparing elements or reading the text. The button's name and value are still in new FormData(form).
+
+### Bug fixes
+
+* **button:** submit with a native submitter so React form actions work ([#296](https://github.com/maikel-bakker/kpz-design-system/issues/296)) ([9becbaa](https://github.com/maikel-bakker/kpz-design-system/commit/9becbaa753207cf28bb9dc814b6306a37f1cf39e)), refs [#295](https://github.com/maikel-bakker/kpz-design-system/issues/295)
+* **sheet:** ignore the handle while the sheet slides closed ([#299](https://github.com/maikel-bakker/kpz-design-system/issues/299)) ([203b42f](https://github.com/maikel-bakker/kpz-design-system/commit/203b42f05524f09f1850e9f18da1e191074d1ff4)), refs [#298](https://github.com/maikel-bakker/kpz-design-system/issues/298)
+
 ## [0.14.1](https://github.com/maikel-bakker/kpz-design-system/compare/v0.14.0...v0.14.1) (2026-12-26)
 
 
