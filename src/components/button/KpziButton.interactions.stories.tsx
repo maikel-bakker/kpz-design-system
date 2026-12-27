@@ -310,14 +310,14 @@ function FormDemo({
 }: Pick<InteractionArgs, 'variant' | 'onSubmit' | 'onReset'>) {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const submitter = (event.nativeEvent as SubmitEvent).submitter?.textContent?.trim() ?? '';
+    const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
     const data = Object.fromEntries(
       [...new FormData(event.currentTarget).entries()].map(([key, value]) => [
         key,
         typeof value === 'string' ? value : value.name,
       ]),
     );
-    onSubmit(data, submitter);
+    onSubmit(data, submitter?.value ?? '');
   };
   return (
     <form
@@ -369,13 +369,13 @@ const formSubmitAndReset: Story = {
     });
 
     await step(
-      'Clicking a submit button submits its name and value, with the host as submitter',
+      'Clicking a submit button submits its name and value, also on the submitter',
       async () => {
         await save.click();
         await waitFor(() => expect(args.onSubmit).toHaveBeenCalledTimes(1));
         await expect(args.onSubmit).toHaveBeenLastCalledWith(
           { displayName: 'Maria', intent: 'save' },
-          'Save profile',
+          'save',
         );
       },
     );
@@ -423,6 +423,40 @@ export const FormSubmitAndResetDangerDark = inTheme('dark', {
   args: { variant: 'danger' },
 });
 
+// ---- React form action ----
+
+const formAction: Story = {
+  render: ({ onSubmit }) => (
+    <form
+      action={(data) =>
+        onSubmit(
+          Object.fromEntries(
+            [...data].map(([key, value]) => [key, typeof value === 'string' ? value : value.name]),
+          ),
+          '',
+        )
+      }
+    >
+      <input type="hidden" name="displayName" value="Maria" />
+      <kpzi-button type="submit" name="intent" value="save">
+        Save profile
+      </kpzi-button>
+    </form>
+  ),
+  play: async ({ args, canvasElement, userEvent }) => {
+    const button = KpziButtonObject.get(canvasElement, 'Save profile', { user: userEvent });
+    await button.click();
+    await waitFor(() => expect(args.onSubmit).toHaveBeenCalledTimes(1));
+    await expect(args.onSubmit).toHaveBeenLastCalledWith(
+      { displayName: 'Maria', intent: 'save' },
+      '',
+    );
+  },
+};
+
+export const FormActionLight = inTheme('light', formAction);
+export const FormActionDark = inTheme('dark', formAction);
+
 // ---- The form attribute: joining a form from outside it ----
 
 function FormAttributeDemo({ onSubmit }: Pick<InteractionArgs, 'onSubmit'>) {
@@ -433,14 +467,14 @@ function FormAttributeDemo({ onSubmit }: Pick<InteractionArgs, 'onSubmit'>) {
         id="delete-files"
         onSubmit={(event) => {
           event.preventDefault();
-          const submitter = event.nativeEvent.submitter?.textContent?.trim();
+          const submitter = event.nativeEvent.submitter as HTMLButtonElement | null;
           const data = Object.fromEntries(
             [...new FormData(event.currentTarget).entries()].map(([key, value]) => [
               key,
               typeof value === 'string' ? value : value.name,
             ]),
           );
-          onSubmit(data, submitter ?? '');
+          onSubmit(data, submitter?.value ?? '');
         }}
       >
         <input type="hidden" name="files" value="3" />
@@ -488,14 +522,11 @@ const formAttribute: Story = {
       await waitFor(() => expect(args.onSubmit).toHaveBeenCalledTimes(1));
       await expect(args.onSubmit).toHaveBeenLastCalledWith(
         { files: '3', intent: 'delete' },
-        'Delete 3 files',
+        'delete',
       );
       await keep.click();
       await waitFor(() => expect(args.onSubmit).toHaveBeenCalledTimes(2));
-      await expect(args.onSubmit).toHaveBeenLastCalledWith(
-        { files: '3', intent: 'keep' },
-        'Keep files',
-      );
+      await expect(args.onSubmit).toHaveBeenLastCalledWith({ files: '3', intent: 'keep' }, 'keep');
     });
 
     await step('Removing the `form` prop leaves the form', async () => {

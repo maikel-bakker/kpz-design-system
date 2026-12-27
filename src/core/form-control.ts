@@ -142,6 +142,34 @@ export function setFormAttribute(host: HTMLElement, id: unknown): void {
   }
 }
 
+/**
+ * Submits `form` for a form-associated host that acts as a submit button. Only a native button can
+ * be a submitter (`new FormData(form, event.submitter)` throws for anything else, and React form
+ * actions call it), so a hidden one stands in for the host while the form submits.
+ *
+ * The host contributes `name` and `value` itself, so they are in a plain `new FormData(form)` too.
+ * The stand-in therefore has no `name` attribute, which would add them twice, only the property.
+ */
+export function submitForm(
+  form: HTMLFormElement,
+  internals: ElementInternals,
+  { name, value }: { name: string; value: string },
+): void {
+  const submitter = document.createElement('button');
+  submitter.type = 'submit';
+  submitter.hidden = true;
+  submitter.value = value;
+  Object.defineProperty(submitter, 'name', { value: name });
+  if (name) internals.setFormValue(value);
+  form.append(submitter);
+  try {
+    form.requestSubmit(submitter);
+  } finally {
+    submitter.remove();
+    internals.setFormValue(null);
+  }
+}
+
 /** How many single-line fields a KPZI element is, for the "one field submits by itself" rule. */
 const KPZI_FIELDS: Readonly<Record<string, number>> = {
   'kpzi-text-field': 1,

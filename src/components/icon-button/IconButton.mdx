@@ -154,7 +154,7 @@ Filled containers step to solid tones, so their hover and pressed colours are ex
 - **Activation.** Click, tap, <kbd>Enter</kbd> and <kbd>Space</kbd>, because the inner element is a native `<button>`. `click` bubbles from the host.
 - **Disabled.** `disabled`, or an ancestor `<fieldset disabled>`, disables the inner button: it leaves the tab order, and the host stops clicks in its own capture phase, so your listeners never receive one.
 - **Toggle.** On activation, the host flips `selected` (the attribute reflects), then fires `change` (bubbles, not cancelable). Setting `selected` from code does not fire `change`. Calling `preventDefault()` on the click in a capture listener on the host or an ancestor stops the flip; a bubble listener on the host runs after it.
-- **Form association.** As for [Button](?path=/docs/components-button--button): `type` defaults to `button`; `type="submit"` calls `form.requestSubmit()` with the host as `SubmitEvent.submitter` and adds `name`/`value` for that submission only; `type="reset"` resets the form; `preventDefault()` in a click listener cancels both. A toggle should stay `type="button"`.
+- **Form association.** As for [Button](?path=/docs/components-button--button): `type` defaults to `button`; `type="submit"` calls `form.requestSubmit()` and adds `name`/`value` for that submission only; `SubmitEvent.submitter` is a temporary native button with the same `name` and `value`, so React form actions work; `type="reset"` resets the form; `preventDefault()` in a click listener cancels both. A toggle should stay `type="button"`.
 - **Missing label.** When a connected icon button has no `label`, it logs one console warning per element. Host `aria-label` logs a separate one-time warning and is ignored.
 
 ## Content
@@ -455,6 +455,8 @@ Style the icon button by overriding component tokens, not by targeting the inter
 - **Selected icon for toggles.** Filled icons now exist for selected states (`<name>-filled`, [Foundations/Icons](?path=/docs/foundations-icons--docs#filled-icons)); whether Icon button takes a selected icon of its own (a `selected-icon` slot) and swaps to it is open. [#108](https://github.com/maikel-bakker/kpz-design-system/issues/108)
 
 ## Resolved decisions
+
+- **2026-12-27: Submitter.** As for Button, `SubmitEvent.submitter` is a temporary native button with the `name` and `value` of the icon button, instead of the host. [#295](https://github.com/maikel-bakker/kpz-design-system/issues/295)
 
 - **2026-12-23** Use `href` for native link semantics. Icon-only destinations keep the accessible name from `label`. [#10](https://github.com/maikel-bakker/kpz-design-system/issues/10)
 

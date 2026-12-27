@@ -210,7 +210,7 @@ function InFormDemo() {
     const entries = [...data.entries()]
       .map(([key, value]) => `${key}=${typeof value === 'string' ? value : value.name}`)
       .join(', ');
-    const submitter = native.submitter?.textContent?.trim() ?? 'unknown';
+    const submitter = (native.submitter as HTMLButtonElement | null)?.value ?? 'unknown';
     setResult(`Submitted by "${submitter}": ${entries}`);
   };
   return (

@@ -12,7 +12,6 @@ import type {} from '../icon/jsx';
 import { inTheme } from '../../testing';
 import './index';
 import type {} from './jsx';
-import type { KpziIconButton } from './kpzi-icon-button';
 import { KpziIconButtonObject } from './kpzi-icon-button.object';
 
 /**
@@ -279,15 +278,14 @@ export const DisabledDark = inTheme('dark', disabled);
 function FormDemo({ onSubmit, onReset }: Pick<InteractionArgs, 'onSubmit' | 'onReset'>) {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const submitter =
-      ((event.nativeEvent as SubmitEvent).submitter as KpziIconButton | null)?.label ?? '';
+    const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
     const data = Object.fromEntries(
       [...new FormData(event.currentTarget).entries()].map(([key, value]) => [
         key,
         typeof value === 'string' ? value : value.name,
       ]),
     );
-    onSubmit(data, submitter);
+    onSubmit(data, submitter?.value ?? '');
   };
   return (
     <form
@@ -343,14 +341,17 @@ const formSubmitAndReset: Story = {
       await expect(blocked.form).toBe(form);
     });
 
-    await step('A submit icon button submits its name and value, as the submitter', async () => {
-      await send.click();
-      await waitFor(() => expect(args.onSubmit).toHaveBeenCalledTimes(1));
-      await expect(args.onSubmit).toHaveBeenLastCalledWith(
-        { message: 'See you at 10', intent: 'send' },
-        'Send message',
-      );
-    });
+    await step(
+      'A submit icon button submits its name and value, also on the submitter',
+      async () => {
+        await send.click();
+        await waitFor(() => expect(args.onSubmit).toHaveBeenCalledTimes(1));
+        await expect(args.onSubmit).toHaveBeenLastCalledWith(
+          { message: 'See you at 10', intent: 'send' },
+          'send',
+        );
+      },
+    );
 
     await step('Enter on a submit icon button submits too', async () => {
       await send.pressEnter();
@@ -382,6 +383,40 @@ const formSubmitAndReset: Story = {
 
 export const FormSubmitAndResetLight = inTheme('light', formSubmitAndReset);
 export const FormSubmitAndResetDark = inTheme('dark', formSubmitAndReset);
+
+// ---- React form action ----
+
+const formAction: Story = {
+  render: ({ onSubmit }) => (
+    <form
+      action={(data) =>
+        onSubmit(
+          Object.fromEntries(
+            [...data].map(([key, value]) => [key, typeof value === 'string' ? value : value.name]),
+          ),
+          '',
+        )
+      }
+    >
+      <input type="hidden" name="message" value="See you at 10" />
+      <kpzi-icon-button type="submit" name="intent" value="send" label="Send message">
+        <kpzi-icon name="send"></kpzi-icon>
+      </kpzi-icon-button>
+    </form>
+  ),
+  play: async ({ args, canvasElement, userEvent }) => {
+    const button = KpziIconButtonObject.get(canvasElement, 'Send message', { user: userEvent });
+    await button.click();
+    await waitFor(() => expect(args.onSubmit).toHaveBeenCalledTimes(1));
+    await expect(args.onSubmit).toHaveBeenLastCalledWith(
+      { message: 'See you at 10', intent: 'send' },
+      '',
+    );
+  },
+};
+
+export const FormActionLight = inTheme('light', formAction);
+export const FormActionDark = inTheme('dark', formAction);
 
 // ---- Label required ----
 
