@@ -255,7 +255,8 @@ export class KpziSheet extends KpziElement({
   }
 
   #userDetent(detent: KpziSheetDetent): void {
-    if (detent === this.detent) return;
+    // While the sheet slides out its handle can still be pressed, which must not change how it opens.
+    if (!this.open || detent === this.detent) return;
     this.#detentBefore ??= this.detent;
     this.#settingDetent = true;
     this.detent = detent;
