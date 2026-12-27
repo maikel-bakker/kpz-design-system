@@ -338,6 +338,16 @@ const detents: Story = {
       await userEvent.click(opener);
       await restsAt(0.5, 'half');
     });
+    await step('Pressing the handle while it slides out changes nothing', async () => {
+      onDetentChange.mockClear();
+      await sheet.pressEscape();
+      await rendered(() => expect(sheet.isOpen).toBe(false));
+      await sheet.clickHandle();
+      await expect(onDetentChange).not.toHaveBeenCalled();
+      await rendered(() => expect(sheet.isShowing).toBe(false));
+      await userEvent.click(opener);
+      await restsAt(0.5, 'half');
+    });
     await step('A slow drag from half, past half of what shows, closes it', async () => {
       await sheet.startDrag(view * 0.3);
       await holdStill();
