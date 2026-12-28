@@ -1,0 +1,36 @@
+name: Visual prototype
+
+# Temporary (#34): finds out whether GitHub's runners render the same images as the Apple silicon
+# Mac that made visual-baselines/. Remove it, or turn it into a real check, once that is settled.
+
+on:
+  push:
+    branches: [feat/visual-regression-prototype]
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: Compare (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build-storybook
+      - run: npm run test-visual
+      - name: Upload the images and diffs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-${{ matrix.runner }}
+          path: tmp/visual/results
+          retention-days: 7
