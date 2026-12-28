@@ -4,7 +4,7 @@ import { createRoot, hydrateRoot, type Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { KpziButton } from '../components/button/react';
-import { bool, oneOf, str } from './props';
+import { bool, num, oneOf, str } from './props';
 import { createReactAdapter } from './react';
 
 // Lets React know this is a test environment, so act() works without warnings.
@@ -14,6 +14,7 @@ const props = {
   variant: oneOf(['primary', 'secondary'] as const, 'secondary'),
   fullWidth: bool(),
   loadingLabel: str('Loading'),
+  duration: num(5000),
 };
 
 // An unregistered tag: the adapter only maps props to attributes, so no element class is needed.
@@ -60,6 +61,13 @@ describe('createReactAdapter()', () => {
     expect(host().hasAttribute('variant')).toBe(false);
     expect(host().hasAttribute('full-width')).toBe(false);
     expect(host().hasAttribute('loading-label')).toBe(false);
+  });
+
+  it('keeps the number 0, which is a value of its own', () => {
+    act(() => root.render(<Adapter duration={0} />));
+    expect(host().getAttribute('duration')).toBe('0');
+    act(() => root.render(<Adapter duration={undefined} />));
+    expect(host().hasAttribute('duration')).toBe(false);
   });
 
   it('passes standard HTML attributes and children through', () => {

@@ -33,8 +33,9 @@ export type KpziJsxAttributes<El extends HTMLElement, S extends PropSchema> = Om
  * the adapter maps camelCase schema props to their attributes and forwards `ref` to the host.
  *
  * Falsy prop values remove the attribute (`disabled={false}`, `label=""`), so the element falls
- * back to its documented default. `Omitted` removes props from the adapter's type, for example
- * `'aria-label'` on an element that takes its accessible name from a schema prop.
+ * back to its documented default. The number 0 is a value and stays (`value={0}`). `Omitted`
+ * removes props from the adapter's type, for example `'aria-label'` on an element that takes its
+ * accessible name from a schema prop.
  */
 export function createReactAdapter<
   El extends HTMLElement,
@@ -49,7 +50,7 @@ export function createReactAdapter<
         if (!(key in hostProps)) continue;
         const value = hostProps[key];
         delete hostProps[key];
-        hostProps[toAttributeName(key)] = value || undefined;
+        hostProps[toAttributeName(key)] = value === 0 ? value : value || undefined;
       }
       return createElement(tag, hostProps);
     },
