@@ -63,6 +63,9 @@ export async function captureStories({ browser, url, stories, config, onImage })
       let image;
       let error;
       try {
+        // The date stands still (timers keep running), so a story that shows today looks the same
+        // on any day.
+        await context.clock.setFixedTime(config.date);
         const page = await context.newPage();
         await page.goto(storyUrl(url, story.id, variant.globals), { timeout: config.timeout });
         await waitForStory(page, story.id, config.timeout);

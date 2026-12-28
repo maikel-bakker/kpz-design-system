@@ -8,11 +8,16 @@ From the repository root, with Docker running:
 
 ```bash
 npm run build-storybook
-npm run test-visual    # capture and compare; exits 1 on a changed, new or broken story
-npm run accept-visual  # make the images of the last run the baselines
+npm run test-visual    # capture and compare
+npm run accept-visual  # make the images of the last run the baselines, and delete those of removed stories
+npx storybook-visual report  # write report.html with the images, and print a Markdown summary
 ```
 
+`compare` exits with 1 when an image is changed, new, broken or without a story, and with 2 when the run could not finish.
+
 `npm run test-visual -- --id <story id>` checks one story, and `--storybook http://localhost:6006` uses a running Storybook.
+
+Stories see a fixed date (`date` in the config) and reduced motion, so an image does not depend on the day or on timing.
 
 ## The Visual tab
 
@@ -35,5 +40,5 @@ Restart Storybook after changing `visual.config.mjs`.
 ## Known limits
 
 - **Do not run the Intel image on Apple silicon through Rosetta.** In our test its Chromium cut the fractions off numbers (`parseFloat('1.5')` gave 1), so line heights and opacities were wrong. Use the machine's own platform.
-- Apple silicon and GitHub's Intel and ARM runners matched on the 80 pilot images. On Intel, 12 of them differ by one colour level, which the default threshold ignores. The other stories have not been compared in CI.
+- Apple silicon and GitHub's Intel and ARM runners matched on the 80 pilot images. On Intel, 12 of them differ by one colour level, which the default threshold ignores.
 - A story shows only what it renders on its own: a dialog story that starts closed captures its trigger.

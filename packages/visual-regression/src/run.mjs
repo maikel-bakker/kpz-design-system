@@ -1,5 +1,5 @@
-import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { basename, dirname, join } from 'node:path';
 import { openBrowser } from './browser.mjs';
 import { captureStories } from './capture.mjs';
 import { compareImages } from './compare.mjs';
@@ -23,6 +23,23 @@ export const readIfPresent = async (file) => {
 export async function readReport(config) {
   const report = await readIfPresent(join(config.resultsDir, 'results.json'));
   return report && JSON.parse(report.toString());
+}
+
+/** Baselines that no captured image belongs to, for example of a story that was renamed. */
+async function findRemoved(config, results) {
+  const captured = new Set(results.map(({ id, variant }) => join(id, `${variant}.png`)));
+  const files = await readdir(config.baselineDir, { recursive: true }).catch((error) => {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  });
+  return files
+    .filter((file) => file.endsWith('.png') && !captured.has(file))
+    .map((file) => ({
+      id: dirname(file),
+      variant: basename(file, '.png'),
+      ranAt: new Date().toISOString(),
+      status: 'removed',
+    }));
 }
 
 const writeReport = (config, report) =>
@@ -87,6 +104,9 @@ export async function runVisual(config, { ids, onResult = () => {} } = {}) {
       },
     });
 
+    // Only a full run knows that a story is gone.
+    if (!ids) results.push(...(await findRemoved(config, results)));
+
     const sort = (list) =>
       list.sort((a, b) => a.id.localeCompare(b.id) || a.variant.localeCompare(b.variant));
     const report = {
@@ -110,19 +130,25 @@ export async function runVisual(config, { ids, onResult = () => {} } = {}) {
 
 /**
  * Makes the new and changed images of the last run the baselines, optionally only for one story or
- * one of its variants. The accepted results become `same`, so accepting twice does nothing.
+ * one of its variants, and deletes the baselines whose story is gone. The accepted results become
+ * `same`, so accepting twice does nothing.
  */
 export async function acceptResults(config, { id, variant } = {}) {
   const report = await readReport(config);
   if (!report) throw new Error('nothing to accept: run a comparison first');
   const accepted = report.results.filter(
     (result) =>
-      ['new', 'changed'].includes(result.status) &&
+      ['new', 'changed', 'removed'].includes(result.status) &&
       (!id || result.id === id) &&
       (!variant || result.variant === variant),
   );
   for (const result of accepted) {
     const file = join(result.id, `${result.variant}.png`);
+    if (result.status === 'removed') {
+      await rm(join(config.baselineDir, file), { force: true });
+      report.results.splice(report.results.indexOf(result), 1);
+      continue;
+    }
     await mkdir(join(config.baselineDir, result.id), { recursive: true });
     await copyFile(join(config.resultsDir, 'current', file), join(config.baselineDir, file));
     await rm(join(config.resultsDir, 'diff', file), { force: true });

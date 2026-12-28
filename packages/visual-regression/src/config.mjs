@@ -21,6 +21,8 @@ const DEFAULTS = {
   /** @type {Variant[]} */
   variants: [{ name: 'default' }],
   viewport: { width: 1024, height: 640 },
+  /** What `new Date()` returns in the stories, in UTC. */
+  date: '2025-01-15T12:00:00Z',
   /** Stories captured at the same time. */
   workers: 4,
   /** Time allowed for one story to render, in milliseconds. */

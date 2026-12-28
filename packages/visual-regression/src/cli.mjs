@@ -1,11 +1,16 @@
 #!/usr/bin/env node
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { loadConfig } from './config.mjs';
-import { acceptResults, runVisual } from './run.mjs';
+import { renderHtml, renderMarkdown, summarize } from './report.mjs';
+import { acceptResults, readReport, runVisual } from './run.mjs';
 
 const USAGE = `Usage:
   storybook-visual compare [options]   Capture the stories and compare them with the baselines
   storybook-visual accept [options]    Make the images of the last run the baselines
+  storybook-visual report [options]    Write report.html for the last run, and print a summary in
+                                       Markdown
 
 Options:
   --config <file>       Default: visual.config.mjs
@@ -27,7 +32,7 @@ async function main() {
     },
   });
   const [command = 'compare'] = positionals;
-  if (values.help || !['compare', 'accept'].includes(command)) {
+  if (values.help || !['compare', 'accept', 'report'].includes(command)) {
     console.log(USAGE);
     process.exitCode = values.help ? 0 : 2;
     return;
@@ -41,7 +46,18 @@ async function main() {
 
   if (command === 'accept') {
     const accepted = await acceptResults(config, { id: values.id });
-    console.log(`Accepted ${accepted.length} image(s) into ${config.baselineDir}`);
+    const removed = accepted.filter(({ status }) => status === 'removed').length;
+    console.log(
+      `Accepted ${accepted.length - removed} and deleted ${removed} image(s) in ${config.baselineDir}`,
+    );
+    return;
+  }
+
+  if (command === 'report') {
+    const report = await readReport(config);
+    if (!report) throw new Error('nothing to report: run a comparison first');
+    await writeFile(join(config.resultsDir, 'report.html'), await renderHtml(config, report));
+    process.stdout.write(renderMarkdown(report));
     return;
   }
 
@@ -53,17 +69,14 @@ async function main() {
       console.log(`${status.padEnd(8)}${id} (${variant}) ${detail}`);
     },
   });
-  const count = (status) => report.results.filter((result) => result.status === status).length;
   const seconds = (ms) => `${(ms / 1000).toFixed(1)}s`;
   const bytes = report.results.reduce((sum, result) => sum + (result.bytes ?? 0), 0);
   console.log(
-    `${report.results.length} images: ${count('same')} same, ${count('changed')} changed, ` +
-      `${count('new')} new, ${count('error')} failed to render. ` +
-      `Start ${seconds(report.startupMs)}, capture ${seconds(report.captureMs)}, ` +
-      `${(bytes / 1024).toFixed(0)} KB.`,
+    `${summarize(report)} Start ${seconds(report.startupMs)}, ` +
+      `capture ${seconds(report.captureMs)}, ${(bytes / 1024).toFixed(0)} KB.`,
   );
   // 'new' fails too: a story without a baseline is not checked.
-  if (count('same') !== report.results.length) process.exitCode = 1;
+  if (report.results.some(({ status }) => status !== 'same')) process.exitCode = 1;
 }
 
 main().catch((error) => {
