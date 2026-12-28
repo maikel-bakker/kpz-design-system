@@ -4,6 +4,7 @@ import { inTheme } from '../../testing';
 import './index';
 import type {} from './jsx';
 import { KpziProgressObject } from './kpzi-progress.object';
+import { KpziProgress } from './react';
 
 const meta: Meta = {
   title: 'Components/Progress/Interaction tests',
@@ -62,6 +63,30 @@ const states: Story = {
 
 export const StatesLight = inTheme('light', states);
 export const StatesDark = inTheme('dark', states);
+
+// ---- Nothing done yet ----
+
+const zero: Story = {
+  render: () => (
+    <div className="sb-column">
+      <KpziProgress value={0} max={3} label="Workouts" valueText="0 of 3 workouts" />
+      <KpziProgress shape="circular" value={0} max={3} label="Workouts, circular" />
+    </div>
+  ),
+  play: async ({ canvasElement, step }) => {
+    await step('0 from React is an empty bar, not an indeterminate one', async () => {
+      for (const label of ['Workouts', 'Workouts, circular']) {
+        const progress = await KpziProgressObject.find(canvasElement, label);
+        await expect(progress.value).toBe(0);
+        await expect(progress.inner.value).toBe(0);
+        await expect(progress.isIndeterminate).toBe(false);
+      }
+    });
+  },
+};
+
+export const ZeroLight = inTheme('light', zero);
+export const ZeroDark = inTheme('dark', zero);
 
 // ---- Label warning ----
 
