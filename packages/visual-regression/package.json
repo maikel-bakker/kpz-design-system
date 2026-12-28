@@ -1,0 +1,23 @@
+{
+  "name": "storybook-visual-regression-prototype",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Prototype: visual regression engine for any Storybook, rendered in Docker",
+  "type": "module",
+  "bin": {
+    "storybook-visual": "./src/cli.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0"
+  },
+  "peerDependencies": {
+    "playwright": ">=1.50"
+  }
+}

@@ -456,6 +456,9 @@
   "publishConfig": {
     "access": "public"
   },
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
@@ -465,6 +468,8 @@
     "test-unit": "vitest run --project=unit",
     "test-storybook": "vitest run --project=storybook",
     "test-button-group-keyboard": "node scripts/check-button-group-keyboard.mjs",
+    "test-visual": "storybook-visual compare",
+    "accept-visual": "storybook-visual accept",
     "prepare": "husky && node scripts/install-browsers.mjs",
     "build": "vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json && node scripts/build-assets.mjs && node scripts/build-manifest.mjs",
     "check-package": "npm run build && publint --strict && node --test scripts/server-rendering.test.mjs scripts/package-install.test.mjs",
