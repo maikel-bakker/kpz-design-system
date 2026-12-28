@@ -188,8 +188,8 @@ jobs:
     name: Visual regression (advisory)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
-    # ARM, like the Apple silicon Macs that make the baselines: the images are then the same to the
-    # byte. Intel rounds the blur of soft shadows up to 4 colour levels differently (5 of 734 images).
+    # ARM, like the Apple silicon Macs that make the baselines: all 734 images
+    # then match. Intel rounds the blur of soft shadows up to 4 colour levels differently (5 of 734 images).
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v7
