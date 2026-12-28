@@ -40,3 +40,10 @@ The package is `@kpzi/design-system` on npm. Releases are automated with release
 ## CI and hosting
 
 `.github/workflows/ci.yml` runs on every pull request and push to `main`: commitlint, type check, linting, unit and interaction tests (one job per browser: Chromium, Firefox, WebKit), the package build with publint, bundle-size budgets, and the Storybook build. A pull request that only changes agent and contributor docs (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `.agents/` outside `.agents/design-system/`, `.claude/`, and the PR and issue templates) skips the tests and the build; the `changes` job in `ci.yml` holds the list, and any other path runs everything. After the Storybook build, `npm run check-storybook` loads every component story from `storybook-static/` and fails if an element is not registered. A push to `main` that passes deploys `storybook-static` to GitHub Pages. Storybook is served from a sub-path, so links and assets in `.storybook/` must be relative (`./brand/…`, not `/brand/…`).
+
+The `visual` job compares every regular story with its image in `visual-baselines/`, in the light and the dark theme. It is advisory: differences give a warning and a report with the images, linked from the job summary, and never block the PR.
+
+- A PR that changes how a story looks, or adds, renames or removes one, updates the baselines in the same PR: `npm run build-storybook`, `npm run test-visual`, look at the differences, then `npm run accept-visual`. The Visual tab in `npm run storybook` does the same for one story.
+- Always make baselines with these commands. They render in the Playwright container, so your machine and CI produce the same images. A Playwright upgrade changes the browser, so it may need new baselines too.
+- Accept only differences you have looked at and meant to make.
+- Interaction stories are left out unless they are tagged `visual`; `no-visual` leaves a regular story out (`visual.config.mjs`).

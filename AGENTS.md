@@ -113,6 +113,7 @@ Read `.agents/skills/contributing-and-release/SKILL.md` before committing, openi
 - `npm test` (both projects, watch mode)
 - `npm run build-storybook`
 - `npm run check-storybook` (serve `storybook-static/` statically and check that every `kpzi-*` element in the component stories is registered, in both themes; run after `npm run build-storybook`)
+- `npm run test-visual` (compare every regular story with its image in `visual-baselines/`, in both themes; needs Docker, run after `npm run build-storybook`) and `npm run accept-visual` (make the images of the last run the baselines)
 - `npm run storybook`
 - `npm run build` (the npm package, into `dist/`)
 - `npm run check-package` (build the package, lint it with publint, and install it in an empty app)
