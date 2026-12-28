@@ -45,8 +45,8 @@ async function main() {
     return;
   }
 
-  if (values.id) config.stories = (story) => story.id === values.id;
   const report = await runVisual(config, {
+    ids: values.id ? [values.id] : undefined,
     onResult: ({ id, variant, status, diffPixels, reason }) => {
       if (status === 'same') return;
       const detail = reason ?? (diffPixels === undefined ? '' : `${diffPixels} pixels differ`);

@@ -19,5 +19,9 @@
   },
   "peerDependencies": {
     "playwright": ">=1.50"
+  },
+  "exports": {
+    "./preset": "./src/addon/preset.mjs",
+    "./package.json": "./package.json"
   }
 }
