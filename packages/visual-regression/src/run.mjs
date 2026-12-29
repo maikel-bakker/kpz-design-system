@@ -63,6 +63,14 @@ export async function runVisual(config, { ids, onResult = () => {} } = {}) {
     if (!stories.length) throw new Error('no stories match the config');
     session = await openBrowser(config);
     const ready = performance.now();
+    // The images of these results go away below, so a run that stops halfway must not leave them.
+    const previous = await readReport(config);
+    if (previous && ids) {
+      const results = previous.results.filter(({ id }) => !ids.includes(id));
+      await writeReport(config, { ...previous, results });
+    } else {
+      await rm(join(config.resultsDir, 'results.json'), { force: true });
+    }
     for (const folder of ['current', 'diff']) {
       const root = join(config.resultsDir, folder);
       for (const stale of ids ? stories.map(({ id }) => join(root, id)) : [root]) {
@@ -129,18 +137,15 @@ export async function runVisual(config, { ids, onResult = () => {} } = {}) {
 }
 
 /**
- * Makes the new and changed images of the last run the baselines, optionally only for one story or
- * one of its variants, and deletes the baselines whose story is gone. The accepted results become
- * `same`, so accepting twice does nothing.
+ * Makes the new and changed images of the last run the baselines, and deletes the baselines whose
+ * story is gone. `select` can limit this to some results. The accepted results become `same`, so
+ * accepting twice does nothing.
  */
-export async function acceptResults(config, { id, variant } = {}) {
+export async function acceptResults(config, select = () => true) {
   const report = await readReport(config);
   if (!report) throw new Error('nothing to accept: run a comparison first');
   const accepted = report.results.filter(
-    (result) =>
-      ['new', 'changed', 'removed'].includes(result.status) &&
-      (!id || result.id === id) &&
-      (!variant || result.variant === variant),
+    (result) => ['new', 'changed', 'removed'].includes(result.status) && select(result),
   );
   for (const result of accepted) {
     const file = join(result.id, `${result.variant}.png`);

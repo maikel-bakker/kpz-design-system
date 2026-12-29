@@ -45,7 +45,7 @@ async function main() {
   });
 
   if (command === 'accept') {
-    const accepted = await acceptResults(config, { id: values.id });
+    const accepted = await acceptResults(config, ({ id }) => !values.id || id === values.id);
     const removed = accepted.filter(({ status }) => status === 'removed').length;
     console.log(
       `Accepted ${accepted.length - removed} and deleted ${removed} image(s) in ${config.baselineDir}`,

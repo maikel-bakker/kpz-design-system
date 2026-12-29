@@ -43,7 +43,7 @@ The package is `@kpzi/design-system` on npm. Releases are automated with release
 
 The `visual` job compares every regular story with its image in `visual-baselines/`, in the light and the dark theme. It is advisory: differences give a warning and a report with the images, linked from the job summary, and never block the PR.
 
-- A PR that changes how a story looks, or adds, renames or removes one, updates the baselines in the same PR: `npm run build-storybook`, `npm run test-visual`, look at the differences, then `npm run accept-visual`. The Visual tab in `npm run storybook` does the same for one story.
+- A PR that changes how a story looks, or adds, renames or removes one, updates the baselines in the same PR: `npm run build-storybook`, `npm run test-visual`, look at the differences, then `npm run accept-visual`. In `npm run storybook`, the Visual tab does the same for one story, and the Visual regression page (sidebar, testing section) for all of them.
 - Always make baselines with these commands. They render in the Playwright container, so an ARM machine (Apple silicon) and CI, which uses an ARM runner, produce the same images. An Intel machine renders a few soft shadows slightly differently: do not accept baselines there. A Playwright upgrade changes the browser, so it may need new baselines too.
 - Accept only differences you have looked at and meant to make.
 - Interaction stories are left out unless they are tagged `visual`; `no-visual` leaves a regular story out (`visual.config.mjs`).

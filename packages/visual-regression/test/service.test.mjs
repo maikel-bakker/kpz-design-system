@@ -8,6 +8,8 @@ import { createService } from '../src/addon/service.mjs';
 let root;
 let config;
 let states;
+let overviews;
+let progress;
 
 const put = async (file, content) => {
   await mkdir(dirname(join(root, file)), { recursive: true });
@@ -20,11 +22,20 @@ const exists = (file) =>
   );
 const result = (id, variant, status) => ({ id, variant, status, ranAt: '2026-01-01T00:00:00Z' });
 const putReport = (...results) => put('results/results.json', JSON.stringify({ results }));
-const service = (run) => createService({ config, run, onState: (state) => states.push(state) });
+const service = (run) =>
+  createService({
+    config,
+    run,
+    onState: (state) => states.push(state),
+    onOverview: (overview) => overviews.push(overview),
+    onProgress: (step) => progress.push(step),
+  });
 
 beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), 'visual-'));
   states = [];
+  overviews = [];
+  progress = [];
   config = {
     storybook: join(root, 'storybook'),
     baselineDir: join(root, 'baselines'),
@@ -125,4 +136,98 @@ test('a story id that Storybook does not list never reaches the file system', as
   await service().accept({ storyId: '../../outside' });
   assert.equal(await exists('baselines'), false);
   assert.match(states.at(-1).error, /does not include/);
+});
+
+test('the overview lists open results by story, without images or outdated results', async () => {
+  await putReport(
+    { ...result('a--two', 'dark', 'changed'), title: 'A', name: 'Two', diffPixels: 3 },
+    { ...result('a--two', 'light', 'new'), title: 'A', name: 'Two' },
+    result('a--one', 'light', 'same'),
+    result('gone--story', 'light', 'removed'),
+    result('gone--story', 'dark', 'changed'),
+    result('a--one', 'sepia', 'changed'),
+    result('a--one', 'dark', 'removed'),
+  );
+  await service().requestOverview();
+  const [{ total, checked, open }] = overviews;
+  assert.deepEqual({ total, checked }, { total: 4, checked: 3 });
+  assert.deepEqual(
+    open.map(({ label, removed, results }) => [
+      label,
+      removed,
+      results.map(({ variant, status }) => `${variant} ${status}`),
+    ]),
+    [
+      ['A / Two', false, ['light new', 'dark changed']],
+      ['gone--story', true, ['light removed']],
+    ],
+  );
+  assert.equal('images' in open[0].results[0], false);
+});
+
+test('a run of every story reports its progress, and blocks the runs of single stories', async () => {
+  const calls = [];
+  const visual = service(async (_config, { ids, onResult }) => {
+    calls.push(ids);
+    await visual.run({ storyId: 'a--one' });
+    await visual.requestState({ storyId: 'a--one' });
+    onResult();
+    onResult();
+  });
+  await visual.runAll();
+  assert.deepEqual(calls, [undefined]);
+  assert.equal(states.at(-1).running, true);
+  assert.deepEqual(
+    progress.map(({ done, total }) => `${done}/${total}`),
+    ['0/4', '1/4', '2/4'],
+  );
+  assert.ok(overviews[0].progress);
+  assert.equal(overviews.at(-1).progress, undefined);
+});
+
+test('why a run of every story failed stays in the overview until the next one', async () => {
+  let attempt = 0;
+  const visual = service(() => {
+    if (++attempt === 1) throw new Error('could not start Docker');
+  });
+  await visual.runAll();
+  await visual.requestOverview();
+  assert.equal(overviews.at(-1).error, 'could not start Docker');
+  await visual.runAll();
+  assert.equal(overviews.at(-1).error, undefined);
+});
+
+test('accepting everything writes the open baselines and deletes those without a story', async () => {
+  await putReport(
+    result('a--one', 'light', 'changed'),
+    result('a--two', 'dark', 'new'),
+    result('gone--story', 'light', 'removed'),
+    result('gone--story', 'dark', 'changed'),
+  );
+  await put('baselines/a--one/light.png', 'before');
+  await put('baselines/gone--story/light.png', 'before');
+  for (const file of ['a--one/light', 'a--two/dark', 'gone--story/dark']) {
+    await put(`results/current/${file}.png`, 'after');
+  }
+  await service().acceptAll();
+  assert.equal(overviews.at(-1).error, undefined);
+  assert.deepEqual(overviews.at(-1).open, []);
+  assert.equal(await readFile(join(root, 'baselines/a--one/light.png'), 'utf8'), 'after');
+  assert.equal(await exists('baselines/a--two/dark.png'), true);
+  assert.equal(await exists('baselines/gone--story/light.png'), false);
+  assert.equal(await exists('baselines/gone--story/dark.png'), false);
+});
+
+test('a baseline without a story can be shown and deleted by itself', async () => {
+  await putReport(result('gone--story', 'light', 'removed'), result('a--one', 'light', 'changed'));
+  await put('baselines/gone--story/light.png', 'before');
+  const visual = service();
+  await visual.requestState({ storyId: 'gone--story' });
+  assert.ok(states[0].results[0].images.baseline);
+  await visual.accept({ storyId: 'gone--story' });
+  assert.equal(await exists('baselines/gone--story/light.png'), false);
+  assert.deepEqual(
+    overviews.at(-1).open.map(({ id }) => id),
+    ['a--one'],
+  );
 });
