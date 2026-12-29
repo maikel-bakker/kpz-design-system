@@ -31,6 +31,16 @@ async function settle(page) {
   });
 }
 
+/** Removes everything a story can leave behind in the browser, except the cached files. */
+async function clearStorage(page, url) {
+  const session = await page.context().newCDPSession(page);
+  await session.send('Storage.clearDataForOrigin', {
+    origin: new URL(url).origin,
+    storageTypes: 'cookies,local_storage,indexeddb,cache_storage,service_workers,file_systems',
+  });
+  await session.detach();
+}
+
 function storyUrl(base, id, globals = {}) {
   const url = new URL(`${base}/iframe.html`);
   url.searchParams.set('id', id);
@@ -47,26 +57,36 @@ function storyUrl(base, id, globals = {}) {
 export async function captureStories({ browser, url, stories, config, onImage }) {
   const queue = stories.flatMap((story) => config.variants.map((variant) => ({ story, variant })));
 
+  const newContext = async (variant) => {
+    const context = await browser.newContext({
+      viewport: config.viewport,
+      deviceScaleFactor: 1,
+      colorScheme: variant.colorScheme,
+      reducedMotion: 'reduce',
+      locale: 'en-US',
+      timezoneId: 'UTC',
+    });
+    // The date stands still (timers keep running), so a story that shows today looks the same on
+    // any day.
+    await context.clock.setFixedTime(config.date);
+    return context;
+  };
+
   const worker = async () => {
+    // One context per variant keeps the files of Storybook in the browser's cache. A dev server
+    // sends hundreds of them, and loading those again for every image takes most of a run.
+    const contexts = new Map();
     for (let job = queue.shift(); job; job = queue.shift()) {
       const { story, variant } = job;
-      // A new context for each image: no focus, pointer position, storage or top-layer state is
-      // carried over from the story before it.
-      const context = await browser.newContext({
-        viewport: config.viewport,
-        deviceScaleFactor: 1,
-        colorScheme: variant.colorScheme,
-        reducedMotion: 'reduce',
-        locale: 'en-US',
-        timezoneId: 'UTC',
-      });
+      let page;
       let image;
       let error;
       try {
-        // The date stands still (timers keep running), so a story that shows today looks the same
-        // on any day.
-        await context.clock.setFixedTime(config.date);
-        const page = await context.newPage();
+        if (!contexts.has(variant)) contexts.set(variant, await newContext(variant));
+        // A new page for each image: no focus, pointer position or top-layer state is carried over
+        // from the story before it, and `clearStorage` removes what that story saved.
+        page = await contexts.get(variant).newPage();
+        await clearStorage(page, url);
         await page.goto(storyUrl(url, story.id, variant.globals), { timeout: config.timeout });
         await waitForStory(page, story.id, config.timeout);
         await settle(page);
@@ -79,10 +99,11 @@ export async function captureStories({ browser, url, stories, config, onImage })
       } catch (caught) {
         error = caught;
       } finally {
-        await context.close();
+        await page?.close();
       }
       await onImage({ story, variant, image, error });
     }
+    await Promise.all([...contexts.values()].map((context) => context.close()));
   };
 
   await Promise.all(Array.from({ length: config.workers }, worker));
