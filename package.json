@@ -456,15 +456,20 @@
   "publishConfig": {
     "access": "public"
   },
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "check-storybook": "node scripts/check-storybook.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p packages/visual-regression",
     "test": "vitest",
     "test-unit": "vitest run --project=unit",
     "test-storybook": "vitest run --project=storybook",
     "test-button-group-keyboard": "node scripts/check-button-group-keyboard.mjs",
+    "test-visual": "storybook-visual compare",
+    "accept-visual": "storybook-visual accept",
     "prepare": "husky && node scripts/install-browsers.mjs",
     "build": "vite build --config vite.lib.config.ts && tsc -p tsconfig.build.json && node scripts/build-assets.mjs && node scripts/build-manifest.mjs",
     "check-package": "npm run build && publint --strict && node --test scripts/server-rendering.test.mjs scripts/package-install.test.mjs",
@@ -494,6 +499,7 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.0",
+    "@kpzi/storybook-visual-regression": "*",
     "@size-limit/preset-small-lib": "^14.3.0",
     "@storybook/addon-a11y": "^11.0.7",
     "@storybook/addon-docs": "^11.0.7",

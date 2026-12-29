@@ -180,6 +180,58 @@ jobs:
         with:
           path: storybook-static
 
+  # Visual regression (packages/visual-regression, #34): compares every regular story with its image in
+  # visual-baselines/. A required status check for main: any difference fails it, until the change is
+  # undone or its new images are accepted in the same pull request. A docs-only pull request skips
+  # it, which counts as passing. The deploy does not wait for it: main only gets checked commits.
+  visual:
+    name: Visual regression
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    # ARM, like the Apple silicon Macs that make the baselines: all 734 images
+    # then match. Intel rounds the blur of soft shadows up to 4 colour levels differently (5 of 734 images).
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Test the engine
+        run: npm test --workspace packages/visual-regression
+      - name: Lint the package
+        run: npm run check-package --workspace packages/visual-regression
+      - run: npm run build-storybook
+      - name: Compare the stories with their baselines
+        run: |
+          status=0
+          npm run test-visual || status=$?
+          # 1 means there are differences; anything higher means the comparison did not finish, so
+          # there is nothing to report.
+          if [ "$status" -le 1 ]; then
+            npx --no-install storybook-visual report >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ "$status" -eq 1 ]; then
+            echo "::error title=Visual changes::Some stories differ from their baselines. See the report in the job summary. If the change is meant, run npm run accept-visual and commit the images."
+          fi
+          exit "$status"
+      # One HTML file, not zipped, so it opens in the browser.
+      - name: Upload the report
+        id: report
+        if: ${{ !cancelled() && hashFiles('tmp/visual/results/report.html') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          path: tmp/visual/results/report.html
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+      - name: Link the report
+        if: ${{ !cancelled() && steps.report.outputs.artifact-url != '' }}
+        env:
+          URL: ${{ steps.report.outputs.artifact-url }}
+        run: printf '\n[Open the report with images](%s)\n' "$URL" >> "$GITHUB_STEP_SUMMARY"
+
   deploy:
     name: Deploy Storybook to GitHub Pages
     needs: [commitlint, lint, test-all, build]

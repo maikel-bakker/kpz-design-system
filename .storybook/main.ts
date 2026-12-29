@@ -13,6 +13,11 @@ const config: StorybookConfig = {
       options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
     },
     '@storybook/addon-vitest',
+    // The Visual tab and overview page (packages/visual-regression), in the dev server only.
+    {
+      name: '@kpzi/storybook-visual-regression',
+      options: { configFile: 'visual.config.mjs' },
+    },
   ],
   framework: {
     name: '@storybook/react-vite',

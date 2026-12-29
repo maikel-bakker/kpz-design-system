@@ -1,6 +1,7 @@
 name: Release
 
-# release-please keeps a release PR open that bumps the version and writes CHANGELOG.md from the
+# release-please keeps a release PR open for each package (the design system, and
+# packages/visual-regression) that bumps its version and writes its CHANGELOG.md from the
 # Conventional Commits on main. Merging that PR tags a GitHub release, and this workflow then
 # publishes the package to npm through trusted publishing (OIDC): no npm token is stored.
 
@@ -11,8 +12,9 @@ on:
     inputs:
       tag:
         description: >-
-          Publish an existing release tag (for example v0.6.0) whose publish job
-          failed. Leave empty to only run release-please.
+          Publish an existing release tag (for example v0.6.0, or
+          storybook-visual-regression-v0.1.1) whose publish job failed. Leave
+          empty to only run release-please.
         required: false
         type: string
 
@@ -33,6 +35,8 @@ jobs:
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
+      visual_release_created: ${{ steps.release.outputs['packages/visual-regression--release_created'] }}
+      visual_tag_name: ${{ steps.release.outputs['packages/visual-regression--tag_name'] }}
     steps:
       - id: release
         uses: googleapis/release-please-action@v5
@@ -47,7 +51,9 @@ jobs:
   publish:
     name: Publish to npm
     needs: release-please
-    if: needs.release-please.outputs.release_created == 'true' || inputs.tag != ''
+    if: >-
+      needs.release-please.outputs.release_created == 'true' ||
+      (inputs.tag != '' && !startsWith(inputs.tag, 'storybook-visual-regression-'))
     runs-on: ubuntu-latest
     environment:
       name: npm
@@ -70,6 +76,41 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run test-unit
+      - run: npm run check-package
+      - name: Publish
+        run: npm publish --provenance --access public
+
+  publish-visual-regression:
+    name: Publish the visual regression addon to npm
+    needs: release-please
+    if: >-
+      needs.release-please.outputs.visual_release_created == 'true' ||
+      startsWith(inputs.tag, 'storybook-visual-regression-')
+    runs-on: ubuntu-latest
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/@kpzi/storybook-visual-regression
+    permissions:
+      contents: read
+      id-token: write # trusted publishing and provenance
+    defaults:
+      run:
+        working-directory: packages/visual-regression
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || needs.release-please.outputs.visual_tag_name }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      # The whole repository: the package takes its Storybook and Playwright from there.
+      - run: npm ci
+        working-directory: .
+      - run: npm run typecheck
+        working-directory: .
+      - run: npm test
       - run: npm run check-package
       - name: Publish
         run: npm publish --provenance --access public

@@ -1,0 +1,64 @@
+{
+  "name": "@kpzi/storybook-visual-regression",
+  "version": "0.1.0",
+  "description": "Visual regression testing for Storybook: compare every story with its accepted image, in a Storybook tab, on an overview page and in CI.",
+  "license": "MIT",
+  "author": "Maikel Bakker",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maikel-bakker/kpz-design-system.git",
+    "directory": "packages/visual-regression"
+  },
+  "homepage": "https://github.com/maikel-bakker/kpz-design-system/tree/main/packages/visual-regression#readme",
+  "bugs": {
+    "url": "https://github.com/maikel-bakker/kpz-design-system/issues"
+  },
+  "keywords": [
+    "storybook-addon",
+    "test",
+    "storybook",
+    "visual-regression",
+    "visual-testing",
+    "screenshot",
+    "playwright",
+    "docker"
+  ],
+  "type": "module",
+  "exports": {
+    "./preset": "./src/addon/preset.mjs",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "storybook-visual": "src/cli.mjs"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check-package": "publint --strict"
+  },
+  "dependencies": {
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0"
+  },
+  "peerDependencies": {
+    "playwright": "^1.66.0",
+    "storybook": "^11.0.7"
+  },
+  "storybook": {
+    "displayName": "Visual regression",
+    "unsupportedFrameworks": [
+      "react-native"
+    ]
+  }
+}
