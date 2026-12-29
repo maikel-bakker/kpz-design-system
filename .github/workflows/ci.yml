@@ -181,11 +181,11 @@ jobs:
           path: storybook-static
 
   # Visual regression (packages/visual-regression, #34): compares every regular story with its image in
-  # visual-baselines/. Advisory while it proves itself: a difference shows as a warning and in the
-  # report, and the job still passes. Only a run that could not finish fails it. No other job needs
-  # this one, so it never blocks a deploy.
+  # visual-baselines/. A required status check for main: any difference fails it, until the change is
+  # undone or its new images are accepted in the same pull request. A docs-only pull request skips
+  # it, which counts as passing. The deploy does not wait for it: main only gets checked commits.
   visual:
-    name: Visual regression (advisory)
+    name: Visual regression
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     # ARM, like the Apple silicon Macs that make the baselines: all 734 images
@@ -200,20 +200,26 @@ jobs:
       - run: npm ci
       - name: Test the engine
         run: npm test --workspace packages/visual-regression
+      - name: Lint the package
+        run: npm run check-package --workspace packages/visual-regression
       - run: npm run build-storybook
       - name: Compare the stories with their baselines
         run: |
           status=0
           npm run test-visual || status=$?
-          # 1 means there are differences; anything higher means the comparison did not finish.
-          if [ "$status" -gt 1 ]; then exit "$status"; fi
-          if [ "$status" -eq 1 ]; then
-            echo "::warning title=Visual changes::Some stories differ from their baselines. See the report in the job summary."
+          # 1 means there are differences; anything higher means the comparison did not finish, so
+          # there is nothing to report.
+          if [ "$status" -le 1 ]; then
+            npx --no-install storybook-visual report >> "$GITHUB_STEP_SUMMARY"
           fi
-          npx --no-install storybook-visual report >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -eq 1 ]; then
+            echo "::error title=Visual changes::Some stories differ from their baselines. See the report in the job summary. If the change is meant, run npm run accept-visual and commit the images."
+          fi
+          exit "$status"
       # One HTML file, not zipped, so it opens in the browser.
       - name: Upload the report
         id: report
+        if: ${{ !cancelled() && hashFiles('tmp/visual/results/report.html') != '' }}
         uses: actions/upload-artifact@v7
         with:
           path: tmp/visual/results/report.html
@@ -221,6 +227,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Link the report
+        if: ${{ !cancelled() && steps.report.outputs.artifact-url != '' }}
         env:
           URL: ${{ steps.report.outputs.artifact-url }}
         run: printf '\n[Open the report with images](%s)\n' "$URL" >> "$GITHUB_STEP_SUMMARY"

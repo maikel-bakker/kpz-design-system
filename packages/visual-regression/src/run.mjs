@@ -2,7 +2,7 @@ import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promi
 import { basename, dirname, join } from 'node:path';
 import { openBrowser } from './browser.mjs';
 import { captureStories } from './capture.mjs';
-import { compareImages } from './compare.mjs';
+import { compareImages, limitsFor } from './compare.mjs';
 import { openStorybook } from './storybook.mjs';
 
 const write = async (file, data) => {
@@ -99,7 +99,11 @@ export async function runVisual(config, { ids, onResult = () => {} } = {}) {
           await write(join(config.resultsDir, 'current', file), image);
           const baseline = await readIfPresent(join(config.baselineDir, file));
           if (baseline) {
-            const { diff, ...comparison } = compareImages(baseline, image, config);
+            const { diff, ...comparison } = compareImages(
+              baseline,
+              image,
+              limitsFor(story, config),
+            );
             Object.assign(result, comparison);
             if (diff) await write(join(config.resultsDir, 'diff', file), diff);
           } else {

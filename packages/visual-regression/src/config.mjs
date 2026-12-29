@@ -31,6 +31,11 @@ const DEFAULTS = {
   threshold: 0.01,
   /** Changed pixels allowed before a story fails. */
   maxDiffPixels: 0,
+  /**
+   * Other limits for some stories: receives an entry of index.json, and returns the `threshold`
+   * or `maxDiffPixels` (or both) that differ for it.
+   */
+  limits: () => ({}),
   /** Container image. Defaults to the official one for the installed Playwright version. */
   image: undefined,
   /** Container platform, for example linux/amd64. Defaults to the machine's own. */

@@ -1,6 +1,11 @@
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 
+/** How much a story may differ: the limits of the config, with those for this story on top. */
+export function limitsFor(story, { threshold, maxDiffPixels, limits }) {
+  return { threshold, maxDiffPixels, ...limits(story) };
+}
+
 /**
  * Compares two PNG buffers.
  *

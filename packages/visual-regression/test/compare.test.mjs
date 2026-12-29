@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PNG } from 'pngjs';
-import { compareImages } from '../src/compare.mjs';
+import { compareImages, limitsFor } from '../src/compare.mjs';
 
 const NEAR_EXACT = { threshold: 0.01, maxDiffPixels: 0 };
 
@@ -56,4 +56,13 @@ test('a different size is a change and names both sizes', () => {
 test('maxDiffPixels allows that many changed pixels', () => {
   const options = { threshold: 0.01, maxDiffPixels: 40 };
   assert.equal(compareImages(image({}), image({ y: 11 }), options).status, 'same');
+});
+
+test('a story can have its own limits, and keeps the others', () => {
+  const config = {
+    ...NEAR_EXACT,
+    limits: ({ tags }) => (tags.includes('noisy') ? { maxDiffPixels: 40 } : {}),
+  };
+  assert.deepEqual(limitsFor({ tags: ['noisy'] }, config), { threshold: 0.01, maxDiffPixels: 40 });
+  assert.deepEqual(limitsFor({ tags: [] }, config), NEAR_EXACT);
 });

@@ -13,9 +13,9 @@ const config: StorybookConfig = {
       options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
     },
     '@storybook/addon-vitest',
-    // The Visual tab and overview page (packages/visual-regression, prototype for #34), in the dev server only.
+    // The Visual tab and overview page (packages/visual-regression), in the dev server only.
     {
-      name: 'storybook-visual-regression-prototype',
+      name: '@kpzi/storybook-visual-regression',
       options: { configFile: 'visual.config.mjs' },
     },
   ],

@@ -45,7 +45,7 @@ The three rules below exist because a test can pass while the component is broke
 - The object exposes the value as a getter (`containerColor`, `boxColor`, `outlineColor`, `renderedSize`, `handleSide`); the test compares it with the token resolved independently in the same theme, `tokenColor(host, '--kpzi-…')` from `src/testing/`, so the check holds in both themes.
 - Colours with a transition change over its duration: wait for the final value (`waitFor`), do not sleep.
 - Overlays assert placement against their anchor or the viewport (`getBoundingClientRect()`), not just that they are open.
-- This is the cheap part of visual testing. Visual regression in both themes (#34) covers what one assertion per component cannot.
+- This is the cheap part of visual testing. Visual regression in both themes (`npm run test-visual`) covers what one assertion per component cannot.
 
 ## Component objects
 
