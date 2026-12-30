@@ -46,7 +46,6 @@
   inset: 0;
   border-radius: inherit;
   background: var(--kpzi-color-transparent);
-  transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
@@ -146,6 +145,10 @@
   background: transparent;
   color: inherit;
   cursor: pointer;
+}
+
+.kpzi-chip__remove[hidden] {
+  display: none;
 }
 
 .kpzi-chip__remove:disabled {

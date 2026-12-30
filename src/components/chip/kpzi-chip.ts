@@ -25,6 +25,7 @@ export class KpziChip extends KpziElement({
   readonly #control: HTMLButtonElement;
   readonly #label: HTMLSpanElement;
   readonly #icon: HTMLSpanElement;
+  readonly #iconSlot: HTMLSlotElement;
   readonly #check: HTMLSpanElement;
   readonly #remove: HTMLButtonElement;
   #managedRole: 'radio' | null = null;
@@ -65,9 +66,11 @@ export class KpziChip extends KpziElement({
     this.#control = control;
     this.#label = label;
     this.#icon = icon;
+    this.#iconSlot = iconSlot;
     this.#check = check;
     this.#remove = remove;
     this.addEventListener('click', this.#onClickCapture, { capture: true });
+    iconSlot.addEventListener('slotchange', this.#syncIcon);
     control.addEventListener('click', this.#onControlClick);
     remove.addEventListener('click', this.#onRemoveClick);
     this.updateAll();
@@ -110,7 +113,7 @@ export class KpziChip extends KpziElement({
       this.#control.removeAttribute('aria-checked');
     }
     this.#label.textContent = this.label;
-    this.#icon.hidden = type === 'filter' && this.selected;
+    this.#syncIcon();
     this.#check.hidden = type !== 'filter' || !this.selected;
     this.#remove.hidden = type !== 'input';
     this.#remove.disabled = this.#isDisabled;
@@ -119,6 +122,12 @@ export class KpziChip extends KpziElement({
     if (removeLabel) this.#remove.setAttribute('aria-label', removeLabel);
     else this.#remove.removeAttribute('aria-label');
   }
+
+  /** Without an icon there is no room for one; a selected filter shows its check mark instead. */
+  #syncIcon = (): void => {
+    this.#icon.hidden =
+      (this.type === 'filter' && this.selected) || this.#iconSlot.assignedElements().length === 0;
+  };
 
   #onClickCapture = (event: MouseEvent): void => {
     if (!this.#isDisabled) return;

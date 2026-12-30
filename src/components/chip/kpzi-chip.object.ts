@@ -67,6 +67,32 @@ export class KpziChipObject extends KpziComponentObject<KpziChip> {
   get containerColor(): string {
     return getComputedStyle(this.inner).backgroundColor;
   }
+  /** Whether the remove button is drawn, and so can be clicked and focused. */
+  get hasRemoveButton(): boolean {
+    return this.removeButton.getClientRects().length > 0;
+  }
+  /** How far the remove button's centre is above or below the chip's, in px. */
+  get removeButtonOffset(): number {
+    const middle = (box: DOMRect) => box.top + box.height / 2;
+    return Math.abs(
+      middle(this.removeButton.getBoundingClientRect()) -
+        middle(this.inner.getBoundingClientRect()),
+    );
+  }
+  /** Space between the chip's inner start edge and its label, in px: room for an icon or check. */
+  get leadingSpace(): number {
+    const label = this.shadow.querySelector('.kpzi-chip__label')!.getBoundingClientRect();
+    const chip = this.inner.getBoundingClientRect();
+    const style = getComputedStyle(this.inner);
+    const start = style.direction === 'rtl' ? chip.right - label.right : label.left - chip.left;
+    return Math.round(
+      start - parseFloat(style.paddingInlineStart) - parseFloat(style.borderInlineStartWidth),
+    );
+  }
+  /** Computed transform of the hover, focus and pressed layer: `none` when it covers the chip. */
+  get stateLayerTransform(): string {
+    return getComputedStyle(this.inner, '::before').transform;
+  }
   get tabIndex(): number {
     return this.host.tabIndex;
   }
