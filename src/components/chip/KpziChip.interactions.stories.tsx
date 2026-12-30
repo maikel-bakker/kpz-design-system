@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor } from 'storybook/test';
+import '../../icons/search';
 import { inDirection, inTheme, tokenColor } from '../../testing';
 import './index';
 import type {} from './jsx';
@@ -57,6 +58,45 @@ const filterToggle: Story = {
 };
 export const FilterToggleLight = inTheme('light', filterToggle);
 export const FilterToggleDark = inTheme('dark', filterToggle);
+
+const onlyItsOwnParts: Story = {
+  render: () => (
+    <kpzi-chip-set label="Filters">
+      <kpzi-chip type="filter" label="Open now" />
+      <kpzi-chip type="assist" label="Directions" />
+      <kpzi-chip type="assist" label="Search">
+        <kpzi-icon slot="icon" name="search" size="sm" />
+      </kpzi-chip>
+      <kpzi-chip type="input" label="ana@example.com" />
+    </kpzi-chip-set>
+  ),
+  play: async ({ canvasElement, userEvent, step }) => {
+    const get = (name: string) => KpziChipObject.get(canvasElement, name, { user: userEvent });
+    await step('Only an input chip shows a remove button', async () => {
+      await expect(get('Open now').hasRemoveButton).toBe(false);
+      await expect(get('Directions').hasRemoveButton).toBe(false);
+      await expect(get('ana@example.com').hasRemoveButton).toBe(true);
+    });
+    await step('The remove button is centred on its chip', async () => {
+      await expect(get('ana@example.com').removeButtonOffset).toBeLessThan(1);
+    });
+    await step('A chip keeps no room for an icon it does not have', async () => {
+      await expect(get('Open now').leadingSpace).toBe(0);
+      await expect(get('Directions').leadingSpace).toBe(0);
+      await waitFor(() => expect(get('Search').leadingSpace).toBeGreaterThan(0));
+    });
+    await step('A selected filter makes room for its check mark', async () => {
+      await get('Open now').click();
+      await expect(get('Open now').leadingSpace).toBeGreaterThan(0);
+    });
+    await step('The state layer covers the chip', async () => {
+      await expect(get('Open now').stateLayerTransform).toBe('none');
+    });
+  },
+};
+export const OnlyItsOwnPartsLight = inTheme('light', onlyItsOwnParts);
+export const OnlyItsOwnPartsDark = inTheme('dark', onlyItsOwnParts);
+export const OnlyItsOwnPartsRtl = inTheme('light', inDirection('rtl', onlyItsOwnParts));
 
 const inputRemoval: Story = {
   render: () => (
